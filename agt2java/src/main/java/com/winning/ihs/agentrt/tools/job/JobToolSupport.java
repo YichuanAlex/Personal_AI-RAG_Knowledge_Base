@@ -3,8 +3,10 @@ package com.winning.ihs.agentrt.tools.job;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import com.winning.ihs.agentrt.job.definition.JobKey;
@@ -82,8 +84,9 @@ public final class JobToolSupport {
      * dialog 任务 scope：数字空间 agent 用其资料根目录，否则用当前对话 workspace。
      */
     public static String jobScopeForAgent(String agentName) {
-        if (AgentService.INSTANCE != null && agentName != null && !agentName.isBlank()) {
-            String dir = agentWorkspaceDirectory(AgentService.INSTANCE.getAgent(agentName));
+        if (agentName != null && !agentName.isBlank()) {
+            Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+            String dir = agentWorkspaceDirectory(runtime != null ? runtime.info() : null);
             if (dir != null && !dir.isBlank()) {
                 return "workspace:" + dir;
             }
@@ -134,8 +137,8 @@ public final class JobToolSupport {
             }
         }
         if (AgentService.INSTANCE != null) {
-            for (AgentInfo info : AgentService.INSTANCE.listAgents()) {
-                String agentScope = jobScopeForAgent(info.getName());
+            for (Agent agent : AgentService.INSTANCE.listAgents()) {
+                String agentScope = jobScopeForAgent(agent.name());
                 if (agentScope.equals(scope)) {
                     continue;
                 }

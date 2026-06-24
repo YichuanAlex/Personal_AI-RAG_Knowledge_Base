@@ -1,6 +1,5 @@
 package com.winning.ihs.agentrt.auto.configure;
 
-import com.winning.ihs.agentrt.base.db.AgentrtMemorySchemaMigrator;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -30,9 +29,6 @@ public class AgentRTJpaAutoConfiguration {
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(
             @Qualifier("agentrtDataSource") DataSource dataSource,
             AgentRTProperties properties) {
-        AgentrtMemorySchemaMigrator.migrateIfNeeded(
-                dataSource, properties.getPersistence().getSchema());
-
         AgentRTProperties.Jpa jpa = properties.getJpa();
 
         HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();

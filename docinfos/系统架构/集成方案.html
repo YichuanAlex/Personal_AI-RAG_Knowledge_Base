@@ -808,7 +808,7 @@
 
 <!-- 五、前端集成 -->
 <div class="layer frontend">
-  <div class="layer-header">五、前端集成指南 — agentrt-chatmsg (v0.3.6) · Vue 3</div>
+  <div class="layer-header">五、前端集成指南 — agentrt-chat (v0.4.6) · Vue 3</div>
 
   <div class="group">
     <div class="group-title">两种接入方式</div>
@@ -827,13 +827,13 @@
   <div class="group">
     <div class="group-title">快速开始</div>
     <div class="code-block"><span class="cmt"># 安装（公司内部 npm 私服）</span>
-npm i agentrt-chatmsg@0.3.6 --registry http://172.16.9.57:8081/repository/npm-group/
+npm i agentrt-chat@0.4.6 --registry http://172.16.9.57:8081/repository/npm-local/
 
 <span class="cmt"># 引入样式（必须）</span>
-<span class="kw">import</span> <span class="str">'agentrt-chatmsg/dist/agentrt-chatmsg.css'</span>
+<span class="kw">import</span> <span class="str">'agentrt-chat/dist/agentrt-chat.css'</span>
 
 <span class="cmt"># 注册工作区 directory（必须）</span>
-<span class="kw">import</span> { provideAgentrtSessionDirectory } <span class="kw">from</span> <span class="str">'agentrt-chatmsg'</span>
+<span class="kw">import</span> { provideAgentrtSessionDirectory } <span class="kw">from</span> <span class="str">'agentrt-chat'</span>
 <span class="key">provideAgentrtSessionDirectory</span>(() => <span class="str">'/path/to/workspace'</span>)
 
 <span class="cmt"># 基本使用</span>

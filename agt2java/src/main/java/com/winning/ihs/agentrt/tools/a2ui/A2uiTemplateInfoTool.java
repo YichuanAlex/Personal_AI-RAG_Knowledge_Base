@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.a2ui;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -13,7 +15,7 @@ import java.util.*;
  * A2UI 模板信息查询工具 — 让 agent 在调用 surface 工具前查看模板的 a2uiParams 推理参数描述，
  * 从而在 session 内推理参数值并填入 data。
  */
-public class A2uiTemplateInfoTool {
+public class A2uiTemplateInfoTool extends UiTool {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -30,9 +32,16 @@ public class A2uiTemplateInfoTool {
             "data keys match a2uiParams tar (strip leading /).\n\n" +
             "Arguments: formId (required)";
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public A2uiTemplateInfoTool() { INSTANCE = this; }
     public static volatile A2uiTemplateInfoTool INSTANCE;

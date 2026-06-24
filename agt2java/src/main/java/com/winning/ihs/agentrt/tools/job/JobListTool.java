@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.job.definition.JobDefRepository;
@@ -12,7 +14,10 @@ import java.util.List;
 import java.util.Map;
 
 /** 列出当前 workspace 可见的任务定义。 */
-public class JobListTool {
+public class JobListTool extends JobTool {
+    private static final String PROMPT_EN = "List scheduled job definitions visible in the current workspace.";
+    private static final String PROMPT_ZH = "列出当前工作区已注册的后台任务定义。";
+
 
     private final JobDefRepository repository;
 
@@ -24,11 +29,17 @@ public class JobListTool {
         this.repository = repository;
     }
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage())
-                ? "列出当前工作区已注册的后台任务定义。"
-                : "List scheduled job definitions visible in the current workspace.";
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "job_list", description = "List job definitions for the current workspace scope.")
     public Map<String, Object> jobList(

@@ -43,7 +43,7 @@ public class Permiss {
 
     // ===== evaluate — 对应 TS 端 Permission.evaluate =====
 
-    /** 评估工具/动作的权限 — 对应 TS 端 Permission.evaluate()。返回最后匹配的 Rule，无匹配时返回默认 "ask" 规则 */
+    /** 评估工具/动作的权限 — 对应 TS 端 Permission.evaluate()。返回最后匹配的 Rule，无匹配时返回默认 "allow" 规则 */
     public static Rule evaluate(String permission, String pattern, Ruleset... rulesets) {
         Rule result = PermissEvaluate.evaluate(permission, pattern, rulesets);
         log.info("evaluate", Map.of("permission", permission, "pattern", pattern, "action", result.getAction()));

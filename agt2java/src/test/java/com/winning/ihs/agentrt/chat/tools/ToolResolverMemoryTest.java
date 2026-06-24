@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class ToolResolverMemoryTest {
         MemoryToolSupport.setForceEnabled(false);
         AgentInfo agent = AgentInfo.builder()
                 .name("test")
-                .tools(com.winning.ihs.agentrt.core.agents.ToolsPolicy.builder()
+                .tools(com.winning.ihs.agentrt.asset.policy.ToolsPolicy.builder()
                         .allow(List.of("*"))
                         .build())
                 .build();
@@ -45,7 +45,7 @@ class ToolResolverMemoryTest {
         MemoryToolSupport.setForceEnabled(true);
         AgentInfo agent = AgentInfo.builder()
                 .name("test")
-                .tools(com.winning.ihs.agentrt.core.agents.ToolsPolicy.builder()
+                .tools(com.winning.ihs.agentrt.asset.policy.ToolsPolicy.builder()
                         .allow(List.of("*"))
                         .build())
                 .build();

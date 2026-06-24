@@ -1,10 +1,13 @@
-import type { Part as PartType } from "../shared/sdk/client"
+import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
-import { isActiveReasoningPart } from "./turnProcessReasoning"
+import type { SessionCompactPhase } from "../session/SessionDataContext"
+import { coerceEpochMs } from "./turnTimeUtils"
+import { isActiveReasoningPart, isOpenReasoningPart } from "./turnProcessReasoning"
 import { isToolPartInProgress } from "./turnProcessCollapse"
 import type { ContextToolPart } from "./PartUtils"
+import { resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 
-export type ProcessHeaderPhase = "awaiting" | "reasoning" | "tooling" | "continuing" | "settled"
+export type ProcessHeaderPhase = "awaiting" | "compact" | "reasoning" | "tooling" | "continuing" | "settled"
 
 export type ProcessHeaderTranslator = (key: UiI18nKey, params?: UiI18nParams) => string
 
@@ -19,7 +22,7 @@ export function hasActiveReasoningInProcess(
   working: boolean,
 ): boolean {
   if (!working) return false
-  return flatItems.some((x) => isActiveReasoningPart(x.part, flatItems, working))
+  return flatItems.some((x) => isOpenReasoningPart(x.part, flatItems, working))
 }
 
 export function isProcessToolGroupBusy(parts: { part: ContextToolPart }[]): boolean {
@@ -74,11 +77,18 @@ export function resolveProcessHeaderState(input: {
   working: boolean
   hasContent: boolean
   flatItems: TimelineItem[]
+  processFlatItems?: Array<{ messageID: string; message: AssistantMessage; part: PartType }>
   processGroups: ProcessGroupRef[]
   canCollapse: boolean
   summaryLine?: string
+  compactPhase?: SessionCompactPhase | null
+  userMessageCreated?: unknown
+  assistantMessages?: AssistantMessage[]
+  allPartsByMessage?: Record<string, PartType[] | undefined>
+  tick?: number
   t: ProcessHeaderTranslator
 }): ProcessHeaderState {
+  void input.tick
   if (!input.working) {
     const summary = input.canCollapse ? input.summaryLine : undefined
     return {
@@ -88,11 +98,63 @@ export function resolveProcessHeaderState(input: {
       headerDotActive: false,
     }
   }
+  if (input.compactPhase?.active) {
+    const started = coerceEpochMs(input.compactPhase.startedAt)
+    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : 1
+    return {
+      phase: "compact",
+      subtitle: input.t("ui.sessionTurn.process.phase.compacting", { seconds }),
+      showSubtitleShimmer: true,
+      headerDotActive: true,
+    }
+  }
   if (!input.hasContent) {
+    const started = coerceEpochMs(input.userMessageCreated)
+    const seconds = started ? Math.max(1, Math.ceil((Date.now() - started) / 1000)) : undefined
     return {
       phase: "awaiting",
-      subtitle: input.t("ui.sessionTurn.process.phase.awaiting"),
+      subtitle: seconds
+        ? input.t("ui.sessionTurn.process.phase.awaitingTtft", { seconds })
+        : input.t("ui.sessionTurn.process.phase.awaiting"),
       showSubtitleShimmer: true,
+      headerDotActive: true,
+    }
+  }
+
+  const summaryEmpty = input.t("ui.sessionTurn.process.summaryEmpty")
+  const awaitingSubtitle =
+    input.processFlatItems && input.assistantMessages && input.assistantMessages.length > 0
+      ? resolveAwaitingFirstFrameSubtitle(
+          input.processFlatItems,
+          input.assistantMessages,
+          input.t,
+          {
+            working: true,
+            userMessageCreated: input.userMessageCreated,
+            tick: input.tick,
+            allPartsByMessage: input.allPartsByMessage,
+          },
+        )
+      : undefined
+  if (awaitingSubtitle) {
+    return {
+      phase: "awaiting",
+      subtitle: awaitingSubtitle,
+      showSubtitleShimmer: true,
+      headerDotActive: true,
+    }
+  }
+  if (
+    input.summaryLine?.trim() &&
+    input.summaryLine.trim() !== summaryEmpty.trim()
+  ) {
+    let phase: ProcessHeaderPhase = "continuing"
+    if (hasActiveReasoningInProcess(input.flatItems, true)) phase = "reasoning"
+    else if (hasActiveToolInProcess(input)) phase = "tooling"
+    return {
+      phase,
+      subtitle: input.summaryLine,
+      showSubtitleShimmer: false,
       headerDotActive: true,
     }
   }

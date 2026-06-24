@@ -101,19 +101,27 @@
             </div>
           </div>
         </div>
-        <span
-          v-if="showCollapseControl && props.loading"
-          data-component="spinner"
-          class="basic-tool-spinner"
-          aria-hidden="true"
-        />
-        <span
-          v-else-if="showCollapseControl"
-          data-slot="basic-tool-chevron"
-          aria-hidden="true"
-        >
-          <Icon name="chevron-down" size="small" />
-        </span>
+        <div data-slot="basic-tool-trigger-tail" class="basic-tool-trigger-tail">
+          <span
+            v-if="durationLabel"
+            data-slot="basic-tool-duration"
+            class="shrink-0 text-xs text-zinc-500 tabular-nums"
+          >{{ durationLabel }}</span>
+          <span
+            v-if="showCollapseControl && props.loading"
+            data-component="spinner"
+            class="basic-tool-spinner"
+            aria-hidden="true"
+          />
+          <span
+            v-else
+            data-slot="basic-tool-chevron"
+            :data-placeholder="showCollapseControl ? undefined : ''"
+            aria-hidden="true"
+          >
+            <Icon v-if="showCollapseControl" name="chevron-down" size="small" />
+          </span>
+        </div>
       </div>
     </component>
     <div v-if="$slots['streaming-preview']" data-slot="basic-tool-streaming-preview">
@@ -158,6 +166,8 @@ const props = withDefaults(
     triggerShimmer?: boolean
     /** 无 default 插槽时仍显示展开控件（如 mcp_call 详情区） */
     collapsible?: boolean
+    /** 工具耗时（秒），展示在标题行右侧 */
+    durationSeconds?: number
   }>(),
   {
     hideDetails: false,
@@ -178,6 +188,12 @@ const open = ref(props.defaultOpen ?? false)
 const isStructured = computed(() => Boolean(props.trigger && props.trigger.title))
 
 const structured = computed(() => (isStructured.value ? props.trigger : undefined))
+
+const durationLabel = computed(() => {
+  const sec = props.durationSeconds
+  if (!sec || sec <= 0) return undefined
+  return t("ui.sessionTurn.process.toolDuration", { seconds: sec })
+})
 
 const hasSlotContent = computed(() => !!slots.default)
 

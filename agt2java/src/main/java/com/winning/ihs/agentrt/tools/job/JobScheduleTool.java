@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -16,7 +18,7 @@ import java.util.Map;
 /**
  * 对话创建/更新 cron 任务（{@code source=dialog}，默认 {@code handler=prompt.run}）。
  */
-public class JobScheduleTool {
+public class JobScheduleTool extends JobTool {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -46,9 +48,17 @@ public class JobScheduleTool {
         this.handlerRegistry = handlerRegistry;
     }
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "job_schedule",
             description = "Create or update a dialog-scoped scheduled job (cron). Default handler: prompt.run.")

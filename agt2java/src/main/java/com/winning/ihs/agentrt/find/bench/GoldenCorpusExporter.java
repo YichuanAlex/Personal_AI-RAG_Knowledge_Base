@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.find.bench;
 
-import com.winning.ihs.agentrt.core.bundle.BundleRef;
+import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import com.winning.ihs.agentrt.core.skills.SkillFileParser;
 import com.winning.ihs.agentrt.core.skills.SkillGoldenBridge;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
@@ -8,7 +8,7 @@ import com.winning.ihs.agentrt.find.engine.SearchDocument;
 import com.winning.ihs.agentrt.rest.loader.RestCatalogLoader;
 import com.winning.ihs.agentrt.rest.loader.RestGoldenBridge;
 import com.winning.ihs.agentrt.rest.model.RestOperation;
-import com.winning.ihs.agentrt.tools.cli.CliSearchDocumentAdapter;
+import com.winning.ihs.agentrt.tools.cli.CliSearchDocument;
 import com.winning.ihs.agentrt.tools.cli.CliToolEntry;
 import com.winning.ihs.agentrt.tools.cli.CliToolScanner;
 
@@ -48,7 +48,7 @@ public final class GoldenCorpusExporter {
     }
 
     public static SearchDocument toCliGoldenDocument(CliToolEntry entry) {
-        SearchDocument doc = CliSearchDocumentAdapter.toDocument(entry);
+        SearchDocument doc = CliSearchDocument.toDocument(entry);
         Map<String, String> fields = new LinkedHashMap<>(doc.getFields());
         fields.put("package", entry.packageCode());
         fields.put("toolCode", entry.toolCode());

@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.tools.cli;
 
-import com.winning.ihs.agentrt.core.bundle.BundleRef;
+import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

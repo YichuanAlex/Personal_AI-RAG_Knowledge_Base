@@ -1,12 +1,11 @@
 package com.winning.ihs.agentrt.core.skills;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,7 @@ class SkillServiceDgSpaceScopedLoadTest {
         props.getDgSpace().getAgents().setUrl(null);
         props.getDgSpace().getDoppel().setBaseUrl(null);
 
-        skillService = new SkillService(new SkillFileParser(), new BundleScopeService());
+        skillService = new SkillService();
         skillService.invalidateCache();
         RequestCtx.clear();
     }
@@ -77,8 +76,8 @@ class SkillServiceDgSpaceScopedLoadTest {
         writeSkill(tempDir.resolve("dspace/agents/mdtms/.agent/skills/mdtms-only"), "mdtms-only");
 
         RequestCtx.setCurrent("s1", "admin", null);
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AGENT,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AGENT,
                 "emrqc",
                 agentDir.toAbsolutePath().normalize(),
                 "emrqc",
@@ -103,8 +102,8 @@ class SkillServiceDgSpaceScopedLoadTest {
         writeSkill(tempDir.resolve("dspace/agents/emrqc/.agent/skills/emrqc-only"), "emrqc-only");
 
         RequestCtx.setCurrent("s1", "admin", null);
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "emrwrt",
                 avatarDir.toAbsolutePath().normalize(),
                 null,
@@ -125,7 +124,7 @@ class SkillServiceDgSpaceScopedLoadTest {
         writeSkill(tempDir.resolve("dspace/system/skills/shared-skill"), "shared-skill");
         writeSkill(tempDir.resolve(".claude/skills/external-only"), "external-only");
 
-        assertThat(BundleRuntime.isDgSpaceEnabled()).isTrue();
+        assertThat(DgspaceService.isEnabled()).isTrue();
 
         Set<String> names = skillService.listSkills().stream()
                 .map(SkillInfo::getName)
@@ -144,8 +143,8 @@ class SkillServiceDgSpaceScopedLoadTest {
         writeSkill(mdtmsDir.resolve(".agent/skills/mdtms-only"), "mdtms-only");
 
         RequestCtx.setCurrent("s1", "admin", null);
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AGENT,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AGENT,
                 "emrqc",
                 emrqcDir.toAbsolutePath().normalize(),
                 "emrqc",
@@ -155,8 +154,8 @@ class SkillServiceDgSpaceScopedLoadTest {
                 .contains("emrqc-only")
                 .doesNotContain("mdtms-only");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AGENT,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AGENT,
                 "mdtms",
                 mdtmsDir.toAbsolutePath().normalize(),
                 "mdtms",

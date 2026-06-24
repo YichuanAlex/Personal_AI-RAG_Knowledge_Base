@@ -1,4 +1,5 @@
 import type { AgentSkillItem } from "../session/SkillSessionApi"
+import { isGroupMemberChip, materializeGroupMemberChipsInClone } from "./group-member-chip"
 import { isMentionChip, tagMentionChipsInSubtree } from "./mention-chip"
 import { recoverSkillsFromLeakedText } from "./skillMessageDisplay"
 
@@ -27,7 +28,7 @@ export function isSkillChip(el: Element | null | undefined): el is HTMLElement {
 }
 
 export function isComposerChip(el: Element | null | undefined): el is HTMLElement {
-  return isMentionChip(el) || isSkillChip(el)
+  return isMentionChip(el) || isSkillChip(el) || isGroupMemberChip(el)
 }
 
 export function buildSkillChipHtml(skill: AgentSkillItem): string {
@@ -186,6 +187,7 @@ export function getComposerPlainText(
 ): string {
   const clone = el.cloneNode(true) as HTMLElement
   removeSkillChipNodesFromClone(clone)
+  materializeGroupMemberChipsInClone(clone)
   if (serialize) {
     return serialize(clone as HTMLDivElement).replace(/\r\n/g, "\n").trim()
   }

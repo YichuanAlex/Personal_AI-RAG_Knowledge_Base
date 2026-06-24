@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -20,7 +19,7 @@ import java.util.Map;
 /**
  * Edit file tool — replaces old_string with new_string using String.replace.
  */
-public class EditTool {
+public class EditTool extends FielTool {
 
     private static final String PROMPT_EN =
             "Performs exact string replacements in files.\n\n" +
@@ -44,10 +43,17 @@ public class EditTool {
             "- 如果 `oldString` 在文件中出现多次，编辑将失败并返回错误 \"oldString found multiple times\"。请提供更多上下文以使其唯一，或使用 `replaceAll` 替换所有实例。\n" +
             "- 使用 `replaceAll` 在文件中进行替换和重命名字符串。例如，此参数适用于重命名变量的场景。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     public EditTool() { INSTANCE = this; }
     public static volatile EditTool INSTANCE;

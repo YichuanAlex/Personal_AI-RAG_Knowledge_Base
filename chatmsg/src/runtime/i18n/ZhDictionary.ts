@@ -115,9 +115,19 @@ export class ZhDictionary {
 
     // ─── 路线 1：reasoning 折叠摘要 ───
     "ui.sessionTurn.reasoning.thoughtFor": "已思考 {{seconds}} 秒",
-    "ui.sessionTurn.process.elapsedFor": "耗时 {{seconds}} 秒",
+    "ui.sessionTurn.process.elapsedFor": "总耗时 {{seconds}} 秒",
+    "ui.sessionTurn.process.elapsedHint":
+      "自发问起的墙钟时间，含首帧等待与步骤间隔；与各分项之和无直接关系",
+    "ui.sessionTurn.process.modelWait": "首帧 {{items}}/共{{totalSeconds}}s{{suffix}}",
+    "ui.sessionTurn.process.compactFor": "压缩 {{seconds}} 秒",
+    "ui.sessionTurn.process.toolsFor": "工具 {{seconds}} 秒",
+    "ui.sessionTurn.process.textFor": "输出 {{seconds}} 秒",
+    "ui.sessionTurn.process.toolDuration": "{{seconds}} 秒",
+    "ui.sessionTurn.process.phase.compacting": "压缩上下文中·{{seconds}} 秒",
+    "ui.sessionTurn.process.phase.awaitingTtft": "等待首帧·{{seconds}} 秒",
+    "ui.sessionTurn.process.phase.processing": "处理中",
     "ui.sessionTurn.turnDuration.elapsed": "已用时 {{duration}}",
-    "ui.sessionTurn.turnDuration.total": "本轮用时 {{duration}}",
+    "ui.sessionTurn.turnDuration.total": "本轮用时{{duration}}",
     "ui.sessionTurn.turnDuration.elapsedLabel": "已用时",
     "ui.sessionTurn.turnDuration.totalLabel": "本轮用时",
     "ui.sessionTurn.turnDuration.measuring": "已用时…",
@@ -153,8 +163,8 @@ export class ZhDictionary {
     "ui.sessionTurn.activityBand.answeredQuestions": "已回答 {{count}} 个问题",
     "ui.sessionTurn.activityBand.plannedSteps": "规划 {{count}} 个步骤",
     "ui.sessionTurn.activityBand.runCommand": "运行命令",
-    "ui.sessionTurn.activityBand.skill": "调用技能",
-    "ui.sessionTurn.activityBand.calledSkills": "调用技能 {{count}} 次",
+    "ui.sessionTurn.activityBand.skill": "技能",
+    "ui.sessionTurn.activityBand.calledSkills": "技能 {{count}} 次",
 
     // ─── 补丁操作 ───
     "ui.patch.action.created": "创建",

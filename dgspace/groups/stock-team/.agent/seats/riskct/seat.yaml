@@ -1,0 +1,23 @@
+seat_id: riskct
+kind: avatar
+user_code: admin
+avatar_id: riskct
+doppel: doppel/admin/riskct
+
+display_name: 风控排雷席
+role: 基本面与风险分析师
+capabilities: [ST警示, 质押解禁, 估值财报, 暴雷排查]
+
+tools:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+skills:
+  allow: [估值分析, 财报分析]
+  deny: []
+  ask: []
+
+mcp:
+  allow: [tdx, tushare]
+  deny: []

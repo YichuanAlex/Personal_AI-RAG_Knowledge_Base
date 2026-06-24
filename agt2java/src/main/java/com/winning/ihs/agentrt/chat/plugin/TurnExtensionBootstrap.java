@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.chat.plugin;
 
-import com.winning.ihs.agentrt.chat.extend.DbMetadataTurnExtension;
+import com.winning.ihs.agentrt.chat.extend.DbMdTurnExtension;
+import com.winning.ihs.agentrt.chat.extend.GroupTurnExtension;
 import com.winning.ihs.agentrt.chat.extend.PlanTurnExtension;
 import com.winning.ihs.agentrt.chat.extend.TodoTurnExtension;
 import org.slf4j.Logger;
@@ -22,7 +23,8 @@ public final class TurnExtensionBootstrap {
             if (initialized) {
                 return;
             }
-            TurnExtensionRegistry.register(new DbMetadataTurnExtension());
+            TurnExtensionRegistry.register(new DbMdTurnExtension());
+            TurnExtensionRegistry.register(new GroupTurnExtension());
             TurnExtensionRegistry.register(new PlanTurnExtension());
             TurnExtensionRegistry.register(new TodoTurnExtension());
             initialized = true;

@@ -13,7 +13,7 @@
 
     <groupId>com.winning.ihs</groupId>
     <artifactId>agentrt</artifactId>
-    <version>0.1.12-SNAPSHOT</version>
+    <version>0.1.13-SNAPSHOT</version>
     <name>agentrt</name>
     <description>AI Agent Runtime — Spring Boot (Spring AI + MyBatis + MCP Server)</description>
 
@@ -123,6 +123,13 @@
             <groupId>io.github.arbing</groupId>
             <artifactId>jieba-analysis</artifactId>
             <version>1.0.3</version>
+        </dependency>
+
+        <!-- Jsoup HTML 解析 — 聚合搜索引擎 HTML 抓取 -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.18.1</version>
         </dependency>
 
         <!-- SnakeYAML (读取 agentrt.yaml 自定义配置) -->

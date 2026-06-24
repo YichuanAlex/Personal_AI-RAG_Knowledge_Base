@@ -4,7 +4,7 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.chat.service.ChatService;
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.chat.tools.ToolResolver;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

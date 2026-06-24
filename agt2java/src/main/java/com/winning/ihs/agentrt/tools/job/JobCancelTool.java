@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
@@ -12,7 +14,10 @@ import java.util.List;
 import java.util.Map;
 
 /** 取消 pending/running todo；{@code deleteDef=true} 时从库中删除 {@code agentrt_job_def} 行。 */
-public class JobCancelTool {
+public class JobCancelTool extends JobTool {
+    private static final String PROMPT_EN = "Cancel a running or scheduled job instance.";
+    private static final String PROMPT_ZH = "取消正在运行或已调度的任务实例。";
+
 
     private final JobDefRepository repository;
 
@@ -24,11 +29,17 @@ public class JobCancelTool {
         this.repository = repository;
     }
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage())
-                ? "取消指定任务的 pending/running todo。jobKey 可传完整 job_key 或任务名（如 daily-mini-game）。要从数据库删除任务定义，必须传 deleteDef=true。"
-                : "Cancel pending/running todos. jobKey accepts canonical job_key or task name in current workspace. Pass deleteDef=true to DELETE job_def.";
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "job_cancel",
             description = "Cancel pending/running todos for job_key. Set deleteDef=true to DELETE agentrt_job_def (not just disable).")

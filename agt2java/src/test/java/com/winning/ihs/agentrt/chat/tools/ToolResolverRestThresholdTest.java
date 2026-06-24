@@ -45,11 +45,12 @@ class ToolResolverRestThresholdTest {
                 .map(cb -> cb.getToolDefinition().name())
                 .collect(Collectors.toSet());
 
-        if (ToolDiscoverySupport.isFederatedDiscoveryActive(null)) {
+        if (ToolDiscoverySupport.isAnyFamilySearchMode(null)) {
             assertThat(names).contains("tool_search", "rest_call", "rest_help");
             assertThat(names).doesNotContain("rest_search", "rest_list_services", "mcp_search", "cli_search");
         } else {
-            assertThat(names).contains("rest_status", "rest_search", "rest_call", "rest_list_services", "rest_help");
+            assertThat(names).contains("rest_status", "rest_call", "rest_help");
+            assertThat(names).doesNotContain("rest_search", "rest_list_services");
         }
         long restToolKeys = names.stream().filter(n -> n.contains("__")).count();
         assertThat(restToolKeys).isZero();

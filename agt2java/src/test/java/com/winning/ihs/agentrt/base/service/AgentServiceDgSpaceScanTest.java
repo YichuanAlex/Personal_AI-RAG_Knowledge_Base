@@ -1,6 +1,8 @@
 package com.winning.ihs.agentrt.base.service;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,10 +68,10 @@ class AgentServiceDgSpaceScanTest {
         props.getDgSpace().getAgents().setUrl("http://example.invalid/agents.git");
 
         service.getAgentRegistry().clear();
-        List<AgentInfo> agents = service.listAgents();
+        List<Agent> agents = service.listAgents();
 
-        assertThat(agents.stream().map(AgentInfo::getName)).contains("mdtms", "emrqc");
-        assertThat(service.getAgent("mdtms").getDisplayName()).isEqualTo("MDT智能体");
-        assertThat(service.getAgent("emrqc").getDisplayName()).isEqualTo("病历质控");
+        assertThat(agents.stream().map(a -> a.info().getName())).contains("mdtms", "emrqc");
+        assertThat(service.getAgent("mdtms").info().getDisplayName()).isEqualTo("MDT智能体");
+        assertThat(service.getAgent("emrqc").info().getDisplayName()).isEqualTo("病历质控");
     }
 }

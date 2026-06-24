@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.tools;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import org.springframework.ai.tool.ToolCallback;
 
 import java.util.List;

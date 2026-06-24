@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.chat.tools;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import org.junit.jupiter.api.AfterEach;
@@ -50,10 +50,10 @@ class McpToolResolverConnectedOnlyTest {
         AgentInfo agent = AgentInfo.builder()
                 .name("test")
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())
-                .mcp(McpPolicy.builder().allow(java.util.Map.of("*", List.of("*"))).build())
+                .mcp(McpPolicy.builder().allow(List.of("*")).build())
                 .build();
         List<ToolCallback> callbacks = new ArrayList<>(ToolResolverTestSupport.namedTools(
-                "mcp_search", "mcp_call", "mcp_status", "read"));
+                "mcp_call", "mcp_status", "read"));
 
         ToolFamilyResolution resolution = McpToolResolver.resolve(
                 agent, callbacks, Set.of("up", "down"));
@@ -65,27 +65,29 @@ class McpToolResolverConnectedOnlyTest {
         assertThat(resolution.toolCount()).isEqualTo(3);
         assertThat(resolution.searchMode()).isFalse();
         assertThat(callbacks.stream().map(c -> c.getToolDefinition().name()).toList())
-                .doesNotContain("mcp_search");
+                .contains("mcp_call", "mcp_status", "read", "mcp_up_0", "mcp_up_1", "mcp_up_2");
     }
 
     @Test
-    void resolveReturnsEmptyWhenNoServerConnected() {
+    void resolveRetainsExecutionBridgesWhenNoServerConnected() {
         trackingService.getStatusMap().put("down", "connecting");
 
         AgentInfo agent = AgentInfo.builder()
                 .name("test")
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())
+                .mcp(McpPolicy.builder().allow(List.of("*")).build())
                 .build();
         List<ToolCallback> callbacks = new ArrayList<>(ToolResolverTestSupport.namedTools(
-                "mcp_search", "mcp_call", "read"));
+                "mcp_call", "mcp_help", "mcp_status", "read"));
 
         ToolFamilyResolution resolution = McpToolResolver.resolve(
                 agent, callbacks, Set.of("down"));
 
         assertThat(trackingService.countCalls).isEmpty();
         assertThat(resolution.toolCount()).isZero();
+        assertThat(resolution.searchMode()).isTrue();
         assertThat(callbacks.stream().map(c -> c.getToolDefinition().name()).toList())
-                .doesNotContain("mcp_search", "mcp_call");
+                .containsExactlyInAnyOrder("mcp_call", "mcp_help", "mcp_status", "read");
     }
 
     private static final class TrackingMcpClientService extends McpClientService {

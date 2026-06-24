@@ -51,9 +51,10 @@ public final class ToolSearchResultFormatter {
                 payload.put("hint", hint);
             }
             boolean zh = AgentRTProp.INSTANCE.isZh();
-            payload.put("workflow", zh
-                    ? "选定一条 → 必要时 help → invoke 执行"
-                    : "Pick one result → optional help → invoke");
+            String workflow = ToolFamilyRoutingHints.buildSearchWorkflow(hits, zh);
+            if (workflow != null) {
+                payload.put("workflow", workflow);
+            }
             return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(payload);
         } catch (Exception e) {
             return fallbackText(query, hits, hint);

@@ -2,11 +2,11 @@ package com.winning.ihs.agentrt.tools.file;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.chat.service.ChatService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentRegistry;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
-import com.winning.ihs.agentrt.tools.agent.BatchTool;
+import com.winning.ihs.agentrt.tools.batch.BatchTool;
 import com.winning.ihs.agentrt.tools.base.CallbackInvoke;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
@@ -215,7 +215,7 @@ class FsToolsStrictTest {
             InstanceContext.set(WORKSPACE);
             RequestCtx.captureSessionDirectory();
             AgentInfo build = AgentRegistry.get("build");
-            DgSpaceRuntimeBinder.bindForAgent(build);
+            DgspaceService.bindForAgent(build);
         }
 
         @Test

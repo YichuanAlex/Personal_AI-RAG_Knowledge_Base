@@ -12,7 +12,7 @@ import { computeTurnActivityStats } from "../src/sesturn/turnActivitySummary"
 
 const t = (key: string, params?: Record<string, string | number>) => {
   if (key === "ui.sessionTurn.process.elapsedFor" && params?.seconds) {
-    return `耗时 ${params.seconds} 秒`
+    return `总耗时 ${params.seconds} 秒`
   }
   if (key === "ui.sessionTurn.reasoning.thoughtFor" && params?.seconds) {
     return `已思考 ${params.seconds} 秒`
@@ -71,7 +71,8 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
     })
     const snap = getTurnProcessSnapshot(userId)
     expect(snap?.processSeconds).toBeGreaterThan(0)
-    expect(snap?.summaryLine).toContain("耗时")
+    expect(snap?.summaryLine).toBeDefined()
+    expect(snap?.summaryLine).not.toContain("总耗时")
 
     const withFallback = flatItemsWithSnapshotFallback([], userId, [assistant])
     expect(withFallback).toHaveLength(1)
@@ -124,7 +125,9 @@ describe("turnProcessTurnSnapshot — step-only todo turns", () => {
       t,
     })
     const snap = getTurnProcessSnapshot(userId)
-    expect(snap?.summaryLine).toContain("耗时")
+    expect(snap?.summaryLine).toBeDefined()
+    expect(snap?.summaryLine).not.toContain("已思考")
+    expect(snap?.summaryLine).not.toContain("总耗时")
 
     captureTurnProcessSnapshot({
       userMessageId: userId,

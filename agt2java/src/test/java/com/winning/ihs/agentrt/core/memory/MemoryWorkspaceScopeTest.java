@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.memory;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;

@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import java.io.IOException;
@@ -20,7 +19,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 /**
  * Read file content tool — reads file with Files.readString.
  */
-public class ReadTool {
+public class ReadTool extends FielTool {
 
     private static final String PROMPT_EN =
             "Reads a file from the local filesystem within the current session's allowed roots.\n\n" +
@@ -42,10 +41,17 @@ public class ReadTool {
             "- 可能需要多个文件时，优先用 batch 批量 read\n" +
             "- 成功返回 `{content, path, chars_read, truncated}`，失败返回 `{error}`";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     public ReadTool() { INSTANCE = this; }
     public static volatile ReadTool INSTANCE;

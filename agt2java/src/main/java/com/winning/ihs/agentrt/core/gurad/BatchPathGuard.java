@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.gurad;
 
 import com.winning.ihs.agentrt.core.patch.PatchFacade;
-import com.winning.ihs.agentrt.tools.agent.BatchInputParser;
+import com.winning.ihs.agentrt.tools.batch.BatchInputParser;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.ParseResult;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.PatchHunk;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.UpdateHunk;

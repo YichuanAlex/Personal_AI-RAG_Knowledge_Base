@@ -2,9 +2,9 @@ package com.winning.ihs.agentrt.tools.file;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.bundle.BundleRootResolver;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,8 +40,8 @@ class DgSpaceFsToolsTest {
         Files.createDirectories(materials);
         Files.writeString(materials.resolve("a.txt"), "1");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "bot-a",
                 materials,
                 null,
@@ -63,8 +63,8 @@ class DgSpaceFsToolsTest {
         Files.writeString(materials.resolve(".agent/IDENTITY.md"), "secret");
         Files.writeString(materials.resolve("note.pdf"), "ok");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "bot-a",
                 materials,
                 null,
@@ -86,8 +86,8 @@ class DgSpaceFsToolsTest {
         Files.createDirectories(avatarB);
         Files.writeString(avatarB.resolve("secret.txt"), "secret");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "bot-a",
                 avatarA,
                 null,
@@ -104,8 +104,8 @@ class DgSpaceFsToolsTest {
         Path materials = tempDir.resolve("avatar-a");
         Files.createDirectories(materials);
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "bot-a",
                 materials,
                 null,
@@ -125,8 +125,8 @@ class DgSpaceFsToolsTest {
         Files.createDirectories(materials);
         Files.createDirectories(outside);
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "bot-a",
                 materials,
                 null,
@@ -157,7 +157,7 @@ class DgSpaceFsToolsTest {
             InstanceContext.set(wspace.toString());
 
             AgentInfo build = AgentInfo.builder().name("build").native_(true).options(Map.of()).build();
-            DgSpaceRuntimeContext.resolve(build, null).ifPresent(RequestCtx::setDgSpaceRef);
+            BundleRootResolver.resolveWorkspace(build, null).ifPresent(RequestCtx::setDgSpaceRef);
 
             WriteTool tool = new WriteTool();
             Map<String, Object> result = tool.write(wspace.resolve("file-structure.md").toString(), "# doc");
@@ -176,8 +176,8 @@ class DgSpaceFsToolsTest {
         Files.createDirectories(materials);
         Files.writeString(materials.resolve("note.md"), "hello");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AGENT,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AGENT,
                 "coordinator",
                 materials,
                 "coordinator",
@@ -226,8 +226,8 @@ class DgSpaceFsToolsTest {
             Files.createDirectories(skillDir.resolve("references"));
             Files.writeString(skillDir.resolve("references/rules.json"), "{\"ok\":true}");
 
-            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                    DgSpaceSpaceRef.SpaceType.AGENT,
+            RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                    WorkspaceRef.SpaceType.AGENT,
                     "coordinator",
                     materials,
                     "coordinator",
@@ -261,8 +261,8 @@ class DgSpaceFsToolsTest {
             props.getDgSpace().getSystem().setEnabled(true);
             props.getDgSpace().getDoppel().setEnabled(true);
 
-            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                    DgSpaceSpaceRef.SpaceType.AGENT,
+            RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                    WorkspaceRef.SpaceType.AGENT,
                     "emrqc",
                     agentDir,
                     "emrqc",
@@ -296,8 +296,8 @@ class DgSpaceFsToolsTest {
 
             Path agentDir = repo.resolve("agents/coordinator");
             Files.createDirectories(agentDir);
-            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                    DgSpaceSpaceRef.SpaceType.AGENT,
+            RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                    WorkspaceRef.SpaceType.AGENT,
                     "coordinator",
                     agentDir,
                     "coordinator",
@@ -321,8 +321,8 @@ class DgSpaceFsToolsTest {
         Files.createDirectories(manifest.getParent());
         Files.writeString(manifest, "version: 1");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AVATAR,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AVATAR,
                 "emrwrt",
                 avatarDir,
                 null,
@@ -342,8 +342,8 @@ class DgSpaceFsToolsTest {
         Files.createDirectories(agentDir);
         Files.writeString(agentDir.resolve("rules.md"), "secret rules");
 
-        RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                DgSpaceSpaceRef.SpaceType.AGENT,
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AGENT,
                 "coordinator",
                 materials,
                 "coordinator",
@@ -370,8 +370,8 @@ class DgSpaceFsToolsTest {
 
             Path materials = tempDir.resolve("avatar-a");
             Files.createDirectories(materials);
-            RequestCtx.setDgSpaceRef(new DgSpaceSpaceRef(
-                    DgSpaceSpaceRef.SpaceType.AVATAR,
+            RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                    WorkspaceRef.SpaceType.AVATAR,
                     "bot-a",
                     materials,
                     null,

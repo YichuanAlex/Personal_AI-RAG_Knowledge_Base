@@ -2,11 +2,16 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiReasoningService;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
@@ -140,7 +145,8 @@ public class A2uiTemplateController {
         if (agent == null || agent.isBlank() || AgentService.INSTANCE == null) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agent.trim());
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agent.trim());
+        return runtime != null ? runtime.info() : null;
     }
 
     private static String resolveLookupKey(String formId, String surfaceId) {
@@ -155,11 +161,11 @@ public class A2uiTemplateController {
 
     private static A2uiResourceIndex.TemplateLookup resolveTemplateLookup(
             String lookupKey, AgentInfo agentInfo, String bundleId) {
-        if (agentInfo != null && BundleScopeService.INSTANCE != null) {
-            ScopedBundle bundle = BundleScopeService.INSTANCE.getBundleForAgent(agentInfo);
-            for (String candidate : A2uiCatalogResolver.lookupCandidates(lookupKey, bundle)) {
-                A2uiCatalogResolver.TemplateHit scoped = A2uiCatalogResolver.findTemplateInScopedBundle(
-                        bundle, candidate, agentInfo);
+        if (agentInfo != null) {
+            BundleAssets assets = RuntimeAssetsLoader.loadMergedFor(agentInfo);
+            for (String candidate : A2uiCatalogResolver.lookupCandidates(lookupKey, assets)) {
+                A2uiCatalogResolver.TemplateHit scoped = A2uiCatalogResolver.findTemplateInBundleAssets(
+                        assets, candidate, agentInfo);
                 if (scoped != null && matchesBundleFilter(scoped.bundleId, bundleId)) {
                     return new A2uiResourceIndex.TemplateLookup(
                             scoped.filePath.toString(), scoped.bundleId, null);

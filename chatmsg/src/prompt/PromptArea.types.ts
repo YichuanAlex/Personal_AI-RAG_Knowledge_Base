@@ -67,6 +67,8 @@ export interface PromptAreaProps {
   pickerModelsEmptyText?: string
   /** 当前会话 ID — 供数据源下拉与 PATCH /session/:id/datasource */
   pickerSessionId?: () => string | undefined
+  /** 会话是否已绑定群组 — 供底部 picker 固定显示群组名 */
+  pickerGroupSessionBound?: () => boolean
   /** 用户切换数据源后插入会话系统提示（由宿主写入 optimistic assistant 消息） */
   onDatasourceSwitchNotice?: (notice: string) => void
   pickerDatasourceEmptyText?: string

@@ -1,10 +1,12 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connect.SessionConnectorPreference;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientInfo;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -32,11 +34,16 @@ public final class McpAgentScope {
     }
 
     public static AgentInfo resolveCurrentAgent() {
+        AgentInfo info = Avatar.currentInfo();
+        if (info != null) {
+            return info;
+        }
         String agentName = ContextHolder.getAgentName();
         if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = AgentService.INSTANCE.getAgent(agentName);
+        return runtime != null ? runtime.info() : null;
     }
 
     /** bundle scope ∩ mcp 策略，再扣会话 disabled MCP。 */

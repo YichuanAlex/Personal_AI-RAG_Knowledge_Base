@@ -6,8 +6,8 @@ import com.winning.ihs.agentrt.msg.token.CacheTokens;
 
 import com.winning.ihs.agentrt.base.utils.Bus;
 import com.winning.ihs.agentrt.base.utils.Identifier;
-import com.winning.ihs.agentrt.core.agents.Agent;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.chat.resolve.ModelInfo;
 import com.winning.ihs.agentrt.chat.resolve.LastModel;
 import com.winning.ihs.agentrt.base.model.MessageInfo;

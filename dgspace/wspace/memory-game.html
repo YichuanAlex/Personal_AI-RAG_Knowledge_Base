@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记忆翻牌游戏 - Memory Match</title>
+<style>
+  /* ========== 全局变量与基础样式 ========== */
+  :root {
+    --primary: #6c5ce7;
+    --primary-light: #a29bfe;
+    --secondary: #fd79a8;
+    --accent: #00cec9;
+    --gold: #fdcb6e;
+    --bg: #0a0a1a;
+    --card-bg: #1e1e3a;
+    --card-border: #3d3d6b;
+    --text: #f0f0ff;
+    --text-muted: #8888aa;
+    --success: #00b894;
+    --danger: #e17055;
+    --card-width: 100px;
+    --card-height: 120px;
+    --gap: 12px;
+    --flip-duration: 0.6s;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ========== 星空背景动画 ========== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4) 50%, transparent 50%),
+      radial-gradient(1px 1px at 30% 65%, rgba(255,255,255,0.3) 50%, transparent 50%),
+      radial-gradient(1.5px 1.5px at 50% 10%, rgba(255,255,255,0.5) 50%, transparent 50%),
+      radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.3) 50%, transparent 50%),
+      radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.4) 50%, transparent 50%),
+      radial-gradient(2px 2px at 15% 85%, rgba(162,155,254,0.3) 50%, transparent 50%),
+      radial-gradient(1.5px 1.5px at 85% 15%, rgba(253,121,168,0.3) 50%, transparent 50%);
+    animation: twinkle 4s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+
+  @keyframes twinkle {
+    0% { opacity: 0.6; }
+    100% { opacity: 1; }
+  }
+
+  /* ========== 标题区 ========== */
+  .header {
+    z-index: 1;
+    text-align: center;
+    padding: 30px 20px 10px;
+  }
+
+  .header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--primary-light), var(--secondary), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    animation: titleShimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes titleShimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+
+  .header .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+
+  /* ========== 控制栏 ========== */
+  .controls {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .difficulty-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .diff-btn {
+    padding: 8px 18px;
+    border: 2px solid var(--card-border);
+    border-radius: 20px;
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .diff-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .diff-btn:hover {
+    border-color: var(--primary-light);
+    color: var(--text);
+    transform: translateY(-2px);
+  }
+
+  .diff-btn.active {
+    border-color: var(--primary-light);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(108,92,231,0.4);
+  }
+
+  .diff-btn.active::before {
+    opacity: 1;
+  }
+
+  .diff-btn span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .new-game-btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(108,92,231,0.3);
+  }
+
+  .new-game-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(108,92,231,0.5);
+  }
+
+  .new-game-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ========== 状态栏 ========== */
+  .stats-bar {
+    z-index: 1;
+    display: flex;
+    gap: 24px;
+    padding: 12px 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(30,30,58,0.8);
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+  }
+
+  .stat-icon {
+    font-size: 1.2rem;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .stat-icon.flips { background: rgba(108,92,231,0.3); }
+  .stat-icon.pairs { background: rgba(0,206,201,0.3); }
+  .stat-icon.timer { background: rgba(253,121,168,0.3); }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .stat-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-width: 30px;
+  }
+
+  /* ========== 游戏棋盘 ========== */
+  .board-container {
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    flex: 1;
+  }
+
+  .board {
+    display: grid;
+    gap: var(--gap);
+    justify-content: center;
+    transition: all 0.4s;
+  }
+
+  .board.grid-4x3 {
+    grid-template-columns: repeat(4, var(--card-width));
+    grid-template-rows: repeat(3, var(--card-height));
+  }
+
+  .board.grid-4x4 {
+    grid-template-columns: repeat(4, var(--card-width));
+    grid-template-rows: repeat(4, var(--card-height));
+  }
+
+  .board.grid-6x6 {
+    grid-template-columns: repeat(6, 80px);
+    grid-template-rows: repeat(6, 96px);
+  }
+
+  /* ========== 卡片样式 ========== */
+  .card {
+    position: relative;
+    cursor: pointer;
+    perspective: 800px;
+    transition: transform 0.2s;
+  }
+
+  .card:hover:not(.matched):not(.flipped) {
+    transform: scale(1.05);
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform var(--flip-duration);
+    transform-style: preserve-3d;
+  }
+
+  .card.flipped .card-inner,
+  .card.matched .card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ========== 卡牌背面 - 花纹设计 ========== */
+  .card-back {
+    background: linear-gradient(145deg, #2d2d5e, #1e1e3a);
+    border: 2px solid var(--card-border);
+    z-index: 2;
+  }
+
+  /* 花纹网格图案 */
+  .card-back::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(108,92,231,0.25);
+    background:
+      /* 交叉花纹 */
+      linear-gradient(45deg, transparent 48%, rgba(162,155,254,0.12) 48%, rgba(162,155,254,0.12) 52%, transparent 52%),
+      linear-gradient(-45deg, transparent 48%, rgba(253,121,168,0.12) 48%, rgba(253,121,168,0.12) 52%, transparent 52%);
+    background-size: 20px 20px;
+  }
+
+  /* 中心装饰 */
+  .card-back::after {
+    content: '';
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+    opacity: 0.35;
+    animation: backGlow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes backGlow {
+    0% { opacity: 0.2; transform: scale(0.9); }
+    100% { opacity: 0.45; transform: scale(1.1); }
+  }
+
+  .card-back-symbol {
+    font-size: 1.5rem;
+    opacity: 0.3;
+    position: absolute;
+    z-index: 1;
+  }
+
+  /* ========== 卡牌正面 ========== */
+  .card-front {
+    background: linear-gradient(145deg, #2a2a55, #1a1a35);
+    border: 2px solid var(--card-border);
+    transform: rotateY(180deg);
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .card-front .emoji {
+    font-size: 2.2rem;
+    transition: transform 0.3s;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+
+  /* ========== 配对成功动画 ========== */
+  .card.matched {
+    animation: matchPop 0.5s ease-out;
+  }
+
+  .card.matched .card-front {
+    border-color: var(--success);
+    background: linear-gradient(145deg, #1a4a3a, #0d2d25);
+    box-shadow: 0 0 20px rgba(0,184,148,0.3);
+  }
+
+  .card.matched .card-front .emoji {
+    animation: matchBounce 0.6s ease-out;
+  }
+
+  @keyframes matchPop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.15); }
+    60% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes matchBounce {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.3) rotate(10deg); }
+    50% { transform: scale(0.9) rotate(-5deg); }
+    75% { transform: scale(1.1) rotate(2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* 翻牌失败抖动 */
+  .card.shake .card-inner {
+    animation: cardShake 0.4s ease-out;
+  }
+
+  @keyframes cardShake {
+    0%, 100% { transform: rotateY(180deg) translateX(0); }
+    20% { transform: rotateY(180deg) translateX(-6px); }
+    40% { transform: rotateY(180deg) translateX(6px); }
+    60% { transform: rotateY(180deg) translateX(-4px); }
+    80% { transform: rotateY(180deg) translateX(4px); }
+  }
+
+  /* ========== 粒子效果 ========== */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100;
+    font-size: 1.2rem;
+    animation: particleFly 1s ease-out forwards;
+  }
+
+  @keyframes particleFly {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(var(--rot));
+    }
+  }
+
+  /* ========== 胜利弹窗 ========== */
+  .victory-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+    backdrop-filter: blur(5px);
+  }
+
+  .victory-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .victory-card {
+    background: linear-gradient(145deg, #2a2a55, #1a1a35);
+    border: 2px solid var(--primary-light);
+    border-radius: 24px;
+    padding: 40px 50px;
+    text-align: center;
+    transform: scale(0.5) translateY(40px);
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 20px 60px rgba(108,92,231,0.4);
+    max-width: 420px;
+    width: 90%;
+  }
+
+  .victory-overlay.active .victory-card {
+    transform: scale(1) translateY(0);
+  }
+
+  .victory-title {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), var(--secondary), var(--primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .victory-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+
+  .victory-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .v-stat {
+    background: rgba(30,30,58,0.6);
+    padding: 16px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+  }
+
+  .v-stat-icon {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+  }
+
+  .v-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .v-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* 评分星级 */
+  .rating {
+    margin-bottom: 24px;
+    font-size: 2rem;
+    letter-spacing: 6px;
+  }
+
+  .rating .star {
+    color: var(--card-border);
+    transition: color 0.3s, transform 0.3s;
+    display: inline-block;
+  }
+
+  .rating .star.filled {
+    color: var(--gold);
+    animation: starPop 0.4s ease-out backwards;
+  }
+
+  @keyframes starPop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .victory-btn {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(108,92,231,0.3);
+  }
+
+  .victory-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(108,92,231,0.5);
+  }
+
+  /* ========== 胜利烟花 ========== */
+  .firework {
+    position: fixed;
+    z-index: 150;
+    pointer-events: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: fireworkBurst 1.2s ease-out forwards;
+  }
+
+  @keyframes fireworkBurst {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--fwx), var(--fwy)) scale(0.2);
+    }
+  }
+
+  /* ========== 响应式 ========== */
+  @media (max-width: 600px) {
+    :root {
+      --card-width: 75px;
+      --card-height: 90px;
+      --gap: 8px;
+    }
+
+    .board.grid-6x6 {
+      grid-template-columns: repeat(6, 60px);
+      grid-template-rows: repeat(6, 72px);
+    }
+
+    .card-front .emoji {
+      font-size: 1.6rem;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+    }
+
+    .stats-bar {
+      gap: 10px;
+    }
+
+    .stat-item {
+      padding: 6px 10px;
+    }
+
+    .victory-card {
+      padding: 24px 20px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    :root {
+      --card-width: 60px;
+      --card-height: 75px;
+      --gap: 6px;
+    }
+
+    .board.grid-6x6 {
+      grid-template-columns: repeat(6, 50px);
+      grid-template-rows: repeat(6, 60px);
+    }
+
+    .card-front .emoji {
+      font-size: 1.3rem;
+    }
+  }
+
+  /* ========== 入场动画 ========== */
+  .card.deal {
+    animation: dealCard 0.4s ease-out backwards;
+  }
+
+  @keyframes dealCard {
+    0% {
+      opacity: 0;
+      transform: scale(0.3) translateY(-30px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 标题 -->
+<div class="header">
+  <h1>✦ 记忆翻牌 ✦</h1>
+  <p class="subtitle">翻开卡片，寻找配对，挑战你的记忆力！</p>
+</div>
+
+<!-- 控制栏 -->
+<div class="controls">
+  <div class="difficulty-group">
+    <button class="diff-btn" data-mode="4x3" onclick="setDifficulty('4x3')"><span>4×3 入门</span></button>
+    <button class="diff-btn active" data-mode="4x4" onclick="setDifficulty('4x4')"><span>4×4 标准</span></button>
+    <button class="diff-btn" data-mode="6x6" onclick="setDifficulty('6x6')"><span>6×6 挑战</span></button>
+  </div>
+  <button class="new-game-btn" onclick="newGame()">🔄 新游戏</button>
+</div>
+
+<!-- 状态栏 -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-icon flips">👆</div>
+    <div>
+      <div class="stat-label">翻牌次数</div>
+      <div class="stat-value" id="flipCount">0</div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon pairs">🎯</div>
+    <div>
+      <div class="stat-label">已配对</div>
+      <div class="stat-value" id="pairCount">0 / 8</div>
+    </div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-icon timer">⏱️</div>
+    <div>
+      <div class="stat-label">用时</div>
+      <div class="stat-value" id="timerDisplay">00:00</div>
+    </div>
+  </div>
+</div>
+
+<!-- 游戏棋盘 -->
+<div class="board-container">
+  <div class="board grid-4x4" id="board"></div>
+</div>
+
+<!-- 胜利弹窗 -->
+<div class="victory-overlay" id="victoryOverlay">
+  <div class="victory-card">
+    <div class="victory-title">🎉 恭喜通关！</div>
+    <div class="victory-subtitle">你找到了所有的配对！</div>
+    <div class="victory-stats">
+      <div class="v-stat">
+        <div class="v-stat-icon">👆</div>
+        <div class="v-stat-value" id="vFlips">0</div>
+        <div class="v-stat-label">翻牌次数</div>
+      </div>
+      <div class="v-stat">
+        <div class="v-stat-icon">⏱️</div>
+        <div class="v-stat-value" id="vTime">00:00</div>
+        <div class="v-stat-label">用时</div>
+      </div>
+      <div class="v-stat">
+        <div class="v-stat-icon">⭐</div>
+        <div class="v-stat-value" id="vScore">0</div>
+        <div class="v-stat-label">评分</div>
+      </div>
+    </div>
+    <div class="rating" id="ratingStars"></div>
+    <button class="victory-btn" onclick="closeVictory()">再来一局</button>
+  </div>
+</div>
+
+<script>
+  /* ========== 游戏配置 ========== */
+  const EMOJIS = [
+    '🦊', '🐼', '🦄', '🐉', '🦁', '🐳',
+    '🦋', '🌻', '🌙', '⚡', '🔥', '💎',
+    '🎭', '🎸', '🚀', '🌈', '🧊', '🪐',
+    '🍓', '🦑', '🌺', '🎯', '🍀', '👑'
+  ];
+
+  const MODES = {
+    '4x3': { cols: 4, rows: 3, pairs: 6,  gridClass: 'grid-4x3' },
+    '4x4': { cols: 4, rows: 4, pairs: 8,  gridClass: 'grid-4x4' },
+    '6x6': { cols: 6, rows: 6, pairs: 18, gridClass: 'grid-6x6' }
+  };
+
+  /* ========== 游戏状态 ========== */
+  let currentMode = '4x4';
+  let cards = [];
+  let flippedCards = [];
+  let matchedPairs = 0;
+  let flipCount = 0;
+  let timerInterval = null;
+  let secondsElapsed = 0;
+  let gameStarted = false;
+  let isProcessing = false;
+
+  /* ========== 工具函数 ========== */
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  /* ========== 初始化游戏 ========== */
+  function initGame() {
+    const mode = MODES[currentMode];
+    const selectedEmojis = shuffle(EMOJIS).slice(0, mode.pairs);
+    const deck = shuffle([...selectedEmojis, ...selectedEmojis]);
+
+    cards = deck.map((emoji, i) => ({
+      id: i,
+      emoji: emoji,
+      flipped: false,
+      matched: false
+    }));
+
+    matchedPairs = 0;
+    flipCount = 0;
+    flippedCards = [];
+    gameStarted = false;
+    isProcessing = false;
+    secondsElapsed = 0;
+
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+
+    updateStats();
+    renderBoard();
+  }
+
+  /* ========== 渲染棋盘 ========== */
+  function renderBoard() {
+    const board = document.getElementById('board');
+    const mode = MODES[currentMode];
+
+    board.className = 'board ' + mode.gridClass;
+    board.innerHTML = '';
+
+    cards.forEach((card, i) => {
+      const el = document.createElement('div');
+      el.className = 'card deal';
+      el.style.animationDelay = `${i * 0.05}s`;
+      el.dataset.id = card.id;
+
+      el.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face card-back">
+            <span class="card-back-symbol">✦</span>
+          </div>
+          <div class="card-face card-front">
+            <span class="emoji">${card.emoji}</span>
+          </div>
+        </div>
+      `;
+
+      el.addEventListener('click', () => onCardClick(card.id));
+      board.appendChild(el);
+    });
+  }
+
+  /* ========== 卡牌点击 ========== */
+  function onCardClick(id) {
+    if (isProcessing) return;
+
+    const card = cards[id];
+    if (card.flipped || card.matched) return;
+
+    // 首次翻牌启动计时
+    if (!gameStarted) {
+      gameStarted = true;
+      startTimer();
+    }
+
+    // 翻牌
+    card.flipped = true;
+    flipCount++;
+    flippedCards.push(card);
+    updateCardEl(id);
+    updateStats();
+
+    // 两张牌判定
+    if (flippedCards.length === 2) {
+      isProcessing = true;
+      const [c1, c2] = flippedCards;
+
+      if (c1.emoji === c2.emoji) {
+        // 配对成功
+        setTimeout(() => {
+          c1.matched = true;
+          c2.matched = true;
+          matchedPairs++;
+          flippedCards = [];
+          isProcessing = false;
+
+          updateCardEl(c1.id);
+          updateCardEl(c2.id);
+          updateStats();
+          spawnMatchParticles(c1.id, c2.id);
+
+          // 全部配对完成
+          if (matchedPairs === MODES[currentMode].pairs) {
+            setTimeout(onVictory, 600);
+          }
+        }, 400);
+      } else {
+        // 配对失败
+        setTimeout(() => {
+          const el1 = getCardEl(c1.id);
+          const el2 = getCardEl(c2.id);
+          el1.classList.add('shake');
+          el2.classList.add('shake');
+
+          setTimeout(() => {
+            c1.flipped = false;
+            c2.flipped = false;
+            el1.classList.remove('shake');
+            el2.classList.remove('shake');
+            updateCardEl(c1.id);
+            updateCardEl(c2.id);
+            flippedCards = [];
+            isProcessing = false;
+          }, 400);
+        }, 800);
+      }
+    }
+  }
+
+  /* ========== 更新卡牌DOM ========== */
+  function getCardEl(id) {
+    return document.querySelector(`.card[data-id="${id}"]`);
+  }
+
+  function updateCardEl(id) {
+    const el = getCardEl(id);
+    const card = cards[id];
+    el.classList.toggle('flipped', card.flipped && !card.matched);
+    el.classList.toggle('matched', card.matched);
+  }
+
+  /* ========== 更新统计 ========== */
+  function updateStats() {
+    document.getElementById('flipCount').textContent = flipCount;
+    document.getElementById('pairCount').textContent =
+      `${matchedPairs} / ${MODES[currentMode].pairs}`;
+    document.getElementById('timerDisplay').textContent = formatTime(secondsElapsed);
+  }
+
+  /* ========== 计时器 ========== */
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      document.getElementById('timerDisplay').textContent = formatTime(secondsElapsed);
+    }, 1000);
+  }
+
+  /* ========== 配对成功粒子 ========== */
+  function spawnMatchParticles(id1, id2) {
+    const el1 = getCardEl(id1);
+    const el2 = getCardEl(id2);
+    const rect1 = el1.getBoundingClientRect();
+    const rect2 = el2.getBoundingClientRect();
+
+    const emojis = ['✨', '💫', '⭐', '🌟', '❇️', '🎊'];
+
+    [rect1, rect2].forEach(rect => {
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 40 + Math.random() * 60;
+        p.style.left = cx + 'px';
+        p.style.top = cy + 'px';
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        p.style.setProperty('--rot', `${Math.random() * 360}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    });
+  }
+
+  /* ========== 胜利处理 ========== */
+  function onVictory() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    // 计算评分
+    const pairs = MODES[currentMode].pairs;
+    const optimalFlips = pairs * 2;
+    const ratio = optimalFlips / flipCount;
+    const score = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+    const stars = score >= 90 ? 5 : score >= 75 ? 4 : score >= 60 ? 3 : score >= 40 ? 2 : 1;
+
+    // 填充弹窗数据
+    document.getElementById('vFlips').textContent = flipCount;
+    document.getElementById('vTime').textContent = formatTime(secondsElapsed);
+    document.getElementById('vScore').textContent = score;
+
+    // 星级
+    const starsEl = document.getElementById('ratingStars');
+    starsEl.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const span = document.createElement('span');
+      span.className = 'star' + (i < stars ? ' filled' : '');
+      span.textContent = '★';
+      if (i < stars) span.style.animationDelay = `${i * 0.15}s`;
+      starsEl.appendChild(span);
+    }
+
+    // 显示弹窗
+    document.getElementById('victoryOverlay').classList.add('active');
+
+    // 烟花特效
+    launchFireworks();
+  }
+
+  function closeVictory() {
+    document.getElementById('victoryOverlay').classList.remove('active');
+    newGame();
+  }
+
+  /* ========== 烟花特效 ========== */
+  function launchFireworks() {
+    const colors = ['#6c5ce7', '#a29bfe', '#fd79a8', '#fdcb6e', '#00cec9', '#00b894', '#e17055'];
+
+    function burst(x, y) {
+      const count = 20 + Math.floor(Math.random() * 15);
+      for (let i = 0; i < count; i++) {
+        const fw = document.createElement('div');
+        fw.className = 'firework';
+        const angle = (Math.PI * 2 / count) * i + Math.random() * 0.3;
+        const dist = 50 + Math.random() * 120;
+        fw.style.left = x + 'px';
+        fw.style.top = y + 'px';
+        fw.style.background = colors[Math.floor(Math.random() * colors.length)];
+        fw.style.setProperty('--fwx', `${Math.cos(angle) * dist}px`);
+        fw.style.setProperty('--fwy', `${Math.sin(angle) * dist}px`);
+        fw.style.width = (3 + Math.random() * 4) + 'px';
+        fw.style.height = fw.style.width;
+        document.body.appendChild(fw);
+        setTimeout(() => fw.remove(), 1200);
+      }
+    }
+
+    // 连续发射5波烟花
+    for (let w = 0; w < 5; w++) {
+      setTimeout(() => {
+        const x = Math.random() * window.innerWidth * 0.8 + window.innerWidth * 0.1;
+        const y = Math.random() * window.innerHeight * 0.5 + window.innerHeight * 0.1;
+        burst(x, y);
+      }, w * 400);
+    }
+  }
+
+  /* ========== 难度切换 ========== */
+  function setDifficulty(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    newGame();
+  }
+
+  /* ========== 新游戏 ========== */
+  function newGame() {
+    initGame();
+  }
+
+  /* ========== 启动 ========== */
+  initGame();
+</script>
+</body>
+</html>

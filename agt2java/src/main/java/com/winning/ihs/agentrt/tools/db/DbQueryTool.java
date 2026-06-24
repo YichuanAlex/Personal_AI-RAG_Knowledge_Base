@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
 /**
     * DB query tool — 按数字空间 Scope 合并后的数据源执行只读 SQL
  */
-public class DbQueryTool {
+public class DbQueryTool extends DbTool {
 
     private static final String PROMPT_EN =
             "Execute a read-only SQL query against the session datasource and return the result set as JSON.\n\n" +
@@ -49,9 +50,22 @@ public class DbQueryTool {
             "- 返回 JSON 数组，每个元素是一个行对象\n" +
             "- 结果上限为 5000 行\n" +
             "- 支持多个命名数据源；用户可在前台切换，也可口头要求切换数据源";
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return DbQueryTool.hasConfig();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     /** Check if DB configuration is available */
     public static boolean hasConfig() {

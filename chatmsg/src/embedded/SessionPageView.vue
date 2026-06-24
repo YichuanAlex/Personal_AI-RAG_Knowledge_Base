@@ -16,6 +16,7 @@ import {
   getAgentrtHttpPrefix,
   setAgentrtHttpPrefix,
   withDirectory,
+  configuredDefaultAgentFromConfig,
 } from "../session/AgentrtHttp"
 import { useSessionSSE } from "../session/useSessionSSE"
 import {
@@ -29,8 +30,27 @@ import {
   fetchPendingInteracts,
   fetchAllSessionStatus,
   fetchSessionTodos, setUserId,
+  ensureGroupBoundForSession,
+  startGroup,
+  stopGroupSession,
+  fetchGroupDetail,
+  fetchGroupStatus,
 } from "../session/SessionApi"
+import {
+  migratePickerStateToSession,
+  clearPreSessionPickerState,
+  readAgentPickerDisplayMode,
+  readPendingGroupId,
+  preSessionPickerKey,
+  pickerStorageKey,
+  readPickerAgent,
+  writePickerAgent,
+  readSessionPickerGroupId,
+  isGroupPickerMode,
+} from "../prompt/agentPickerDisplayMode"
 import { setPersistedSessionTodos } from "../session/sessionTodoUiState"
+import { consumePendingGroupRouting } from "../session/groupRouting"
+import { resolvePromptGroupForSubmit } from "../session/promptGroup"
 import { buildPromptPartsForUpload, extractDocxWithMammoth, type PromptPartBody } from "../prompt/chatUploadParts"
 import { applyApiMessagesToStore } from "../session/ApiMessageAdapter"
 import { publishA2uiSurfaceStore, publishA2uiResolvedSurfaceIds } from "../shared/a2ui/a2uiSurfaceStoreBridge"
@@ -87,17 +107,92 @@ const params = reactive({ id: props.sessionId ?? undefined, dir: props.directory
 /** 每嵌入实例独立 handler，避免 PageSingletons 共享导致 setTransport/abort 落到错误的 SSE */
 const sessionPagePromptHandler = new PromptSubmitHandler()
 
-const SESSION_STORAGE_KEY_AGENT = "agentrt:lastSelectedAgent"
 const SESSION_STORAGE_KEY_MODEL = "agentrt:lastSelectedModel"
+const serverConfigAgent = ref<string | undefined>(undefined)
 
-function readPersistedAgent(): string {
+function configuredDefaultAgent(): string {
+  const fromServer = serverConfigAgent.value?.trim()
+  if (fromServer) return fromServer
+  if (props.defaultAgent?.trim()) return props.defaultAgent.trim()
+  return readAgentrtDefaultsFromEnv().agent
+}
+
+function isWelcomeSessionContext(sessionId?: string): boolean {
+  const sid = sessionId?.trim()
+  return !sid || sid === pendingSessionKey()
+}
+
+/** 已有会话：只读该会话上次选择；欢迎页：服务端 defaultAgent */
+function resolveInitialAgent(sessionId?: string): string {
+  const sid = sessionId?.trim()
+  if (sid && sid !== pendingSessionKey()) {
+    const fromSession = readPickerAgent(sid)
+    if (fromSession) return fromSession
+    return configuredDefaultAgent()
+  }
+  const preKey = pickerStorageKey(undefined, props.directory)
+  const fromPre = readPickerAgent(preKey)
+  if (fromPre) return fromPre
+  return configuredDefaultAgent()
+}
+
+function applyWelcomeDefaultAgent(): void {
+  if (!isWelcomeSessionContext(props.sessionId)) return
+  const preKey = pickerStorageKey(undefined, props.directory)
+  if (readAgentPickerDisplayMode(preKey) === "group") return
+  if (readPickerAgent(preKey)) return
+  selectedAgent.value = configuredDefaultAgent()
+}
+
+function applySessionPickerAgent(sessionId: string | undefined): void {
+  void applySessionPickerAgentAsync(sessionId)
+}
+
+async function applySessionPickerAgentAsync(sessionId: string | undefined): Promise<void> {
+  const sid = sessionId?.trim()
+  if (!sid || sid === pendingSessionKey()) return
+  if (readAgentPickerDisplayMode(sid) === "group") {
+    return
+  }
+  const stored = readPickerAgent(sid)
+  selectedAgent.value = stored ?? configuredDefaultAgent()
+}
+
+/** 群会商提交用 coordinator；绝不写入 selectedAgent，避免底部 picker 变成 MDT秘书 */
+async function resolvePromptSubmitAgent(baseAgent: string): Promise<string> {
+  const sid = params.id
+  const dir = props.directory
+  if (!sid || !dir || sid === pendingSessionKey() || !isGroupPickerMode(sid, dir)) {
+    return baseAgent
+  }
   try {
-    const saved = sessionStorage.getItem(SESSION_STORAGE_KEY_AGENT)
-    if (saved?.trim()) return saved.trim()
+    const status = await fetchGroupStatus(sid, dir)
+    const fromStatus = status?.group?.coordinator?.trim()
+    if (fromStatus) return fromStatus
+    const groupId = readSessionPickerGroupId(sid)
+    if (groupId) {
+      const detail = await fetchGroupDetail(groupId, dir)
+      const fromDetail = detail?.coordinator?.trim()
+      if (fromDetail) return fromDetail
+    }
   } catch {
     /* ignore */
   }
-  return props.defaultAgent ?? readAgentrtDefaultsFromEnv().agent
+  return baseAgent
+}
+
+async function loadAgentrtServerConfig(dir: string): Promise<void> {
+  try {
+    const config = await fetchAgentrtConfig(dir)
+    deps.globalSync.data.config = config
+    const da = configuredDefaultAgentFromConfig(config)
+    if (da) serverConfigAgent.value = da
+    if (isWelcomeSessionContext(props.sessionId)) {
+      applyWelcomeDefaultAgent()
+    }
+  } catch {
+    /* ignore */
+  }
 }
 
 function readPersistedModel(): { modelID: string; providerID: string } {
@@ -115,15 +210,63 @@ function readPersistedModel(): { modelID: string; providerID: string } {
   return props.defaultModel ?? readAgentrtDefaultsFromEnv().model
 }
 
-const selectedAgent = ref(readPersistedAgent())
+function persistPickerAgent(name: string, sessionIdOverride?: string) {
+  const trimmed = name?.trim()
+  if (!trimmed) return
+  const sid = sessionIdOverride ?? params.id
+  const storageKey = pickerStorageKey(
+    sid && sid !== pendingSessionKey() ? sid : undefined,
+    props.directory,
+  )
+  if (storageKey && readAgentPickerDisplayMode(storageKey) === "group") {
+    return
+  }
+  writePickerAgent(storageKey, trimmed)
+}
+
+function persistPickerModel(model: { modelID: string; providerID: string }) {
+  if (!model?.modelID || !model?.providerID) return
+  try {
+    sessionStorage.setItem(
+      SESSION_STORAGE_KEY_MODEL,
+      JSON.stringify({ modelID: model.modelID, providerID: model.providerID }),
+    )
+  } catch {
+    /* ignore */
+  }
+}
+
+const selectedAgent = ref(resolveInitialAgent(props.sessionId))
 const selectedModel = ref(readPersistedModel())
 
-watch(() => props.sessionId, (id) => { params.id = id ?? undefined })
+watch(selectedAgent, (name) => {
+  if (name?.trim()) persistPickerAgent(name)
+})
+
+watch(
+  selectedModel,
+  (m) => {
+    if (m?.modelID && m?.providerID) persistPickerModel(m)
+  },
+  { deep: true },
+)
+
+watch(() => props.sessionId, (id) => {
+  params.id = id ?? undefined
+  if (isWelcomeSessionContext(id)) {
+    applyWelcomeDefaultAgent()
+  } else {
+    applySessionPickerAgent(id)
+  }
+})
 watch(() => props.apiBase, (base) => {
   if (base) setAgentrtHttpPrefix(base)
 }, { immediate: true })
 
-watch(() => props.directory, (dir) => { params.dir = dir })
+watch(() => props.directory, (dir) => {
+  params.dir = dir
+  if (dir) void loadAgentrtServerConfig(dir)
+}, { immediate: true })
 
 provideAgentrtSessionDirectory(() => props.directory)
 
@@ -166,8 +309,15 @@ async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | 
   try {
     const created = await postCreateSession(props.directory, text.slice(0, 50) || "MDT 对话")
     const sid = created.id
+    const preKey = preSessionPickerKey(props.directory)
+    const wasGroupMode = readAgentPickerDisplayMode(preKey) === "group"
+    migratePickerStateToSession(props.directory, sid)
     if (store.message[pend] !== undefined) delete store.message[pend]
     params.id = sid
+    if (!wasGroupMode) {
+      writePickerAgent(sid, selectedAgent.value)
+      persistPickerAgent(selectedAgent.value, sid)
+    }
     if (store.message[sid] === undefined) store.message[sid] = []
     if (props.onSessionCreated) await props.onSessionCreated(sid)
     void syncEmbedRestAuth(sid)
@@ -197,6 +347,24 @@ const preparePromptSubmitEffective = async (text: string): Promise<boolean | voi
     const hostResult = await hostPrep(text)
     if (hostResult === false) return false
   }
+  const dir = props.directory
+  const sid = params.id
+  if (dir && sid && sid !== pendingSessionKey()) {
+    if (isGroupPickerMode(sid, dir)) {
+      await ensureGroupBoundForSession(
+        sid,
+        dir,
+        selectedAgent.value,
+        readSessionPickerGroupId(pickerStorageKey(sid, dir)),
+      )
+    } else {
+      try {
+        await stopGroupSession(sid, dir)
+      } catch {
+        /* ignore — 幂等解除会商 */
+      }
+    }
+  }
   if (props.embedFirstTurnCreateSession) {
     return mdtFirstTurnPreparePromptSubmit(text)
   }
@@ -222,6 +390,7 @@ const deps = buildSessionPageDeps(store, params, { agent: selectedAgent, model: 
   transformBeforeSubmit: props.transformBeforeSubmit,
   serializePromptForSubmit: props.serializePromptForSubmit,
   dialog: embeddedDialog.api,
+  resolvePromptSubmitAgent,
 })
 deps.promptSubmitHandler = sessionPagePromptHandler
 
@@ -265,6 +434,33 @@ async function defaultWelcomeSubmit(text: string) {
       return
     }
     const sid = created.id
+    const pendingGroupId = readPendingGroupId(dir)
+    const preKey = preSessionPickerKey(dir)
+    const wasGroupMode = readAgentPickerDisplayMode(preKey) === "group"
+    migratePickerStateToSession(dir, sid)
+    let promptAgent = selectedAgent.value
+    if (pendingGroupId && wasGroupMode) {
+      try {
+        const started = await startGroup(pendingGroupId, sid, dir)
+        const coordinator = started?.coordinator?.trim()
+        if (!coordinator) {
+          h.sending.value = false
+          h.lastError.value = "群组会商启动失败，请重试"
+          return
+        }
+        promptAgent = coordinator
+      } catch (e) {
+        h.sending.value = false
+        h.lastError.value = e instanceof Error ? e.message : "群组会商启动失败"
+        console.warn("[welcomeSubmit] startGroup failed", pendingGroupId, e)
+        return
+      }
+    }
+    persistPickerModel(selectedModel.value)
+    if (!wasGroupMode) {
+      writePickerAgent(sid, selectedAgent.value)
+      persistPickerAgent(selectedAgent.value, sid)
+    }
     const oid = `optimistic-${Date.now()}`
     store.message[sid] = [
       ...(store.message[sid] ?? []),
@@ -273,7 +469,7 @@ async function defaultWelcomeSubmit(text: string) {
         sessionID: sid,
         role: "user",
         time: { created: Date.now() },
-        agent: selectedAgent.value,
+        agent: promptAgent,
         model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
       } as UserMessage,
     ]
@@ -285,10 +481,12 @@ async function defaultWelcomeSubmit(text: string) {
     )
     store.part[oid] = optimisticPartsFromPromptBodies(parts, oid, sid) as never[]
 
+    const groupRouting = consumePendingGroupRouting()
+    const group = await resolvePromptGroupForSubmit(sid, dir, groupRouting)
     await postPromptAsync("", sid, dir, userText || pending[0]?.file.name || " ", {
-      agent: selectedAgent.value,
+      agent: promptAgent,
       model: { providerID: selectedModel.value.providerID, modelID: selectedModel.value.modelID },
-    }, props.systemPrompt, parts)
+    }, props.systemPrompt, parts, group)
 
     state.store.pendingPromptFiles = []
 
@@ -351,6 +549,7 @@ const sessionCtx = SessionDataContext.provide({
   onSwitchCurrentAgent: (agent) => {
     if (!agent) return
     selectedAgent.value = agent
+    persistPickerAgent(agent)
   },
   onQuestionReply: ({ requestID, answers }) => postQuestionReply(requestID, props.directory, answers),
   onQuestionReject: ({ requestID }) => postQuestionReject(requestID, props.directory),
@@ -439,9 +638,8 @@ const sse = useSessionSSE({
     syncOrchestratorState("FAILED")
     getTodoDock()?.handleOrchestratorFailed(progress)
   },
-  onAgentSwitch: (agent) => {
-    if (!agent) return
-    selectedAgent.value = agent
+  onAgentSwitch: (_agent) => {
+    /* 智能体下拉仅用户手动选择，不跟运行时 agent 切换同步 */
   },
   requestScrollToBottom: () => state.autoScroll.forceScrollToBottom(),
   onPromptError: (errorMessage: string) => {
@@ -462,8 +660,8 @@ const sse = useSessionSSE({
 })
 
 deps.promptSubmitHandler.setTransport({
-  postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride) =>
-    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride),
+  postPrompt: (sid, dir, legacyTextSummary, opts, partsOverride, group) =>
+    postPromptAsync("", sid, dir, legacyTextSummary, opts, props.systemPrompt, partsOverride, group),
   abortApi: async (sid, dir) => {
     // 丢弃已排队未 flush 的 SSE，避免 abort 后迟到的 busy 覆盖乐观 idle
     sse.clearQueue()
@@ -644,8 +842,10 @@ watch(
       if (sid === pend) {
         if (store.message[sid] === undefined) store.message[sid] = []
       } else {
+        clearPreSessionPickerState(dir)
         await loadPersistedSessionMessages(sid, dir)
-        recoverAgentModelFromMessages(sid)
+        applySessionPickerAgent(sid)
+        recoverModelFromMessages(sid)
       }
     }
     sse.disconnect()
@@ -656,24 +856,19 @@ watch(
 
 let teardownPromptSubmitReady: void | (() => void)
 
-function recoverAgentModelFromMessages(sid: string): void {
+function recoverModelFromMessages(sid: string): void {
   const msgs = store.message[sid]
   if (!msgs || msgs.length === 0) return
   const lastUser = [...msgs].reverse().find((m) => m.role === "user")
-  if (!lastUser) return
-  if (lastUser.agent) selectedAgent.value = lastUser.agent
-  if (lastUser.model) {
-    selectedModel.value = {
-      providerID: lastUser.model.providerID,
-      modelID: lastUser.model.modelID,
-    }
+  if (!lastUser?.model) return
+  selectedModel.value = {
+    providerID: lastUser.model.providerID,
+    modelID: lastUser.model.modelID,
   }
 }
 
 // ===== 生命周期 =====
 onMounted(async () => {
-  try { deps.globalSync.data.config = await fetchAgentrtConfig(props.directory) } catch { /* ignore */ }
-
   if (props.onPromptSubmitReady) {
     teardownPromptSubmitReady = props.onPromptSubmitReady({
       submitText: (text) => handlers.submitPrompt(text),

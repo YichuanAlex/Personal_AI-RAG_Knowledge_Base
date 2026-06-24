@@ -34,7 +34,6 @@ public class MapperHolder {
     @Autowired public AdminGrantMapper adminGrantMapper;
     @Autowired public LoginLogMapper loginLogMapper;
     @Autowired public CompactMapper compactMapper;
-    @Autowired public MigrationMapper migrationMapper;
     @Autowired public DataSource dataSource;
 
     public DataSource getDataSource() {

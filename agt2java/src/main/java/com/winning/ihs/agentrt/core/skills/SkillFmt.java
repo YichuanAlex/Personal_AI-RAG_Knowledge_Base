@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.core.skills;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

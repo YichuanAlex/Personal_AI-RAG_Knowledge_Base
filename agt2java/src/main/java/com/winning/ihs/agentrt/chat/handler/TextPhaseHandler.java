@@ -48,6 +48,7 @@ final class TextPhaseHandler {
             TextSegmentMarking.mark(part, TextSegmentMarking.RESPONSE);
         }
         currentTextPartRef.set(part);
+        ctx.recordFirstChunkIfNeeded("text");
         // 在首字 DELTA 之前推送空 part + segment，供前端提前路由
         persistPart(part);
         ctx.emitPartUpdated(part, null);
@@ -84,6 +85,7 @@ final class TextPhaseHandler {
             return;
         }
         part.setText(trimmed);
+        part.setEndTime(System.currentTimeMillis());
         persistPart(part);
         ctx.emitPartUpdated(part, null);
         if (appendToAssistantParts && !ctx.getAssistantMessage().getParts().contains(part)) {

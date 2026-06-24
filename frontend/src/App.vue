@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import {
   SessionPageView,
   ZhDictionary,
@@ -7,9 +7,11 @@ import {
   provideAgentrtSessionDirectory,
 } from 'agentrt-chat'
 import { useShellStore } from '@/stores/shell'
+import { useWorkspaceStore } from '@/stores/workspace'
 
 import ShellSidebar from './components/shell/ShellSidebar.vue'
 import ShellRightSidebar from './components/shell/ShellRightSidebar.vue'
+import TasksWelcome from './components/tasks/TasksWelcome.vue'
 
 // Section page imports
 import AgentHubPage from './components/agents/AgentHubPage.vue'
@@ -18,28 +20,36 @@ import AutomationPage from './components/automation/AutomationPage.vue'
 import MoreSection from './components/more/MoreSection.vue'
 
 const shellStore = useShellStore()
+const workspaceStore = useWorkspaceStore()
 
-// Session/chat state
-const directory = ref('default')
-const sessionId = ref<string | undefined>(undefined)
+// Session/chat state — directory 来自 workspace store
 const sessionPageReady = ref(false)
 const setupError = ref<string | null>(null)
 
+const directory = ref(workspaceStore.activeWorkspace || 'default')
+
 provideAgentrtSessionDirectory(() => directory.value || undefined)
 
-function navigateTo(path: string) {
-  window.location.href = path
-}
+// 监听 workspace 变化同步到 directory
+watch(() => workspaceStore.activeWorkspace, (val) => {
+  directory.value = val || 'default'
+})
 
 onMounted(() => {
-  if (!directory.value) {
-    setupError.value = '缺少工作区目录'
-    return
-  }
   sessionPageReady.value = true
 })
 
+// SPA 导航：SessionPageView 的 defaultWelcomeSubmit 会调用 navigate(`/session/${sid}`)
+// 我们不做页面跳转，而是更新 shell store 的 activeSessionId，让 SessionPageView 内部切换
+function navigateToSession(path: string) {
+  const match = path.match(/\/session\/([^/]+)/)
+  if (match) {
+    shellStore.setActiveSessionId(match[1])
+  }
+}
+
 async function onSessionCreated(newSessionId: string) {
+  shellStore.setActiveSessionId(newSessionId)
   const dir = directory.value
   if (dir) {
     await ensureSessionRestAuth(newSessionId, dir)
@@ -55,16 +65,16 @@ async function onSessionCreated(newSessionId: string) {
           <ShellSidebar />
           <div class="shell-content">
             <Transition name="section-switch" mode="out-in">
-              <!-- Tasks: 只保留 chat 部分 -->
+              <!-- Tasks section — 始终渲染 SessionPageView，TasksWelcome 作为 newSessionView prop -->
               <div v-if="shellStore.section === 'tasks'" key="tasks" class="section-page">
                 <p v-if="setupError" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">{{ setupError }}</p>
                 <p v-else-if="!sessionPageReady" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">准备会话数据…</p>
                 <SessionPageView
                   v-else
                   :directory="directory"
-                  :session-id="sessionId"
+                  :session-id="shellStore.activeSessionId"
                   api-base="/agentrt"
-                  :navigate="navigateTo"
+                  :navigate="navigateToSession"
                   :show-title-bar="true"
                   :show-content-area="true"
                   :show-prompt-bar="true"
@@ -76,6 +86,7 @@ async function onSessionCreated(newSessionId: string) {
                   placeholder="随便问点什么..."
                   bot-name="灵犀助手"
                   :on-session-created="onSessionCreated"
+                  :new-session-view="TasksWelcome"
                 />
               </div>
 
@@ -96,7 +107,7 @@ async function onSessionCreated(newSessionId: string) {
               </div>
             </Transition>
           </div>
-          <ShellRightSidebar v-if="shellStore.section === 'tasks'" />
+          <ShellRightSidebar v-if="shellStore.section === 'tasks' && shellStore.activeSessionId" />
         </div>
       </div>
     </div>

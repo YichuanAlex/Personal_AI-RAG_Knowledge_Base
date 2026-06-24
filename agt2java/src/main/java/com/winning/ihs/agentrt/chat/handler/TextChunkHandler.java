@@ -31,8 +31,16 @@ final class TextChunkHandler {
     static void flushBeforeTools(ProcessorContext ctx,
                                  AtomicReference<MessagePart> currentTextPartRef,
                                  StringBuilder textAccumulator) {
+        flushBeforeTools(ctx, currentTextPartRef, textAccumulator, null);
+    }
+
+    static void flushBeforeTools(ProcessorContext ctx,
+                                 AtomicReference<MessagePart> currentTextPartRef,
+                                 StringBuilder textAccumulator,
+                                 String upcomingToolName) {
         MessagePart part = currentTextPartRef.get();
-        if (part != null && !PostSurfaceReplyContext.isAfterSurfaceInteractPart(part)) {
+        boolean keepAsResponse = isOrchestrationMetaTool(upcomingToolName);
+        if (part != null && !keepAsResponse && !PostSurfaceReplyContext.isAfterSurfaceInteractPart(part)) {
             TextSegmentMarking.mark(part, TextSegmentMarking.TRANSITION);
             if (MessageService.INSTANCE != null) {
                 MessageService.INSTANCE.updatePart(part);
@@ -42,5 +50,14 @@ final class TextChunkHandler {
         TextPhaseHandler.handle(StreamPhase.END, ctx, currentTextPartRef, null, null, true);
         currentTextPartRef.set(null);
         textAccumulator.setLength(0);
+    }
+
+    /** 主持/队列类工具前的正文视为正式发言，不进过程区 transition */
+    private static boolean isOrchestrationMetaTool(String toolName) {
+        if (toolName == null || toolName.isBlank()) return false;
+        String base = toolName;
+        int lt = toolName.indexOf('<');
+        if (lt > 0) base = toolName.substring(0, lt);
+        return "relay_queue".equals(base);
     }
 }

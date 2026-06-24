@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.tools.srch;
 
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ToolDiscoveryConfig;
 import com.winning.ihs.agentrt.rest.loader.RestSearchIntent;
@@ -107,9 +108,10 @@ public final class ToolSearchService {
 
     private static AgentInfo resolveCurrentAgent() {
         String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+        if (agentName == null || agentName.isBlank()) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        return runtime != null ? runtime.info() : null;
     }
 }

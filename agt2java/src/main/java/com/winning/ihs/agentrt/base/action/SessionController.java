@@ -1,17 +1,11 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.config.DatasourceConfig;
-import com.winning.ihs.agentrt.tools.db.DbDialect;
-import com.winning.ihs.agentrt.tools.db.DbHealthService;
-import com.winning.ihs.agentrt.tools.db.DbScopeResolver;
-import com.winning.ihs.agentrt.tools.db.DbScopeResult;
-import com.winning.ihs.agentrt.tools.db.DbSessionPreference;
-import com.winning.ihs.agentrt.core.connector.ConnectorService;
-import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
-import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.core.connect.ConnectorService;
+import com.winning.ihs.agentrt.core.connect.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connect.WorkspaceRestService;
 import com.winning.ihs.agentrt.tools.db.WorkspaceDbService;
-import com.winning.ihs.agentrt.tools.db.DbToolSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -345,11 +339,12 @@ public class SessionController {
             payload.put("sessionEnabled", enabled);
             return Result.success(payload);
         }
-        var agentInfo = com.winning.ihs.agentrt.base.service.AgentService.INSTANCE.getAgent(agentName);
-        if (agentInfo == null) {
+        AgentInfo effective = com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver
+                .resolveEffectiveAgent(sessionID, agentName);
+        if (effective == null) {
             return Result.error(400, "Agent '" + agentName + "' not found");
         }
-        return Result.success(ConnectorService.listForAgent(agentInfo, sessionID));
+        return Result.success(ConnectorService.listForAgent(effective, sessionID));
     }
 
     

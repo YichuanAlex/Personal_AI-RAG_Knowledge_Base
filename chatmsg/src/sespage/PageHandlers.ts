@@ -16,6 +16,9 @@ import type { AddCommentToContextInput } from "../session/types"
 import { createTabNormalizer, getScrollDeps as buildScrollDeps, getBackfillDeps as buildBackfillDeps } from "./SharedBuilders"
 import { CHAT_UPLOAD_MAX_FILES, CHAT_UPLOAD_MAX_TOTAL_BYTES } from "../prompt/chatUploadConstants"
 import { assertAllowedUpload, buildPromptPartsForUpload, extractDocxWithMammoth } from "../prompt/chatUploadParts"
+import { consumePendingGroupRouting, detectMixedGroupRouting, resolveGroupRoutingForSubmit } from "../session/groupRouting"
+import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
+import { resolvePromptGroupForSubmit } from "../session/promptGroup"
 
 const scrollGestureWindowMs = 250
 
@@ -115,16 +118,22 @@ function createSessionPageHandlers(
     state.setUi("scrollGesture", Date.now())
   }
 
-  const getPromptSubmitRuntime = () => ({
-    sessionId: state.persistedSessionId(),
-    directory: deps.params.dir,
-    store: deps.sync.data as unknown as SessionDataStore,
-    agent: deps.local.agent.current()?.name ?? "",
-    model: {
-      providerID: deps.local.model.current()?.provider?.id ?? "",
-      modelID: deps.local.model.current()?.id ?? "",
-    },
-  })
+  const getPromptSubmitRuntime = async () => {
+    const baseAgent = deps.local.agent.current()?.name ?? ""
+    const agent = deps.resolvePromptSubmitAgent
+      ? await deps.resolvePromptSubmitAgent(baseAgent)
+      : baseAgent
+    return {
+      sessionId: state.persistedSessionId(),
+      directory: deps.params.dir,
+      store: deps.sync.data as unknown as SessionDataStore,
+      agent,
+      model: {
+        providerID: deps.local.model.current()?.provider?.id ?? "",
+        modelID: deps.local.model.current()?.id ?? "",
+      },
+    }
+  }
 
   return {
     addAssistantMessage: (sessionID: string, content: string, directory: string): void => {
@@ -368,19 +377,46 @@ function createSessionPageHandlers(
         state.store.pendingPromptFiles = []
       }
 
-      await deps.promptSubmitHandler.submitParts(parts, getPromptSubmitRuntime(), {
+      const mentionEl = state.refs.inputRef
+      const mentionSeatIds = mentionEl
+        ? readGroupMemberMentionsFromComposer(mentionEl).map((m) => m.seatId)
+        : []
+      const pending = consumePendingGroupRouting()
+      const mixed = detectMixedGroupRouting(pending, mentionSeatIds)
+      if (mixed) {
+        deps.promptSubmitHandler.lastError.value = mixed
+        restorePending()
+        return
+      }
+      const groupRouting = resolveGroupRoutingForSubmit(pending, mentionSeatIds)
+      const sid = state.persistedSessionId()
+      const dir = deps.params.dir
+      if (mentionSeatIds.length && !groupRouting) {
+        deps.promptSubmitHandler.lastError.value = "未能解析 @ 成员路由，请重试"
+        restorePending()
+        return
+      }
+      const group = await resolvePromptGroupForSubmit(sid, dir, groupRouting)
+      if (groupRouting && !group) {
+        deps.promptSubmitHandler.lastError.value = "当前会话未绑定群组，无法 @ 成员"
+        restorePending()
+        return
+      }
+
+      await deps.promptSubmitHandler.submitParts(parts, await getPromptSubmitRuntime(), {
         onSuccessClearPending: clearPending,
         onFailureRestore: restorePending,
+        group,
       })
     },
 
     abortSession: async () => {
       if (deps.skipPromptAbort?.()) return
-      const sid = getPromptSubmitRuntime().sessionId
+      const sid = (await getPromptSubmitRuntime()).sessionId
       if (sid) {
         deps.onSessionAbort?.({ sessionId: sid })
       }
-      await deps.promptSubmitHandler.abort(getPromptSubmitRuntime())
+      await deps.promptSubmitHandler.abort(await getPromptSubmitRuntime())
     },
   }
 }

@@ -3,25 +3,22 @@ package com.winning.ihs.agentrt.core.skills;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.bundle.BundleEntry;
-import com.winning.ihs.agentrt.core.bundle.BundleRef;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeContext;
-import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.group.GroupSeat;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 技能服务 — 数字空间 v3：按会话 Scope 从 {@link BundleScopeService} 加载 Skills。
+ * 技能服务 — 数字空间 v3：按会话 Scope 从 {@link RuntimeAssetsLoader} 加载 Skills。
  */
 @Service
 public class SkillService {
@@ -29,44 +26,75 @@ public class SkillService {
     public static volatile SkillService INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(SkillService.class);
 
-    private final SkillFileParser fileParser;
-    private final BundleScopeService resourceScopeService;
     private final ConcurrentHashMap<String, LinkedHashMap<String, SkillInfo>> cacheByScope = new ConcurrentHashMap<>();
 
-    public SkillService(SkillFileParser fileParser, BundleScopeService resourceScopeService) {
-        this.fileParser = fileParser;
-        this.resourceScopeService = resourceScopeService;
+    public SkillService() {
         INSTANCE = this;
     }
 
     public List<SkillInfo> listSkills() {
-        return listSkillsForBundle(resourceScopeService.getCurrentBundle());
+        GroupSeat seat = GroupSeat.current();
+        if (seat != null) {
+            return listSkillsFor(seat);
+        }
+        Avatar avatar = Avatar.current();
+        if (avatar != null) {
+            return listSkillsFor(avatar);
+        }
+        Agent agent = Agent.current();
+        if (agent != null) {
+            return listSkillsFor(agent);
+        }
+        return listSkillsForAssets(currentMergedAssets());
+    }
+
+    public List<SkillInfo> listSkillsFor(GroupSeat seat) {
+        if (!DgspaceService.isEnabled() || seat == null) {
+            return List.of();
+        }
+        return SkillFmt.filterByAgent(seat.assets().skills(), seat.info().getName());
+    }
+
+    public List<SkillInfo> listSkillsFor(Avatar avatar) {
+        if (!DgspaceService.isEnabled() || avatar == null) {
+            return List.of();
+        }
+        return SkillFmt.filterByAgent(avatar.assets().skills(), avatar.name());
+    }
+
+    /**
+     * 按运行时 Agent 加载技能（policy + SKILL.md 声明层过滤）。
+     */
+    public List<SkillInfo> listSkillsFor(Agent agent) {
+        if (!DgspaceService.isEnabled() || agent == null) {
+            return List.of();
+        }
+        return SkillFmt.filterByAgent(agent.assets().skills(), agent.name());
     }
 
     /**
      * 按智能体/分身绑定的 bundle 根加载技能（供 UI 下拉，不依赖会话 DgSpaceRef）。
      */
     public List<SkillInfo> listSkillsForAgent(AgentInfo agent) {
-        if (!BundleRuntime.isDgSpaceEnabled()) {
+        if (!DgspaceService.isEnabled() || agent == null) {
             return List.of();
         }
-        List<BundleRef> roots = DgSpaceRuntimeContext.resolveBundleRefsForAgentInfo(
-                agent, RequestCtx.currentUserId());
-        return listSkillsForBundle(resourceScopeService.getBundle(roots));
+        return SkillFmt.filterByAgent(Avatar.assetsFor(agent).skills(), agent.getName());
     }
 
-    private List<SkillInfo> listSkillsForBundle(ScopedBundle bundle) {
-        if (!BundleRuntime.isDgSpaceEnabled()) {
+    private List<SkillInfo> listSkillsForAssets(BundleAssets assets) {
+        if (!DgspaceService.isEnabled() || assets == null) {
             return List.of();
         }
-        LinkedHashMap<String, SkillInfo> cached = cacheByScope.get(bundle.scopeKey());
+        String scopeKey = assets.bundleId();
+        LinkedHashMap<String, SkillInfo> cached = cacheByScope.get(scopeKey);
         if (cached != null) {
             return new ArrayList<>(cached.values());
         }
-        LinkedHashMap<String, SkillInfo> built = buildSkillCache(bundle);
-        cacheByScope.put(bundle.scopeKey(), built);
+        LinkedHashMap<String, SkillInfo> built = buildSkillCache(assets);
+        cacheByScope.put(scopeKey, built);
         registerSlashCommands(built);
-        log.info("Loaded {} skills for scope {}", built.size(), bundle.scopeKey());
+        log.info("Loaded {} skills for scope {}", built.size(), scopeKey);
         return new ArrayList<>(built.values());
     }
 
@@ -90,29 +118,30 @@ public class SkillService {
     }
 
     private LinkedHashMap<String, SkillInfo> cacheForCurrentScope() {
-        ScopedBundle bundle = resourceScopeService.getCurrentBundle();
-        return cacheByScope.computeIfAbsent(bundle.scopeKey(), k -> {
-            LinkedHashMap<String, SkillInfo> built = buildSkillCache(bundle);
+        BundleAssets assets = currentMergedAssets();
+        String scopeKey = assets.bundleId();
+        return cacheByScope.computeIfAbsent(scopeKey, k -> {
+            LinkedHashMap<String, SkillInfo> built = buildSkillCache(assets);
             registerSlashCommands(built);
             return built;
         });
     }
 
-    private LinkedHashMap<String, SkillInfo> buildSkillCache(ScopedBundle bundle) {
+    private BundleAssets currentMergedAssets() {
+        if (!DgspaceService.isEnabled()) {
+            return BundleAssets.empty("empty");
+        }
+        return Avatar.currentMergedAssets();
+    }
+
+    private LinkedHashMap<String, SkillInfo> buildSkillCache(BundleAssets assets) {
         LinkedHashMap<String, SkillInfo> cache = new LinkedHashMap<>();
-        for (BundleEntry entry : bundle.skillEntries()) {
-            try {
-                SkillInfo skill = fileParser.loadSkillFile(entry.getFilePath(), entry.getBundleId());
-                if (cache.containsKey(skill.getName())) {
-                    log.warn("Duplicate skill name '{}': existing={}, skipping={}",
-                            skill.getName(), cache.get(skill.getName()).getDirectory(), skill.getDirectory());
-                } else {
-                    cache.put(skill.getName(), skill);
-                }
-            } catch (SkillErrors.InvalidError | SkillErrors.NameMismatchError e) {
-                log.warn("Invalid digital space skill {}: {}", entry.getFilePath(), e.getMessage());
-            } catch (Exception e) {
-                log.warn("Failed to load digital space skill {}: {}", entry.getFilePath(), e.getMessage());
+        for (SkillInfo skill : assets.skills()) {
+            if (cache.containsKey(skill.getName())) {
+                log.warn("Duplicate skill name '{}': existing={}, skipping={}",
+                        skill.getName(), cache.get(skill.getName()).getDirectory(), skill.getDirectory());
+            } else {
+                cache.put(skill.getName(), skill);
             }
         }
         return cache;

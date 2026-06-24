@@ -2,6 +2,7 @@
 import type { UserMessage } from "../shared/sdk"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { PromptPartBody } from "./chatUploadParts"
+import type { PromptGroup } from "../session/promptGroup"
 
 export interface PromptModelOpts {
   agent: string
@@ -16,6 +17,7 @@ export interface PromptSubmitTransport {
     legacyTextSummary: string,
     opts: PromptModelOpts,
     partsOverride?: PromptPartBody[],
+    group?: PromptGroup | null,
   ) => Promise<void>
   abortApi: (sessionId: string, directory: string) => Promise<void>
 }
@@ -96,6 +98,12 @@ export class PromptSubmitHandler {
     this.clearWatchdog()
   }
 
+  /** SSE 收到会话 busy 时恢复发送中态（handoff / 迟到 busy 修正误 idle） */
+  onSessionBusy(): void {
+    if (this.aborting.value || this.shouldSuppressSessionBusy()) return
+    this.sending.value = true
+  }
+
   /**
    * 提交任意 `parts`（须与后端 `prompt_async` schema 一致）。
    * 成功发起请求后调用 `onSuccessClearPending`；失败时回滚乐观消息并 `onFailureRestore`。
@@ -103,7 +111,11 @@ export class PromptSubmitHandler {
   async submitParts(
     parts: PromptPartBody[],
     d: PromptSubmitRuntimeDeps,
-    options?: { onSuccessClearPending?: () => void; onFailureRestore?: () => void },
+    options?: {
+      onSuccessClearPending?: () => void
+      onFailureRestore?: () => void
+      group?: PromptGroup | null
+    },
   ): Promise<void> {
     const sid = d.sessionId
     const dir = d.directory
@@ -161,7 +173,7 @@ export class PromptSubmitHandler {
       await this.transport.postPrompt(sid, dir, summary, {
         agent: d.agent,
         model: { providerID: d.model.providerID, modelID: d.model.modelID },
-      }, parts)
+      }, parts, options?.group ?? null)
       options?.onSuccessClearPending?.()
       const pre = (d.store.message[sid] ?? []).length
       this.clearWatchdog()

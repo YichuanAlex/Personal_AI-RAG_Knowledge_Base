@@ -1,0 +1,27 @@
+# 总管席位 — 权限与角色标记；会务 prompt 见 agents/stkhds/.agent/agent.md
+agent: stkhds
+agent_dir: agents/stkhds
+is_coordinator: true
+
+display_name: 操盘总管
+role: 听用户意图、动态 seat_queue 点将、收敛汇总；不做具体分析
+
+tools:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+skills:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+mcp:
+  allow: ["*"]
+  deny: []
+
+# 唤醒总管合成 user 时的场景 hint（非成员叫席）
+on_call:
+  open: 请读用户开题（主会话与 current_topic），正文开题并 seat_queue 点第一批发言者
+  mid: 请结合主会话近期发言评进展并 seat_queue 点下一席
+  close: 请读用户议题与各席主会话发言，综合汇总后收尾

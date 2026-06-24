@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import {
   hasReasoningDurationHint,
   isActiveReasoningPart,
+  isOpenReasoningPart,
   isReasoningVisibleInProcessViewport,
   reasoningHasContentAfter,
   resolveReasoningDurationSeconds,
@@ -127,6 +128,17 @@ describe("turnProcessReasoning", () => {
   test("isActiveReasoningPart false when time.end set", () => {
     const items = [{ part: reasoning("r1", 100) as PartType }]
     expect(isActiveReasoningPart(reasoning("r1", 100) as PartType, items, true)).toBe(false)
+  })
+
+  test("isActiveReasoningPart false when reasoning shell has no text yet", () => {
+    const shell = { id: "r1", type: "reasoning", text: "" } as PartType
+    expect(isActiveReasoningPart(shell, [{ part: shell }], true)).toBe(false)
+  })
+
+  test("isOpenReasoningPart true for empty shell while streaming", () => {
+    const shell = { id: "r1", type: "reasoning", text: "" } as PartType
+    expect(isOpenReasoningPart(shell, [{ part: shell }], true)).toBe(true)
+    expect(isOpenReasoningPart(shell, [{ part: shell }], false)).toBe(false)
   })
 
   test("isReasoningVisibleInProcessViewport false when reply text already below", () => {

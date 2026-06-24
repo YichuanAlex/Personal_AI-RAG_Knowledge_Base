@@ -13,6 +13,8 @@ import java.util.Map;
 /** MCP find P-OPT 管道 */
 public final class McpFindSearch {
 
+    public record ScoredTool(McpToolInfo tool, double score) {}
+
     private final List<McpToolInfo> tools;
     private final List<SearchDocument> documents;
     private final Map<String, McpToolInfo> toolByKey;
@@ -45,7 +47,7 @@ public final class McpFindSearch {
         return new McpFindSearch(source, docs, byKey, searchEngine);
     }
 
-    public List<McpSearchTool.ScoredTool> searchScored(String query, int topK) {
+    public List<ScoredTool> searchScored(String query, int topK) {
         if (tools.isEmpty()) {
             return List.of();
         }
@@ -53,16 +55,16 @@ public final class McpFindSearch {
         if (q.isEmpty()) {
             return tools.stream()
                     .limit(Math.max(topK, 1))
-                    .map(t -> new McpSearchTool.ScoredTool(t, 0))
+                    .map(t -> new ScoredTool(t, 0))
                     .toList();
         }
         int limit = topK > 0 ? topK : tools.size();
         List<SearchResult> results = engine.search(q, documents, limit);
-        List<McpSearchTool.ScoredTool> scored = new ArrayList<>(results.size());
+        List<ScoredTool> scored = new ArrayList<>(results.size());
         for (SearchResult result : results) {
             McpToolInfo tool = toolByKey.get(result.document().getId());
             if (tool != null) {
-                scored.add(new McpSearchTool.ScoredTool(tool, result.score()));
+                scored.add(new ScoredTool(tool, result.score()));
             }
         }
         return scored;

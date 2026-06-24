@@ -1,9 +1,11 @@
 package com.winning.ihs.agentrt.base.service;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentRegistry;
-import com.winning.ihs.agentrt.core.agents.PlanAgent;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
+import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.builtin.PlanAgent;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.permiss.PermissEvaluate;
 import com.winning.ihs.agentrt.core.permiss.PermissRules;
@@ -41,11 +43,11 @@ class PermissionServiceTest {
     private AgentService stubAgentService() {
         return new AgentService() {
             @Override
-            public AgentInfo getAgent(String name) {
+            public Agent getAgent(String name) {
                 if ("plan".equals(name)) {
                     return PlanAgent.build();
                 }
-                return AgentRegistry.get(name);
+                return Agent.of(AgentRegistry.get(name));
             }
         };
     }
@@ -99,8 +101,8 @@ class PermissionServiceTest {
         try {
             AgentService.INSTANCE = new AgentService() {
                 @Override
-                public AgentInfo getAgent(String name) {
-                    return AgentRegistry.get(name);
+                public Agent getAgent(String name) {
+                    return Agent.of(AgentRegistry.get(name));
                 }
             };
             ContextHolder.setAgentName("explore");
@@ -124,8 +126,8 @@ class PermissionServiceTest {
         try {
             AgentService.INSTANCE = new AgentService() {
                 @Override
-                public AgentInfo getAgent(String name) {
-                    return AgentInfo.builder()
+                public Agent getAgent(String name) {
+                    return Agent.of(AgentInfo.builder()
                             .name("restricted")
                             .tools(ToolsPolicy.builder()
                                     .allow(List.of("list", "read"))
@@ -133,7 +135,7 @@ class PermissionServiceTest {
                                     .ask(List.of("*"))
                                     .build())
                             .options(Map.of())
-                            .build();
+                            .build());
                 }
             };
             ContextHolder.setAgentName("restricted");

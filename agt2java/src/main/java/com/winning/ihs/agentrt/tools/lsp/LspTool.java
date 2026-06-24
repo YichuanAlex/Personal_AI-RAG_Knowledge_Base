@@ -1,8 +1,10 @@
 package com.winning.ihs.agentrt.tools.lsp;
 
+import com.winning.ihs.agentrt.tools.base.OtherTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.tools.base.AbstractAgentTool;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 
@@ -16,7 +18,7 @@ import java.util.Map;
 /**
  * LSP tool — mirrors TS agent/tools/agent/LspTool.ts 1:1.
  */
-public class LspTool {
+public class LspTool extends OtherTool {
 
     private static final String PROMPT_EN =
             "Interact with Language Server Protocol (LSP) servers to get code intelligence features.\n\n" +
@@ -54,10 +56,17 @@ public class LspTool {
             "- character: 字符偏移（从1开始）\n\n" +
             "注意：必须为文件类型配置 LSP 服务器。如果没有可用的服务器，将返回错误。";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return define();
+    }
+
 
     public LspTool() { INSTANCE = this; }
     public static volatile LspTool INSTANCE;

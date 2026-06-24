@@ -38,7 +38,7 @@
             <span
               data-slot="turn-process-panel-header-sub"
               :data-shimmer="showHeaderSubtitleShimmer ? '' : undefined"
-              :title="headerDisplaySubtitle"
+              :title="headerSubtitleTooltip"
             >{{ headerDisplaySubtitle }}</span>
           </template>
         </span>
@@ -64,6 +64,12 @@
               @pointerdown="handleProcessPointerDown"
             >
               <slot />
+              <ThinkingShimmerView
+                v-if="isAwaitingContent"
+                :working="true"
+                :visible-count="0"
+                awaiting-prompt
+              />
             </div>
           </div>
         </div>
@@ -78,11 +84,15 @@ import type { AssistantMessage, Part as PartType } from "../shared/sdk/client"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
 import { ProgrammaticScrollMark } from "../shared/scroll/ProgrammaticScrollMark"
 import Icon from "../widget/icon/Icon.vue"
+import ThinkingShimmerView from "./ThinkingShimmerView.vue"
 import {
+  appendProcessSummaryHint,
   buildProcessCollapsedSummary,
   isProcessSummaryEmptyLine,
   resolveCollapsedProcessSummary,
+  UI_HEADER_PROCESS_SUMMARY_OPTIONS,
 } from "./turnActivitySummary"
+import { resolveAwaitingFirstFrameSubtitle, isAwaitingModelResponse } from "./turnPhaseStats"
 import type { ProcessHeaderPhase } from "./turnProcessHeader"
 import { hasDurableProcessParts } from "./turnProcessArchive"
 import { resolveProcessPanelExpanded, resolveProcessPanelCollapsed, shouldClearUserOverrideForAutoCollapse, type ProcessPanelUserOverride } from "./turnProcessViewportState"
@@ -92,6 +102,8 @@ import { turnProcessPartErrorKey } from "./turnProcessPartErrorContext"
 
 const props = defineProps<{
   working: boolean
+  /** 会话是否仍在推理/流式（仅此时刷新分阶段耗时） */
+  sessionWorking?: boolean
   /** 本 turn 是否仍在流式输出（用于禁止过程条在步骤切换时自动收起） */
   globalWorking?: boolean
   /** 下方已有 ask/A2UI 常显区：流式中也允许收起 */
@@ -109,6 +121,10 @@ const props = defineProps<{
   pinnedCollapsedSummary?: string
   headerDotActive?: boolean
   showHeaderSubtitleShimmer?: boolean
+  compactPhase?: import("../session/SessionDataContext").SessionCompactPhase | null
+  allPartsByMessage?: Record<string, PartType[] | undefined>
+  /** 最终回复已开始（精简视口 deliverable 区） */
+  hasFinalResponse?: boolean
 }>()
 
 const registeredPartErrors = ref<ProcessPartErrorMap>({})
@@ -228,11 +244,22 @@ const shouldShowViewport = computed(
 const processPanelExpanded = computed(() => !isCollapsed.value)
 provide(turnProcessPanelExpandedKey, processPanelExpanded)
 /** 流式已开始但尚无过程步骤：仅展示标题行，不渲染空白内容区 */
-const isAwaitingContent = computed(() => props.working && !props.hasContent)
+const isAwaitingContent = computed(() => {
+  void summaryTick.value
+  return isAwaitingModelResponse(props.flatItems, props.assistantMessages, {
+    working: props.working,
+    userMessageCreated: props.userMessageCreated,
+    allPartsByMessage: props.allPartsByMessage,
+    hasFinalResponse: props.hasFinalResponse,
+    tick: summaryTick.value,
+  })
+})
+
+const sessionActive = computed(() => props.sessionWorking ?? props.working)
 
 const summaryTick = ref(0)
 watch(
-  () => props.working || props.globalWorking,
+  sessionActive,
   (active, _, onCleanup) => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -246,14 +273,33 @@ watch(
 const summaryLine = computed(() =>
   buildProcessCollapsedSummary(props.flatItems, props.assistantMessages, t, {
     userMessageCreated: props.userMessageCreated,
-    useNowIfIncomplete: Boolean(props.working || props.globalWorking),
+    useNowIfIncomplete: sessionActive.value,
     tick: summaryTick.value,
+    compactPhase: props.compactPhase,
+    allPartsByMessage: props.allPartsByMessage,
+    ...UI_HEADER_PROCESS_SUMMARY_OPTIONS,
   }),
 )
 
+const awaitingFirstFrameSubtitle = computed(() => {
+  void summaryTick.value
+  if (!sessionActive.value) return undefined
+  return resolveAwaitingFirstFrameSubtitle(
+    props.flatItems,
+    props.assistantMessages,
+    t,
+    {
+      working: true,
+      userMessageCreated: props.userMessageCreated,
+      tick: summaryTick.value,
+      allPartsByMessage: props.allPartsByMessage,
+    },
+  )
+})
+
 function pickCollapsedSummary(): string | undefined {
   return resolveCollapsedProcessSummary(
-    [summaryLine.value, props.pinnedCollapsedSummary, props.headerSubtitle],
+    [awaitingFirstFrameSubtitle.value, summaryLine.value, props.pinnedCollapsedSummary, props.headerSubtitle],
     t,
   )
 }
@@ -279,20 +325,39 @@ const headerDotState = computed((): HeaderDotState => {
 })
 
 const headerDisplaySubtitle = computed(() => {
-  if (isCollapsed.value) {
-    if (props.working && !headerSummaryLine.value) return props.headerSubtitle
-    return headerSummaryLine.value
-  }
-  if (props.working) return props.headerSubtitle || headerSummaryLine.value
-  return headerSummaryLine.value || props.headerSubtitle
+  // 展开时耗时由 turn 底部 footer 展示，标题栏仅保留「推理过程」
+  if (!isCollapsed.value) return undefined
+
+  const liveSummary =
+    headerSummaryLine.value && !isProcessSummaryEmptyLine(headerSummaryLine.value, t)
+      ? headerSummaryLine.value
+      : undefined
+
+  if (liveSummary) return liveSummary
+  return props.headerSubtitle
 })
 
-const showHeaderSubtitleShimmer = computed(() => Boolean(props.showHeaderSubtitleShimmer))
+const showHeaderSubtitleShimmer = computed(() => {
+  if (!isCollapsed.value) return false
+  const line = headerDisplaySubtitle.value
+  if (
+    line &&
+    headerSummaryLine.value === line &&
+    !isProcessSummaryEmptyLine(line, t)
+  ) {
+    return false
+  }
+  return Boolean(props.showHeaderSubtitleShimmer)
+})
 
 const collapsedSummaryTitle = computed(() => {
   if (!isCollapsed.value) return undefined
-  return headerSummaryLine.value
+  return appendProcessSummaryHint(headerSummaryLine.value, t)
 })
+
+const headerSubtitleTooltip = computed(() =>
+  appendProcessSummaryHint(headerDisplaySubtitle.value, t),
+)
 
 const headerAriaLabel = computed(() =>
   isCollapsed.value ? expandLabel.value : collapseLabel.value,
@@ -469,7 +534,7 @@ watch(
 )
 
 watch(
-  () => [props.working, isCollapsed.value, props.headerSubtitle, props.flatItems.length] as const,
+  () => [props.working, isCollapsed.value, props.headerSubtitle, props.flatItems.length, isAwaitingContent.value] as const,
   () => nextTick(scheduleFollowProcessScroll),
 )
 

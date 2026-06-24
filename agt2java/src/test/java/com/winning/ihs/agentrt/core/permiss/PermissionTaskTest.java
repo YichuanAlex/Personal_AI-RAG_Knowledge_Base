@@ -47,10 +47,9 @@ class PermissionTaskTest {
     class EvaluateForTask {
 
         @Test
-        void returnsAskWhenNoMatchDefault() {
-            // TS: "returns ask when no match (default)"
+        void returnsAllowWhenNoMatchDefault() {
             assertThat(PermissEvaluate.evaluate("task", "code-reviewer", new Ruleset()).getAction())
-                    .isEqualTo("ask");
+                    .isEqualTo("allow");
         }
 
         @Test
@@ -86,7 +85,7 @@ class PermissionTaskTest {
             assertThat(PermissEvaluate.evaluate("task", "orchestrator-slow", ruleset).getAction())
                     .isEqualTo("deny");
             assertThat(PermissEvaluate.evaluate("task", "general", ruleset).getAction())
-                    .isEqualTo("ask");
+                    .isEqualTo("allow");
         }
 
         @Test

@@ -2,9 +2,9 @@ package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.connector.ConnectorService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.core.connect.ConnectorService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -32,10 +32,10 @@ public class ConnectorController {
         if (sessionId != null && !sessionId.isBlank()) {
             RequestCtx.setCurrent(sessionId, RequestCtx.currentUserId(), RequestCtx.currentProviderId());
         }
-        AgentInfo agentInfo = AgentService.INSTANCE.getAgent(agent);
-        if (agentInfo == null) {
+        AgentInfo effective = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, agent);
+        if (effective == null) {
             return Result.error(400, "Agent '" + agent + "' not found");
         }
-        return Result.success(ConnectorService.listForAgent(agentInfo, sessionId));
+        return Result.success(ConnectorService.listForAgent(effective, sessionId));
     }
 }

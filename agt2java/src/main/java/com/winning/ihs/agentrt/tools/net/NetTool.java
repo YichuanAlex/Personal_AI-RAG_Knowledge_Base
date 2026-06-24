@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.net;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.Map;
 
 /** 网页内容获取工具 — 从指定 URL 抓取内容并转换为可读格式 */
-public class NetTool {
+public class NetTool extends NetBaseTool {
 
     private static final String PROMPT_EN =
             "- Fetches content from a specified URL\n" +
@@ -39,10 +41,17 @@ public class NetTool {
             "  - 此工具是只读的，不修改任何文件\n" +
             "  - 如果内容非常大，结果可能会被摘要";
 
-    /** 根据语言配置返回提示词 */
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     public NetTool() { INSTANCE = this; }
     public static volatile NetTool INSTANCE;

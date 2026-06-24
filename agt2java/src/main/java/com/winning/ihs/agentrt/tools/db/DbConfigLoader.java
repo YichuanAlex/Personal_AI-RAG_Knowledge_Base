@@ -3,10 +3,10 @@ package com.winning.ihs.agentrt.tools.db;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DatasourceConfig;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.InputStream;
@@ -88,10 +88,10 @@ public class DbConfigLoader {
     /** @deprecated 启动时静态合并已废弃，运行时请用 {@link DbScopeResolver} */
     @Deprecated
     public static void mergeInto(AgentRTProp props) {
-        if (!BundleRuntime.isDgSpaceEnabled()) {
+        if (!DgspaceService.isEnabled()) {
             return;
         }
-        Path systemDbs = DgSpacePathResolver.systemRepo(props).resolve("dbs").resolve(CONFIG_FILENAME);
+        Path systemDbs = DgSpacePaths.systemRepo(props).resolve("dbs").resolve(CONFIG_FILENAME);
         if (!Files.isRegularFile(systemDbs)) {
             return;
         }

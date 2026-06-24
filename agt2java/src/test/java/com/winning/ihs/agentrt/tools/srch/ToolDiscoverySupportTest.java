@@ -23,39 +23,8 @@ class ToolDiscoverySupportTest {
     }
 
     @Test
-    void hiddenFromLlmHidesFamilySearchByDefault() {
-        ToolDiscoveryConfig cfg = new ToolDiscoveryConfig();
-        cfg.setEnabled(true);
-        cfg.setExposeFamilySearch(false);
-        cfg.setExposeStatus(false);
-        AgentRTProp.INSTANCE.setDiscovery(cfg);
-
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("mcp_search")).isTrue();
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("rest_search")).isTrue();
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("cli_search")).isTrue();
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("rest_list_services")).isTrue();
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("mcp_status")).isTrue();
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("rest_call")).isFalse();
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("tool_search")).isFalse();
-    }
-
-    @Test
-    void exposeFamilySearchKeepsLegacySearchVisible() {
-        ToolDiscoveryConfig cfg = new ToolDiscoveryConfig();
-        cfg.setEnabled(true);
-        cfg.setExposeFamilySearch(true);
-        AgentRTProp.INSTANCE.setDiscovery(cfg);
-
-        assertThat(ToolDiscoverySupport.isHiddenFromLlm("mcp_search")).isFalse();
-    }
-
-    @Test
-    void planAgentBlocksFederatedDiscovery() {
-        ToolDiscoveryConfig cfg = new ToolDiscoveryConfig();
-        cfg.setEnabled(true);
-        AgentRTProp.INSTANCE.setDiscovery(cfg);
-
-        com.winning.ihs.agentrt.core.agents.AgentInfo plan = new com.winning.ihs.agentrt.core.agents.AgentInfo();
+    void planAgentBlocksUnifiedToolSearch() {
+        com.winning.ihs.agentrt.asset.agent.AgentInfo plan = new com.winning.ihs.agentrt.asset.agent.AgentInfo();
         plan.setName("plan");
         assertThat(ToolDiscoverySupport.isFederatedDiscoveryActive(plan)).isFalse();
     }

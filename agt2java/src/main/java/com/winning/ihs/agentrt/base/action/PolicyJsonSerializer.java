@@ -5,11 +5,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.winning.ihs.agentrt.core.agents.A2uiPolicy;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.agents.SkillsPolicy;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
+import com.winning.ihs.agentrt.asset.policy.A2uiPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.policy.SkillsPolicy;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.permiss.Permiss;
 import com.winning.ihs.agentrt.core.permiss.Rule;
@@ -67,6 +67,10 @@ public final class PolicyJsonSerializer {
      * 将 McpPolicy 转为前端友好的 Map（allow/deny/ask 列表）。
      */
     public static Map<String, Object> mcpPolicyToMap(McpPolicy p) {
+        return policyToMap(p);
+    }
+
+    private static Map<String, Object> policyToMap(McpPolicy p) {
         if (p == null) return null;
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("allow", p.getAllow());
@@ -105,7 +109,9 @@ public final class PolicyJsonSerializer {
             addPolicyRules(result, "a2ui", a.getA2ui().getAsk(), "ask");
         }
         if (a.getMcp() != null) {
-            addMcpPolicyRules(result, a.getMcp());
+            addPolicyRules(result, "mcp", a.getMcp().getAllow(), "allow");
+            addPolicyRules(result, "mcp", a.getMcp().getDeny(), "deny");
+            addPolicyRules(result, "mcp", a.getMcp().getAsk(), "ask");
         }
         return result;
     }
@@ -121,45 +127,6 @@ public final class PolicyJsonSerializer {
             ruleMap.put("pattern", p);
             ruleMap.put("action", action);
             result.add(ruleMap);
-        }
-    }
-
-    /**
-     * 将 McpPolicy 的 allow/deny/ask 规则（按 server → tools 映射）追加到结果列表。
-     */
-    private static void addMcpPolicyRules(List<Map<String, Object>> result, McpPolicy mcp) {
-        if (mcp.getAllow() != null) {
-            for (var entry : mcp.getAllow().entrySet()) {
-                for (String tool : entry.getValue()) {
-                    Map<String, Object> ruleMap = new LinkedHashMap<>();
-                    ruleMap.put("permission", entry.getKey());
-                    ruleMap.put("pattern", tool);
-                    ruleMap.put("action", "allow");
-                    result.add(ruleMap);
-                }
-            }
-        }
-        if (mcp.getDeny() != null) {
-            for (var entry : mcp.getDeny().entrySet()) {
-                for (String tool : entry.getValue()) {
-                    Map<String, Object> ruleMap = new LinkedHashMap<>();
-                    ruleMap.put("permission", entry.getKey());
-                    ruleMap.put("pattern", tool);
-                    ruleMap.put("action", "deny");
-                    result.add(ruleMap);
-                }
-            }
-        }
-        if (mcp.getAsk() != null) {
-            for (var entry : mcp.getAsk().entrySet()) {
-                for (String tool : entry.getValue()) {
-                    Map<String, Object> ruleMap = new LinkedHashMap<>();
-                    ruleMap.put("permission", entry.getKey());
-                    ruleMap.put("pattern", tool);
-                    ruleMap.put("action", "ask");
-                    result.add(ruleMap);
-                }
-            }
         }
     }
 }

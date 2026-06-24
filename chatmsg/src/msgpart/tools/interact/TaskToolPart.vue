@@ -77,6 +77,7 @@ import { useLanguage, languageToI18n } from "../../../runtime/i18n/LanguageConte
 import { Part } from "../../core/PartFacade"
 import { ToolRegistry, type ToolProps } from "../../registry/ToolRegistry"
 import type { ToolComponent } from "../../registry/PartRenderer"
+import { TASK_TOOL_TITLE, formatSubagentParamLabel } from "./resolveSubagentLabel"
 
 const props = defineProps<ToolProps>()
 
@@ -86,7 +87,6 @@ const i18n = languageToI18n(lang)
 const t = i18n.t
 
 const toolProps = props
-const tool = computed(() => toolProps.tool)
 const input = computed(() => toolProps.input as {
   subagent_type?: string
   subagentType?: string
@@ -99,10 +99,13 @@ const input = computed(() => toolProps.input as {
   runInBackground?: boolean
 })
 
-const subagentTypeLabel = computed(() => {
-  const raw = input.value.subagent_type || input.value.subagentType || tool.value
-  return typeof raw === "string" && raw.trim().length > 0 ? raw.trim() : "general"
-})
+const subagentParamLabel = computed(() =>
+  formatSubagentParamLabel(
+    input.value as Record<string, unknown>,
+    toolProps.metadata,
+    lang.value === "en" ? "en" : "zh",
+  ),
+)
 const executionModeLabel = computed(() => {
   const raw = input.value.execution_mode ?? input.value.executionMode ?? toolProps.metadata?.executionMode
   const mode = typeof raw === "string" ? raw.trim().toLowerCase() : ""
@@ -111,14 +114,15 @@ const executionModeLabel = computed(() => {
   return ""
 })
 const taskSubtitle = computed(() => {
+  const parts: string[] = [subagentParamLabel.value]
   const desc = typeof input.value.description === "string" ? input.value.description.trim() : ""
-  if (!executionModeLabel.value) return desc
-  return desc ? `${desc} · ${executionModeLabel.value}` : executionModeLabel.value
+  if (desc) parts.push(desc)
+  if (executionModeLabel.value) parts.push(executionModeLabel.value)
+  return parts.join(" · ")
 })
 
 const taskTrigger = computed(() => ({
-  title: `智能体（${subagentTypeLabel.value}）`,
-  titleClass: "capitalize",
+  title: TASK_TOOL_TITLE,
   subtitle: taskSubtitle.value,
 }))
 

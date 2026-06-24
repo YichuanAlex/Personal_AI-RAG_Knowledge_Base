@@ -15,16 +15,16 @@ public final class CliLegacySearch {
 
     private CliLegacySearch() {}
 
-    public static List<CliToolSearchTool.ScoredEntry> searchScored(List<CliToolEntry> entries, String query, int topK) {
+    public static List<CliFindSearch.ScoredEntry> searchScored(List<CliToolEntry> entries, String query, int topK) {
         if (entries == null || entries.isEmpty()) {
             return List.of();
         }
         String[] tokens = tokenize(query);
-        List<CliToolSearchTool.ScoredEntry> scored = new ArrayList<>();
+        List<CliFindSearch.ScoredEntry> scored = new ArrayList<>();
         for (CliToolEntry entry : entries) {
             double score = scoreEntry(entry, tokens);
             if (score > 0) {
-                scored.add(new CliToolSearchTool.ScoredEntry(entry, score));
+                scored.add(new CliFindSearch.ScoredEntry(entry, score));
             }
         }
         scored.sort((a, b) -> Double.compare(b.score(), a.score()));
@@ -35,7 +35,7 @@ public final class CliLegacySearch {
     public static List<SearchResult> search(List<CliToolEntry> entries, String query, int topK) {
         return searchScored(entries, query, topK).stream()
                 .map(s -> new SearchResult(
-                        CliSearchDocumentAdapter.toDocument(s.entry()), s.score()))
+                        CliSearchDocument.toDocument(s.entry()), s.score()))
                 .toList();
     }
 

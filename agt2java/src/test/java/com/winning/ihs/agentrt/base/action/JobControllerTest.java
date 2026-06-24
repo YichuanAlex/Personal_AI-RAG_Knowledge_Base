@@ -1,10 +1,15 @@
 package com.winning.ihs.agentrt.base.action;
 
+import com.winning.ihs.agentrt.base.api.JobApi;
+import com.winning.ihs.agentrt.base.api.JobApiHolder;
+import com.winning.ihs.agentrt.base.api.JobApiImpl;
 import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
 import com.winning.ihs.agentrt.base.mapper.JobTodoMapper;
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.job.config.JobProperties;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,14 +33,30 @@ class JobControllerTest {
     @Mock JobTodoMapper todoMapper;
 
     private JobController controller;
+    private JobApi jobApi;
 
     @BeforeEach
     void setUp() {
-        controller = new JobController(defMapper, todoMapper, new JobProperties());
+        // 创建 JobApiImpl 并注入 mock Mapper
+        MapperHolder holder = new MapperHolder();
+        holder.jobDefMapper = defMapper;
+        holder.jobTodoMapper = todoMapper;
+        MapperHolder.INSTANCE = holder;
+
+        jobApi = new JobApiImpl();
+        JobApiHolder.INSTANCE = jobApi;
+        controller = new JobController();
+    }
+
+    @AfterEach
+    void tearDown() {
+        JobApiHolder.INSTANCE = null;
+        JobApiImpl.INSTANCE = null;
+        MapperHolder.INSTANCE = null;
     }
 
     @Test
-    void listDefsReturns200() {
+    void listDefsReturnsAll() {
         JobDef def = new JobDef();
         def.setJobKey("builtin:global:memory.daily");
         def.setScope("global");

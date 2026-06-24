@@ -2,8 +2,8 @@ package com.winning.ihs.agentrt.rest.loader;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.connector.SessionConnectorPreference;
-import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
+import com.winning.ihs.agentrt.core.connect.SessionConnectorPreference;
+import com.winning.ihs.agentrt.core.connect.WorkspaceRestService;
 
 /**
  * 判断当前会话是否可向 LLM 暴露 REST 工具。
@@ -11,7 +11,18 @@ import com.winning.ihs.agentrt.core.connector.WorkspaceRestService;
  */
 public final class SessionRestAuthGate {
 
+    /** 测试专用 — 覆盖当前会话 REST 可用性，避免单测依赖完整登录链路。 */
+    private static volatile Boolean testOverrideRestAvailable;
+
     private SessionRestAuthGate() {}
+
+    public static void setRestAvailableOverrideForTest(Boolean available) {
+        testOverrideRestAvailable = available;
+    }
+
+    public static void clearRestAvailableOverrideForTest() {
+        testOverrideRestAvailable = null;
+    }
 
     public static boolean isRestAvailableForSession(String sessionId) {
         if (!AgentRTProp.INSTANCE.getRest().isEnabled()) {
@@ -41,6 +52,9 @@ public final class SessionRestAuthGate {
     }
 
     public static boolean isRestAvailableForCurrentSession() {
+        if (testOverrideRestAvailable != null) {
+            return testOverrideRestAvailable;
+        }
         return isRestAvailableForSession(RequestCtx.currentSessionId());
     }
 

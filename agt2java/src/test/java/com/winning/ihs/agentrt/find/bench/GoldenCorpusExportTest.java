@@ -2,7 +2,7 @@ package com.winning.ihs.agentrt.find.bench;
 
 import com.winning.ihs.agentrt.find.bench.GoldenCorpusExporter;
 import com.winning.ihs.agentrt.tools.cli.CliToolScanner;
-import com.winning.ihs.agentrt.core.bundle.BundleRef;
+import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;

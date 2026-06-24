@@ -8,6 +8,9 @@ import {
   withDirectory,
 } from "./AgentrtHttp"
 import { getAgentrtSessionDirectory } from "./AgentrtSessionDirectory"
+import type { GroupRoutingPayload } from "./groupRouting"
+import type { PromptGroup } from "./promptGroup"
+import { readAgentPickerDisplayMode, readSessionPickerGroupId, pickerStorageKey, isGroupPickerMode } from "../prompt/agentPickerDisplayMode"
 import type { PromptPartBody } from "../prompt/chatUploadParts"
 import type { RestAuthDefaults } from "./AgentrtHttp"
 import type { RestAuthBootstrap } from "./restAuth.types"
@@ -98,6 +101,7 @@ interface AgentInfo {
     instanceId: string
     avatarUrl?: string
     instanceName?: string
+    avatarDir?: string
   }
 }
 
@@ -218,6 +222,7 @@ export async function postPromptAsync(
   system?: string,
   /** 若传入非空，则请求体 `parts` 使用该数组（与 `prompt_async` 一致）；否则为单段 `{ type: \"text\", text }` */
   partsOverride?: PromptPartBody[],
+  group?: PromptGroup | null,
 ): Promise<void> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/session/${encodeURIComponent(sessionId)}/prompt_async`, directory)
@@ -230,6 +235,9 @@ export async function postPromptAsync(
   }
   if (system) {
     body.system = system
+  }
+  if (group) {
+    body.group = group
   }
   const res = await agentrtFetch(url, {
     method: "POST",
@@ -295,7 +303,7 @@ export async function fetchAgents(directory: string): Promise<AgentInfo[]> {
   const url = withDirectory(`${prefix}/agent`, directory)
   const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
   if (!res.ok) throw new Error(`GET /agent failed: ${res.status}`)
-  return (await res.json()) as AgentInfo[]
+  return unwrapList<AgentInfo>(await res.json())
 }
 
 export async function fetchProviders(directory: string): Promise<ProviderListResponse> {
@@ -306,12 +314,240 @@ export async function fetchProviders(directory: string): Promise<ProviderListRes
   return (await res.json()) as ProviderListResponse
 }
 
+/** 群组圆桌摘要（智能体下拉框「圆桌群组」分区） */
+export interface GroupSummary {
+  id: string
+  displayName: string
+  description?: string
+  coordinator?: string
+  memberCount?: number
+  discussionEnabled?: boolean
+}
+
+/** 后端可能返回裸数组或 { data: [...] } 包装，统一解包 */
+function unwrapList<T>(j: unknown): T[] {
+  if (Array.isArray(j)) return j as T[]
+  if (j && typeof j === "object" && Array.isArray((j as { data?: unknown }).data)) {
+    return (j as { data: T[] }).data
+  }
+  return []
+}
+
+function unwrapObject<T>(j: unknown): T | null {
+  if (j && typeof j === "object" && "data" in (j as object)) {
+    return ((j as { data?: T }).data ?? null) as T | null
+  }
+  return (j as T) ?? null
+}
+
+/** GET /group — 可用群组列表 */
+export async function fetchGroups(directory: string): Promise<GroupSummary[]> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group`, directory)
+  const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
+  if (!res.ok) throw new Error(`GET /group failed: ${res.status}`)
+  return unwrapList<GroupSummary>(await res.json())
+}
+
+/** POST /group/:id/start — 将（可选的）当前会话绑定到群组，返回总管 agent */
+export async function startGroup(
+  groupId: string,
+  sessionId: string | undefined,
+  directory: string,
+): Promise<{ sessionId: string; coordinator?: string; displayName?: string } | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group/${encodeURIComponent(groupId)}/start`, directory)
+  const res = await agentrtFetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(sessionId ? { sessionId } : {}),
+  })
+  if (!res.ok) throw new Error(`POST /group/${groupId}/start failed: ${res.status}`)
+  return unwrapObject<{ sessionId: string; coordinator?: string; displayName?: string }>(await res.json())
+}
+
+/** POST /group/stop — 解除会话群组绑定（切回单智能体） */
+export async function stopGroupSession(sessionId: string, directory: string): Promise<void> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group/stop`, directory)
+  const res = await agentrtFetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify({ sessionId }),
+  })
+  if (!res.ok) throw new Error(`POST /group/stop failed: ${res.status}`)
+}
+
+/** GET /group/status — 会话当前绑定的群组（刷新后恢复「群组已选中」态） */
+export async function fetchGroupStatus(
+  sessionId: string,
+  directory: string,
+): Promise<{ bound: boolean; groupId?: string; group?: GroupSummary } | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group/status?sessionId=${encodeURIComponent(sessionId)}`, directory)
+  try {
+    const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
+    if (!res.ok) return null
+    return unwrapObject<{ bound: boolean; groupId?: string; group?: GroupSummary }>(await res.json())
+  } catch {
+    return null
+  }
+}
+
+export interface GroupUserQueueItem {
+  id: string
+  text: string
+  createdAt: number
+}
+
+/** GET /group/user-queue — 用户消息队列 */
+export async function fetchGroupUserQueue(
+  sessionId: string,
+  directory: string,
+): Promise<{ depth: number; items: GroupUserQueueItem[] }> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(
+    `${prefix}/group/user-queue?sessionId=${encodeURIComponent(sessionId)}`,
+    directory,
+  )
+  const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
+  if (!res.ok) return { depth: 0, items: [] }
+  const data = unwrapObject<{ depth?: number; items?: GroupUserQueueItem[] }>(await res.json())
+  return { depth: data?.depth ?? 0, items: data?.items ?? [] }
+}
+
+/** POST /group/user-queue — 会话运行中用户消息入队 */
+export async function enqueueGroupUserMessage(
+  sessionId: string,
+  directory: string,
+  text: string,
+  groupRouting?: GroupRoutingPayload | null,
+): Promise<{ depth: number }> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group/user-queue`, directory)
+  const body: Record<string, unknown> = { sessionId, text }
+  if (groupRouting) body.groupRouting = groupRouting
+  const res = await agentrtFetch(url, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    throw new Error(`enqueue user queue: ${res.status} ${await res.text()}`)
+  }
+  const data = unwrapObject<{ depth?: number }>(await res.json())
+  return { depth: data?.depth ?? 0 }
+}
+
+/** 从 /group/status 解析会话绑定的 groupId（兼容 GSS 覆盖 groupId 为 null 的旧响应） */
+export function resolveBoundGroupId(
+  status: Pick<GroupSessionStatus, "groupId" | "group"> | null | undefined,
+): string | undefined {
+  const top = status?.groupId?.trim()
+  if (top) return top
+  const summary = status?.group?.id?.trim()
+  return summary || undefined
+}
+
+/** GET /group/status — 扩展会商状态（含 controlMode / relayQueue） */
+export interface GroupSessionStatus {
+  bound: boolean
+  groupId?: string
+  group?: GroupSummary
+  phase?: string
+  controlMode?: string
+  relayQueue?: string[]
+  relayQueueRemaining?: number
+  userQueueDepth?: number
+  activeMember?: string
+  hasActiveMemberTurn?: boolean
+  shouldConverge?: boolean
+  needsArbitration?: boolean
+  convergenceReason?: string
+  interrupted?: boolean
+  round?: number
+}
+
+export async function fetchGroupSessionStatus(
+  sessionId: string,
+  directory: string,
+): Promise<GroupSessionStatus | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group/status?sessionId=${encodeURIComponent(sessionId)}`, directory)
+  try {
+    const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
+    if (!res.ok) return null
+    return unwrapObject<GroupSessionStatus>(await res.json())
+  } catch {
+    return null
+  }
+}
+
+/** 发送 prompt 前确保群组已绑定：总管 agent 或已选群组但尚未 start 时补调 startGroup */
+export async function ensureGroupBoundForSession(
+  sessionId: string | undefined,
+  directory: string,
+  agentName: string | undefined,
+  preferredGroupId?: string | null,
+): Promise<void> {
+  if (!sessionId || !directory) return
+  const storageKey = pickerStorageKey(sessionId, directory)
+  if (!isGroupPickerMode(sessionId, directory)) return
+  const status = await fetchGroupStatus(sessionId, directory)
+  if (status?.bound) return
+
+  const groupId =
+    preferredGroupId?.trim() ||
+    readSessionPickerGroupId(storageKey) ||
+    undefined
+  if (!groupId) return
+  await startGroup(groupId, sessionId, directory)
+}
+
+/** GET /group/:id — 含成员列表 */
+export async function fetchGroupDetail(
+  groupId: string,
+  directory: string,
+): Promise<{
+  coordinator?: string
+  displayName?: string
+  members?: Array<{
+    id: string
+    role?: string
+    displayName?: string
+    avatarUrl?: string
+    instanceId?: string
+  }>
+} | null> {
+  const prefix = getAgentrtHttpPrefix()
+  const url = withDirectory(`${prefix}/group/${encodeURIComponent(groupId)}`, directory)
+  try {
+    const res = await agentrtFetch(url, { method: "GET", headers: getHeaders() })
+    if (!res.ok) return null
+    return unwrapObject<{
+      coordinator?: string
+      displayName?: string
+      members?: Array<{
+        id: string
+        role?: string
+        displayName?: string
+        avatarUrl?: string
+        instanceId?: string
+      }>
+    }>(await res.json())
+  } catch {
+    return null
+  }
+}
+
 export async function fetchAgentrtConfig(directory: string): Promise<Record<string, unknown>> {
   const prefix = getAgentrtHttpPrefix()
   const url = withDirectory(`${prefix}/config`, directory)
   const res = await agentrtFetch(url, { method: "GET" })
   if (!res.ok) throw new Error(`GET /config failed: ${res.status}`)
-  return (await res.json()) as Record<string, unknown>
+  const j = await res.json()
+  const data = unwrapObject<Record<string, unknown>>(j)
+  return data ?? (typeof j === "object" && j !== null ? (j as Record<string, unknown>) : {})
 }
 
 /** PUT /session/:id/todo/:todoId — 前端编排器按 id 单条更新待办状态 */

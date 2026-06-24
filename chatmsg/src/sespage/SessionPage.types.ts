@@ -59,6 +59,8 @@ export interface SessionPageDeps {
    * 未设置时使用 `innerText`。
    */
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
+  /** 群会商等：提交时解析运行 agent，不改动底部 picker 的 selectedAgent */
+  resolvePromptSubmitAgent?: (baseAgent: string) => string | Promise<string>
 }
 
 export interface SessionPageRefs {

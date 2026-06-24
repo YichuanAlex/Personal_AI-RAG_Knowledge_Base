@@ -59,7 +59,7 @@ class StorageInitializer {
     }
 
     /**
-     * Resolve storage directory and run pending migrations — mirrors TS Storage.state().
+     * 解析存储目录并确保基础子目录存在。
      */
     static StorageState state() {
         if (stateDir != null) return new StorageState(stateDir);
@@ -69,40 +69,24 @@ class StorageInitializer {
 
             String dir = DEFAULT_DIR;
 
-            // 通过 RunDirResolver 统一解析路径（支持 rootDir 派生和显式覆盖）
             try {
                 dir = RunDirResolver.resolveSessionDir(AgentRTProp.INSTANCE).toString();
             } catch (Exception e) {
                 log.warn("Failed to resolve sessionDir via RunDirResolver, using default dir", Map.of("dir", dir));
             }
 
-            // 运行迁移（对应 TS 端的迁移循环）
             try {
-                Files.createDirectories(Path.of(dir));  // 确保存储目录存在
-                Path migrationFile = Path.of(dir, "migration");  // 迁移版本记录文件
-                int version = 0;  // 当前迁移版本号
-                try {
-                    String content = Files.readString(migrationFile);  // 读取迁移版本号
-                    version = Integer.parseInt(content.trim());
-                } catch (Exception ignored) {
-                }
-
-                // 依次运行未执行的迁移步骤
-                for (; version < StorageMigrations.MIGRATIONS.length; version++) {
-                    log.info("Running storage migration", Map.of("index", version));  // 记录迁移执行
-                    try {
-                        StorageMigrations.MIGRATIONS[version].run(dir);  // 执行迁移
-                    } catch (Exception e) {
-                        log.error("Migration failed", Map.of("index", version, "error", e.getMessage()));
-                    }
-                    Files.writeString(migrationFile, String.valueOf(version + 1));  // 更新迁移版本号
+                Path root = Path.of(dir);
+                Files.createDirectories(root);
+                for (String sub : new String[]{"session", "message", "part", "todo", "interact", "project"}) {
+                    Files.createDirectories(root.resolve(sub));
                 }
             } catch (IOException e) {
-                log.error("Storage migration error", Map.of("error", e.getMessage()));
+                log.error("Storage init error", Map.of("error", e.getMessage()));
             }
 
-            stateDir = dir;  // 缓存已解析的目录
-            log.info("Storage initialized", Map.of("dir", dir));  // 记录初始化完成
+            stateDir = dir;
+            log.info("Storage initialized", Map.of("dir", dir));
             return new StorageState(stateDir);
         }
     }

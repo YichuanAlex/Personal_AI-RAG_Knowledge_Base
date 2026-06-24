@@ -1,0 +1,12 @@
+# 腾讯会议 CLI 适配层配置（复制为 tmeet.yaml）
+#
+# 前置条件：
+#   1. 安装官方 tmeet：https://github.com/TencentCloud/tencentmeeting-cli
+#   2. 执行一次授权：tmeet auth login
+#      headless 环境：tmeet auth login --no-browser
+
+# tmeet 可执行文件路径；默认从 PATH 查找 "tmeet"
+binary: tmeet
+
+# 可选：覆盖 tmeet 凭证目录（默认 ~/.tmeet）
+# credentialsDir: ${TMEET_CREDENTIALS_DIR}

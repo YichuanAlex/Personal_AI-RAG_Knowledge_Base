@@ -29,7 +29,7 @@ public class PermissEvaluate {
 
     /**
      * Evaluate permission+pattern against merged rulesets -- mirrors TS PermissionEvaluate.evaluate().
-     * Returns last matching Rule, or default "ask" rule if no match.
+     * Returns last matching Rule, or default "allow" rule if no match.
      */
     public static Rule evaluate(String permission, String pattern, Ruleset... rulesets) {
         Ruleset merged = PermissRules.merge(rulesets);
@@ -46,9 +46,9 @@ public class PermissEvaluate {
             return match;
         }
 
-        // Default: ask if no explicit match
+        // Default: allow if no explicit match（智能体仅配置 deny/ask）
         Rule defaultRule = new Rule();
-        defaultRule.setAction("ask");
+        defaultRule.setAction("allow");
         defaultRule.setPermission(permission);
         defaultRule.setPattern("*");
         return defaultRule;

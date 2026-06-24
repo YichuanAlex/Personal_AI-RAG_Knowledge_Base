@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.tools.db;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
+
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 
@@ -10,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** 表结构详情 — 对标 rest_help / mcp_help */
-public class DbHelpTool {
+public class DbHelpTool extends DbTool {
 
     public static final String TOOL_ID = "db_help";
     public static volatile DbHelpTool INSTANCE;
@@ -30,9 +33,22 @@ public class DbHelpTool {
         INSTANCE = this;
     }
 
+    @Deprecated
     public static String prompt() {
-        return DbToolSupport.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return DbSchemaTool.hasSchemaCatalog();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "db_help", description = "Get table schema field details by table name")
     public Map<String, Object> dbHelp(

@@ -6,12 +6,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.base.model.MessagePart;
-import com.winning.ihs.agentrt.base.service.AgentService;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.base.service.PermissionEvaluationService;
 import com.winning.ihs.agentrt.base.service.PermissionService;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
 import com.winning.ihs.agentrt.msg.core.MsgPartType;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -108,11 +108,7 @@ public class PermissionGate {
     }
 
     private static boolean isAgentToolExplicitlyAllowed(String toolName) {
-        String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
-            return false;
-        }
-        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        AgentInfo agent = resolveAgentForPermission(null);
         if (agent == null || !(AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             return false;
         }
@@ -129,22 +125,31 @@ public class PermissionGate {
 
     private static PermissionResult checkAgentToolPolicy(String toolName, Map<String, Object> input,
                                                           Long startTime) {
-        String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
-            return null;
-        }
-        AgentInfo agent = AgentService.INSTANCE.getAgent(agentName);
+        AgentInfo agent = resolveAgentForPermission(null);
         if (agent == null || !(AgentResourceAllow.hasToolPolicy(agent) || AgentResourceAllow.hasMcpPolicy(agent))) {
             return null;
         }
         AgentResourceAllow.Action action = AgentResourceAllow.actionForResource(agent, toolName);
-        if (action == AgentResourceAllow.Action.ALLOW) {
+        if (action == AgentResourceAllow.Action.ALLOW || action == AgentResourceAllow.Action.ASK) {
             return null;
         }
+        String agentName = ContextHolder.getAgentName();
         String msg = "智能体「" + agentName + "」不允许调用工具 " + toolName
                 + "；请使用该智能体白名单内的工具，或切换到 build。";
         log.warn("Agent {} blocked tool {} (policy action={})", agentName, toolName, action);
         return buildDeniedWithMessage(msg, toolName, input, startTime);
+    }
+
+    /** 与 prompt/工具注入一致：合并 seat 策略的有效 agent。 */
+    private static AgentInfo resolveAgentForPermission(String sessionIdOverride) {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank()) {
+            return null;
+        }
+        String sessionId = sessionIdOverride != null && !sessionIdOverride.isBlank()
+                ? sessionIdOverride
+                : ContextHolder.getSessionID();
+        return EffectiveAgentResolver.resolveEffectiveAgent(sessionId, agentName);
     }
 
     private static PermissionResult buildDeniedResult(String toolName, Map<String, Object> input, Long startTime) {

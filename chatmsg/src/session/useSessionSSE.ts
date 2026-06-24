@@ -3,6 +3,7 @@ import { getAgentrtSSEUrl } from "./AgentrtHttp"
 import { handleSSEEvent, coalesceKey } from "./SseEventHandler"
 import type { SessionDataStore } from "./SessionDataContext"
 import type { OrchestratorProgress } from "./useTodoOrchestratorView"
+import { emitGroupSessionSse } from "./groupSessionEvents"
 import type { PromptSubmitHandler } from "../prompt/PromptSubmitHandler"
 
 /** prompt 生命周期回调入参（SessionPageView 对外暴露） */
@@ -123,7 +124,8 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
     const activeSessionId = getActiveSessionId()
     syncPromptRoundFromStore(activeSessionId)
 
-    let internalIdleNeeded = false
+    let latestSessionStatus: "busy" | "idle" | undefined
+    let forceIdleSignal = false
 
     for (const entry of queue) {
       if (!entry) continue
@@ -142,6 +144,16 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
 
       // ── orchestrator.* 事件 ──
       const eventType = entry.payload.type
+      if (
+        eventType === "group.phase" ||
+        eventType === "group.user_queue"
+      ) {
+        const eventSid = entry.payload.properties?.sessionId
+        if (!activeSessionId || eventSid === activeSessionId) {
+          emitGroupSessionSse(entry.payload)
+        }
+      }
+      // ── orchestrator.* 事件 ──
       if (eventType?.startsWith("orchestrator.") && activeSessionId) {
         const progress = entry.payload.properties as OrchestratorProgress | undefined
         if (progress?.sessionID === activeSessionId) {
@@ -170,15 +182,19 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "session.status") {
         const status = entry.payload.properties?.status
         const eventSid = entry.payload.properties?.sessionID
+        if (
+          activeSessionId &&
+          eventSid === activeSessionId &&
+          (status?.type === "busy" || status?.type === "idle")
+        ) {
+          latestSessionStatus = status.type
+        }
         if (status?.type === "busy" && activeSessionId && eventSid === activeSessionId) {
           if (!promptRoundActive) {
             promptRoundActive = true
             promptStartNotified = false
           }
           tryFirePromptStart(activeSessionId)
-        }
-        if (status?.type === "idle" && activeSessionId && eventSid === activeSessionId) {
-          internalIdleNeeded = true
         }
       }
 
@@ -197,7 +213,7 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "prompt_error") {
         const eventSid = entry.payload.properties?.sessionID
         if (activeSessionId && eventSid === activeSessionId) {
-          internalIdleNeeded = true
+          forceIdleSignal = true
           options.onPromptError?.(entry.payload.properties?.error ?? "Prompt failed")
         }
       }
@@ -205,12 +221,21 @@ export function useSessionSSE(options: UseSessionSSEOptions) {
       if (entry.payload.type === "prompt.complete") {
         const eventSid = entry.payload.properties?.sessionID
         if (activeSessionId && eventSid === activeSessionId) {
-          internalIdleNeeded = true
+          forceIdleSignal = true
         }
       }
     }
 
-    if (internalIdleNeeded && activeSessionId) {
+    const shouldGoIdle =
+      activeSessionId &&
+      latestSessionStatus !== "busy" &&
+      (latestSessionStatus === "idle" || forceIdleSignal)
+
+    if (latestSessionStatus === "busy" && activeSessionId) {
+      options.promptSubmitHandler?.onSessionBusy()
+    }
+
+    if (shouldGoIdle && activeSessionId) {
       options.promptSubmitHandler?.onSessionIdle()
       if (!tryFirePromptStop(activeSessionId)) {
         options.onPromptStop?.({ sessionId: activeSessionId, reason: "rehydrate" })

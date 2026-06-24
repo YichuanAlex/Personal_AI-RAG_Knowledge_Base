@@ -98,9 +98,6 @@
     <logger name="com.winning.ihs.agentrt.core.mcpsdk" level="INFO" additivity="false">
         <appender-ref ref="MCP_FILE"/>
     </logger>
-    <logger name="com.winning.ihs.agentrt.core.shedule.McpReconnectManager" level="INFO" additivity="false">
-        <appender-ref ref="MCP_FILE"/>
-    </logger>
     <!-- MCP Java SDK（LifecycleInitializer / McpClientSession / HttpClient 线程 WARN/ERROR） -->
     <logger name="io.modelcontextprotocol" level="INFO" additivity="false">
         <appender-ref ref="MCP_FILE"/>
@@ -140,7 +137,7 @@
     <logger name="com.winning.ihs.agentrt.chat.tools.RestToolResolver" level="INFO" additivity="false">
         <appender-ref ref="REST_FILE"/>
     </logger>
-    <logger name="com.winning.ihs.agentrt.core.connector.WorkspaceRestService" level="INFO" additivity="false">
+    <logger name="com.winning.ihs.agentrt.core.connect.WorkspaceRestService" level="INFO" additivity="false">
         <appender-ref ref="REST_FILE"/>
     </logger>
 

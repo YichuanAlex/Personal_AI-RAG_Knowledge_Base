@@ -9,7 +9,7 @@ import com.winning.ihs.agentrt.msg.part.ToolState;
 import com.winning.ihs.agentrt.chat.handler.ToolCallHandler;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
-import com.winning.ihs.agentrt.tools.agent.TaskTool;
+import com.winning.ihs.agentrt.tools.base.TaskTool;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.springframework.ai.tool.ToolCallback;
 
@@ -186,7 +186,8 @@ public class ToolCallExecutor {
 
         String finalText = done != null && done.getResult() != null ? done.getResult() : "";
         if (childSessionId != null && !childSessionId.isBlank()) {
-            Map<String, Object> metadata = TaskTool.completionMetadataForChild(childSessionId, finalText);
+            String subagentType = done != null ? done.getSubagentType() : null;
+            Map<String, Object> metadata = TaskTool.completionMetadataForChild(childSessionId, finalText, subagentType);
             if (runningMeta != null) {
                 copyIfPresent(runningMeta, metadata, "executionMode");
                 copyIfPresent(runningMeta, metadata, "parallelGroupId");

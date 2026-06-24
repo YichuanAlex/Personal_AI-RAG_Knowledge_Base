@@ -53,6 +53,8 @@ export interface BuildSessionPageDepsOptions {
   serializePromptForSubmit?: (inputEl: HTMLDivElement) => string
   /** 嵌入场景传入真实 dialog（分享弹窗等）；缺省为 noop */
   dialog?: import("../widget/dialog/Dialog").DialogApi
+  /** 提交时解析运行 agent（群会商用 coordinator），不驱动底部 picker 展示 */
+  resolvePromptSubmitAgent?: (baseAgent: string) => string | Promise<string>
 }
 
 /**
@@ -194,6 +196,7 @@ export function buildSessionPageDeps(
     onSessionAbort: options?.onSessionAbort,
     transformBeforeSubmit: options?.transformBeforeSubmit,
     serializePromptForSubmit: options?.serializePromptForSubmit,
+    resolvePromptSubmitAgent: options?.resolvePromptSubmitAgent,
     ...s,
   }
 }

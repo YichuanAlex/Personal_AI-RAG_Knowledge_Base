@@ -30,6 +30,25 @@ public final class SessionRowMapper {
         return JSON;
     }
 
+    public static Map<String, Object> sessionDataMap(String dataJson) {
+        if (dataJson == null || dataJson.isBlank()) {
+            return new LinkedHashMap<>();
+        }
+        try {
+            return JSON.readValue(dataJson, new TypeReference<LinkedHashMap<String, Object>>() {});
+        } catch (Exception e) {
+            throw new IllegalStateException("sessionDataMap failed", e);
+        }
+    }
+
+    public static String sessionDataJson(Map<String, Object> map) {
+        try {
+            return JSON.writeValueAsString(map != null ? map : new LinkedHashMap<>());
+        } catch (Exception e) {
+            throw new IllegalStateException("sessionDataJson failed", e);
+        }
+    }
+
     /** MessageV2.Info → data 列（不含 id / sessionID）。 */
     public static String messageInfoToDataJson(MessageInfo info) {
         normalizeMessageInfo(info);
@@ -114,7 +133,7 @@ public final class SessionRowMapper {
             return;
         }
         try {
-            Map<String, Object> data = JSON.readValue(dataJson, new TypeReference<LinkedHashMap<String, Object>>() {});
+            Map<String, Object> data = sessionDataMap(dataJson);
             Object parent = data.get("parentID");
             if (parent == null) {
                 parent = data.get("parentId");

@@ -2,6 +2,8 @@ target/
 .idea/
 *.iml
 .run/
+data/
+llm/
 logs/
 *.log
 .DS_Store

@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.model.Share;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.sess.state.SessionStatus;
-import com.winning.ihs.agentrt.sess.state.SessionStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.HashSet;
@@ -33,86 +32,6 @@ public class SessionService {
     public SessionService(SessionShareService shareService) {
         this.shareService = shareService;
         INSTANCE = this;
-    }
-
-    /**
-     * 数据迁移 — 将旧语义的 status 值转换为新语义（幂等，仅执行一次）。
-     * 旧：0=归档, 1=未归档 → 新：0=IDLE(空闲), 1=ACTIVE(忙碌), 5=ARCHIVED(归档)
-     *
-     * <p>幂等保证：通过 {@code agentrt_migration_log} 表记录迁移状态，
-     * 只有标记不存在时才执行迁移，执行完毕后写入标记。</p>
-     */
-    @jakarta.annotation.PostConstruct
-    void migrateStatus() {
-        final String MIGRATION_NAME = "status_semantics_v2";
-
-        if (Storage.isDisk()) {
-            // Disk 模式：使用标记文件确保幂等
-            String[] markerKey = new String[]{"migration", "status_semantics_v2"};
-            try {
-                String marker = Storage.read(markerKey, String.class);
-                if (marker != null) {
-                    log.debug("Session status migration (disk) already applied, skipping");
-                    return;
-                }
-            } catch (Storage.NotFoundError ignored) {
-                // 标记不存在 → 需要执行迁移
-            }
-
-            int migrated = 0;
-            for (String[] key : Storage.list(new String[]{"session"})) {
-                try {
-                    Session s = Storage.read(key, Session.class);
-                    if (s != null) {
-                        int oldStatus = s.getStatus();
-                        int newStatus = migrateStatusValue(oldStatus);
-                        if (oldStatus != newStatus) {
-                            s.setStatus(newStatus);
-                            Storage.write(key, s);
-                            migrated++;
-                        }
-                    }
-                } catch (Storage.NotFoundError ignored) {}
-            }
-            // 写入迁移标记文件
-            Storage.write(markerKey, "applied");
-            if (migrated > 0) log.info("Session status migration (disk): {} records updated", migrated);
-            else log.info("Session status migration (disk): no records needed migration, marker recorded");
-            return;
-        }
-        // DB 模式：使用 agentrt_migration_log 表作为幂等标记
-        if (MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.sessionMapper != null
-                && MapperHolder.INSTANCE.migrationMapper != null) {
-            try {
-                MapperHolder.INSTANCE.migrationMapper.ensureTable();
-                int count = MapperHolder.INSTANCE.migrationMapper.countByName(MIGRATION_NAME);
-                if (count > 0) {
-                    log.debug("Session status migration (db) already applied, skipping");
-                    return;
-                }
-                // 执行迁移
-                int archived = MapperHolder.INSTANCE.sessionMapper.migrateStatus(0, SessionStatus.ARCHIVED.getCode());
-                int active = MapperHolder.INSTANCE.sessionMapper.migrateStatus(1, SessionStatus.IDLE.getCode());
-                // 写入迁移标记
-                String now = String.valueOf(System.currentTimeMillis());
-                MapperHolder.INSTANCE.migrationMapper.insert(MIGRATION_NAME, now);
-                if (archived > 0 || active > 0) {
-                    log.info("Session status migration (db): {} archived(0→5), {} active(1→0)", archived, active);
-                } else {
-                    log.info("Session status migration (db): no records needed migration, marker recorded");
-                }
-            } catch (Exception e) {
-                // 迁移失败不阻断服务启动 — 表可能不存在（首次启动）
-                log.warn("Session status migration skipped (table may not exist yet): {}", e.getMessage());
-            }
-        }
-    }
-
-    /** 迁移单个 status 值：旧 0→5(ARCHIVED), 旧 1→0(IDLE), 其他值不变 */
-    private static int migrateStatusValue(int oldStatus) {
-        if (oldStatus == 0) return SessionStatus.ARCHIVED.getCode(); // 旧归档 → ARCHIVED
-        if (oldStatus == 1) return SessionStatus.IDLE.getCode();     // 旧未归档 → IDLE（当前空闲）
-        return oldStatus; // 2/3/4/5 等其他值不变
     }
 
     /** 生成 session ID：ses_ 前缀 + UUID 去连字符截取 26 位，总计 30 字符 */

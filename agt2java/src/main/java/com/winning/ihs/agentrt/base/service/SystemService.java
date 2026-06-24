@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.base.service;
 
+import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;

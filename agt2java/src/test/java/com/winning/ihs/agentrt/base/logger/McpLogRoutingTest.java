@@ -35,10 +35,6 @@ class McpLogRoutingTest {
         assertThat(mcpSdk.isAdditive()).isFalse();
         assertThat(appenderNames(mcpSdk)).containsExactly("MCP_FILE");
 
-        Logger reconnect = context.getLogger("com.winning.ihs.agentrt.core.shedule.McpReconnectManager");
-        assertThat(reconnect.isAdditive()).isFalse();
-        assertThat(appenderNames(reconnect)).containsExactly("MCP_FILE");
-
         Logger mcpSdkLib = context.getLogger("io.modelcontextprotocol");
         assertThat(mcpSdkLib.isAdditive()).isFalse();
         assertThat(appenderNames(mcpSdkLib)).containsExactly("MCP_FILE");

@@ -2,12 +2,12 @@ package com.winning.ihs.agentrt.tools.cli;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
@@ -18,29 +18,29 @@ import java.util.Map;
 /**
  * CLI 工具调用桥 — 搜索模式下通过 tool_key 执行或拉取 --help。
  */
-public class CliToolBridgeTool {
+public class CliToolBridgeTool extends CliBridgeTool {
 
     private static final Logger log = LoggerFactory.getLogger(CliToolBridgeTool.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    public static volatile CliToolBridgeTool INSTANCE;
-
-    @PostConstruct
-    public void init() {
-        INSTANCE = this;
-    }
-
     private static final String PROMPT_EN =
-            "Invoke a CLI tool from cli_search results. mode=run executes with JSON arguments; "
+            "Invoke a CLI tool from tool_search results. mode=run executes with JSON arguments; "
                     + "mode=help fetches entryPoint --help (or run <code> --help).";
     private static final String PROMPT_ZH =
-            "调用 cli_search 发现的 CLI 工具。mode=run 传入 arguments 执行；mode=help 拉取 --help 用法。";
+            "调用 tool_search 发现的 CLI 工具。mode=run 传入 arguments 执行；mode=help 拉取 --help 用法。";
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage()) ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
 
-    @Tool(name = "cli_tool", description = "Call a CLI tool by tool_key (from cli_search). mode=run|help.")
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
+
+    @Tool(name = "cli_tool", description = "Call a CLI tool by tool_key (from tool_search). mode=run|help.")
     public String cliTool(
             @ToolParam(description = "expose_as / tool_key, e.g. mail_read_email") String tool_key,
             @ToolParam(description = "run or help", required = false) String mode,
@@ -53,7 +53,7 @@ public class CliToolBridgeTool {
             return "Error: CliToolService not initialized.";
         }
         if (CliToolService.INSTANCE.findByExposeAs(tool_key).isEmpty()) {
-            return "Error: CLI tool '" + tool_key + "' not found. Use cli_search first.";
+            return "Error: CLI tool '" + tool_key + "' not found. Use tool_search first.";
         }
         AgentInfo agent = resolveCurrentAgent();
         if (agent != null && AgentResourceAllow.hasToolPolicy(agent)
@@ -85,9 +85,10 @@ public class CliToolBridgeTool {
 
     private static AgentInfo resolveCurrentAgent() {
         String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+        if (agentName == null || agentName.isBlank()) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agentName);
+        Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
+        return runtime != null ? runtime.info() : null;
     }
 }

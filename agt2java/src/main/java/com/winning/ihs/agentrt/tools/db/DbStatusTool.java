@@ -1,5 +1,8 @@
 package com.winning.ihs.agentrt.tools.db;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+import com.winning.ihs.agentrt.tools.base.ToolScope;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
@@ -9,7 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** 数据源连接状态 — 对标 mcp_status / rest_status */
-public class DbStatusTool {
+public class DbStatusTool extends DbTool {
 
     public static final String TOOL_ID = "db_status";
     public static volatile DbStatusTool INSTANCE;
@@ -27,9 +30,22 @@ public class DbStatusTool {
         INSTANCE = this;
     }
 
+    @Deprecated
     public static String prompt() {
-        return DbToolSupport.isZh() ? PROMPT_ZH : PROMPT_EN;
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public boolean isRegistered(ToolScope scope) {
+        return DbQueryTool.hasConfig();
+    }
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "db_status", description = "Get database datasource connection status and latency")
     public Map<String, Object> dbStatus(

@@ -1,0 +1,23 @@
+seat_id: fundfl
+kind: avatar
+user_code: admin
+avatar_id: fundfl
+doppel: doppel/admin/fundfl
+
+display_name: 资金验真席
+role: 资金面验真分析师
+capabilities: [主力净流入, 板块资金, 价涨钱出识别, 量价背离]
+
+tools:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+skills:
+  allow: [资金流向]
+  deny: []
+  ask: []
+
+mcp:
+  allow: [tdx, tushare]
+  deny: []

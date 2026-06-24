@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.tools.db;
 
 import com.winning.ihs.agentrt.base.server.RequestCtx;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRuntimeBinder;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import com.winning.ihs.agentrt.core.project.InstanceContext;
@@ -76,7 +76,7 @@ class DbScopeResolverTest {
         Map<String, Object> opts = new LinkedHashMap<>();
         opts.put(MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, "mdt");
         AgentInfo agent = AgentInfo.builder().name("mdt").options(opts).build();
-        DgSpaceRuntimeBinder.bindForAgent(agent);
+        DgspaceService.bindForAgent(agent);
 
         DbScopeResult scope = DbScopeResolver.resolve(null);
         assertThat(scope.datasources()).containsKeys("primary", "readonly");

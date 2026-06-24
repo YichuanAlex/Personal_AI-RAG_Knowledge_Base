@@ -393,6 +393,14 @@ export function parseSyntheticExecutionPrompt(text: string): SyntheticExecutionP
   return { step, total, title }
 }
 
+/** 与 TodoTurnGuard.isTodoExecutionPrompt 对齐：仅待办编排 execute_async 拟合 user 文案 */
+export function isTodoOrchestrationSyntheticText(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed) return false
+  return /你现在只执行第\s*\d+\s*\/\s*\d+\s*条待办/i.test(trimmed)
+    || /you are now executing todo step\s*\d+\s*\/\s*\d+/i.test(trimmed)
+}
+
 /** 已完成步骤的冻结过渡行文案 */
 export function formatCompletedTodoTransitionLabel(parsed: SyntheticExecutionPrompt): string {
   const { step, total, title } = parsed

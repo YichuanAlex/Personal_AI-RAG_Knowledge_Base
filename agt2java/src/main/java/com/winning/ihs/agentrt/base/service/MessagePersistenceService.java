@@ -254,7 +254,34 @@ public class MessagePersistenceService {
                 log.error("getMessagesFromDb read error: {} for key={}", e.getMessage(), Arrays.toString(msgKey));
             }
         }
+        sortMessagesChronologically(messages);
         return messages;
+    }
+
+    /** standalone 读盘：按 created_at、id 排序，对齐 cluster {@code ORDER BY created_at ASC, id ASC}。 */
+    static void sortMessagesChronologically(List<ChatMessage> messages) {
+        messages.sort(Comparator
+                .comparingLong(MessagePersistenceService::messageCreatedAt)
+                .thenComparing(m -> {
+                    MessageInfo info = m.getInfo();
+                    return info != null && info.getId() != null ? info.getId() : "";
+                }));
+    }
+
+    static long messageCreatedAt(ChatMessage message) {
+        if (message == null || message.getInfo() == null) {
+            return Long.MAX_VALUE;
+        }
+        MessageInfo info = message.getInfo();
+        Long created = info.getCreatedAt();
+        if (created != null) {
+            return created;
+        }
+        Map<String, Long> time = info.getTime();
+        if (time != null && time.get("created") != null) {
+            return time.get("created");
+        }
+        return Long.MAX_VALUE;
     }
 
     private static MessageInfo toMessageRow(MessageInfo info, boolean isInsert) {

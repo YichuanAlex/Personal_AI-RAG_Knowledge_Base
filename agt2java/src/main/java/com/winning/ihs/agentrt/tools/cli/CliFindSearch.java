@@ -11,6 +11,8 @@ import java.util.Map;
 
 public final class CliFindSearch {
 
+    public record ScoredEntry(CliToolEntry entry, double score) {}
+
     private final List<CliToolEntry> entries;
     private final List<SearchDocument> documents;
     private final Map<String, CliToolEntry> entryById;
@@ -31,7 +33,7 @@ public final class CliFindSearch {
         Map<String, CliToolEntry> byId = new HashMap<>();
         List<CliToolEntry> source = entries != null ? entries : List.of();
         for (CliToolEntry entry : source) {
-            SearchDocument doc = CliSearchDocumentAdapter.toDocument(entry);
+            SearchDocument doc = CliSearchDocument.toDocument(entry);
             docs.add(doc);
             byId.put(doc.getId(), entry);
         }
@@ -43,7 +45,7 @@ public final class CliFindSearch {
         return new CliFindSearch(source, docs, byId, searchEngine);
     }
 
-    public List<CliToolSearchTool.ScoredEntry> searchScored(String query, int topK) {
+    public List<ScoredEntry> searchScored(String query, int topK) {
         if (entries.isEmpty()) {
             return List.of();
         }
@@ -51,16 +53,16 @@ public final class CliFindSearch {
         if (q.isEmpty()) {
             return entries.stream()
                     .limit(Math.max(topK, 1))
-                    .map(e -> new CliToolSearchTool.ScoredEntry(e, 0))
+                    .map(e -> new ScoredEntry(e, 0))
                     .toList();
         }
         int limit = topK > 0 ? topK : entries.size();
         List<SearchResult> results = engine.search(q, documents, limit);
-        List<CliToolSearchTool.ScoredEntry> scored = new ArrayList<>(results.size());
+        List<ScoredEntry> scored = new ArrayList<>(results.size());
         for (SearchResult result : results) {
             CliToolEntry entry = entryById.get(result.document().getId());
             if (entry != null) {
-                scored.add(new CliToolSearchTool.ScoredEntry(entry, result.score()));
+                scored.add(new ScoredEntry(entry, result.score()));
             }
         }
         return scored;
@@ -69,7 +71,7 @@ public final class CliFindSearch {
     public List<SearchResult> search(String query, int topK) {
         return searchScored(query, topK).stream()
                 .map(s -> new SearchResult(
-                        CliSearchDocumentAdapter.toDocument(s.entry()), s.score()))
+                        CliSearchDocument.toDocument(s.entry()), s.score()))
                 .toList();
     }
 }

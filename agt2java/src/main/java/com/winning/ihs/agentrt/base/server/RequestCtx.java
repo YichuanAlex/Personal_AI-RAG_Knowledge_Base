@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.base.server;
 
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSpaceRef;
+import com.winning.ihs.agentrt.asset.space.WorkspaceRef;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,7 +19,7 @@ public class RequestCtx {
     private String userId;
     private String providerId;
     private String workspaceScope;
-    private DgSpaceSpaceRef dgSpaceRef;
+    private WorkspaceRef dgSpaceRef;
     private Path skillReadRoot;
     /** 前端 ?directory= 传入的会话目录，不随数字空间 agent 绑定而改变 */
     private String sessionDirectory;
@@ -61,20 +61,20 @@ public class RequestCtx {
         }
     }
 
-    public static void setDgSpaceRef(DgSpaceSpaceRef ref) {
+    public static void setDgSpaceRef(WorkspaceRef ref) {
         RequestCtx ctx = getCurrent();
         if (ctx != null) {
             ctx.dgSpaceRef = ref;
         }
     }
 
-    public static DgSpaceSpaceRef currentDgSpaceRef() {
+    public static WorkspaceRef currentDgSpaceRef() {
         RequestCtx ctx = getCurrent();
         return ctx != null ? ctx.dgSpaceRef : null;
     }
 
     public static Path currentMaterialsRoot() {
-        DgSpaceSpaceRef ref = currentDgSpaceRef();
+        WorkspaceRef ref = currentDgSpaceRef();
         return ref != null ? ref.materialsRoot() : null;
     }
 
@@ -152,5 +152,15 @@ public class RequestCtx {
     public static String currentWorkspaceScope() {
         RequestCtx ctx = getCurrent();
         return ctx != null ? ctx.workspaceScope : null;
+    }
+
+    /** 在 ThreadLocal 中设置上下文后执行 action，完成后自动清理。 */
+    public static void runWithContext(String sessionId, String userId, String providerId, Runnable action) {
+        setCurrent(sessionId, userId, providerId);
+        try {
+            action.run();
+        } finally {
+            clear();
+        }
     }
 }

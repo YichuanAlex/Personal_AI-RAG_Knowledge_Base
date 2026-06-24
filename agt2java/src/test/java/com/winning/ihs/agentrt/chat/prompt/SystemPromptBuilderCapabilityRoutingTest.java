@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.ToolDiscoveryConfig;
 import com.winning.ihs.agentrt.tools.srch.ToolDiscoverySupport;
@@ -29,24 +29,19 @@ class SystemPromptBuilderCapabilityRoutingTest {
     }
 
     @Test
-    void federatedRoutingUsesToolSearchWhenEnabledAndSearchMode() {
-        ToolDiscoveryConfig cfg = new ToolDiscoveryConfig();
-        cfg.setEnabled(true);
-        AgentRTProp.INSTANCE.setDiscovery(cfg);
-
-        // 无 MCP/REST 连接时 federated 不激活，仍走 legacy 文案
-        String block = SystemPromptBuilder.buildCapabilityRoutingBlock(null);
+    void federatedRoutingUsesToolSearchWhenSearchModeActive() {
+        String block = ToolSearchRouteBuilder.buildCapabilityRoutingBlock(null);
         assertThat(block).contains("本地文件与代码");
     }
 
     @Test
     void toolDiscoveryBlockEmptyWhenFederatedInactive() {
-        assertThat(SystemPromptBuilder.buildToolDiscoveryBlock(null)).isEmpty();
+        assertThat(ToolSearchPromptBuilder.buildToolDiscoveryBlock(null)).isEmpty();
     }
 
     @Test
     void capabilityRoutingIncludesLocalFilesWhenNoRestOrMcp() {
-        String block = SystemPromptBuilder.buildCapabilityRoutingBlock(null);
+        String block = ToolSearchRouteBuilder.buildCapabilityRoutingBlock(null);
         assertThat(block).contains("<capability_routing>");
         assertThat(block).contains("本地文件与代码");
         assertThat(block).doesNotContain("rest_search");
@@ -57,19 +52,19 @@ class SystemPromptBuilderCapabilityRoutingTest {
     void capabilityRoutingSkippedForPlanAgent() {
         AgentInfo plan = new AgentInfo();
         plan.setName("plan");
-        assertThat(SystemPromptBuilder.buildCapabilityRoutingBlock(plan)).isEmpty();
+        assertThat(ToolSearchRouteBuilder.buildCapabilityRoutingBlock(plan)).isEmpty();
     }
 
     @Test
     void capabilityRoutingSkippedForPlanAgentCaseInsensitive() {
         AgentInfo plan = new AgentInfo();
         plan.setName("Plan");
-        assertThat(SystemPromptBuilder.buildCapabilityRoutingBlock(plan)).isEmpty();
+        assertThat(ToolSearchRouteBuilder.buildCapabilityRoutingBlock(plan)).isEmpty();
     }
 
     @Test
     void reminderUsesChineseRoutingSummary() {
-        String reminder = SystemPromptBuilder.buildReminder("gpt-4", null);
+        String reminder = ReminderBuilder.buildReminder("gpt-4", null);
         assertThat(reminder).contains("<reminder>");
         assertThat(reminder).contains("工具路由提醒");
         assertThat(reminder).contains("本地文件与代码");
@@ -80,14 +75,14 @@ class SystemPromptBuilderCapabilityRoutingTest {
     void planReminderMentionsTodoTools() {
         AgentInfo plan = new AgentInfo();
         plan.setName("plan");
-        assertThat(SystemPromptBuilder.buildReminder("gpt-4", plan))
+        assertThat(ReminderBuilder.buildReminder("gpt-4", plan))
                 .contains("todo_add");
     }
 
     @Test
     void reminderUsesChineseRoutingSummaryForUppercaseLanguage() {
         AgentRTProp.INSTANCE.setLanguage("ZH");
-        String reminder = SystemPromptBuilder.buildReminder("gpt-4", null);
+        String reminder = ReminderBuilder.buildReminder("gpt-4", null);
         assertThat(reminder).contains("工具路由提醒");
     }
 }

@@ -436,7 +436,7 @@ class CompactFidelityEval {
 
     private String summarizeWithRealModel(List<ChatMessage> messages) {
         // 与生产 CompactionAgent 提示词一致（关键事实清单 + 摘要双段式）
-        String systemPrompt = com.winning.ihs.agentrt.core.agents.CompactionAgent.build().getPrompt();
+        String systemPrompt = com.winning.ihs.agentrt.asset.builtin.CompactionAgent.build().info().getPrompt();
         String transcript = renderTranscript(messages);
         String summary = callLlm(systemPrompt, transcript, 2048, 120);
         report("[L4-LLM] 摘要生成: 输入=" + transcript.length() + " 字符, 输出=" + summary.length() + " 字符");

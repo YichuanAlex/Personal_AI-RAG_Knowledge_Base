@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.chat.prompt;
 
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
+import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.junit.jupiter.api.AfterEach;
@@ -61,7 +62,7 @@ class SystemPromptBuilderA2uiTest {
                 }
                 """);
 
-        new BundleScopeService().getCurrentBundle();
+        RuntimeAssetsLoader.loadMergedForCurrentRequest();
 
         ChatTemplate template = new ChatTemplate();
         template.setAgentName(AgentRTProp.INSTANCE.getDefaultAgent());

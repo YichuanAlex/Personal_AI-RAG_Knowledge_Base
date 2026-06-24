@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.chat.tools;
 
 import com.winning.ihs.agentrt.chat.service.ChatTemplate;
-import com.winning.ihs.agentrt.core.agents.PlanAgent;
+import com.winning.ihs.agentrt.asset.builtin.PlanAgent;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
@@ -14,12 +14,12 @@ class ToolResolverPlanTest {
 
     @Test
     void planAgentUsesExplicitAllowList() {
-        assertThat(ToolResolver.usesExplicitToolAllowList(PlanAgent.build())).isTrue();
+        assertThat(ToolResolver.usesExplicitToolAllowList(PlanAgent.build().info())).isTrue();
     }
 
     @Test
     void planAllowListExcludesWebsearch() {
-        var agent = PlanAgent.build();
+        var agent = PlanAgent.build().info();
         List<ToolCallback> builtins = List.of(
                 stub("websearch"),
                 stub("todo_add"),

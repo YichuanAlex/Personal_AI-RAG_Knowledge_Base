@@ -1,8 +1,9 @@
 package com.winning.ihs.agentrt.base.service;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
 import com.winning.ihs.agentrt.core.permiss.Rule;
 import com.winning.ihs.agentrt.core.permiss.Ruleset;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -14,6 +15,8 @@ import java.util.*;
 
 /**
  * 代理级别 Ruleset 构建器 — 从当前 agent 的 tools/skills/mcp/a2ui 策略构建权限规则集。
+ *
+ * <p>默认 allow；智能体策略仅贡献 deny 与显式 ask 规则。
  */
 @Service
 public class AgentRulesetBuilder {
@@ -34,7 +37,8 @@ public class AgentRulesetBuilder {
             return new Ruleset();
         }
 
-        AgentInfo agent = AgentService.INSTANCE != null ? AgentService.INSTANCE.getAgent(agentName) : null;
+        String sessionId = ContextHolder.getSessionID();
+        AgentInfo agent = EffectiveAgentResolver.resolveEffectiveAgent(sessionId, agentName);
         if (agent == null) {
             log.debug("Agent {} not found, skip agent-level rules", agentName);
             return new Ruleset();
@@ -43,31 +47,26 @@ public class AgentRulesetBuilder {
         List<Rule> rules = new ArrayList<>();
 
         if (agent.getTools() != null) {
-            addToolPolicyRuleset(rules, agent.getTools());
+            addDenyAskToolPolicyRuleset(rules, agent.getTools());
         }
 
         if (agent.getSkills() != null) {
-            addDomainPolicyRuleset(rules, "skills",
-                    agent.getSkills().getAllow(), agent.getSkills().getDeny(), agent.getSkills().getAsk());
+            addDenyAskDomainPolicyRuleset(rules, "skills",
+                    agent.getSkills().getDeny(), agent.getSkills().getAsk());
         }
 
         if (agent.getMcp() != null) {
-            addMcpPolicyRules(rules, agent.getMcp());
+            addDenyAskMcpPolicyRules(rules, agent.getMcp());
         }
 
         if (agent.getA2ui() != null) {
-            addDomainPolicyRuleset(rules, "a2ui",
-                    agent.getA2ui().getAllow(), agent.getA2ui().getDeny(), agent.getA2ui().getAsk());
+            addDenyAskDomainPolicyRuleset(rules, "a2ui",
+                    agent.getA2ui().getDeny(), agent.getA2ui().getAsk());
         }
 
-        // MCP 发现桥：除 plan 外始终 allow（置于末尾，last-match-wins 覆盖通配 deny）
+        // 内置桥：除 plan 外始终 allow（置于末尾，last-match-wins 覆盖通配 deny）
         if (!"plan".equalsIgnoreCase(agent.getName())) {
-            for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {
-                rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
-            }
-            for (String bridge : AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS) {
-                rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
-            }
+            appendBuiltinBridgeAllowRules(rules);
         }
 
         if (!rules.isEmpty()) {
@@ -76,33 +75,36 @@ public class AgentRulesetBuilder {
         return new Ruleset(rules);
     }
 
-    private void addToolPolicyRuleset(List<Rule> rules, com.winning.ihs.agentrt.core.agents.ToolsPolicy policy) {
+    private void appendBuiltinBridgeAllowRules(List<Rule> rules) {
+        for (String bridge : AgentResourceAllow.MCP_BUILTIN_BRIDGE_TOOLS) {
+            rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+        }
+        for (String bridge : AgentResourceAllow.CLI_BUILTIN_BRIDGE_TOOLS) {
+            rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+        }
+        for (String bridge : AgentResourceAllow.REST_BUILTIN_BRIDGE_TOOLS) {
+            rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+        }
+        for (String bridge : AgentResourceAllow.DB_BUILTIN_BRIDGE_TOOLS) {
+            rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+        }
+        for (String bridge : AgentResourceAllow.DISCOVERY_BRIDGE_TOOLS) {
+            rules.add(new Rule(PermissionEvaluationService.mapToolToPermission(bridge), "*", "allow"));
+        }
+    }
+
+    private void addDenyAskToolPolicyRuleset(List<Rule> rules, com.winning.ihs.agentrt.asset.policy.ToolsPolicy policy) {
         java.util.function.Function<String, String> permissionFor = PermissionEvaluationService::mapToolToPermission;
-        addWildcardPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
         addWildcardPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
-        // tools.ask:["*"] 若写成 Rule("*","*","ask") 会让 list/read 等全部进入 ASK；
-        // 通配 ask 由 PermissionGate + AgentResourceAllow 处理，此处只展开具体工具名。
-        addSpecificPolicyRules(rules, policy.getAllow(), "allow", permissionFor);
         addSpecificPolicyRules(rules, policy.getDeny(), "deny", permissionFor);
         addSpecificPolicyRules(rules, policy.getAsk(), "ask", permissionFor);
     }
 
-    private void addDomainPolicyRuleset(List<Rule> rules, String permission,
-                                        List<String> allow, List<String> deny, List<String> ask) {
-        addPolicyRuleset(rules, allow, deny, ask, ignored -> permission);
-    }
-
-    /**
-     * last-match-wins：通配符 deny/allow 在前，具体条目在后（与 AgentTest.buildRulesetFromAgent 一致）。
-     */
-    private void addPolicyRuleset(List<Rule> rules, List<String> allow, List<String> deny, List<String> ask,
-                                    java.util.function.Function<String, String> permissionFor) {
-        addWildcardPolicyRules(rules, allow, "allow", permissionFor);
-        addWildcardPolicyRules(rules, deny, "deny", permissionFor);
-        addWildcardPolicyRules(rules, ask, "ask", permissionFor);
-        addSpecificPolicyRules(rules, allow, "allow", permissionFor);
-        addSpecificPolicyRules(rules, deny, "deny", permissionFor);
-        addSpecificPolicyRules(rules, ask, "ask", permissionFor);
+    private void addDenyAskDomainPolicyRuleset(List<Rule> rules, String permission,
+                                               List<String> deny, List<String> ask) {
+        addWildcardPolicyRules(rules, deny, "deny", ignored -> permission);
+        addSpecificPolicyRules(rules, deny, "deny", ignored -> permission);
+        addSpecificPolicyRules(rules, ask, "ask", ignored -> permission);
     }
 
     private void addWildcardPolicyRules(List<Rule> rules, List<String> patterns, String action,
@@ -129,23 +131,18 @@ public class AgentRulesetBuilder {
      * 内置工具策略 → 权限域规则（list/read 等映射到 read 域）。
      */
     public void addToolPolicyRules(List<Rule> rules, List<String> patterns, String action) {
-        addPolicyRules(rules, patterns, action, PermissionEvaluationService::mapToolToPermission);
+        if (patterns == null) return;
+        addWildcardPolicyRules(rules, patterns, action, PermissionEvaluationService::mapToolToPermission);
+        addSpecificPolicyRules(rules, patterns, action, PermissionEvaluationService::mapToolToPermission);
     }
 
     /**
      * skills/a2ui 策略 → 独立权限域，避免 allow:["*"] 污染内置工具评估。
      */
     public void addDomainPolicyRules(List<Rule> rules, String permission, List<String> patterns, String action) {
-        addPolicyRules(rules, patterns, action, ignored -> permission);
-    }
-
-    /**
-     * 将 allow/deny/ask 列表转换为权限规则（wildcard 先于 specific）。
-     */
-    public void addPolicyRules(List<Rule> rules, List<String> patterns, String action,
-                               java.util.function.Function<String, String> permissionFor) {
-        addWildcardPolicyRules(rules, patterns, action, permissionFor);
-        addSpecificPolicyRules(rules, patterns, action, permissionFor);
+        if (patterns == null) return;
+        addWildcardPolicyRules(rules, patterns, action, ignored -> permission);
+        addSpecificPolicyRules(rules, patterns, action, ignored -> permission);
     }
 
     private void addPolicyRule(List<Rule> rules, String pattern, String action,
@@ -154,32 +151,10 @@ public class AgentRulesetBuilder {
     }
 
     /**
-     * 构建 MCP 权限规则 — 将 server→tool 映射展开为权限规则。
+     * 构建 MCP 权限规则 — 仅 deny/ask（默认 allow）。
      */
-    public void addMcpPolicyRules(List<Rule> rules, McpPolicy mcpPolicy) {
-        if (mcpPolicy.getAllow() != null) {
-            for (Map.Entry<String, List<String>> entry : mcpPolicy.getAllow().entrySet()) {
-                String server = entry.getKey();
-                for (String tool : entry.getValue()) {
-                    rules.add(new Rule(server + "_" + tool, "*", "allow"));
-                }
-            }
-        }
-        if (mcpPolicy.getDeny() != null) {
-            for (Map.Entry<String, List<String>> entry : mcpPolicy.getDeny().entrySet()) {
-                String server = entry.getKey();
-                for (String tool : entry.getValue()) {
-                    rules.add(new Rule(server + "_" + tool, "*", "deny"));
-                }
-            }
-        }
-        if (mcpPolicy.getAsk() != null) {
-            for (Map.Entry<String, List<String>> entry : mcpPolicy.getAsk().entrySet()) {
-                String server = entry.getKey();
-                for (String tool : entry.getValue()) {
-                    rules.add(new Rule(server + "_" + tool, "*", "ask"));
-                }
-            }
-        }
+    public void addDenyAskMcpPolicyRules(List<Rule> rules, McpPolicy mcpPolicy) {
+        addDomainPolicyRules(rules, "mcp", mcpPolicy.getDeny(), "deny");
+        addDomainPolicyRules(rules, "mcp", mcpPolicy.getAsk(), "ask");
     }
 }

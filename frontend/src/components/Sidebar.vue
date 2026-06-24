@@ -34,6 +34,22 @@
       />
     </div>
 
+    <!-- 圆桌群组入口 -->
+    <div v-if="groups && groups.length" class="sidebar-groups">
+      <div class="sidebar-groups__title">圆桌群组</div>
+      <button
+        v-for="g in groups"
+        :key="g.id"
+        type="button"
+        class="sidebar-group-item"
+        :title="g.description || g.displayName"
+        @click="$emit('startGroup', g.id)"
+      >
+        <span class="sidebar-group-item__name">{{ g.displayName }}</span>
+        <span v-if="g.memberCount" class="sidebar-group-item__badge">{{ g.memberCount }}人</span>
+      </button>
+    </div>
+
     <!-- 会话列表 -->
     <div class="sidebar-list">
       <div v-if="loading" class="sidebar-list__loading">加载中…</div>
@@ -105,6 +121,7 @@
 
 <script setup lang="ts">
 import type { SessionItem } from '../composables/useSessionList'
+import type { GroupItem } from '../composables/useGroupList'
 
 defineProps<{
   sessions: SessionItem[]
@@ -115,6 +132,7 @@ defineProps<{
   showDeleteConfirm: boolean
   deleteTarget: SessionItem | null
   deleting: boolean
+  groups?: GroupItem[]
 }>()
 
 defineEmits<{
@@ -125,6 +143,7 @@ defineEmits<{
   deleteSession: [session: SessionItem]
   cancelDelete: []
   confirmDelete: []
+  startGroup: [groupId: string]
 }>()
 </script>
 
@@ -237,6 +256,58 @@ defineEmits<{
   box-shadow: 0 0 0 1px var(--border-strong-base, #9ca3af);
 }
 
+.sidebar-groups {
+  padding: 8px 8px 4px;
+  border-bottom: 1px solid var(--border-weak-base, #e5e5e5);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-groups__title {
+  padding: 2px 6px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-weaker, #9ca3af);
+  letter-spacing: 0.04em;
+}
+
+.sidebar-group-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+  width: 100%;
+  text-align: left;
+}
+
+.sidebar-group-item:hover {
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.sidebar-group-item__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-group-item__badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #6366f1;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 9999px;
+  padding: 0 6px;
+}
+
 .sidebar-list {
   flex: 1;
   min-height: 0;
@@ -275,6 +346,12 @@ defineEmits<{
   position: relative;
   width: 100%;
   text-align: left;
+  outline: none;
+}
+
+.sidebar-item:focus,
+.sidebar-item:focus-visible {
+  outline: none;
 }
 
 .sidebar-item:hover {
@@ -401,6 +478,7 @@ defineEmits<{
 /* 折叠态 */
 .session-sidebar.collapsed .sidebar-header__title,
 .session-sidebar.collapsed .sidebar-actions,
+.session-sidebar.collapsed .sidebar-groups,
 .session-sidebar.collapsed .sidebar-list {
   display: none;
 }

@@ -1,0 +1,23 @@
+seat_id: emolin
+kind: avatar
+user_code: admin
+avatar_id: emolin
+doppel: doppel/admin/emolin
+
+display_name: 情绪主线席
+role: 情绪周期与主线分析师
+capabilities: [情绪阶段判定, 主线识别, Grade评分, 持续性预测, V1V2对比]
+
+tools:
+  allow: ["*"]
+  deny: []
+  ask: []
+
+skills:
+  allow: [主线预测]
+  deny: []
+  ask: []
+
+mcp:
+  allow: [tdx, tushare]
+  deny: []

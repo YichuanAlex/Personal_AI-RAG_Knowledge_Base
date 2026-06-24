@@ -1,5 +1,5 @@
 ﻿<script setup lang="ts">
-import { computed, provide, ref, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from "vue"
 import type { Component } from "vue"
 import { ResizeHandle } from "../widget/resize-handle/ResizeHandle"
 import { NewSessionView } from "./NewSessionView"
@@ -17,14 +17,29 @@ import botAvatarUrl from "../widget/assets/机器人.svg"
 import maleAvatarUrl from "../widget/assets/男性.svg"
 import type { SessionMainColumnProps, ShortcutItem, TitleBarMenuItem, AgentOption, ProviderOption } from "./SessionMainColumn.types"
 import { fileExtDisplayLabel } from "../msgpart/message/formatBytes"
+import {
+  setPendingGroupRouting,
+  commitComposerGroupRouting,
+} from "../session/groupRouting"
 import type { InlineTriggerSubmitResult } from "../prompt/inline-trigger.types"
+import { planGroupBusySubmit } from "../session/groupBusySubmit"
 import type { AgentSkillItem } from "../session/SkillSessionApi"
 import { applySelectedSkillsToPrompt } from "../prompt/promptSkillUtils"
 import { parseComposerForSubmit, removeAllSkillChips } from "../prompt/skill-chip"
 import type { Todo } from "../shared/sdk"
-import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
+import {
+  fetchGroupDetail,
+  fetchGroupSessionStatus,
+  resolveBoundGroupId,
+  enqueueGroupUserMessage,
+} from "../session/SessionApi"
 import type { SessionDataStore } from "../session/SessionDataContext"
 import type { ReasoningDisplay } from "../session/types"
+import { resolveGroupSpeakerInfo, groupMembersToSpeakerAgents, knownSpeakerDisplayName } from "../session/resolveGroupSpeakerInfo"
+import { readAgentPickerDisplayMode, pickerStorageKey, readSessionPickerGroupId } from "../prompt/agentPickerDisplayMode"
+import { resolveAgentAvatarSrc } from "../session/resolveAgentAvatarSrc"
+import { useSessionAgentProviderCatalog } from "../session/useSessionAgentProviderCatalog"
+import { onGroupSessionSse } from "../session/groupSessionEvents"
 import { Persist } from "../shared/utils/Persist"
 
 
@@ -57,46 +72,185 @@ const contentColumnCentered = computed(() => props.state.centered() && !useMainA
 const effectiveColumnCentered = computed(() => contentColumnCentered.value && !props.embeddedReadableLayout)
 const maxResizePx = computed(() => (typeof globalThis !== "undefined" ? globalThis.innerWidth * 0.45 : 800))
 
-const { agents: resolvedAgents } = useSessionAgentProviderCatalog(
+const { agents: resolvedAgents, allAgents } = useSessionAgentProviderCatalog(
   () => props.deps.params?.dir ?? props.deps.sync.directory ?? "",
   () => props.agents,
   () => props.providers,
 )
 
+const groupMemberAgents = ref<ReturnType<typeof groupMembersToSpeakerAgents>>([])
+const groupSessionBound = ref(false)
+const groupDisplayName = ref<string | undefined>(undefined)
+const groupCoordinatorId = ref<string | undefined>(undefined)
+
+async function refreshGroupMemberAgents() {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  if (!sid || !dir) {
+    groupMemberAgents.value = []
+    groupSessionBound.value = false
+    groupDisplayName.value = undefined
+    groupCoordinatorId.value = undefined
+    return
+  }
+  const status = await fetchGroupSessionStatus(sid, dir)
+  const boundGroupId = resolveBoundGroupId(status)
+  const pickerGroupId = readSessionPickerGroupId(pickerStorageKey(sid, dir))
+  const groupPickerMode = readAgentPickerDisplayMode(pickerStorageKey(sid, dir)) === "group"
+  if (!status?.bound || !boundGroupId) {
+    if (groupPickerMode && pickerGroupId) {
+      groupMemberAgents.value = []
+      groupSessionBound.value = false
+      const detail = await fetchGroupDetail(pickerGroupId, dir)
+      groupDisplayName.value = detail?.displayName ?? status?.group?.displayName
+      groupCoordinatorId.value = detail?.coordinator
+      return
+    }
+    groupMemberAgents.value = []
+    groupSessionBound.value = false
+    groupDisplayName.value = undefined
+    groupCoordinatorId.value = undefined
+    return
+  }
+  groupSessionBound.value = true
+  groupDisplayName.value = status.group?.displayName
+  const detail = await fetchGroupDetail(boundGroupId, dir)
+  if (detail?.displayName) groupDisplayName.value = detail.displayName
+  const members = groupMembersToSpeakerAgents(detail?.members ?? [])
+  const coordinator = detail?.coordinator ?? status.group?.coordinator
+  groupCoordinatorId.value = coordinator
+  if (coordinator) {
+    const fromCatalog = allAgents.value.find((a) => a.name === coordinator)
+    if (fromCatalog) {
+      const exists = members.some((m) => m.name === coordinator)
+      if (!exists) members.unshift(fromCatalog as ReturnType<typeof groupMembersToSpeakerAgents>[number])
+    } else {
+      members.unshift({
+        name: coordinator,
+        display_name: "操盘总管",
+        __avatar: { instanceId: coordinator, instanceName: "操盘总管" },
+      })
+    }
+  }
+  groupMemberAgents.value = members
+}
+
+watch(
+  () => [props.state.persistedSessionId(), props.deps.params?.dir ?? props.deps.sync.directory] as const,
+  () => void refreshGroupMemberAgents(),
+  { immediate: true },
+)
+
+const speakerAgentCatalog = computed(() => [
+  ...allAgents.value,
+  ...groupMemberAgents.value,
+])
+
+const coordinatorAvatarUrl = computed(() => {
+  if (!groupSessionBound.value) return undefined
+  const coordinator = groupCoordinatorId.value ?? "stkhds"
+  return resolveAgentAvatarSrc(resolveGroupSpeakerInfo(coordinator, speakerAgentCatalog.value)?.avatarUrl)
+})
+
+function resolveTurnBotAvatar(agent?: { __avatar?: { avatarUrl?: string } }) {
+  return resolveAgentAvatarSrc(
+    props.botAvatar ?? agent?.__avatar?.avatarUrl ?? coordinatorAvatarUrl.value,
+  )
+}
+
 const selectedAgent = computed(() => props.deps.local.agent.current())
 const selectedModel = computed(() => props.deps.local.model.current())
+
+const agentPickerDisplayMode = computed(() => {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  return readAgentPickerDisplayMode(pickerStorageKey(sid, dir)) ?? "agent"
+})
+
+const pickerGroupId = computed(() => {
+  const sid = props.state.persistedSessionId()
+  const dir = props.deps.params?.dir ?? props.deps.sync.directory ?? ""
+  return readSessionPickerGroupId(pickerStorageKey(sid, dir))
+})
+
+const inGroupPickerMode = computed(
+  () => agentPickerDisplayMode.value === "group" && (groupSessionBound.value || pickerGroupId.value),
+)
+
+/** 切到群组总管/席位 agent 后刷新 bound，避免 @ chip 可用但 submit 未带 groupRouting */
+watch(
+  () => selectedAgent.value?.name,
+  () => void refreshGroupMemberAgents(),
+)
+
+let unsubscribeGroupSse: (() => void) | undefined
+onMounted(() => {
+  unsubscribeGroupSse = onGroupSessionSse((payload) => {
+    const sid = props.state.persistedSessionId()
+    const eventSid = payload.properties?.sessionId
+    if (sid && eventSid && eventSid !== sid) return
+    if (payload.type === "group.phase" || payload.type === "group.user_queue") {
+      void refreshGroupMemberAgents()
+    }
+  })
+})
+onBeforeUnmount(() => unsubscribeGroupSse?.())
 
 // ===== Turn identity =====
 const turnIdentity = computed(() => {
   const agentName = selectedAgent.value?.name
-  const currentAgent = agentName ? resolvedAgents.value.find((a) => a.name === agentName) : undefined
-  const avatarOverride = currentAgent?.__avatar
+  const fromCatalog = agentName
+    ? speakerAgentCatalog.value.find((a) => a.name === agentName)
+    : undefined
+  const fromAgentOption = fromCatalog as AgentOption | undefined
+  const isCoordinator =
+    fromAgentOption?.mode === "coordinator" ||
+    agentName === groupCoordinatorId.value ||
+    agentName === "stkhds"
+  const avatarOverride =
+    fromCatalog?.__avatar ??
+    (selectedAgent.value as { __avatar?: { instanceId?: string; instanceName?: string; avatarUrl?: string } } | undefined)?.__avatar
+  let resolvedBotName = props.botName ?? agentName ?? ""
 
-  if (props.botName || props.botAvatar || props.userName || props.userAvatar || avatarOverride) {
+  if (inGroupPickerMode.value && isCoordinator) {
+    resolvedBotName =
+      fromCatalog?.display_name ??
+      knownSpeakerDisplayName(agentName ?? "") ??
+      "操盘总管"
+  } else if (inGroupPickerMode.value && groupDisplayName.value) {
+    resolvedBotName = groupDisplayName.value
+  } else {
+    resolvedBotName =
+      fromCatalog?.display_name ?? avatarOverride?.instanceName ?? resolvedBotName
+    if (agentName && resolvedBotName === agentName) {
+      resolvedBotName = knownSpeakerDisplayName(agentName) ?? resolvedBotName
+    }
+  }
+
+  if (props.botName || props.botAvatar || props.userName || props.userAvatar || avatarOverride || fromCatalog) {
     return {
-      botName: props.botName ?? currentAgent?.display_name ?? avatarOverride?.instanceName ?? agentName ?? "",
-      botAvatar: props.botAvatar ?? avatarOverride?.avatarUrl ?? botAvatarUrl,
+      botName: resolvedBotName,
+      botAvatar: resolveTurnBotAvatar(fromCatalog),
       userName: props.userName ?? "",
       userAvatar: props.userAvatar ?? maleAvatarUrl,
     }
   }
   const u = props.deps.hostedUser.user() as { display_name?: string; username?: string } | undefined
-  const layoutIdentity = props.deps.agentLayout?.turnIdentity?.()
-  return layoutIdentity ?? {
-    userName: u?.display_name ?? u?.username ?? "",
-    userAvatar: maleAvatarUrl,
-    botAvatar: botAvatarUrl,
+  const layoutIdentity = props.deps.agentLayout?.turnIdentity?.() as
+    | { botName?: string; botAvatar?: string; userName?: string; userAvatar?: string }
+    | undefined
+  return {
+    botName: layoutIdentity?.botName ?? resolvedBotName,
+    botAvatar: resolveAgentAvatarSrc(layoutIdentity?.botAvatar ?? coordinatorAvatarUrl.value),
+    userName: layoutIdentity?.userName ?? u?.display_name ?? u?.username ?? "",
+    userAvatar: layoutIdentity?.userAvatar ?? maleAvatarUrl,
   }
 })
 
 const resolveAgentInfo = (rawName: string): { displayName: string; avatarUrl?: string } | null => {
-  if (!rawName) return null
-  const found = resolvedAgents.value.find((a) => a.name === rawName)
-  if (!found) return null
-  return {
-    displayName: found.display_name ?? found.__avatar?.instanceName ?? found.name,
-    avatarUrl: found.__avatar?.avatarUrl,
-  }
+  const info = resolveGroupSpeakerInfo(rawName, speakerAgentCatalog.value)
+  if (!info) return null
+  return { ...info, avatarUrl: resolveAgentAvatarSrc(info.avatarUrl) }
 }
 provide("agentInfoResolver", resolveAgentInfo)
 
@@ -284,10 +438,51 @@ function onShortcutClick(shortcut: ShortcutItem) {
   props.handlers.resumeScroll()
 }
 
+/** 群组 bound + busy 时统一处理（入队或 mentionJump submit） */
+async function handleGroupBusySubmit(text: string) {
+  const sid = props.state.persistedSessionId()
+  const directory = props.deps.params?.dir ?? props.deps.sync.directory
+  if (!sid || !directory) return
+
+  if (groupSessionBound.value) {
+    const routingErr = commitComposerGroupRouting(promptInputEl.value)
+    if (routingErr) {
+      props.deps.promptSubmitHandler.lastError.value = routingErr
+      return
+    }
+  }
+
+  const plan = planGroupBusySubmit(text, promptInputEl.value)
+  if (plan.action === "reject") {
+    if (plan.error !== "empty") {
+      props.deps.promptSubmitHandler.lastError.value = plan.error
+    }
+    return
+  }
+
+  clearPromptInput()
+  if (plan.action === "submit") {
+    if (plan.groupRouting) setPendingGroupRouting(plan.groupRouting)
+    void props.handlers.submitPrompt(plan.text)
+  } else {
+    try {
+      await enqueueGroupUserMessage(sid, directory, plan.text, plan.groupRouting ?? null)
+    } catch (e) {
+      console.error("[handleGroupBusySubmit] enqueue failed", e)
+      props.deps.promptSubmitHandler.lastError.value =
+        e instanceof Error ? e.message : String(e)
+    }
+  }
+  props.handlers.resumeScroll()
+}
+
 /** 与快捷按钮同源：内联指令（如 `/ppt`）直接提交固定提示 */
 function onInlineSubmitPrompt(payload: InlineTriggerSubmitResult) {
   const t = String(payload.submitPrompt ?? "").trim()
   if (!t) return
+  if (payload.groupRouting) {
+    setPendingGroupRouting(payload.groupRouting)
+  }
   const echo = payload.shortcutClickEcho
   emit("shortcutClick", {
     label: echo?.label ?? "内联指令",
@@ -295,6 +490,15 @@ function onInlineSubmitPrompt(payload: InlineTriggerSubmitResult) {
     prompt: echo?.prompt ?? t,
   })
   if (props.welcomePromptMode && props.promptBusyOverride) return
+  if (
+    !props.welcomePromptMode
+    && sessionBusy.value
+    && groupSessionBound.value
+    && !props.state.store.pendingPromptFiles.length
+  ) {
+    void handleGroupBusySubmit(t)
+    return
+  }
   if (props.welcomePromptMode && props.welcomeSubmit) {
     void props.welcomeSubmit(t)
   } else {
@@ -348,8 +552,23 @@ function onPromptSubmit() {
     props.deps.promptSubmitHandler.clearWatchdog()
   }
 
+  const { text: rawText, skills } = getPromptPayload()
+  const text = applySelectedSkillsToPrompt(rawText, skills)
+  const hasFiles = props.state.store.pendingPromptFiles.length > 0
+
   // 已有会话：工作中 + 输入为空 → 点击等同于停止
   if (!props.welcomePromptMode && sessionBusy.value) {
+    if (!text && !hasFiles) {
+      abort()
+      return
+    }
+    // 群组会商：运行中有文字则入用户消息队列，不打断当前模型调用
+    const sid = props.state.persistedSessionId()
+    const directory = props.deps.params?.dir ?? props.deps.sync.directory
+    if (groupSessionBound.value && text && !hasFiles && sid && directory) {
+      void handleGroupBusySubmit(text)
+      return
+    }
     console.warn("[onPromptSubmit] sessionBusy=true, aborting instead of submitting", {
       statusType: props.state.status()?.type,
       sending: props.state.sending(),
@@ -358,10 +577,16 @@ function onPromptSubmit() {
     return
   }
   if (props.welcomePromptMode && props.promptBusyOverride) return
-  const { text: rawText, skills } = getPromptPayload()
-  const text = applySelectedSkillsToPrompt(rawText, skills)
-  const hasFiles = props.state.store.pendingPromptFiles.length > 0
   if (!text && !hasFiles) return
+
+  if (groupSessionBound.value) {
+    const routingErr = commitComposerGroupRouting(promptInputEl.value)
+    if (routingErr) {
+      props.deps.promptSubmitHandler.lastError.value = routingErr
+      return
+    }
+  }
+
   clearPromptInput()
   if (props.welcomePromptMode && props.welcomeSubmit) {
     void props.welcomeSubmit(text)
@@ -587,6 +812,7 @@ const threadPaperShellClass = computed(() =>
                   :picker-agents-empty-text="agentsEmptyText"
                   :picker-models-empty-text="modelsEmptyText"
                   :picker-session-id="() => props.state.persistedSessionId()"
+                  :picker-group-session-bound="() => groupSessionBound"
                   :on-datasource-switch-notice="onDatasourceSwitchNotice"
                   :inline-triggers="inlineTriggers"
                   :inline-popup-slot="inlinePopupSlot"
@@ -740,6 +966,7 @@ const threadPaperShellClass = computed(() =>
           :picker-agents-empty-text="agentsEmptyText"
           :picker-models-empty-text="modelsEmptyText"
           :picker-session-id="() => props.state.persistedSessionId()"
+          :picker-group-session-bound="() => groupSessionBound"
           :on-datasource-switch-notice="onDatasourceSwitchNotice"
           :inline-triggers="inlineTriggers"
           :inline-popup-slot="inlinePopupSlot"

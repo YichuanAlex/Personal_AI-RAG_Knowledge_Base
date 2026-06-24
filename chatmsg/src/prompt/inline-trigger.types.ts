@@ -11,6 +11,8 @@ export type InlineTriggerSubmitResult = {
   submitPrompt: string
   /** 若提供：SessionMainColumn 将按此先 emit shortcutClick，再提交 submitPrompt */
   shortcutClickEcho?: InlineTriggerSubmitShortcutEcho
+  /** 群组 v0.6：随 prompt_async 提交的显式路由 */
+  groupRouting?: import("../session/groupRouting").GroupRoutingPayload
 }
 
 /**

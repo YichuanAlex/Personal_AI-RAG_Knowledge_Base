@@ -1,9 +1,10 @@
 package com.winning.ihs.agentrt.chat.tools;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.McpPolicy;
-import com.winning.ihs.agentrt.core.agents.ToolsPolicy;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import com.winning.ihs.agentrt.core.mcpsdk.McpToolInfo;
@@ -35,16 +36,14 @@ class McpAgentScopeEnforcementTest {
     }
 
     private String originalRepoRoot;
-    private BundleScopeService bundleScopeService;
-    private McpClientService originalMcpService;
+        private McpClientService originalMcpService;
 
     @BeforeEach
     void setUp() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         originalRepoRoot = props.getDgSpace().getRepoRoot();
         props.getDgSpace().setRepoRoot(WORKSPACE_DGSPACE.toString());
-        bundleScopeService = new BundleScopeService();
-        bundleScopeService.invalidateAll();
+                RuntimeAssetsLoader.invalidateAll();
         originalMcpService = McpClientService.INSTANCE;
         McpAgentScope.clearAllowedServersOverrideForTest();
     }
@@ -53,9 +52,7 @@ class McpAgentScopeEnforcementTest {
     void tearDown() {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        if (bundleScopeService != null) {
-            bundleScopeService.invalidateAll();
-        }
+        RuntimeAssetsLoader.invalidateAll();
         McpClientService.INSTANCE = originalMcpService;
         McpAgentScope.clearAllowedServersOverrideForTest();
     }
@@ -63,7 +60,7 @@ class McpAgentScopeEnforcementTest {
     @Test
     @EnabledIf("com.winning.ihs.agentrt.chat.tools.McpAgentScopeEnforcementTest#workspaceDgspacePresent")
     void buildAgentScopeExcludesTushare() {
-        AgentInfo build = agent("build", Map.of("*", List.of("*")));
+        AgentInfo build = agent("build", List.of("*"));
         Set<String> servers = McpAgentScope.allowedServers(build);
 
         assertThat(servers).contains("img", "tfs");
@@ -73,10 +70,10 @@ class McpAgentScopeEnforcementTest {
     @Test
     @EnabledIf("com.winning.ihs.agentrt.chat.tools.McpAgentScopeEnforcementTest#workspaceDgspacePresent")
     void npcxAgentScopeIncludesFinanceMcps() {
-        AgentInfo npcx = agent("npcx", Map.of("*", List.of("*")));
+        AgentInfo npcx = agent("npcx", List.of("*"));
         Set<String> servers = McpAgentScope.allowedServers(npcx);
 
-        assertThat(servers).contains("tdx", "tushare-mcp", "img", "tfs");
+        assertThat(servers).contains("tdx", "tushare", "img", "tfs");
     }
 
     @Test
@@ -131,14 +128,14 @@ class McpAgentScopeEnforcementTest {
         McpAgentScope.setAllowedServersOverrideForTest(Set.of("tfs", "img"));
 
         McpFamilySearcher searcher = new McpFamilySearcher();
-        var hits = searcher.search("work item", null, 10, agent("build", Map.of("*", List.of("*"))));
+        var hits = searcher.search("work item", null, 10, agent("build", List.of("*")));
 
         assertThat(hits).isNotEmpty();
         assertThat(hits).allMatch(h -> h.family() == ToolFamily.MCP);
         assertThat(hits.stream().map(h -> h.toolKey()).toList()).containsExactly("tfs_work_item");
     }
 
-    private static AgentInfo agent(String name, Map<String, List<String>> mcpAllow) {
+    private static AgentInfo agent(String name, List<String> mcpAllow) {
         return AgentInfo.builder()
                 .name(name)
                 .tools(ToolsPolicy.builder().allow(List.of("*")).build())

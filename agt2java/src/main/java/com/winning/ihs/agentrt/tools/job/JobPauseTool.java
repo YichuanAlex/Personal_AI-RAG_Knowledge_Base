@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
+import com.winning.ihs.agentrt.tools.base.ToolInfo;
+
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import org.springframework.ai.tool.annotation.Tool;
@@ -8,7 +10,10 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.util.Map;
 
 /** 暂停任务（enabled=0）。 */
-public class JobPauseTool {
+public class JobPauseTool extends JobTool {
+    private static final String PROMPT_EN = "Pause a scheduled job definition in the current workspace.";
+    private static final String PROMPT_ZH = "暂停当前工作区内的定时任务定义。";
+
 
     private final JobDefRepository repository;
 
@@ -20,11 +25,17 @@ public class JobPauseTool {
         this.repository = repository;
     }
 
+    @Deprecated
     public static String prompt() {
-        return "zh".equals(AgentRTProp.INSTANCE.getLanguage())
-                ? "暂停指定任务。jobKey 可传完整 job_key 或当前工作区内的任务名。"
-                : "Pause a job by canonical job_key or task name (sets enabled=false).";
+        return legacyPrompt(PROMPT_EN, PROMPT_ZH);
     }
+
+
+    @Override
+    public ToolInfo info() {
+        return infoFromPrompts(null, PROMPT_EN, PROMPT_ZH);
+    }
+
 
     @Tool(name = "job_pause", description = "Pause a scheduled job (enabled=false).")
     public Map<String, Object> jobPause(

@@ -3,8 +3,8 @@ package com.winning.ihs.agentrt.chat.tools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.rest.loader.RestToolService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthGate;
@@ -58,7 +58,7 @@ public final class RestToolResolver {
     private static void removeSearchBridgeTools(List<ToolCallback> callbacks) {
         callbacks.removeIf(cb -> {
             String name = cb.getToolDefinition().name();
-            return "rest_search".equals(name) || "rest_list_services".equals(name) || "rest_help".equals(name);
+            return "rest_help".equals(name);
         });
     }
 

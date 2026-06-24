@@ -1,9 +1,9 @@
 package com.winning.ihs.agentrt.job.definition;
 
 import com.winning.ihs.agentrt.base.model.JobDef;
-import com.winning.ihs.agentrt.core.bundle.BundleChecksum;
+import com.winning.ihs.agentrt.asset.bundle.BundleChecksum;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.dgspace.DgSpacePathResolver;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.job.execute.JobHandlerRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,12 +50,12 @@ public class JobDefScanner {
     }
 
     public int scanDgSpaceRepos() {
-        if (!com.winning.ihs.agentrt.core.bundle.BundleRuntime.isDgSpaceEnabled()) {
+        if (!com.winning.ihs.agentrt.asset.space.DgspaceService.isEnabled()) {
             return 0;
         }
         AgentRTProp props = AgentRTProp.INSTANCE;
-        int count = scanRepoJobs(DgSpacePathResolver.systemRepo(props), "workspace:system");
-        Path agentsRoot = DgSpacePathResolver.agentsRepo(props);
+        int count = scanRepoJobs(DgSpacePaths.systemRepo(props), "workspace:system");
+        Path agentsRoot = DgSpacePaths.agentsRepo(props);
         if (Files.isDirectory(agentsRoot)) {
             try (Stream<Path> stream = Files.list(agentsRoot)) {
                 for (Path agentDir : stream.filter(Files::isDirectory).sorted().toList()) {
@@ -63,14 +63,14 @@ public class JobDefScanner {
                     if (agentId.startsWith(".")) {
                         continue;
                     }
-                    Path dotAgent = agentDir.resolve(DgSpacePathResolver.AGENT_CONFIG_DIR);
+                    Path dotAgent = agentDir.resolve(DgSpacePaths.AGENT_CONFIG_DIR);
                     count += scanDirectory(dotAgent.resolve("jobs"), "workspace:agent-" + agentId);
                 }
             } catch (IOException e) {
                 log.warn("Failed to list agents for job scan: {}", e.getMessage());
             }
         }
-        Path doppelRoot = DgSpacePathResolver.doppelRoot(props);
+        Path doppelRoot = DgSpacePaths.doppelRoot(props);
         if (Files.isDirectory(doppelRoot)) {
             try (Stream<Path> stream = Files.list(doppelRoot)) {
                 for (Path userDir : stream.filter(Files::isDirectory).sorted().toList()) {
@@ -91,7 +91,7 @@ public class JobDefScanner {
         if (!Files.isDirectory(repoRoot)) {
             return 0;
         }
-        Path sharedRoot = DgSpacePathResolver.userSharedDir(repoRoot);
+        Path sharedRoot = DgSpacePaths.userSharedDir(repoRoot);
         int count = 0;
         if (Files.isDirectory(sharedRoot)) {
             count += scanDirectory(sharedRoot.resolve("jobs"), scope);

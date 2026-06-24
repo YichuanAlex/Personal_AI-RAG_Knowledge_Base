@@ -14,6 +14,8 @@ import {
 export interface UseAgentModelSelectorOptions {
   /** 可选智能体列表（原始数据，composable 内部会过滤 hidden 和 subagent） */
   agents: ComputedRef<AgentOption[]> | Ref<AgentOption[]>
+  /** 含 hidden / coordinator，仅用于解析选中项展示名 */
+  agentLabelCatalog?: ComputedRef<AgentOption[]> | Ref<AgentOption[]>
   /** 可选模型提供商列表 */
   providers: ComputedRef<ProviderOption[]> | Ref<ProviderOption[]>
   /** 当前选中的智能体名称 */
@@ -40,10 +42,16 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
   const agentDropdownStyle = ref<Record<string, string>>({})
   const modelDropdownStyle = ref<Record<string, string>>({})
 
-  // 过滤后的智能体列表（排除 hidden 和 subagent）
+  // 过滤后的智能体列表（排除 hidden、subagent、群组专用 coordinator）
   const dropdownAgents = computed(() => {
     const agents = unref(options.agents) ?? []
-    const filtered = agents.filter((a) => Boolean(a?.name) && !a.hidden && a.mode !== "subagent")
+    const filtered = agents.filter(
+      (a) =>
+        Boolean(a?.name) &&
+        !a.hidden &&
+        a.mode !== "subagent" &&
+        a.mode !== "coordinator",
+    )
     return sortSessionDropdownAgents(filtered)
   })
 
@@ -55,7 +63,16 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
 
   const agentDisplay = computed(() => {
     const name = unref(options.selectedAgentName)
-    const current = dropdownAgents.value.find((a) => a.name === name)
+    const labelPool = [
+      ...(unref(options.agentLabelCatalog) ?? []),
+      ...dropdownAgents.value,
+    ]
+    const seen = new Set<string>()
+    const current = labelPool.find((a) => {
+      if (!a?.name || a.name !== name || seen.has(a.name)) return false
+      seen.add(a.name)
+      return true
+    })
     if (current && name) {
       const label = sessionAgentDropdownLabel(current)
       agentLabelByName.set(name, label)

@@ -2,7 +2,7 @@
 #
 # tdx 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp.tdx），
 # 由同一进程在 server.port=5700 上通过 Streamable HTTP 暴露端点。
-# tushare-mcp 为 Tushare 官方远程 MCP 服务。
+# tushare 为 Tushare 官方远程 MCP 服务。
 
 mcp:
   # ── 内置：通达信金融 MCP ───────────────────────────────────────────
@@ -26,9 +26,9 @@ mcp:
     toolTimeoutMs: 60000
 
   # ── 远程：Tushare 官方 MCP ─────────────────────────────────────────
-  tushare-mcp:
+  tushare:
     type: remote
     enabled: true
-    url: https://api.tushare.pro/mcp/?token=a8aaf6d27454cababec4ce49fa1c6ef029b4a7e344a4cc20733cb415
+    url: https://api.tushare.pro/mcp/?token=c26d90b2d1184f689f69b64d322fda032566c9c6220e333f3f5fdc8c
     timeout: 30000
     toolTimeoutMs: 60000

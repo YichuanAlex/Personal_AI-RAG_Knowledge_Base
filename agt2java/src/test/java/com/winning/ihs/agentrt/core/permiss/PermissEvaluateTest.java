@@ -264,15 +264,12 @@ class PermissEvaluateTest {
         }
 
         @Test
-        void configPermissionOverridesDefaultAsk() {
-            // TS: defaults have "*": "ask", config sets bash: "allow"
+        void configPermissionOverridesExplicitDefaultAsk() {
             Ruleset defaults = ruleset(rule("*", "*", "ask"));
             Ruleset config = ruleset(rule("bash", "*", "allow"));
             Ruleset merged = PermissRules.merge(defaults, config);
 
-            // Config's bash allow should override default ask
             assertThat(PermissEvaluate.evaluate("bash", "ls", merged).getAction()).isEqualTo("allow");
-            // Other permissions should still be ask (from defaults)
             assertThat(PermissEvaluate.evaluate("edit", "foo.ts", merged).getAction()).isEqualTo("ask");
         }
 
@@ -375,33 +372,29 @@ class PermissEvaluateTest {
         }
 
         @Test
-        void unknownPermissionReturnsAsk() {
-            // TS: evaluate("unknown_tool", "anything", [{ bash, *, allow }])
+        void unknownPermissionReturnsAllowByDefault() {
             Rule result = PermissEvaluate.evaluate("unknown_tool", "anything",
                     ruleset(rule("bash", "*", "allow")));
-            assertThat(result.getAction()).isEqualTo("ask");
+            assertThat(result.getAction()).isEqualTo("allow");
         }
 
         @Test
-        void emptyRulesetReturnsAsk() {
-            // TS: evaluate("bash", "rm", [])
+        void emptyRulesetReturnsAllow() {
             Rule result = PermissEvaluate.evaluate("bash", "rm", new Ruleset());
-            assertThat(result.getAction()).isEqualTo("ask");
+            assertThat(result.getAction()).isEqualTo("allow");
         }
 
         @Test
-        void noMatchingPatternReturnsAsk() {
-            // TS: evaluate("edit", "etc/passwd", [{ edit, src/*, allow }])
+        void noMatchingPatternReturnsAllow() {
             Rule result = PermissEvaluate.evaluate("edit", "etc/passwd",
                     ruleset(rule("edit", "src/*", "allow")));
-            assertThat(result.getAction()).isEqualTo("ask");
+            assertThat(result.getAction()).isEqualTo("allow");
         }
 
         @Test
-        void emptyRulesArrayReturnsAsk() {
-            // TS: evaluate("bash", "rm", [])
+        void emptyRulesArrayReturnsAllow() {
             Rule result = PermissEvaluate.evaluate("bash", "rm", new Ruleset());
-            assertThat(result.getAction()).isEqualTo("ask");
+            assertThat(result.getAction()).isEqualTo("allow");
         }
 
         @Test

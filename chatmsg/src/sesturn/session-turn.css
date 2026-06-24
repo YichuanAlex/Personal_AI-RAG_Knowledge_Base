@@ -514,11 +514,88 @@
     border-top: 1px solid color-mix(in srgb, var(--border-weaker-base, rgba(15, 23, 42, 0.08)) 72%, transparent);
   }
 
+  [data-slot="session-turn-phase-summary"] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--border-weaker-base, rgba(15, 23, 42, 0.08)) 80%, transparent);
+    background: color-mix(in srgb, var(--surface-raised, #f8fafc) 88%, transparent);
+    font-size: 12px;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--text-weak) 88%, transparent);
+    user-select: none;
+  }
+
+  /* inline 平铺：与前后步骤块保持对称间距（勿仅用 margin-bottom，会与 flex gap 叠成上窄下宽） */
+  [data-slot="session-turn-timeline"]:not([data-viewport-timeline]):has(> [data-slot="session-turn-phase-summary"]) {
+    padding-top: 0;
+    gap: 8px;
+  }
+
+  [data-slot="session-turn-message-container"]:not([data-synthetic-user-turn])
+    > [data-slot="session-turn-timeline"]:not([data-viewport-timeline]):has(> [data-slot="session-turn-phase-summary"]) {
+    margin-top: 2px;
+  }
+
+  [data-slot="session-turn-message-container"][data-synthetic-user-turn]
+    > [data-slot="session-turn-timeline"]:not([data-viewport-timeline]):has(> [data-slot="session-turn-phase-summary"]) {
+    margin-top: 6px;
+  }
+
+  [data-slot="session-turn-phase-summary-main"] {
+    flex-shrink: 0;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--text-base) 82%, transparent);
+  }
+
+  [data-slot="session-turn-phase-summary-sep"] {
+    flex-shrink: 0;
+    opacity: 0.45;
+  }
+
+  [data-slot="session-turn-phase-summary-detail"] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="session-turn-phase-summary"][data-shimmer] [data-slot="session-turn-phase-summary-detail"] {
+    display: inline-block;
+    max-width: 100%;
+    background-image: linear-gradient(
+      90deg,
+      var(--text-weak) 0%,
+      var(--text-weak) 26%,
+      color-mix(in srgb, var(--text-base) 72%, var(--text-weak)) 38%,
+      var(--text-base) 45%,
+      color-mix(in srgb, var(--text-base) 55%, var(--surface-raised, #f8fafc)) 50%,
+      var(--text-base) 55%,
+      color-mix(in srgb, var(--text-base) 72%, var(--text-weak)) 62%,
+      var(--text-weak) 74%,
+      var(--text-weak) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: shimmer-sweep var(--motion-shimmer-duration, 2s) var(--motion-shimmer-ease, cubic-bezier(0.42, 0, 0.58, 1)) infinite;
+  }
+
   [data-slot="session-turn-turn-duration"] {
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 5px;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 100%;
     font-size: 11px;
     line-height: 1.35;
     letter-spacing: 0.01em;
@@ -526,8 +603,21 @@
     user-select: none;
   }
 
+  [data-slot="session-turn-turn-duration-phases"] {
+    min-width: 0;
+  }
+
   [data-slot="session-turn-turn-duration-label"] {
     opacity: 0.88;
+  }
+
+  [data-slot="session-turn-turn-duration-total"] {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  [data-slot="session-turn-turn-duration-total"] [data-slot="session-turn-turn-duration-label"] + [data-slot="session-turn-turn-duration-value"] {
+    margin-left: 0.25em;
   }
 
   [data-slot="session-turn-turn-duration-sep"] {
@@ -853,6 +943,31 @@
     font-weight: var(--font-weight-regular);
     line-height: var(--line-height-large);
     color: var(--text-weak);
+  }
+
+  /* 首帧前「处理中」：静态灰字，转圈动画见 ThinkingShimmerView scoped 样式 */
+  [data-component="thinking-shimmer"][data-awaiting-prompt] [data-slot="thinking-awaiting-spinner"] {
+    flex-shrink: 0;
+  }
+
+  [data-component="thinking-shimmer"][data-awaiting-prompt] [data-slot="thinking-shimmer-text"] {
+    background-image: none;
+    -webkit-text-fill-color: var(--text-weak);
+    color: var(--text-weak);
+    animation: none;
+  }
+
+  [data-component="turn-process-viewport"] [data-component="thinking-shimmer"][data-awaiting-prompt] {
+    margin-top: 0;
+    padding: 0;
+    min-height: 28px;
+    gap: 8px;
+  }
+
+  [data-slot="turn-process-viewport-scroll"] > [data-component="thinking-shimmer"][data-awaiting-prompt] {
+    margin-top: 4px;
+    padding: 0;
+    min-height: 28px;
   }
 
   /*
@@ -1219,6 +1334,29 @@
     opacity: 0.4;
     transition: transform 0.15s ease, opacity 0.15s ease;
     transform: rotate(-90deg);
+  }
+
+  [data-slot="mcp-tool-group-chevron"][data-placeholder],
+  [data-slot="context-tool-group-chevron"][data-placeholder] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  [data-slot="mcp-tool-group-trigger-tail"],
+  [data-slot="context-tool-group-trigger-tail"] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  [data-slot="mcp-tool-group-duration"],
+  [data-slot="context-tool-group-duration"] {
+    min-width: var(--basic-tool-duration-col, 2.75rem);
+    text-align: right;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--text-weak);
   }
 
   [data-slot="mcp-tool-group-trigger"]:hover [data-slot="mcp-tool-group-chevron"],
@@ -2190,7 +2328,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 10px 12px;
+  padding: 6px 12px 12px;
   scrollbar-width: thin;
   min-height: 0;
   box-sizing: border-box;
@@ -2320,6 +2458,45 @@
   font-weight: 400;
   min-height: 28px;
   border-radius: 4px;
+}
+
+/* 过程视口：带独立耗时列的行统一三列栅格（摘要 | 耗时 | chevron） */
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-trigger"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-trigger"],
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--basic-tool-duration-col, 2.5rem) 16px;
+  column-gap: 8px;
+  align-items: center;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-summary"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-summary"],
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] [data-slot="basic-tool-tool-trigger-content"] {
+  grid-column: 1;
+  min-width: 0;
+  flex: unset;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-trigger-tail"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-trigger-tail"],
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] [data-slot="basic-tool-trigger-tail"] {
+  display: contents;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-duration"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-duration"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-duration"] {
+  grid-column: 2;
+  justify-self: end;
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-chevron"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-chevron"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-chevron"],
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger [data-component="spinner"] {
+  grid-column: 3;
+  justify-self: end;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-header"] {
@@ -2618,6 +2795,27 @@
   border-top: none;
   padding-left: 16px;
   padding-right: 0;
+}
+
+[data-slot="turn-process-viewport-scroll"] {
+  --turn-process-nested-outdent: 16px;
+  --basic-tool-duration-col: 2.5rem;
+}
+
+/* 嵌套子行与顶层工具行同宽，耗时列与父级右缘对齐 */
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-content"] > [data-component="tool-part-wrapper"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="context-tool-group-content"] > [data-component="tool-part-wrapper"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-content"] > [data-component="tool-part-wrapper"],
+[data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-content > [data-component="batch-child-tool"] {
+  margin-inline-start: calc(-1 * var(--turn-process-nested-outdent));
+  width: calc(100% + var(--turn-process-nested-outdent));
+  max-width: calc(100% + var(--turn-process-nested-outdent));
+}
+
+[data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-duration"],
+[data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-duration"] {
+  font-size: 12px;
+  color: var(--turn-process-text-tertiary, var(--text-weak));
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-content:has([data-component="mcp-call-detail"]) {

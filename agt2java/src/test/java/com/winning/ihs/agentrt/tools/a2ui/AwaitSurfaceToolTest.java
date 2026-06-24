@@ -1,8 +1,9 @@
 package com.winning.ihs.agentrt.tools.a2ui;
 
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
 import com.winning.ihs.agentrt.base.utils.GlobalBus;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.interact.FileInteractStore;
 import com.winning.ihs.agentrt.core.interact.InteractRequest;
@@ -22,8 +23,7 @@ class AwaitSurfaceToolTest {
 
     private AwaitSurfaceTool tool;
     private InteractService interactService;
-    private BundleScopeService scopeService;
-    private BundleRuntime runtime;
+        private DgspaceService runtime;
     private String originalRootDir;
     private String originalRepoRoot;
 
@@ -52,9 +52,8 @@ class AwaitSurfaceToolTest {
         Files.writeString(a2uiDir.resolve("5.会诊记录录入.json"),
                 "{\"formId\":\"5.会诊记录录入\",\"surfaceId\":\"consult_opinion_entry\",\"catalogMeta\":{\"mode\":\"blocking\"}}");
 
-        runtime = new BundleRuntime();
-        scopeService = new BundleScopeService();
-
+        runtime = new DgspaceService();
+        
         new GlobalBus();
         interactService = new InteractService();
         Field storeField = InteractService.class.getDeclaredField("store");
@@ -74,7 +73,7 @@ class AwaitSurfaceToolTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        scopeService.invalidateAll();
+        RuntimeAssetsLoader.invalidateAll();
     }
 
     @Nested

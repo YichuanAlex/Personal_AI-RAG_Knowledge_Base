@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.chat.compact;
 
-import com.winning.ihs.agentrt.core.agents.CompactionAgent;
+import com.winning.ihs.agentrt.asset.builtin.CompactionAgent;
 import com.winning.ihs.agentrt.core.provider.ChatModelFactory;
 import com.winning.ihs.agentrt.msg.convert.MessageConverter;
 import com.winning.ihs.agentrt.msg.core.ChatMessage;
@@ -56,7 +56,7 @@ public class L4LlmSummarizer {
             throw new IllegalArgumentException("No messages to summarize");
         }
 
-        String systemPrompt = CompactionAgent.build().getPrompt();
+        String systemPrompt = CompactionAgent.build().info().getPrompt();
         List<Message> aiMessages = new ArrayList<>();
         aiMessages.add(new SystemMessage(systemPrompt));
         aiMessages.addAll(MessageConverter.toModelMessages(messages));

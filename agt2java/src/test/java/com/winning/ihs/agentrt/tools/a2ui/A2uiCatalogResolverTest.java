@@ -1,7 +1,8 @@
 package com.winning.ihs.agentrt.tools.a2ui;
 
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
+
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
 import org.junit.jupiter.api.AfterEach;
@@ -22,8 +23,7 @@ class A2uiCatalogResolverTest {
 
     private String originalRootDir;
     private String originalRepoRoot;
-    private BundleScopeService scopeService;
-    private BundleRuntime runtime;
+        private DgspaceService runtime;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -48,9 +48,8 @@ class A2uiCatalogResolverTest {
         Files.writeString(a2uiDir.resolve("8.门诊记录.json"),
                 "{\"formId\":\"8.门诊记录\",\"surfaceId\":\"outpatient_records\",\"catalogMeta\":{\"mode\":\"display\"}}");
 
-        runtime = new BundleRuntime();
-        scopeService = new BundleScopeService();
-
+        runtime = new DgspaceService();
+        
         ContextHolder.set(new com.winning.ihs.agentrt.core.interact.InteractRequest.ToolContext());
     }
 
@@ -59,7 +58,7 @@ class A2uiCatalogResolverTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.setRootDir(originalRootDir);
         props.getDgSpace().setRepoRoot(originalRepoRoot);
-        scopeService.invalidateAll();
+        RuntimeAssetsLoader.invalidateAll();
         ContextHolder.set(null);
     }
 

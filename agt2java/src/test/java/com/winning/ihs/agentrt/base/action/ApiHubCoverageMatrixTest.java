@@ -1,7 +1,7 @@
 package com.winning.ihs.agentrt.base.action;
 
 import com.winning.ihs.agentrt.base.model.Result;
-import com.winning.ihs.agentrt.tools.base.ToolRegistry;
+import com.winning.ihs.agentrt.tools.base.AgentToolRegistry;
 import org.junit.jupiter.api.*;
 
 import java.io.File;
@@ -191,20 +191,29 @@ class ApiHubCoverageMatrixTest {
     // ===== 工具注册验证 (runtime 段) =====
 
     @Nested
-    @Disabled("ToolRegistry类路径问题")
     class ToolRegistryConsistency {
+
+        @BeforeEach
+        void resetRegistry() {
+            AgentToolRegistry.resetForTests();
+        }
+
+        @AfterEach
+        void clearRegistry() {
+            AgentToolRegistry.resetForTests();
+        }
 
         @Test
         void toolIdsShouldMatchToolListCount() {
-            List<String> ids = ToolRegistry.ids();
-            List<?> tools = ToolRegistry.all();
+            List<String> ids = AgentToolRegistry.allToolIds();
+            List<?> tools = AgentToolRegistry.allCallbacks();
 
             assertThat(ids.size()).isEqualTo(tools.size());
         }
 
         @Test
         void toolIdsShouldBeUnique() {
-            List<String> ids = ToolRegistry.ids();
+            List<String> ids = AgentToolRegistry.allToolIds();
             Set<String> uniqueIds = new HashSet<>(ids);
 
             assertThat(uniqueIds.size()).isEqualTo(ids.size());

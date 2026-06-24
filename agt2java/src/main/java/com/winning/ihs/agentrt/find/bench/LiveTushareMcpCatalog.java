@@ -19,7 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 从 live tushare MCP Server 拉取 tools/list（与生产 McpCapabilityHub 同源）。
+ * 从 live tushare MCP Server 拉取 tools/list（与生产 McpConnectionStore 同源）。
  */
 public final class LiveTushareMcpCatalog {
 

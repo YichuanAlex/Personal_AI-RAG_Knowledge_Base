@@ -21,7 +21,7 @@ public class DgSpaceDoppelRepoConfig {
 
     public String resolveUrl(String userId) {
         String base = baseUrl.replaceAll("/$", "");
-        String userCode = com.winning.ihs.agentrt.core.dgspace.DgSpaceUserResolver.resolveUserCode(userId);
+        String userCode = com.winning.ihs.agentrt.asset.space.UserCodeResolver.resolveUserCode(userId);
         return urlTemplate
                 .replace("{base}", base)
                 .replace("{usercode}", userCode)

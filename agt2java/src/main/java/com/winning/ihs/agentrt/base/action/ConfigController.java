@@ -5,11 +5,8 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.RestConfig;
-import com.winning.ihs.agentrt.core.shedule.BundlePullScheduler;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.avatar.AvatarService;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceRepoType;
-import com.winning.ihs.agentrt.core.dgspace.DgSpaceSyncService;
+import com.winning.ihs.agentrt.asset.avatar.AvatarService;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.rest.loader.SessionRestAuthService;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.service.ProviderService;
@@ -122,7 +119,10 @@ public class ConfigController {
     public Result<Map<String, String>> reloadConfig() {
         log.info("Config reload requested");
         try {
-            BundlePullScheduler.reloadBundles();
+            DgspaceService svc = DgspaceService.current();
+            if (svc != null) {
+                svc.reload();
+            }
         } catch (Exception e) {
             log.warn("Config reload partial failure: {}", e.getMessage());
         }
@@ -134,38 +134,41 @@ public class ConfigController {
      */
     @PostMapping("/dgspace/sync")
     public Result<Map<String, String>> syncDgSpace(
-            @RequestParam(defaultValue = "agents") String type,
+            @RequestParam(defaultValue = "platform") String type,
             @RequestParam(required = false) String userId) {
         AgentRTProp props = AgentRTProp.INSTANCE;
         if (!props.getDgSpace().isConfigured()) {
             return Result.error(400, "dgspace not configured");
         }
-        if (!DgSpaceSyncService.isGitSyncEnabled(props)) {
+        DgspaceService svc = DgspaceService.current();
+        if (svc == null) {
+            return Result.error(400, "dgspace not enabled");
+        }
+        if (!svc.isGitSyncEnabled()) {
             return Result.error(400, "dgspace.sync.git_enabled is false");
         }
-        DgSpaceRepoType repoType;
         try {
-            repoType = DgSpaceRepoType.valueOf(type.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            return Result.error(400, "type must be system, agents, or doppel");
-        }
-        if (repoType == DgSpaceRepoType.DOPPEL && (userId == null || userId.isBlank())) {
-            return Result.error(400, "userId is required for type=doppel");
-        }
-        try {
-            boolean changed = DgSpaceSyncService.pullRepo(props, repoType, userId);
-            if (repoType == DgSpaceRepoType.AGENTS && changed) {
-                BundlePullScheduler.reloadBundles();
-            } else if (repoType == DgSpaceRepoType.SYSTEM && changed) {
-                if (BundleRuntime.INSTANCE != null) {
-                    BundleRuntime.INSTANCE.invalidateCache();
+            boolean changed;
+            String normalized = type.trim().toLowerCase();
+            if ("doppel".equals(normalized)) {
+                if (userId == null || userId.isBlank()) {
+                    return Result.error(400, "userId is required for type=doppel");
                 }
-            } else if (repoType == DgSpaceRepoType.DOPPEL && changed) {
-                AvatarService.invalidateUser(userId);
+                changed = svc.pullUser(userId);
+            } else if ("platform".equals(normalized)
+                    || "system".equals(normalized)
+                    || "agents".equals(normalized)
+                    || "groups".equals(normalized)) {
+                changed = svc.pullPlatform();
+            } else {
+                return Result.error(400, "type must be platform, system, agents, groups, or doppel");
+            }
+            if (changed) {
+                svc.reload();
             }
             Map<String, String> result = new LinkedHashMap<>();
             result.put("status", "synced");
-            result.put("type", type);
+            result.put("type", normalized);
             if (userId != null && !userId.isBlank()) {
                 result.put("userId", userId);
             }

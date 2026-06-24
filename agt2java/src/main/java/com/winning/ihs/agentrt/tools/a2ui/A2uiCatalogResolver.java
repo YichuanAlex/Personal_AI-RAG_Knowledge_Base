@@ -2,25 +2,22 @@ package com.winning.ihs.agentrt.tools.a2ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.base.service.AgentService;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.tools.base.ContextHolder;
-import com.winning.ihs.agentrt.core.bundle.BundleContentScanner;
-import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.bundle.A2uiForm;
+import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /**
  * 解析 A2UI 模板的 catalogMeta（mode）和 surfaceId。
@@ -81,18 +78,26 @@ public final class A2uiCatalogResolver {
     }
 
     static FormMeta resolve(String formIdOrSurfaceId) {
-        return resolveInBundle(formIdOrSurfaceId, null);
+        return resolveInAssets(formIdOrSurfaceId, currentAssetsOrNull());
     }
 
-    static FormMeta resolveInBundle(String formIdOrSurfaceId, ScopedBundle scopedBundle) {
-        if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) return null;
+    static FormMeta resolveInAssets(String formIdOrSurfaceId, BundleAssets assets) {
+        if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) {
+            return null;
+        }
         String target = formIdOrSurfaceId.trim();
-        List<A2uiDir> dirs = scopedBundle != null
-                ? a2uiDirsFromBundle(scopedBundle)
-                : bundleA2uiDirs();
-        for (A2uiDir dir : dirs) {
-            FormMeta meta = findInDir(dir.path, target);
-            if (meta != null) return meta;
+        AgentInfo agent = resolveCurrentAgent();
+        for (A2uiForm form : formsFromAssets(assets)) {
+            TemplateEntry parsed = toTemplateEntry(form);
+            if (parsed == null) {
+                continue;
+            }
+            if (!isTemplateVisible(agent, parsed.meta, form.file())) {
+                continue;
+            }
+            if (matchesTarget(parsed.meta, target, form.file())) {
+                return parsed.meta;
+            }
         }
         return null;
     }
@@ -101,27 +106,25 @@ public final class A2uiCatalogResolver {
         if (formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) {
             return null;
         }
-        if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
+        if (!DgspaceService.isEnabled()) {
             return null;
         }
-        return findTemplateInScopedBundle(
-                BundleScopeService.INSTANCE.getCurrentBundle(),
+        return findTemplateInBundleAssets(
+                currentAssetsOrNull(),
                 formIdOrSurfaceId,
                 resolveCurrentAgent());
     }
 
     /** 在指定 Scope（如 HTTP ?agent= 对应的 bundle）内查找模板。 */
-    public static TemplateHit findTemplateInScopedBundle(
-            ScopedBundle bundle, String formIdOrSurfaceId, AgentInfo agent) {
-        if (bundle == null || formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) {
+    public static TemplateHit findTemplateInBundleAssets(
+            BundleAssets assets, String formIdOrSurfaceId, AgentInfo agent) {
+        if (assets == null || formIdOrSurfaceId == null || formIdOrSurfaceId.isBlank()) {
             return null;
         }
-        for (String candidate : lookupCandidates(formIdOrSurfaceId, bundle)) {
-            for (A2uiDir dir : a2uiDirsFromBundle(bundle)) {
-                TemplateHit hit = findTemplateInDir(dir, candidate, agent);
-                if (hit != null) {
-                    return hit;
-                }
+        for (String candidate : lookupCandidates(formIdOrSurfaceId, assets)) {
+            TemplateHit hit = findFormHit(assets, candidate, agent);
+            if (hit != null) {
+                return hit;
             }
         }
         return null;
@@ -131,13 +134,13 @@ public final class A2uiCatalogResolver {
         return lookupCandidates(formIdOrSurfaceId, null);
     }
 
-    public static List<String> lookupCandidates(String formIdOrSurfaceId, ScopedBundle scopedBundle) {
+    public static List<String> lookupCandidates(String formIdOrSurfaceId, BundleAssets assets) {
         LinkedHashSet<String> candidates = new LinkedHashSet<>();
         String raw = formIdOrSurfaceId.trim();
         if (!A2uiFormIdResolver.isPlaceholderFormId(raw)) {
             candidates.add(raw);
         }
-        FormMeta meta = resolveInBundle(raw, scopedBundle);
+        FormMeta meta = resolveInAssets(raw, assets);
         if (meta != null) {
             if (meta.formId != null && !meta.formId.isBlank()
                     && !A2uiFormIdResolver.isPlaceholderFormId(meta.formId)) {
@@ -155,47 +158,105 @@ public final class A2uiCatalogResolver {
     }
 
     public static List<Path> configuredBundleA2uiDirs() {
-        return bundleA2uiDirs().stream().map(d -> d.path).toList();
+        BundleAssets assets = currentAssetsOrNull();
+        if (assets == null) {
+            return List.of();
+        }
+        LinkedHashSet<Path> roots = new LinkedHashSet<>();
+        for (A2uiForm form : assets.a2ui().forms()) {
+            if (form.file() != null && form.file().getParent() != null) {
+                roots.add(form.file().getParent());
+            }
+        }
+        return List.copyOf(roots);
     }
 
     /** 列出 agent 可见的模板 formId（用于 A2uiPrompt 注入） */
     public static List<String> listFormIdsForAgent(AgentInfo agent) {
+        if (agent == null) {
+            return listFormIdsUnscoped();
+        }
         LinkedHashSet<String> formIds = new LinkedHashSet<>();
-        for (A2uiDir dir : bundleA2uiDirs()) {
-            for (Path file : listTemplateFiles(dir.path)) {
-                TemplateEntry entry = parseTemplateEntry(file);
-                if (entry == null) continue;
-                if (!isTemplateVisible(agent, entry.meta, file)) continue;
-                formIds.add(entry.meta.formId);
-            }
+        for (A2uiForm form : Avatar.assetsFor(agent).a2ui().forms()) {
+            formIds.add(form.formId());
         }
         return List.copyOf(formIds);
     }
 
     /** 列出 agent 可见且含 catalogMeta 的模板（用于 A2uiPrompt formCatalog） */
     public static List<CatalogMetaEntry> listCatalogMetaForAgent(AgentInfo agent) {
+        if (agent == null) {
+            return listCatalogMetaUnscoped();
+        }
         List<CatalogMetaEntry> entries = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        for (A2uiDir dir : bundleA2uiDirs()) {
-            for (Path file : listTemplateFiles(dir.path)) {
-                TemplateEntry entry = parseTemplateEntry(file);
-                if (entry == null || entry.catalogMeta == null) continue;
-                if (!isTemplateVisible(agent, entry.meta, file)) continue;
-                if (!seen.add(entry.meta.formId)) continue;
-                entries.add(new CatalogMetaEntry(entry.meta.formId, entry.catalogMeta));
+        for (A2uiForm form : Avatar.assetsFor(agent).a2ui().forms()) {
+            if (form.meta() == null || !seen.add(form.formId())) {
+                continue;
             }
+            entries.add(form.meta());
         }
         return entries;
     }
 
-    private static FormMeta findInDir(Path a2uiDir, String target) {
+    private static List<String> listFormIdsUnscoped() {
+        LinkedHashSet<String> formIds = new LinkedHashSet<>();
+        BundleAssets assets = currentAssetsOrNull();
+        if (assets == null) {
+            return List.of();
+        }
         AgentInfo agent = resolveCurrentAgent();
-        for (Path file : listTemplateFiles(a2uiDir)) {
-            FormMeta meta = parseFile(file);
-            if (meta == null) continue;
-            if (!isTemplateVisible(agent, meta, file)) continue;
-            if (matchesTarget(meta, target, file)) {
-                return meta;
+        for (A2uiForm form : assets.a2ui().forms()) {
+            TemplateEntry parsed = toTemplateEntry(form);
+            if (parsed == null) {
+                continue;
+            }
+            if (!isTemplateVisible(agent, parsed.meta, form.file())) {
+                continue;
+            }
+            formIds.add(parsed.meta.formId);
+        }
+        return List.copyOf(formIds);
+    }
+
+    private static List<CatalogMetaEntry> listCatalogMetaUnscoped() {
+        List<CatalogMetaEntry> entries = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        BundleAssets assets = currentAssetsOrNull();
+        if (assets == null) {
+            return List.of();
+        }
+        AgentInfo agent = resolveCurrentAgent();
+        for (A2uiForm form : assets.a2ui().forms()) {
+            if (form.meta() == null) {
+                continue;
+            }
+            TemplateEntry parsed = toTemplateEntry(form);
+            if (parsed == null || parsed.catalogMeta == null) {
+                continue;
+            }
+            if (!isTemplateVisible(agent, parsed.meta, form.file())) {
+                continue;
+            }
+            if (!seen.add(parsed.meta.formId)) {
+                continue;
+            }
+            entries.add(form.meta());
+        }
+        return entries;
+    }
+
+    private static TemplateHit findFormHit(BundleAssets assets, String target, AgentInfo agent) {
+        for (A2uiForm form : formsFromAssets(assets)) {
+            TemplateEntry parsed = toTemplateEntry(form);
+            if (parsed == null) {
+                continue;
+            }
+            if (!isTemplateVisible(agent, parsed.meta, form.file())) {
+                continue;
+            }
+            if (matchesTarget(parsed.meta, target, form.file())) {
+                return new TemplateHit(form.file(), form.bundleId(), parsed.meta);
             }
         }
         return null;
@@ -205,7 +266,6 @@ public final class A2uiCatalogResolver {
         if (target.equals(meta.formId) || target.equals(meta.surfaceId)) {
             return true;
         }
-        // 允许以 surfaceId 命名的文件（如 schedule_confirm.json）用 surfaceId 直接查找
         if (target.equals(stripExt(file.getFileName().toString()))) {
             return true;
         }
@@ -216,9 +276,13 @@ public final class A2uiCatalogResolver {
         return false;
     }
 
-    private static FormMeta parseFile(Path file) {
-        TemplateEntry entry = parseTemplateEntry(file);
-        return entry != null ? entry.meta : null;
+    private static TemplateEntry toTemplateEntry(A2uiForm form) {
+        if (form.meta() != null) {
+            CatalogMetaEntry entry = form.meta();
+            FormMeta meta = new FormMeta(entry.formId(), entry.meta().surfaceId(), entry.meta().mode());
+            return new TemplateEntry(meta, entry.meta());
+        }
+        return parseTemplateEntry(form.file());
     }
 
     private static TemplateEntry parseTemplateEntry(Path file) {
@@ -236,7 +300,6 @@ public final class A2uiCatalogResolver {
                 Path parent = file.getParent();
                 if (parent != null && !parent.equals(file.getRoot())) {
                     String parentName = parent.getFileName().toString();
-                    // 标准目录为 .agent/a2ui/*.json，父目录名是占位符而非业务 formId
                     if (!"a2ui".equalsIgnoreCase(parentName)) {
                         formId = parentName;
                     }
@@ -309,20 +372,11 @@ public final class A2uiCatalogResolver {
         return name;
     }
 
-    private static TemplateHit findTemplateInDir(A2uiDir dir, String target, AgentInfo agent) {
-        if (!Files.isDirectory(dir.path)) return null;
-        for (Path file : listTemplateFiles(dir.path)) {
-            FormMeta meta = parseFile(file);
-            if (meta == null) continue;
-            if (!isTemplateVisible(agent, meta, file)) continue;
-            if (matchesTarget(meta, target, file)) {
-                return new TemplateHit(file, dir.bundleId, meta);
-            }
-        }
-        return null;
-    }
-
     private static boolean isTemplateVisible(AgentInfo agent, FormMeta meta, Path file) {
+        if (agent != null && DgspaceService.isEnabled()) {
+            Set<Path> allowed = effectiveA2uiFiles(agent);
+            return allowed.contains(file.toAbsolutePath().normalize());
+        }
         if (!AgentResourceAllow.isVisibleA2ui(agent, meta.formId)) {
             return false;
         }
@@ -337,81 +391,32 @@ public final class A2uiCatalogResolver {
         return true;
     }
 
-    private static AgentInfo resolveCurrentAgent() {
-        String agentName = ContextHolder.getAgentName();
-        if (agentName == null || agentName.isBlank() || AgentService.INSTANCE == null) {
+    private static Set<Path> effectiveA2uiFiles(AgentInfo agent) {
+        Set<Path> allowed = new HashSet<>();
+        for (A2uiForm form : Avatar.assetsFor(agent).a2ui().forms()) {
+            if (form.file() != null) {
+                allowed.add(form.file().toAbsolutePath().normalize());
+            }
+        }
+        return allowed;
+    }
+
+    private static List<A2uiForm> formsFromAssets(BundleAssets assets) {
+        if (assets != null) {
+            return assets.a2ui().forms();
+        }
+        BundleAssets current = currentAssetsOrNull();
+        return current != null ? current.a2ui().forms() : List.of();
+    }
+
+    private static BundleAssets currentAssetsOrNull() {
+        if (!DgspaceService.isEnabled()) {
             return null;
         }
-        return AgentService.INSTANCE.getAgent(agentName);
+        return Avatar.currentMergedAssets();
     }
 
-    private static List<Path> listTemplateFiles(Path a2uiDir) {
-        if (!Files.isDirectory(a2uiDir)) {
-            return List.of();
-        }
-        List<Path> files = new ArrayList<>();
-        try (Stream<Path> stream = Files.walk(a2uiDir, 4)) {
-            stream.filter(Files::isRegularFile)
-                    .filter(A2uiCatalogResolver::isTemplateFile)
-                    .sorted(Comparator.comparing(Path::toString))
-                    .forEach(files::add);
-        } catch (IOException ignored) {
-            // caller handles missing template
-        }
-        return files;
-    }
-
-    private static boolean isTemplateFile(Path file) {
-        String lower = file.getFileName().toString().toLowerCase();
-        if (lower.endsWith("manifest.md") || lower.endsWith("schema.md") || lower.endsWith("preview.md")) {
-            return false;
-        }
-        return lower.endsWith(".json") || lower.endsWith(".yaml") || lower.endsWith(".yml");
-    }
-
-    private static List<A2uiDir> bundleA2uiDirs() {
-        if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
-            return List.of();
-        }
-        return a2uiDirsFromBundle(BundleScopeService.INSTANCE.getCurrentBundle());
-    }
-
-    private static List<A2uiDir> a2uiDirsFromBundle(ScopedBundle bundle) {
-        if (bundle == null) {
-            return List.of();
-        }
-        List<A2uiDir> dirs = new ArrayList<>();
-        Set<Path> seen = new HashSet<>();
-        for (BundleContentScanner.A2uiScanDir scanDir : bundle.a2uiDirs()) {
-            Path root = scanDir.path();
-            if (!Files.isDirectory(root)) {
-                continue;
-            }
-            try (var stream = Files.list(root)) {
-                for (Path child : stream.filter(Files::isDirectory).sorted().toList()) {
-                    if (!seen.add(child.normalize())) {
-                        continue;
-                    }
-                    dirs.add(new A2uiDir(scanDir.bundleId() + "/" + child.getFileName(), child));
-                }
-            } catch (IOException ignored) {
-                // skip invalid a2ui root
-            }
-            if (seen.add(root.normalize())) {
-                dirs.add(new A2uiDir(scanDir.bundleId(), root));
-            }
-        }
-        return dirs;
-    }
-
-    private static final class A2uiDir {
-        final String bundleId;
-        final Path path;
-
-        private A2uiDir(String bundleId, Path path) {
-            this.bundleId = bundleId;
-            this.path = path;
-        }
+    private static AgentInfo resolveCurrentAgent() {
+        return Avatar.currentInfo();
     }
 }
-

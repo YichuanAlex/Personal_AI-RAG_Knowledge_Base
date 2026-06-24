@@ -8,8 +8,9 @@ import java.nio.file.Path;
 /**
  * 运行目录路径解析器 — 从全局 {@code rootDir} 统一派生所有运行路径。
  *
- * <p>相对路径锚定顺序：{@code AGENTRT_RUN_ROOT}（仅默认 {@code .run}）→
- * {@code AGENTRT_CONFIG} → {@code user.dir}。</p>
+ * <p>相对路径锚定顺序（仅默认 {@code .run}）：
+ * {@code AGENTRT_RUN_ROOT} → {@code AGENTRT_CONFIG} → devctl 仓库锚点 →
+ * 向上查找已有 {@code .run} → {@code user.dir}/.run。</p>
  */
 public class RunDirResolver {
 
@@ -21,6 +22,10 @@ public class RunDirResolver {
 
     /** 配置文件锚点（指向 agentrt 配置文件或其父目录） */
     static final String ENV_CONFIG = "AGENTRT_CONFIG";
+
+    private static final String DEVCTL_SCRIPT = "devctl.sh";
+    private static final String MONOREPO_AGT2JAVA = "agentrt/agt2java/pom.xml";
+    private static final String STANDALONE_AGT2JAVA = "agt2java/pom.xml";
 
     // ===== 根目录解析 =====
 
@@ -63,7 +68,52 @@ public class RunDirResolver {
             }
         }
 
+        if (DEFAULT_ROOT_DIR.equals(path)) {
+            return discoverDefaultRunRoot();
+        }
+
         return Path.of(System.getProperty("user.dir")).resolve(p).normalize();
+    }
+
+    /**
+     * 在未注入 {@code AGENTRT_RUN_ROOT} 时定位默认 {@code .run}。
+     * 优先 devctl 仓库锚点（与 devctl.sh 的 RUN_ROOT 一致），避免落在 agt2java/.run。
+     */
+    static Path discoverDefaultRunRoot() {
+        Path start = Path.of(System.getProperty("user.dir")).toAbsolutePath().normalize();
+
+        for (Path dir = start; dir != null; dir = dir.getParent()) {
+            Path anchored = resolveRunRootFromDevctlAnchor(dir);
+            if (anchored != null) {
+                return anchored;
+            }
+        }
+
+        for (Path dir = start; dir != null; dir = dir.getParent()) {
+            Path runDir = dir.resolve(DEFAULT_ROOT_DIR);
+            if (Files.isDirectory(runDir)) {
+                return runDir.normalize();
+            }
+        }
+
+        return start.resolve(DEFAULT_ROOT_DIR).normalize();
+    }
+
+    /** 与 devctl.sh 的 RUN_ROOT 规则对齐：monorepo 根用 {@code $DIR/.run}，agentrt 子仓用 {@code $DIR/../.run} */
+    static Path resolveRunRootFromDevctlAnchor(Path dir) {
+        if (!Files.isRegularFile(dir.resolve(DEVCTL_SCRIPT))) {
+            return null;
+        }
+        if (Files.isRegularFile(dir.resolve(MONOREPO_AGT2JAVA))) {
+            return dir.resolve(DEFAULT_ROOT_DIR).normalize();
+        }
+        if (Files.isRegularFile(dir.resolve(STANDALONE_AGT2JAVA))) {
+            Path parent = dir.getParent();
+            return parent != null
+                    ? parent.resolve(DEFAULT_ROOT_DIR).normalize()
+                    : dir.resolve(DEFAULT_ROOT_DIR).normalize();
+        }
+        return null;
     }
 
     // ===== 子路径派生 =====

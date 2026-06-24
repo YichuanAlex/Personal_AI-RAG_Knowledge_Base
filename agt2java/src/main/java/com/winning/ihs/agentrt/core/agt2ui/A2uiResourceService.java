@@ -2,12 +2,13 @@ package com.winning.ihs.agentrt.core.agt2ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.winning.ihs.agentrt.core.agents.AgentInfo;
-import com.winning.ihs.agentrt.core.agents.AgentResourceAllow;
-import com.winning.ihs.agentrt.core.bundle.BundleContentScanner;
-import com.winning.ihs.agentrt.core.bundle.BundleRuntime;
-import com.winning.ihs.agentrt.core.bundle.BundleScopeService;
-import com.winning.ihs.agentrt.core.bundle.ScopedBundle;
+import com.winning.ihs.agentrt.asset.agent.Agent;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.asset.bundle.A2uiForm;
+import com.winning.ihs.agentrt.asset.bundle.BundleAssets;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 import com.winning.ihs.agentrt.tools.a2ui.A2uiCatalogResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,10 +37,10 @@ public final class A2uiResourceService {
     private A2uiResourceService() {}
 
     public static A2uiResourceIndex.Index index() {
-        if (!BundleRuntime.isDgSpaceEnabled() || BundleScopeService.INSTANCE == null) {
+        if (!DgspaceService.isEnabled()) {
             return emptyIndex();
         }
-        ScopedBundle bundle = BundleScopeService.INSTANCE.getCurrentBundle();
+        BundleAssets assets = RuntimeAssetsLoader.loadMergedForCurrentRequest();
         List<String> roots = new ArrayList<>();
         Set<String> schemas = new LinkedHashSet<>();
         Set<String> templates = new LinkedHashSet<>();
@@ -48,10 +49,22 @@ public final class A2uiResourceService {
         List<A2uiResourceIndex.BundleIndex> bundleIndexes = new ArrayList<>();
         Map<String, A2uiCatalogResolver.CatalogMeta> catalogMeta = new LinkedHashMap<>();
 
-        for (BundleContentScanner.A2uiScanDir scanDir : bundle.a2uiDirs()) {
-            Path root = scanDir.path();
-            if (!Files.isDirectory(root)) {
-                log.warn("a2ui bundle path not found: id={}, path={}", scanDir.bundleId(), root);
+        LinkedHashMap<String, List<A2uiForm>> byBundle = new LinkedHashMap<>();
+        for (A2uiForm form : assets.a2ui().forms()) {
+            byBundle.computeIfAbsent(form.bundleId(), k -> new ArrayList<>()).add(form);
+        }
+
+        for (Map.Entry<String, List<A2uiForm>> entry : byBundle.entrySet()) {
+            String bundleId = entry.getKey();
+            List<A2uiForm> forms = entry.getValue();
+            Path root = forms.stream()
+                    .map(A2uiForm::file)
+                    .filter(p -> p != null && p.getParent() != null)
+                    .map(Path::getParent)
+                    .findFirst()
+                    .orElse(null);
+            if (root == null || !Files.isDirectory(root)) {
+                log.warn("a2ui bundle path not found: id={}", bundleId);
                 continue;
             }
             roots.add(root.toString());
@@ -60,27 +73,26 @@ public final class A2uiResourceService {
             Set<String> bundleExamples = new LinkedHashSet<>();
             Set<String> bundleInvalid = new LinkedHashSet<>();
 
-            for (Path file : listResourceFiles(root)) {
+            for (A2uiForm form : forms) {
+                Path file = form.file();
+                if (file == null) continue;
                 String kind = resourceKind(file, root);
                 if (kind == null) continue;
                 if (!isValidJsonFile(file)) {
                     invalidJsonFiles.add(file.toString());
                     bundleInvalid.add(file.toString());
-                    log.warn("invalid a2ui json resource: bundleId={}, file={}", scanDir.bundleId(), file);
+                    log.warn("invalid a2ui json resource: bundleId={}, file={}", bundleId, file);
                     continue;
                 }
                 addByKind(kind, file.toString(), schemas, templates, examples,
                         bundleSchemas, bundleTemplates, bundleExamples);
-                if ("templates".equals(kind)) {
-                    A2uiCatalogResolver.CatalogMetaEntry entry = parseCatalogMetaEntry(file);
-                    if (entry != null) {
-                        catalogMeta.putIfAbsent(entry.formId(), entry.meta());
-                    }
+                if ("templates".equals(kind) && form.meta() != null) {
+                    catalogMeta.putIfAbsent(form.meta().formId(), form.meta().meta());
                 }
             }
 
             bundleIndexes.add(new A2uiResourceIndex.BundleIndex(
-                    scanDir.bundleId(),
+                    bundleId,
                     root.toString(),
                     List.copyOf(bundleSchemas),
                     List.copyOf(bundleTemplates),
