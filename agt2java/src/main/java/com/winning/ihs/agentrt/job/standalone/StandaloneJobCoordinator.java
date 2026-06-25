@@ -18,6 +18,8 @@ import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobHandlerRegistry;
 import com.winning.ihs.agentrt.job.execute.JobResult;
+import com.winning.ihs.agentrt.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.schedule.CronNextFireCalculator;
 import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 import com.winning.ihs.agentrt.core.agtjob.JobLogFactory;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
@@ -55,10 +57,15 @@ public class StandaloneJobCoordinator {
 
     private final JobHandlerRegistry handlerRegistry;
     private final JobDefYamlParser yamlParser;
+    private final JobProperties jobProperties;
+    private final DiskTodoGenerator todoGenerator;
 
-    public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry, JobDefYamlParser yamlParser) {
+    public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry, JobDefYamlParser yamlParser,
+                                      JobProperties jobProperties, CronNextFireCalculator fireCalculator) {
         this.handlerRegistry = handlerRegistry;
         this.yamlParser = yamlParser;
+        this.jobProperties = jobProperties;
+        this.todoGenerator = new DiskTodoGenerator(this::getStore, fireCalculator);
     }
 
     @PostConstruct
@@ -247,6 +254,9 @@ public class StandaloneJobCoordinator {
         DiskJobStore store = getStore();
         if (store == null) return;
 
+        long tickMs = jobProperties.getScheduler().getScheduleTickMs();
+        todoGenerator.generateDueTodos(tickMs);
+
         long now = System.currentTimeMillis();
         List<JobTodo> claimable = store.listClaimable(now, 1);
         if (claimable.isEmpty()) return;
@@ -288,8 +298,6 @@ public class StandaloneJobCoordinator {
             // 终态 Todo 已记录到 JobLog，删除文件避免累积
             store.deleteTodo(todo.getId());
 
-            scheduleNext(store, def, System.currentTimeMillis());
-
         } catch (Exception e) {
             long durationMs = System.currentTimeMillis() - startMs;
             store.updateTerminal(todo.getId(), "failed", System.currentTimeMillis(), durationMs,
@@ -302,31 +310,7 @@ public class StandaloneJobCoordinator {
         }
     }
 
-    // ==================== Todo 调度 ====================
-
-    /** 调度下一次 Todo */
-    private void scheduleNext(DiskJobStore store, JobDef def, long afterMs) {
-        if ("once".equals(def.getTriggerType())) return;
-
-        long nextFireMs;
-        if ("fixed_delay".equals(def.getTriggerType())) {
-            long intervalMs = parseIntervalMs(def.getTriggerExpr());
-            nextFireMs = afterMs + intervalMs;
-        } else if ("cron".equals(def.getTriggerType())) {
-            long intervalMs = parseIntervalMs(def.getTriggerExpr());
-            if (intervalMs > 0) {
-                nextFireMs = afterMs + intervalMs;
-            } else {
-                // 纯 cron 表达式，Disk 模式降级为默认 5 分钟
-                nextFireMs = afterMs + 5 * 60 * 1000;
-            }
-        } else {
-            return;
-        }
-
-        scheduleTodo(store, def, nextFireMs);
-        store.updateNextFire(def.getJobKey(), nextFireMs);
-    }
+    // ==================== Todo 调度（启动时 immediate 首次触发） ====================
 
     /** 创建 pending Todo（去重：已有 pending 则不重复） */
     private void scheduleTodo(DiskJobStore store, JobDef def, long fireAtMs) {
@@ -398,24 +382,6 @@ public class StandaloneJobCoordinator {
         def.setUpdatedAt(System.currentTimeMillis());
         def.setNextFireAt(JobNextFireSupport.initialNextFire(def, System.currentTimeMillis()));
         return def;
-    }
-
-    private static long parseIntervalMs(String expr) {
-        if (expr == null) return 5 * 60 * 1000;
-        try {
-            String trimmed = expr.startsWith("fixed_delay:") ? expr.substring("fixed_delay:".length()) : expr;
-            if (trimmed.endsWith("s")) {
-                return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 1000;
-            } else if (trimmed.endsWith("m")) {
-                return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 60 * 1000;
-            } else if (trimmed.endsWith("h")) {
-                return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 3600 * 1000;
-            } else {
-                return Long.parseLong(trimmed) * 1000;
-            }
-        } catch (NumberFormatException e) {
-            return 5 * 60 * 1000;
-        }
     }
 
     private void appendJobLog(String jobKey, String status, String message) {

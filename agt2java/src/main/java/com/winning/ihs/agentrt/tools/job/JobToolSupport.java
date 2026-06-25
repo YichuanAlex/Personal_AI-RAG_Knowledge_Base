@@ -13,6 +13,9 @@ import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.core.project.Instance;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -101,6 +104,31 @@ public final class JobToolSupport {
 
     public static String dialogJobKey(String scope, String name) {
         return JobKey.of("dialog", scope, name).canonical();
+    }
+
+    /** 当前对话可见的 job scope：工作区 + 各 agent 资料根（与 job_schedule / resolveJobKey 一致） */
+    public static List<String> visibleJobScopes() {
+        LinkedHashSet<String> scopes = new LinkedHashSet<>();
+        scopes.add(workspaceScope());
+        if (AgentService.INSTANCE != null) {
+            for (Agent agent : AgentService.INSTANCE.listAgents()) {
+                scopes.add(jobScopeForAgent(agent.name()));
+            }
+        }
+        return new ArrayList<>(scopes);
+    }
+
+    /** 汇总当前上下文可见的全部 JobDef（去重 jobKey） */
+    public static List<JobDef> listVisibleDefs(JobApi api) {
+        LinkedHashMap<String, JobDef> merged = new LinkedHashMap<>();
+        for (String scope : visibleJobScopes()) {
+            for (JobDef def : api.listDefs(scope)) {
+                if (def.getJobKey() != null) {
+                    merged.put(def.getJobKey(), def);
+                }
+            }
+        }
+        return new ArrayList<>(merged.values());
     }
 
     /**
