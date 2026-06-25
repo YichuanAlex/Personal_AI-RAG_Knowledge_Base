@@ -81,6 +81,27 @@ public interface MemoryApi {
     List<Memory> listByUser(String userId, String workspaceScope, Integer limit);
 
     /**
+     * 列出用户全部 ACTIVE 记忆（不限 workspaceScope）。
+     *
+     * @param userId 用户标识
+     * @param limit  最大返回数量（0 或 null = 默认 200）
+     * @return 记忆列表，按 updatedAt 降序
+     */
+    List<Memory> listAllByUser(String userId, Integer limit);
+
+    /**
+     * 跨 scope 混合搜索（向量 70% + 文本 30%）。
+     *
+     * @param userId 用户标识
+     * @param query  搜索文本（必填）
+     * @param types  记忆类型过滤（null = 所有类型）
+     * @param limit  最大返回数量（0 或 null = 默认 50）
+     * @return 匹配的记忆列表
+     */
+    List<Memory> searchAllByUser(String userId, String query,
+                                  List<MemoryType> types, Integer limit);
+
+    /**
      * 查询用户 Pin 记忆 — 仅返回 IDENTITY + PREFERENCE 类型，用于快速展示用户画像。
      *
      * @param userId 用户标识

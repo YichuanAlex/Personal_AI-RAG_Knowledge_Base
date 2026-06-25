@@ -2,3 +2,5 @@ com.winning.ihs.agentrt.auto.configure.AgentRTAutoConfiguration
 com.winning.ihs.agentrt.auto.configure.AgentRTDataSourceConfiguration
 com.winning.ihs.agentrt.auto.configure.AgentRTJpaAutoConfiguration
 com.winning.ihs.agentrt.auto.configure.AgentRTMyBatisConfiguration
+com.winning.ihs.agentrt.auto.configure.MemoryServiceAutoConfiguration
+com.winning.ihs.agentrt.auto.configure.MemoryServiceDiskAutoConfiguration

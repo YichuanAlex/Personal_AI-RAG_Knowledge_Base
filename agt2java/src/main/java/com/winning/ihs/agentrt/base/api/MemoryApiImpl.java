@@ -7,6 +7,8 @@ import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -14,36 +16,46 @@ import java.util.Map;
 
 /**
  * 记忆 API 实现类 — 委托 {@link MemoryService} 执行所有记忆操作。
- *
- * <p>对外暴露简化的 CRUD 和搜索接口，宿主无需关心 embedding 生成、
- * 去重检查、scope 适配等内部逻辑。</p>
- *
- * <p>Disk 模式下 {@link MemoryService#INSTANCE} 由 {@link DiskMemoryServiceInitializer} 初始化，
- * 使用 {@link DiskMemoryStore}（JSON 文件存储 + 内存 cosine 计算 + 关词匹配搜索）。</p>
- *
- * <p>当 MemoryService 未初始化（极端异常场景），所有方法返回空结果/null/false，
- * 不会抛 NPE。</p>
  */
 @Component
+@DependsOn("memoryService")
 public class MemoryApiImpl implements MemoryApi {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryApiImpl.class);
 
-    /** 全局静态实例 — Spring 初始化后可用 */
     public static volatile MemoryApiImpl INSTANCE;
 
-    public MemoryApiImpl() { INSTANCE = this; }
+    private final MemoryService memoryService;
 
-    /** 检查 MemoryService 是否可用 — 不可用时记录警告 */
-    private boolean serviceAvailable() {
-        if (MemoryService.INSTANCE == null) {
-            log.warn("MemoryService not initialized — memory operations unavailable");
-            return false;
-        }
-        return true;
+    @Autowired
+    public MemoryApiImpl(@Autowired(required = false) MemoryService memoryService) {
+        this.memoryService = memoryService;
+        INSTANCE = this;
     }
 
-    // ── 新增 ──
+    private MemoryService ms() {
+        if (memoryService != null && memoryService.getStore() != null) {
+            return memoryService;
+        }
+        MemoryService legacy = MemoryService.INSTANCE;
+        if (legacy != null && legacy.getStore() != null) {
+            return legacy;
+        }
+        return null;
+    }
+
+    private MemoryService requireMs() {
+        MemoryService svc = ms();
+        if (svc == null) {
+            log.error("MemoryService not initialized — memory operations unavailable");
+            throw new IllegalStateException("MemoryService not initialized");
+        }
+        return svc;
+    }
+
+    private boolean serviceAvailable() {
+        return ms() != null;
+    }
 
     @Override
     public Memory create(String userId, String workspaceScope, MemoryType memoryType, String content) {
@@ -56,23 +68,21 @@ public class MemoryApiImpl implements MemoryApi {
         if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
         if (memoryType == null) throw new IllegalArgumentException("memoryType is required");
         if (content == null || content.isBlank()) throw new IllegalArgumentException("content is required");
-        if (!serviceAvailable()) return null;
 
+        MemoryService svc = requireMs();
         String scope = resolveScope(workspaceScope, memoryType);
-        String metadataJson = metadata != null ? MemoryService.INSTANCE.toJsonString(metadata) : null;
+        String metadataJson = metadata != null ? svc.toJsonString(metadata) : null;
 
-        // MemoryService.write 支持 chapter 参数，非 portrait 类型 chapter 传 null
         String chapter = null;
         if (memoryType == MemoryType.PROJECT_PORTRAIT && metadata != null) {
             chapter = (String) metadata.get("chapter");
         }
 
-        Memory result = MemoryService.INSTANCE.write(userId, scope, memoryType, content, chapter);
+        Memory result = svc.write(userId, scope, memoryType, content, chapter);
 
-        // write 可能因去重合并返回已有记录，此时附加 metadata
         if (result != null && metadataJson != null) {
             result.setMetadata(metadataJson);
-            MemoryService.INSTANCE.getStore().update(result);
+            svc.getStore().update(result);
         }
 
         if (result != null) {
@@ -81,8 +91,6 @@ public class MemoryApiImpl implements MemoryApi {
         return result;
     }
 
-    // ── 查询 ──
-
     @Override
     public List<Memory> queryByUser(String userId, String workspaceScope, String query,
                                      List<MemoryType> types, Integer limit) {
@@ -90,11 +98,10 @@ public class MemoryApiImpl implements MemoryApi {
         if (query == null || query.isBlank()) throw new IllegalArgumentException("query is required");
         if (!serviceAvailable()) return List.of();
 
+        MemoryService svc = ms();
         String scope = workspaceScope != null ? workspaceScope : "";
         int maxResults = limit != null && limit > 0 ? limit : 10;
-        boolean includeArchived = false;
-
-        return MemoryService.INSTANCE.search(userId, scope, query, types, includeArchived, maxResults);
+        return svc.search(userId, scope, query, types, false, maxResults);
     }
 
     @Override
@@ -102,66 +109,79 @@ public class MemoryApiImpl implements MemoryApi {
         if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
         if (!serviceAvailable()) return List.of();
 
+        MemoryService svc = ms();
         String scope = workspaceScope != null ? workspaceScope : "";
         int max = limit != null && limit > 0 ? limit : 50;
+        return svc.getStore().findActiveByScope(userId, scope, max);
+    }
 
-        return MemoryService.INSTANCE.getStore().findActiveByScope(userId, scope, max);
+    @Override
+    public List<Memory> listAllByUser(String userId, Integer limit) {
+        if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
+        MemoryService svc = requireMs();
+        int max = limit != null && limit > 0 ? limit : 200;
+        return svc.getStore().findAllActiveByUser(userId, max);
+    }
+
+    @Override
+    public List<Memory> searchAllByUser(String userId, String query,
+                                         List<MemoryType> types, Integer limit) {
+        if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
+        if (query == null || query.isBlank()) throw new IllegalArgumentException("query is required");
+        MemoryService svc = requireMs();
+        int maxResults = limit != null && limit > 0 ? limit : 50;
+        float[] embedding = svc.generateEmbeddingPublic(query);
+        return svc.getStore().searchAllByUser(userId, embedding, query, types, maxResults);
     }
 
     @Override
     public List<Memory> loadPin(String userId) {
         if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
         if (!serviceAvailable()) return List.of();
-        return MemoryService.INSTANCE.loadPin(userId);
+        return ms().loadPin(userId);
     }
 
     @Override
     public Memory getById(String memoryId) {
         if (memoryId == null || memoryId.isBlank()) return null;
-        if (!serviceAvailable()) return null;
-        return MemoryService.INSTANCE.getStore().findById(memoryId);
+        return requireMs().getStore().findById(memoryId);
     }
-
-    // ── 修改 ──
 
     @Override
     public Memory update(String memoryId, String content, MemoryType memoryType,
                          Map<String, Object> metadata) {
         if (memoryId == null || memoryId.isBlank()) throw new IllegalArgumentException("memoryId is required");
-        if (!serviceAvailable()) return null;
+        MemoryService svc = requireMs();
 
-        Memory existing = MemoryService.INSTANCE.getStore().findById(memoryId);
+        Memory existing = svc.getStore().findById(memoryId);
         if (existing == null) throw new IllegalArgumentException("Memory not found: " + memoryId);
 
         if (content != null && !content.isBlank()) {
             existing.setContent(content);
-            // 内容变更时重新生成 embedding
-            float[] embedding = MemoryService.INSTANCE.generateEmbeddingPublic(content);
+            float[] embedding = svc.generateEmbeddingPublic(content);
             if (embedding != null) existing.setEmbeddingVector(embedding);
         }
         if (memoryType != null) {
             existing.setType(memoryType);
         }
         if (metadata != null) {
-            existing.setMetadata(MemoryService.INSTANCE.toJsonString(metadata));
+            existing.setMetadata(svc.toJsonString(metadata));
         }
 
-        MemoryService.INSTANCE.getStore().update(existing);
+        svc.getStore().update(existing);
         log.info("Memory updated: id={}", memoryId);
         return existing;
     }
 
-    // ── 删除 ──
-
     @Override
     public boolean deleteById(String memoryId) {
         if (memoryId == null || memoryId.isBlank()) return false;
-        if (!serviceAvailable()) return false;
+        MemoryService svc = requireMs();
 
-        Memory existing = MemoryService.INSTANCE.getStore().findById(memoryId);
+        Memory existing = svc.getStore().findById(memoryId);
         if (existing == null) return false;
 
-        MemoryService.INSTANCE.getStore().deleteById(memoryId);
+        svc.getStore().deleteById(memoryId);
         log.info("Memory deleted: id={}", memoryId);
         return true;
     }
@@ -171,16 +191,15 @@ public class MemoryApiImpl implements MemoryApi {
         if (memoryId == null || memoryId.isBlank()) return false;
         if (!serviceAvailable()) return false;
 
-        Memory existing = MemoryService.INSTANCE.getStore().findById(memoryId);
+        MemoryService svc = ms();
+        Memory existing = svc.getStore().findById(memoryId);
         if (existing == null) return false;
-        if (!existing.isActive()) return false; // 已归档
+        if (!existing.isActive()) return false;
 
-        MemoryService.INSTANCE.archive(memoryId);
+        svc.archive(memoryId);
         log.info("Memory archived: id={}", memoryId);
         return true;
     }
-
-    // ── scope 适配 ──
 
     private static String resolveScope(String workspaceScope, MemoryType memoryType) {
         if (memoryType.isUserLevel()) return MemoryWorkspaceScope.forUserLevel();
