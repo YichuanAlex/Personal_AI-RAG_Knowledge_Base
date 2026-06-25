@@ -90,7 +90,7 @@ interface WorkspaceOption {
 }
 
 const workspaceOptions = computed<WorkspaceOption[]>(() => [
-  { id: 'default', label: '默认工作空间', icon: 'FolderOpen' },
+  { id: workspace.defaultWorkspace, label: '默认工作空间', icon: 'FolderOpen' },
   { id: 'open-local', label: '打开本地工作空间', icon: 'FolderOpen', isAction: true },
   ...workspace.workspaces.map(w => ({
     id: w.directory,
@@ -101,7 +101,7 @@ const workspaceOptions = computed<WorkspaceOption[]>(() => [
 
 const activeOptionLabel = computed(() => {
   const active = workspace.activeWorkspace
-  if (active === 'default') return '默认工作空间'
+  if (active === workspace.defaultWorkspace) return '默认工作空间'
   const ws = workspace.workspaces.find(w => w.directory === active)
   return ws ? ws.name : active
 })
