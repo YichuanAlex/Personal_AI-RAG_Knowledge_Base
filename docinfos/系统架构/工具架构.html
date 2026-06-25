@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>灵犀智能体平台 · 工具设计架构</title>
+<title>灵犀智能体平台 · 工具架构（对齐代码）</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -133,10 +133,10 @@
   .sc-builtin .sc-name { color: #00695c; }
   .sc-mcp { border-color: #1976d2; }
   .sc-mcp .sc-name { color: #1565c0; }
-  .sc-plugin { border-color: #8e24aa; }
-  .sc-plugin .sc-name { color: #7b1fa2; }
   .sc-cli { border-color: #ef6c00; }
   .sc-cli .sc-name { color: #e65100; }
+  .sc-rest { border-color: #5c6bc0; }
+  .sc-rest .sc-name { color: #3949ab; }
 
   /* === 右栏 Flow Panel === */
   .flow-panel {
@@ -183,6 +183,7 @@
   .badge-orange { background: #e67e22; }
   .badge-gray { background: #5d6d7e; }
   .badge-teal { background: #00897b; }
+  .badge-yellow { background: #f39c12; }
   .flow-section-body {
     font-size: 12px;
     color: #555;
@@ -253,29 +254,42 @@
     border: 1px solid #d5d8dc;
   }
 
-  /* 工具组 grid */
-  .ts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .ts-chip {
-    font-size: 11px;
-    padding: 4px 8px;
-    border-radius: 4px;
-    text-align: center;
-    font-weight: 500;
+  /* 策略层专用 */
+  .policy-flow { display: flex; align-items: stretch; gap: 6px; margin-top: 4px; }
+  .policy-step {
+    flex: 1; background: #fff; border-radius: 4px; padding: 8px 10px;
+    border: 1px solid #ffcc80; font-size: 12px;
   }
+  .policy-step .ps-num { font-size: 10px; color: #e65100; font-weight: 700; margin-bottom: 2px; }
+  .policy-step .ps-name { font-weight: 600; color: #e65100; font-size: 13px; }
+  .policy-step .ps-desc { color: #555; font-size: 11px; margin-top: 3px; line-height: 1.45; }
+  .policy-arrow { color: #ef6c00; font-size: 16px; align-self: center; flex-shrink: 0; }
+  .agent-policy-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .agent-policy-table th {
+    text-align: left; padding: 5px 8px; background: rgba(255,255,255,0.7);
+    color: #e65100; font-weight: 600; border-bottom: 1px solid #ffcc80;
+  }
+  .agent-policy-table td {
+    padding: 5px 8px; border-bottom: 1px solid #ffe0b2; color: #444; vertical-align: top;
+  }
+  .agent-policy-table tr:last-child td { border-bottom: none; }
+  .agent-policy-table code { font-size: 11px; background: #fff; padding: 1px 4px; border-radius: 3px; }
 
   @media (max-width: 900px) {
     .main-layout { flex-direction: column; }
     .right-col { width: 100%; }
   }
   @media (max-width: 600px) {
-    .source-cards, .comp-grid, .tool-grid, .ts-grid { grid-template-columns: 1fr; }
+    .source-cards, .comp-grid, .tool-grid { grid-template-columns: 1fr; }
+    .policy-flow { flex-direction: column; }
+    .policy-arrow { transform: rotate(90deg); align-self: center; }
     .flow-bar { flex-direction: column; gap: 4px; }
   }
 </style>
 </head>
 <body>
 
-<h1>灵犀智能体平台 · 工具设计架构图</h1>
+<h1>灵犀智能体平台 · 工具架构图（对齐代码 2026-06）</h1>
 
 <div class="main-layout">
 
@@ -284,20 +298,20 @@
 
 <!-- L7: 显示层 -->
 <div class="layer display">
-  <div class="layer-header">L7 · 顶层 — ToolDisplay 显示层</div>
+  <div class="layer-header">L7 · 顶层 — chatmsg 工具展示层</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#b39ddb;">
-        <div class="cc-name" style="color:#651fff;">摘要渲染</div>
-        <div class="cc-desc">emoji + title + action 级摘要，工具调用过程可视化</div>
+        <div class="cc-name" style="color:#651fff;">PartToolInfo</div>
+        <div class="cc-desc">icon + title + subtitle 摘要<br>内置工具名与 @Tool name 对齐</div>
       </div>
       <div class="comp-card" style="border-color:#b39ddb;">
-        <div class="cc-name" style="color:#651fff;">SSE 进度推送</div>
-        <div class="cc-desc">start / progress / complete / error 四种事件推流</div>
+        <div class="cc-name" style="color:#651fff;">SSE Part 推送</div>
+        <div class="cc-desc">emitPartUpdated · pending / running / completed / error</div>
       </div>
       <div class="comp-card" style="border-color:#b39ddb;">
-        <div class="cc-name" style="color:#651fff;">结果格式化</div>
-        <div class="cc-desc">文本渲染 + 图片内联 + JSON 折叠 + 文件路径预览</div>
+        <div class="cc-name" style="color:#651fff;">ToolRegistry 组件</div>
+        <div class="cc-desc">专用 Vue 组件渲染 bash/read/task 等<br>大结果 persisted + outputPath 预览</div>
       </div>
     </div>
   </div>
@@ -312,26 +326,26 @@
 
 <!-- L6: 执行层 -->
 <div class="layer executor">
-  <div class="layer-header">L6 — ToolExecutor 执行引擎</div>
+  <div class="layer-header">L6 — ToolCallExecutor + ToolInvoker 执行链</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#9fa8da;">
-        <div class="cc-name" style="color:#3949ab;">并发调度</div>
-        <div class="cc-desc">safe → ThreadPool 并行 max=8<br>unsafe → 串行 · 路径冲突分析</div>
+        <div class="cc-name" style="color:#3949ab;">单轮串行调度</div>
+        <div class="cc-desc">ToolCallExecutor 逐条执行 tool_calls<br>同轮重复签名去重 · task 并行后台汇总</div>
       </div>
       <div class="comp-card" style="border-color:#9fa8da;">
         <div class="cc-name" style="color:#3949ab;">结果处理</div>
-        <div class="cc-desc">截断 + 溢出到磁盘<br>多模态信封 · git 检查点</div>
+        <div class="cc-desc">ToolResultHandler · 超大结果 ToolResultStorage 落盘<br>write/edit 执行期 running 增量推送</div>
       </div>
       <div class="comp-card" style="border-color:#9fa8da;">
-        <div class="cc-name" style="color:#3949ab;">Hooks 钩子链</div>
-        <div class="cc-desc">pre/post_tool_call<br>transform_tool_result</div>
+        <div class="cc-name" style="color:#3949ab;">batch / task 并发</div>
+        <div class="cc-desc">batch 内最多 10 线程 · BatchPathGuard 路径冲突<br>task run_in_background 真并行</div>
       </div>
     </div>
     <div class="item" style="margin-top:8px;">
       <div class="item-title">执行流程</div>
       <div class="item-body">
-        ContextHolder.set() → 匹配 ToolCallback → call(args) → 解析结果 → ToolState → SSE 推送 → ContextHolder.clear()
+        ToolCallHandler → PermissionGate.check() → ToolInvoker.invoke() → 匹配 ToolCallback（含 MCP/REST 动态回退）→ call(args) → ToolResultHandler → emitPartUpdated → ContextHolder.clear()
       </div>
     </div>
   </div>
@@ -347,20 +361,20 @@
 
 <!-- L5: 安全层 -->
 <div class="layer safety">
-  <div class="layer-header">L5 — ToolGuardrails 安全护栏</div>
+  <div class="layer-header">L5 — PermissionGate + ToolGuardrail 安全护栏</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#ef9a9a;">
-        <div class="cc-name" style="color:#c62828;">权限决策</div>
-        <div class="cc-desc">allow/deny/ask 规则<br>PreToolUse Hooks + 交互确认</div>
+        <div class="cc-name" style="color:#c62828;">权限决策 ✓</div>
+        <div class="cc-desc">PermissionGate · allow/deny/ask<br>AgentResourceAllow + bash 命令黑名单</div>
       </div>
       <div class="comp-card" style="border-color:#ef9a9a;">
-        <div class="cc-name" style="color:#c62828;">循环护栏</div>
-        <div class="cc-desc">重复失败: 3次警告·5次硬停<br>无进度检测 · SHA256 签名</div>
+        <div class="cc-name" style="color:#c62828;">循环护栏 ✓</div>
+        <div class="cc-desc">ToolGuardrail: 3 次警告 · 5 次硬停<br>SHA256(tool+args) · 成功调用重置计数</div>
       </div>
       <div class="comp-card" style="border-color:#ef9a9a;">
-        <div class="cc-name" style="color:#c62828;">MCP 安全</div>
-        <div class="cc-desc">prompt 注入扫描<br>OAuth 认证 · 凭据剥离</div>
+        <div class="cc-name" style="color:#c62828;">MCP 安全（部分）</div>
+        <div class="cc-desc">OAuth 端点已有 · prompt 注入扫描待建<br>凭据剥离 · 结果消毒待建</div>
       </div>
     </div>
   </div>
@@ -375,20 +389,20 @@
 
 <!-- L4: 发现层 -->
 <div class="layer discovery">
-  <div class="layer-header">L4 — ToolResolver（工具解析器）渐进披露 · mcp_search / cli_search</div>
+  <div class="layer-header">L4 — ToolResolver 渐进披露 · tool_search 统一发现</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#ce93d8;">
         <div class="cc-name" style="color:#7b1fa2;">阈值路由</div>
-        <div class="cc-desc">mcpSearchThreshold / cliSearchThreshold 默认 30<br>工具数 ≥ 阈值 → 搜索模式</div>
+        <div class="cc-desc">mcp/cli/rest 各自 threshold 默认 30<br>任一外部族 ≥ 阈值 → 暴露 tool_search</div>
       </div>
       <div class="comp-card" style="border-color:#ce93d8;">
-        <div class="cc-name" style="color:#7b1fa2;">McpSearchTool</div>
-        <div class="cc-desc">McpClientService 索引<br>→ mcp_call 调用远程工具</div>
+        <div class="cc-name" style="color:#7b1fa2;">ToolSearchTool</div>
+        <div class="cc-desc">跨 REST / MCP / CLI 统一搜索<br>返回 family + tool_key + invoke 桥</div>
       </div>
       <div class="comp-card" style="border-color:#ce93d8;">
-        <div class="cc-name" style="color:#7b1fa2;">CliToolSearchTool</div>
-        <div class="cc-desc">CliToolService 索引<br>→ cli_tool 调用外部 CLI</div>
+        <div class="cc-name" style="color:#7b1fa2;">族解析器</div>
+        <div class="cc-desc">McpToolResolver · RestToolResolver · CliToolResolver<br>低于阈值全量注入 · 高于阈值仅保留桥接工具</div>
       </div>
     </div>
     <div style="display:flex;gap:12px;margin-top:8px;">
@@ -396,19 +410,21 @@
         <div class="group-title">常驻核心工具（示例）</div>
         <div class="tool-grid">
           <span class="tool-chip">read</span><span class="tool-chip">write</span><span class="tool-chip">edit</span>
+          <span class="tool-chip">multiedit</span><span class="tool-chip">apply_patch</span>
           <span class="tool-chip">bash</span><span class="tool-chip">glob</span><span class="tool-chip">grep</span>
           <span class="tool-chip">list</span><span class="tool-chip">task</span><span class="tool-chip">batch</span>
-          <span class="tool-chip">todo_add</span><span class="tool-chip">plan_enter</span><span class="tool-chip">plan_exit</span>
-          <span class="tool-chip">ask_question</span><span class="tool-chip">skill</span><span class="tool-chip">mcp_search</span>
+          <span class="tool-chip">todo_add</span><span class="tool-chip">todo_orchestrate</span>
+          <span class="tool-chip">ask_question</span><span class="tool-chip">skill</span><span class="tool-chip">tool_search</span>
         </div>
       </div>
       <div style="flex:1;">
-        <div class="group-title">延迟工具（MCP + CLI 外部包）</div>
+        <div class="group-title">延迟暴露（REST + MCP + CLI）</div>
         <div class="step">
-          轻量索引：name + server/toolset + brief_desc<br>
-          模型调用 mcp_search("查询患者") → 返回 schema → mcp_call 执行<br>
-          CLI 同理：cli_search → cli_tool<br>
-          <strong>实现：ToolResolver.resolveTools() + AgentRTProp 阈值</strong>
+          轻量索引：tool_key + brief_desc + invoke 提示<br>
+          MCP: tool_search → mcp_help → mcp_call<br>
+          REST: tool_search → rest_help → rest_call<br>
+          CLI: tool_search → cli_tool<br>
+          <strong>实现：ToolResolver.resolveToolCallbacks() + ToolDiscoverySupport</strong>
         </div>
       </div>
     </div>
@@ -424,43 +440,78 @@
 
 <!-- L3: 策略层 -->
 <div class="layer policy">
-  <div class="layer-header">L3 — ToolsetPolicy 工具组与策略叠加</div>
+  <div class="layer-header">L3 — 工具策略层 · ToolsPolicy</div>
   <div class="group">
-    <div style="display:flex;gap:12px;">
-      <div style="flex:1.2;">
-        <div class="group-title">11 个工具组</div>
-        <div class="ts-grid">
-          <span class="ts-chip" style="background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;">fs: read/write/edit/glob/grep/list</span>
-          <span class="ts-chip" style="background:#e3f2fd;color:#1565c0;border:1px solid #90caf9;">runtime: bash/lsp</span>
-          <span class="ts-chip" style="background:#fff3e0;color:#e65100;border:1px solid #ffcc80;">web: fetch/search/code</span>
-          <span class="ts-chip" style="background:#fce4ec;color:#c62828;border:1px solid #f48fb1;">db: db_query</span>
-          <span class="ts-chip" style="background:#f3e5f5;color:#7b1fa2;border:1px solid #ce93d8;">agent: task/batch/plan/skill</span>
-          <span class="ts-chip" style="background:#e0f7fa;color:#00695c;border:1px solid #80cbc4;">interact: ask/await/display</span>
-          <span class="ts-chip" style="background:#fff8e1;color:#ff8f00;border:1px solid #ffe082;">mem: memory_*</span>
-          <span class="ts-chip" style="background:#ede7f6;color:#4527a0;border:1px solid #b39ddb;">mcp: status/search/call</span>
-          <span class="ts-chip" style="background:#efebe9;color:#4e342e;border:1px solid #bcaaa4;">cli: search/tool</span>
-          <span class="ts-chip" style="background:#e8eaf6;color:#283593;border:1px solid #9fa8da;">vision: analyze/browser</span>
-          <span class="ts-chip" style="background:#f1f8e9;color:#33691e;border:1px solid #aed581;">scheduling: cron_*</span>
-        </div>
+    <div class="group-title">解析期过滤流水线</div>
+    <div class="policy-flow">
+      <div class="policy-step">
+        <div class="ps-num">①</div>
+        <div class="ps-name">BuiltinToolResolver</div>
+        <div class="ps-desc">按 <code>agent.tools</code> allow/deny/ask 裁剪内置工具<br>数字分身剔除 memory_*</div>
       </div>
-      <div style="flex:0.8;">
-        <div class="group-title">6 层叠加（deny 优先）</div>
-        <div class="step" style="margin-top:2px;">
-          Layer 1: <strong>Profile</strong> — minimal / coding / full<br>
-          Layer 2: <strong>Platform</strong> — Web / API / Telegram / CLI<br>
-          Layer 3: <strong>Agent</strong> — per-agent allow/deny<br>
-          Layer 4: <strong>Sandbox</strong> — 沙箱内工具限制<br>
-          Layer 5: <strong>User</strong> — per-user allow/deny<br>
-          Layer 6: <strong>alsoAllow</strong> — 增量追加<br>
-          <span style="color:#c62828;">决策：最内层优先，deny 总是优先于 allow</span>
-        </div>
+      <span class="policy-arrow">→</span>
+      <div class="policy-step">
+        <div class="ps-num">②</div>
+        <div class="ps-name">Mcp / Rest / Cli 族解析</div>
+        <div class="ps-desc">按 agent 资产与阈值决定全量注入或仅桥接<br>plan 智能体跳过外部族</div>
+      </div>
+      <span class="policy-arrow">→</span>
+      <div class="policy-step">
+        <div class="ps-num">③</div>
+        <div class="ps-name">EnabledToolsFilter</div>
+        <div class="ps-desc"><code>ChatTemplate.enabledTools</code> 模板白名单<br>自动补全所需桥接工具</div>
+      </div>
+      <span class="policy-arrow">→</span>
+      <div class="policy-step">
+        <div class="ps-num">④</div>
+        <div class="ps-name">最终 callbacks</div>
+        <div class="ps-desc">注入 LLM 可见工具列表<br>运行时 PermissionGate 二次校验</div>
       </div>
     </div>
-    <div class="group-title" style="margin-top:8px;">子 Agent 默认策略</div>
-    <div class="step">
-      禁止: plan_enter/exit · ask_question · await_surface · mcp_search · cron_*<br>
-      允许: fs + runtime + web + agent(task/batch/todowrite) 部分
+
+    <div class="comp-grid" style="margin-top:10px;">
+      <div class="comp-card" style="border-color:#ffcc80;">
+        <div class="cc-name" style="color:#e65100;">决策规则</div>
+        <div class="cc-desc"><code>PolicyEvaluator</code>：deny &gt; ask &gt; allow<br>显式白名单（无 <code>*</code>）时仅暴露 allow 列表</div>
+      </div>
+      <div class="comp-card" style="border-color:#ffcc80;">
+        <div class="cc-name" style="color:#e65100;">桥接豁免</div>
+        <div class="cc-desc"><code>AgentResourceAllow</code> 对 mcp_call / rest_call / cli_tool / tool_search 等放行<br>plan 智能体不豁免</div>
+      </div>
+      <div class="comp-card" style="border-color:#ffcc80;">
+        <div class="cc-name" style="color:#e65100;">运行时门控</div>
+        <div class="cc-desc"><code>PermissionGate</code> 执行前复核<br>bash 命令黑名单 · ask 需人工确认（或全局 allow 兜底）</div>
+      </div>
     </div>
+
+    <div class="group-title" style="margin-top:10px;">内置智能体默认策略</div>
+    <table class="agent-policy-table">
+      <thead>
+        <tr><th>智能体</th><th>模式</th><th>工具策略要点</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>build</strong></td>
+          <td>primary</td>
+          <td>allow <code>*</code> · MCP / Skills / A2UI 全开</td>
+        </tr>
+        <tr>
+          <td><strong>plan</strong></td>
+          <td>primary</td>
+          <td>允许调研（read/glob/grep/web*）+ todo_* + ask<br>禁止 write/bash/task/skill/todo_orchestrate · MCP 全 deny</td>
+        </tr>
+        <tr>
+          <td><strong>general</strong></td>
+          <td>subagent</td>
+          <td>allow <code>*</code> · deny todo_get / todo_add / todo_del · maxDepth=0</td>
+        </tr>
+        <tr>
+          <td><strong>explore</strong></td>
+          <td>subagent</td>
+          <td>白名单：read / glob / grep / list / bash / web* / code_search · maxDepth=0</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -473,30 +524,31 @@
 
 <!-- L2: 注册层 -->
 <div class="layer registry">
-  <div class="layer-header">L2 — ToolRegistry（工具注册中心）· initToolCallbacks 静态注册</div>
+  <div class="layer-header">L2 — ToolRegistry + AgentToolRegistry · initToolCallbacks</div>
   <div class="group">
     <div class="comp-grid">
       <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">chat/core/ToolRegistry</div>
-        <div class="cc-desc">@PostConstruct 注册全部内置 @Tool 类<br>CallbackInvoke 包装 prompt</div>
+        <div class="cc-name" style="color:#1565c0;">chat/tools/ToolRegistry</div>
+        <div class="cc-desc">ChatService @PostConstruct 注册 ~45 个 AgentTool<br>AgentToolRegistry + CallbackInvoke 包装 prompt</div>
       </div>
       <div class="comp-card" style="border-color:#90caf9;">
         <div class="cc-name" style="color:#1565c0;">McpClientService</div>
-        <div class="cc-desc">mcp.yaml 热加载 · tools/list 动态发现<br>→ McpToolCallback 注册</div>
+        <div class="cc-desc">mcp.yaml · tools/list 动态发现<br>→ McpToolCallback · 指数退避重连</div>
       </div>
       <div class="comp-card" style="border-color:#90caf9;">
-        <div class="cc-name" style="color:#1565c0;">CliToolService</div>
-        <div class="cc-desc">tool.yaml cli-package 声明<br>→ cli_search / cli_tool 桥接</div>
+        <div class="cc-name" style="color:#1565c0;">CliToolService / RestToolService</div>
+        <div class="cc-desc">tool.yaml cli-package · REST OpenAPI 目录同步<br>→ 解析期注入或 tool_search 模式</div>
       </div>
       <div class="comp-card" style="border-color:#90caf9;">
         <div class="cc-name" style="color:#1565c0;">ToolResolver</div>
-        <div class="cc-desc">按 Agent allow/deny 过滤<br>合并内置 + MCP + CLI 可见集</div>
+        <div class="cc-desc">Builtin / Mcp / Rest / Cli 族解析器<br>EnabledToolsFilter · SessionConnToolFilter</div>
       </div>
     </div>
     <div class="group-title" style="margin-top:8px;">条件注册</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <span class="tag" style="background:#e3f2fd;color:#1565c0;">db_query — 需 db_connection.yaml</span>
-      <span class="tag" style="background:#e8f5e9;color:#2e7d32;">job_* — JobToolSupport.isEnabled()</span>
+      <span class="tag" style="background:#e3f2fd;color:#1565c0;">memory_* — memory.enabled=true</span>
+      <span class="tag" style="background:#e3f2fd;color:#1565c0;">db_* — 需 db 连接配置</span>
+      <span class="tag" style="background:#e8f5e9;color:#2e7d32;">job_* — 始终注册</span>
       <span class="tag" style="background:#fff3e0;color:#e65100;">lsp — 始终注册</span>
       <span class="tag" style="background:#f3e5f5;color:#7b1fa2;">invalid — 未映射工具兜底</span>
     </div>
@@ -512,16 +564,16 @@
 
 <!-- L1: 池层 -->
 <div class="layer pool">
-  <div class="layer-header">L1 · 底层 — 三类工具来源（已实现）</div>
+  <div class="layer-header">L1 · 底层 — 四类工具来源</div>
   <div class="group">
     <div class="source-cards">
       <div class="source-card sc-builtin">
-        <div class="sc-name">内置工具 Builtins</div>
-        <div class="sc-count">25+ 个</div>
+        <div class="sc-name">内置 Builtins</div>
+        <div class="sc-count">~45 个 AgentTool</div>
         <div class="sc-items">
-          fs(8) · bash(1) · web(3) · db(1)<br>
-          agent(7) · interact(3) · mem(5)<br>
-          other: lsp · mcp_status · invalid
+          fs(9) · web(3) · todo(4)<br>
+          agent(3) · interact(4) · db(4)<br>
+          job(5) · mcp桥(4) · rest桥(4) · other
         </div>
       </div>
       <div class="source-card sc-mcp">
@@ -529,35 +581,33 @@
         <div class="sc-count">动态发现</div>
         <div class="sc-items">
           stdio / HTTP(SSE+Streamable)<br>
-          McpClientService 初始化<br>
-          指数退避重连<br>
-          命名: clientName_toolName
+          McpClientService<br>
+          命名: tool_key / client_tool
         </div>
       </div>
-      <div class="source-card sc-plugin">
-        <div class="sc-name">插件工具 Plugins</div>
-        <div class="sc-count">待建设</div>
+      <div class="source-card sc-rest">
+        <div class="sc-name">REST 工具</div>
+        <div class="sc-count">OpenAPI 目录</div>
         <div class="sc-items">
-          4 来源 · 7 注册能力<br>
-          optional:true 需显式启用<br>
-          plugin.yaml 清单<br>
-          Override 替换内置
+          Winex/Akso 等业务 API<br>
+          RestToolService 索引<br>
+          tool_search → rest_call
         </div>
       </div>
       <div class="source-card sc-cli">
         <div class="sc-name">CLI 外部工具</div>
-        <div class="sc-count">cli_search / cli_tool</div>
+        <div class="sc-count">tool_search / cli_tool</div>
         <div class="sc-items">
-          tool.yaml cli-package 声明<br>
+          tool.yaml cli-package<br>
           CliToolService 索引<br>
-          ≥ cliSearchThreshold（默认 30）启用搜索模式
+          ≥ cliSearchThreshold 搜索模式
         </div>
       </div>
     </div>
     <div class="item" style="margin-top:8px;">
-      <div class="item-title">Agent 内 MCP / CLI 调用路径</div>
+      <div class="item-title">外部工具调用路径（Agent 内）</div>
       <div class="item-body">
-        内置：McpCallBridgeTool / CliToolBridgeTool 直接桥接（非 Bash 间接）· McpClientService / CliToolService 管理连接与索引
+        统一发现 tool_search → 各族 help（mcp_help / rest_help）→ 桥接执行（mcp_call / rest_call / cli_tool）· ToolInvoker 对搜索模式下 MCP/REST 工具名做动态回退
       </div>
     </div>
   </div>
@@ -570,8 +620,8 @@
   <span><span class="path">渐进式披露</span></span>
   <span><span class="path">deny 优先</span></span>
   <span><span class="path">循环熔断</span></span>
-  <span><span class="path">并发安全</span></span>
-  <span><span class="path">SPI 自动发现</span></span>
+  <span><span class="path">batch 路径安全</span></span>
+  <span><span class="path">联邦 tool_search</span></span>
 </div>
 
 </div><!-- 左栏结束 -->
@@ -589,111 +639,87 @@
       <span class="badge badge-blue">调用链</span>
     </div>
     <div class="flow-section-body">
-      LLM 选择工具 → 安全检查 → 执行调度 → 结果处理 → SSE 推流
+      解析期过滤 → LLM 选工具 → 权限+护栏 → 执行 → SSE 推流
       <div class="step">
-        1. LLM 返回 tool_calls（含 name + args）<br>
-        2. ToolResolver 解析匹配 ToolCallback<br>
-        3. L5 Guardrails: 权限检查 + 循环护栏 + MCP 安全扫描<br>
-        4. L6 Executor: 并发/串行调度 → ToolInvoker.invoke()<br>
-        5. 结果截断 + 多模态信封 + git checkpoint<br>
-        6. ToolState 更新 + SSE 推送到 L7 Display
+        0. ToolResolver.resolveToolCallbacks() 按 agent/template 生成可见 callbacks<br>
+        1. LLM 返回 tool_calls（name + args）<br>
+        2. ToolCallExecutor 串行遍历 · 同轮签名去重<br>
+        3. PermissionGate（allow/deny/ask）+ ToolGuardrail（循环检测）<br>
+        4. ToolInvoker：匹配 callback · MCP/REST 动态回退 · call(args)<br>
+        5. ToolResultHandler · 超大结果 ToolResultStorage 落盘<br>
+        6. emitPartUpdated → chatmsg PartToolInfo / 专用组件渲染
       </div>
     </div>
   </div>
 
-  <!-- MCPSearch 渐进式披露流程 -->
+  <!-- tool_search 渐进式披露流程 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      MCPSearch 渐进式披露流程
-      <span class="badge badge-purple">核心创新</span>
-      <span class="badge badge-green">减 80% token</span>
+      tool_search 渐进式披露
+      <span class="badge badge-purple">已实现</span>
+      <span class="badge badge-green">减 token</span>
     </div>
     <div class="flow-section-body">
-      首轮只暴露核心工具 + mcp_search，MCP 工具按需加载
+      外部工具超阈值时只暴露 tool_search + 各族桥接工具
       <div class="step">
-        1. 首轮: LLM 看到 ~15 核心工具 + mcp_search<br>
-        2. 模型调用 mcp_search("查询患者用药记录")<br>
-        3. MCPSearch 返回匹配工具的完整 schema<br>
-        4. 工具定义注入后续 prompt（discovered set）<br>
-        5. 模型用新发现的工具完成实际操作
+        1. 解析期：MCP/REST/CLI 计数 &lt; threshold → 全量注入 callbacks<br>
+        2. 计数 ≥ threshold（默认 30）→ 仅保留 mcp_call / rest_call / cli_tool 等桥<br>
+        3. 模型调用 tool_search("查询患者用药", family=mcp)<br>
+        4. 返回 tool_key + invoke 提示 → mcp_help / rest_help 取 schema<br>
+        5. mcp_call / rest_call / cli_tool 执行 · ToolInvoker 可按名称动态调度
       </div>
       <div class="highlight">
-        三种模式: always(全部延迟) · auto:N(超阈值才激活) · off(全量兼容)
+        plan 智能体不进入联邦发现模式 · mcp_search/cli_search 已废弃
       </div>
     </div>
   </div>
 
-  <!-- 六层策略叠加决策 -->
+  <!-- 策略决策 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      策略叠加决策流程
-      <span class="badge badge-orange">6层叠加</span>
+      策略过滤（L3）
+      <span class="badge badge-orange">解析期</span>
     </div>
     <div class="flow-section-body">
-      Profile → Platform → Agent → Sandbox → User → alsoAllow
+      BuiltinToolResolver → 外部族解析 → EnabledToolsFilter → callbacks
       <div class="step">
-        ① Profile 设定基底（minimal/coding/full）<br>
-        ② Platform 按入口裁剪（Web/API/Telegram/CLI）<br>
-        ③ Agent 按智能体粒度控制<br>
-        ④ Sandbox 限制沙箱内可用工具<br>
-        ⑤ User 按用户粒度精确控制<br>
-        ⑥ alsoAllow 增量追加不覆盖基底<br>
-        <strong>决策规则：最内层优先，deny 总是优先于 allow</strong>
+        deny &gt; ask &gt; allow · 桥接工具对非 plan 智能体豁免<br>
+        执行期再由 PermissionGate 复核 bash 等敏感操作
       </div>
     </div>
   </div>
 
-  <!-- 插件系统 -->
+  <!-- 外部工具桥接 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      插件系统架构
-      <span class="badge badge-purple">插件</span>
-      <span class="badge badge-gray">待建设</span>
-    </div>
-    <div class="flow-section-body">
-      <div style="margin-bottom:6px;">
-        <strong>4 种来源</strong>
-        <div class="step">
-          bundled: 随项目发布（jar 内）<br>
-          user: ~/.ihs/plugins/ 用户级<br>
-          project: .ihs/plugins/ 项目级<br>
-          spi: Java ServiceLoader 自动发现
-        </div>
-      </div>
-      <div>
-        <strong>optional 可选工具</strong>
-        <div class="step">
-          标记 optional:true → 默认不暴露给 LLM<br>
-          需在 agent.tools.allow 中显式启用<br>
-          防止安装插件后自动获得敏感能力
-        </div>
-      </div>
-      <div style="margin-top:6px;">
-        <strong>Override 机制</strong>
-        <div class="step">
-          registerTool(override=true) → 替换内置实现<br>
-          例: 自定义 bash 用 Docker 隔离 · 自定义 db_query 换驱动<br>
-          需显式 opt-in，不允许隐式替换
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MCP / CLI 桥接（Agent 内已实现） -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      MCP / CLI 桥接
+      REST / MCP / CLI 桥接
       <span class="badge badge-teal">已实现</span>
     </div>
     <div class="flow-section-body">
       <div class="step">
-        <code>mcp_status</code> — MCP 连接状态<br>
-        <code>mcp_search</code> — 搜索 MCP 工具（≥ 阈值时）<br>
-        <code>mcp_call</code> — 调用远程 MCP 工具<br>
-        <code>cli_search</code> / <code>cli_tool</code> — 外部 CLI 包搜索与调用
+        <code>tool_search</code> — 统一发现（REST/MCP/CLI）<br>
+        <code>mcp_status</code> / <code>mcp_help</code> / <code>mcp_call</code> / <code>mcp_list_tools</code><br>
+        <code>rest_status</code> / <code>rest_help</code> / <code>rest_call</code> / <code>rest_list_tools</code><br>
+        <code>cli_tool</code> — 外部 CLI 包调用
       </div>
       <div class="highlight">
-        实现：McpClientService + CliToolService · ToolResolver 按 Agent 过滤 · 独立 ihs-mcp CLI 为运维扩展（非 Agent 主路径）
+        McpClientService + RestToolService + CliToolService · ToolResolver 按 agent 资产过滤 · plan 智能体禁用外部族
+      </div>
+    </div>
+  </div>
+
+  <!-- plan 模式 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      plan 规划模式
+      <span class="badge badge-blue">主智能体</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        非 plan_enter/plan_exit 工具 · 使用 <strong>plan</strong> 内置智能体<br>
+        PlanTurnExtension + PlanTurnGuard 约束多轮规划<br>
+        产出 todo_add 待办 · 用户切 build 后 todo_orchestrate 执行<br>
+        前端仍识别历史消息中的 plan_enter/exit 展示分段
       </div>
     </div>
   </div>
@@ -701,15 +727,14 @@
   <!-- 推进路线 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      四阶段推进路线
+      推进路线
       <span class="badge badge-blue">Roadmap</span>
     </div>
     <div class="flow-section-body">
       <div class="step">
-        <strong>P1 基础增强(2-3周)</strong>: 渐进式披露v1 + 循环护栏 + MCP安全v1 + 工具组 + 并发优化<br>
-        <strong>P2 扩展体系(3-4周)</strong>: CLI桥接 + 插件系统v1 + 新内置工具 + 显示系统<br>
-        <strong>P3 生态完善(3-4周)</strong>: MCP Server模式 + 多层策略 + OAuth + 多配置源 + 新工具<br>
-        <strong>P4 深度打磨(2-3周)</strong>: Skill动态发现 + 多模态信封 + 溢出磁盘 + git检查点
+        <strong style="color:#27ae60;">已完成</strong>：tool_search 联邦发现 · 循环护栏 · CLI/REST/MCP 桥接 · batch 路径守卫 · 大结果落盘 · enabledTools 白名单<br>
+        <strong>P1 策略增强</strong>：六层叠加 · ToolsetPolicy 运行时枚举 · Sandbox 裁剪<br>
+        <strong>P2 安全与生态</strong>：MCP prompt 注入扫描 · Hooks 链 · git 检查点 · vision/browser 工具
       </div>
     </div>
   </div>
@@ -719,24 +744,30 @@
     <div class="flow-section-title">
       当前状态
       <span class="badge badge-green">已实现</span>
+      <span class="badge badge-yellow">部分</span>
       <span class="badge badge-red">待办</span>
     </div>
     <div class="flow-section-body">
       <div class="tag-row">
-        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">内置 25+ 工具</span>
-        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">MCP 动态发现</span>
-        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">并发调度</span>
-        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">bash 黑名单</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">内置 ~45 工具</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">tool_search 渐进披露</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">MCP/REST/CLI 桥接</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">循环护栏 ToolGuardrail</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">PermissionGate</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">batch 并发+路径守卫</span>
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32;">大结果落盘</span>
         <span class="tag" style="background:#e8f5e9;color:#2e7d32;">enabledTools 白名单</span>
       </div>
       <div class="tag-row" style="margin-top:4px;">
-        <span class="tag" style="background:#ffebee;color:#c62828;">MCPSearch 搜索引擎</span>
-        <span class="tag" style="background:#ffebee;color:#c62828;">MCP→CLI 桥接</span>
-        <span class="tag" style="background:#ffebee;color:#c62828;">渐进式披露引擎</span>
-        <span class="tag" style="background:#ffebee;color:#c62828;">插件系统</span>
-        <span class="tag" style="background:#ffebee;color:#c62828;">安全护栏</span>
-        <span class="tag" style="background:#ffebee;color:#c62828;">策略叠加</span>
-        <span class="tag" style="background:#ffebee;color:#c62828;">工具补充(notebook/vision/browser等)</span>
+        <span class="tag" style="background:#fff8e1;color:#e65100;">MCP OAuth（端点有·流程待完善）</span>
+        <span class="tag" style="background:#fff8e1;color:#e65100;">ASK 权限（无完整审批 UI 时全局 allow 兜底）</span>
+      </div>
+      <div class="tag-row" style="margin-top:4px;">
+        <span class="tag" style="background:#ffebee;color:#c62828;">六层策略叠加</span>
+        <span class="tag" style="background:#ffebee;color:#c62828;">Hooks 钩子链</span>
+        <span class="tag" style="background:#ffebee;color:#c62828;">MCP 注入扫描</span>
+        <span class="tag" style="background:#ffebee;color:#c62828;">git 检查点</span>
+        <span class="tag" style="background:#ffebee;color:#c62828;">vision/browser/notebook 工具</span>
       </div>
     </div>
   </div>

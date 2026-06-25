@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · 系统提示词架构</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa; color: #2c3e50;
+    padding: 24px; max-width: 1440px; margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: #1a1a2e; }
+  .page-meta { text-align: center; font-size: 12px; color: #7f8c8d; margin-bottom: 20px; }
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 380px; flex-shrink: 0; }
+  .flow-arrow { text-align: center; margin: -4px 0; }
+  .flow-arrow-inner { display: flex; justify-content: center; gap: 40px; font-size: 11px; }
+  .arrow-down { display: inline-block; color: #e67e22; font-weight: 600; font-size: 18px; line-height: 1; }
+  .write-flow { color: #e67e22; font-size: 12px; }
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 6px;
+    font-size: 15px; font-weight: 600; color: #fff;
+  }
+  .pipeline .layer-header { background: #e67e22; }
+  .pipeline .group { background: #fef5e7; border: 1px solid #e67e22; }
+  .pipeline .group-title { color: #d35400; }
+  .pipeline .item { border-left: 3px solid #e67e22; }
+  .pipeline .item-title { color: #d35400; }
+  .toplevel .layer-header { background: #8e44ad; }
+  .toplevel .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .toplevel .group-title { color: #8e44ad; }
+  .toplevel .item { border-left: 3px solid #8e44ad; }
+  .toplevel .item-title { color: #8e44ad; }
+  .context .layer-header { background: #3498db; }
+  .context .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .context .group-title { color: #2980b9; }
+  .context .item { border-left: 3px solid #3498db; }
+  .context .item-title { color: #2980b9; }
+  .turn .layer-header { background: #16a085; }
+  .turn .group { background: #e8f8f5; border: 1px solid #16a085; }
+  .turn .group-title { color: #0e6655; }
+  .turn .item { border-left: 3px solid #16a085; }
+  .turn .item-title { color: #0e6655; }
+  .inject .layer-header { background: #27ae60; }
+  .inject .group { background: #e8f8f0; border: 1px solid #27ae60; }
+  .inject .group-title { color: #1e8449; }
+  .inject .item { border-left: 3px solid #27ae60; }
+  .inject .item-title { color: #1e8449; }
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+  .seg-row { display: flex; align-items: stretch; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .seg-card {
+    flex: 1; min-width: 72px; background: #fff; border-radius: 5px;
+    padding: 6px 6px; border: 1px solid #d7bde2; text-align: center; font-size: 10px;
+  }
+  .seg-card .sg-num { font-size: 14px; font-weight: 700; color: #8e44ad; }
+  .seg-card .sg-name { font-size: 11px; font-weight: 600; color: #8e44ad; margin: 2px 0; }
+  .seg-card .sg-desc { color: #555; font-size: 9px; line-height: 1.35; }
+  .seg-arrow { font-size: 14px; color: #8e44ad; font-weight: 600; flex-shrink: 0; align-self: center; }
+  .code-tree {
+    background: #1e1e2e; color: #cdd6f4;
+    font-family: "SF Mono", "Monaco", "Menlo", monospace;
+    font-size: 11px; padding: 10px 14px; border-radius: 4px;
+    line-height: 1.65; overflow-x: auto; white-space: pre;
+  }
+  .code-tree .comment { color: #6c7086; }
+  .code-tree .highlight { color: #fab387; }
+  .dual-chain { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .chain-box { background: #fff; border-radius: 6px; padding: 10px 12px; border: 2px dashed; }
+  .chain-box.system { border-color: #8e44ad; }
+  .chain-box.user { border-color: #3498db; }
+  .chain-box .cb-label {
+    font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+    color: #fff; display: inline-block; margin-bottom: 6px;
+  }
+  .cb-label-sys { background: #8e44ad; }
+  .cb-label-user { background: #3498db; }
+  .chain-box .cb-content { font-size: 12px; color: #555; line-height: 1.55; }
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .status-item { background: #fff; border-radius: 4px; padding: 6px 8px; font-size: 11px; border-left: 3px solid; }
+  .status-done { border-left-color: #27ae60; }
+  .status-todo { border-left-color: #e74c3c; }
+  .status-item strong { display: block; font-size: 12px; color: #2c3e50; }
+  .flow-bar {
+    background: #2c3e50; color: #fff; padding: 10px 16px; border-radius: 6px; margin-top: 16px;
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; font-size: 13px;
+  }
+  .flow-bar .label { color: #ecf0f1; }
+  .flow-bar .path { color: #f39c12; font-weight: 500; }
+  .flow-panel { background: #fff; border-radius: 8px; border: 2px solid #34495e; overflow: hidden; }
+  .flow-panel-header {
+    background: #34495e; color: #fff; padding: 10px 16px;
+    font-size: 16px; font-weight: 600; text-align: center;
+  }
+  .flow-section { padding: 10px 14px; border-bottom: 1px solid #ecf0f1; }
+  .flow-section:last-child { border-bottom: none; }
+  .flow-section-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; color: #fff; font-weight: 500; }
+  .badge-orange { background: #e67e22; }
+  .badge-purple { background: #8e44ad; }
+  .badge-blue { background: #3498db; }
+  .badge-green { background: #27ae60; }
+  .badge-gray { background: #5d6d7e; }
+  .flow-section-body { font-size: 12px; color: #555; line-height: 1.6; }
+  .flow-section-body .step {
+    background: #f8f9fa; border: 1px dashed #bdc3c7; border-radius: 4px;
+    padding: 3px 6px; margin-top: 3px; font-size: 11px; color: #7f8c8d;
+  }
+  .principle-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .principle-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 3px;
+    background: #fef5e7; color: #d35400; font-weight: 500;
+  }
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .dual-chain, .status-grid { grid-template-columns: 1fr; }
+    .seg-row { flex-direction: column; }
+    .seg-arrow { transform: rotate(90deg); align-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · 系统提示词架构</h1>
+<p class="page-meta">ItfSysPromptBuilder 注册表 · 每段一条 SystemMessage · v1.0</p>
+
+<div class="main-layout">
+
+<div class="left-col">
+
+<!-- 组装管线 -->
+<div class="layer pipeline">
+  <div class="layer-header">组装管线 — LLMLoopTurn · 每 turn 重建</div>
+  <div class="group">
+    <div class="code-tree"><span class="comment"># chat/loop/LLMLoopTurn.runMainTurn()</span>
+ChatService.prompt / PromptInternalExecutor
+  └─ MainLoopRunner.mainLoop(sessionId, <span class="highlight">extraSystemPrompt</span>)
+       └─ LLMLoopTurn
+            ├─ AgentTurnSetup.resolve()        <span class="comment">← agent · template · tools</span>
+            ├─ CompactService.getLLMMessages() <span class="comment">← 压缩后历史</span>
+            ├─ SystemPromptBuilder             <span class="comment">← TOP_LEVEL segments</span>
+            └─ TurnPromptBuilder.build()       <span class="comment">← +历史 +记忆 +reminder</span>
+                 └─ SessionProcessor → ChatModel.stream</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;">
+      <div class="item">
+        <div class="item-title">SystemPromptBuilder</div>
+        <div class="item-body">chat/prompt/ — 遍历 SysPromptRegistry.TOP_LEVEL，空段跳过</div>
+      </div>
+      <div class="item">
+        <div class="item-title">TurnPromptBuilder</div>
+        <div class="item-body">chat/loop/ — segment→SystemMessage + promptMsgs + turn 级叠加</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">SysPromptRegistry.TOP_LEVEL</span></span>
+  </div>
+</div>
+
+<!-- TOP_LEVEL -->
+<div class="layer toplevel">
+  <div class="layer-header">顶层段 — 每段 → 一条 SystemMessage</div>
+  <div class="group">
+    <div class="seg-row">
+      <div class="seg-card"><div class="sg-num">1</div><div class="sg-name">identity</div><div class="sg-desc">AgentInfo.prompt · 分身 · Provider</div></div>
+      <span class="seg-arrow">→</span>
+      <div class="seg-card"><div class="sg-num">2</div><div class="sg-name">language</div><div class="sg-desc">中文环境强制简体</div></div>
+      <span class="seg-arrow">→</span>
+      <div class="seg-card"><div class="sg-num">3</div><div class="sg-name">env</div><div class="sg-desc">&lt;env&gt; + &lt;dgspace&gt;</div></div>
+      <span class="seg-arrow">→</span>
+      <div class="seg-card"><div class="sg-num">4</div><div class="sg-name">instructions</div><div class="sg-desc">AGENTS.md 等</div></div>
+      <span class="seg-arrow">→</span>
+      <div class="seg-card"><div class="sg-num">5</div><div class="sg-name">context</div><div class="sg-desc">CONTEXT 子片段聚合</div></div>
+      <span class="seg-arrow">→</span>
+      <div class="seg-card"><div class="sg-num">6</div><div class="sg-name">group</div><div class="sg-desc">&lt;group&gt; 会商</div></div>
+      <span class="seg-arrow">→</span>
+      <div class="seg-card"><div class="sg-num">7</div><div class="sg-name">a2ui</div><div class="sg-desc">展示面 0~N 段</div></div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">Identity 优先级链</div>
+      <div class="item-body">AgentInfo.prompt → Avatar 兜底 → ChatTemplate.systemPrompt → ProviderPromptBuilder(modelId)</div>
+    </div>
+    <div class="item">
+      <div class="item-title">AvatarPromptComposer</div>
+      <div class="item-body">agent.md + .agent/person/{user,soul,rules}.md 组合后写入 identity（非 runtime 拼接）</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">context 内嵌 CONTEXT 子表</span></span>
+  </div>
+</div>
+
+<!-- CONTEXT -->
+<div class="layer context">
+  <div class="layer-header">Context 子片段 — 拼入单条 context 段</div>
+  <div class="group">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;">
+      <div class="item"><div class="item-title">agent-identity</div><div class="item-body">当前 agentName 护栏</div></div>
+      <div class="item"><div class="item-title">tool-blocks</div><div class="item-body">tool_search 或 MCP/REST usage</div></div>
+      <div class="item"><div class="item-title">capability-routing</div><div class="item-body">Plan / 非 Plan 路由块</div></div>
+      <div class="item"><div class="item-title">rest-context</div><div class="item-body">REST 上下文摘要</div></div>
+      <div class="item"><div class="item-title">db</div><div class="item-body">数据库查询说明</div></div>
+      <div class="item"><div class="item-title">patient-context</div><div class="item-body">extraSystemPrompt 包装</div></div>
+      <div class="item"><div class="item-title">skills</div><div class="item-body">技能清单与用法</div></div>
+      <div class="item"><div class="item-title">mcp-inventory</div><div class="item-body">MCP 目录摘要</div></div>
+      <div class="item"><div class="item-title">rest-inventory</div><div class="item-body">REST 目录摘要</div></div>
+    </div>
+    <div class="item" style="margin-top:6px;">
+      <div class="item-title">ToolBlocksPromptBuilder 互斥</div>
+      <div class="item-body">unified tool_search → discovery + deferred catalog；否则 → McpPromptBuilder.USAGE + RestPromptBuilder.USAGE</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">Turn 级叠加 · 非 Registry</span></span>
+  </div>
+</div>
+
+<!-- Turn 级 -->
+<div class="layer turn">
+  <div class="layer-header">Turn 级叠加 — TurnPromptBuilder</div>
+  <div class="group">
+    <div class="dual-chain">
+      <div class="chain-box system">
+        <span class="cb-label cb-label-sys">step == 1</span>
+        <div class="cb-content">&lt;memory_preload&gt; pin + recall<br>非分身 · memory.preload 开启<br>与 identity/偏好去重过滤</div>
+      </div>
+      <div class="chain-box system">
+        <span class="cb-label cb-label-sys">step % 5 == 0</span>
+        <div class="cb-content">ReminderBuilder<br>Plan → buildPlanReminder<br>其它 → capability routing 重注入</div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">&lt;env&gt; cwd 对齐</div>
+      <div class="item-body">RequestCtx.dgSpaceRef → materialsRoot()；与 fs 工具护栏一致，避免 Path outside digital space</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">旁路注入 · system 之外</span></span>
+  </div>
+</div>
+
+<!-- 旁路注入 -->
+<div class="layer inject">
+  <div class="layer-header">旁路注入 — extraSystemPrompt · synthetic user</div>
+  <div class="group">
+    <div class="dual-chain">
+      <div class="chain-box system">
+        <span class="cb-label cb-label-sys">extraSystemPrompt</span>
+        <div class="cb-content">
+          HIS → &lt;patient-context&gt;<br>
+          群组 @ DIRECT → GroupDirectSeatPrompt<br>
+          Job → HeadlessPromptRunner<br>
+          子任务 → LoopSubtask 独立解析
+        </div>
+      </div>
+      <div class="chain-box user">
+        <span class="cb-label cb-label-user">synthetic user</span>
+        <div class="cb-content">
+          DISCUSS relay → GroupMemberPromptBuilder.buildRelayTurn<br>
+          队列空 wake → buildCoordinatorWake<br>
+          无 &lt;prior-turns&gt; · 靠 MainLoop 全历史
+        </div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">GroupPromptBuilder · 总管 &lt;group&gt;</div>
+      <div class="item-body">current_topic · phase · seat_queue 状态 · 成员名册 · routing_hints · 禁止 goal.md</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-bar">
+  <span><span class="label">设计原则</span></span>
+  <span><span class="path">可组合</span></span>
+  <span><span class="path">空段跳过</span></span>
+  <span><span class="path">身份单一来源</span></span>
+  <span><span class="path">动态走 RequestCtx</span></span>
+  <span><span class="path">大段放 user/tool</span></span>
+</div>
+
+</div><!-- 左栏 -->
+
+<div class="right-col">
+
+<div class="flow-panel">
+  <div class="flow-panel-header">配置来源 · 扩展 · 状态</div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">静态配置来源 <span class="badge badge-orange">资产</span></div>
+    <div class="flow-section-body">
+      <div class="step">.agent/agent.yaml → identity</div>
+      <div class="step">.agent/skills/ → skills</div>
+      <div class="step">.agent/mcp/mcp.yaml → mcp-inventory</div>
+      <div class="step">groups/{id}/.agent/group.md → group + roster</div>
+      <div class="step">{cwd}/AGENTS.md · CLAUDE.md → instructions</div>
+      <div class="step">agentrt.locale → output-language</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">扩展新片段 <span class="badge badge-purple">Registry</span></div>
+    <div class="flow-section-body">
+      1. 实现 ItfSysPromptBuilder（或 AbsSysPromptBuilder）<br>
+      2. 注册 TOP_LEVEL 或 CONTEXT<br>
+      3. 多段覆盖 buildSegments()<br>
+      4. segmentName() 用于日志与单测
+      <div class="principle-tags">
+        <span class="principle-tag">applies() 跳过</span>
+        <span class="principle-tag">顺序影响注意力</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">独立协议 <span class="badge badge-blue">旁路</span></div>
+    <div class="flow-section-body">
+      <div class="step">AcprotoPrompt — ACP 会话不走 SystemPromptBuilder</div>
+      <div class="step">AgentTurnSetup — agent 切换提醒写 user synthetic</div>
+      <div class="step">ProcessorContext.nudgeMessage — Plan/Todo 收束</div>
+      <div class="step">builtin/*Agent.java — Plan/Ask/Summary 自带 prompt</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">实现状态 <span class="badge badge-gray">v1.0</span></div>
+    <div class="flow-section-body">
+      <div class="status-grid">
+        <div class="status-item status-done"><strong>TOP_LEVEL / CONTEXT</strong>注册表化 ✅</div>
+        <div class="status-item status-done"><strong>记忆预加载</strong>去重 ✅</div>
+        <div class="status-item status-done"><strong>群组分离</strong>group vs member ✅</div>
+        <div class="status-item status-done"><strong>tool_search 互斥</strong>direct ✅</div>
+        <div class="status-item status-todo"><strong>Prompt 快照 API</strong>❌</div>
+        <div class="status-item status-todo"><strong>segment 运维开关</strong>❌</div>
+        <div class="status-item status-todo"><strong>组装期 token 预检</strong>❌</div>
+        <div class="status-item status-todo"><strong>压缩事后处理</strong>现有路径</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">关联文档</div>
+    <div class="flow-section-body">
+      <div class="step">设计方案/系统提示词.md</div>
+      <div class="step">技能架构 · 群组设计 · 记忆设计</div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- 右栏 -->
+
+</div><!-- main-layout -->
+
+</body>
+</html>

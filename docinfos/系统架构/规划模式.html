@@ -40,11 +40,11 @@
   .plan .item { border-left: 3px solid #27ae60; }
   .plan .item-title { color: #1e8449; }
 
-  .switch .layer-header { background: #3498db; }
-  .switch .group { background: #ebf5fb; border: 1px solid #3498db; }
-  .switch .group-title { color: #2980b9; }
-  .switch .item { border-left: 3px solid #3498db; }
-  .switch .item-title { color: #2980b9; }
+  .intent .layer-header { background: #3498db; }
+  .intent .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .intent .group-title { color: #2980b9; }
+  .intent .item { border-left: 3px solid #3498db; }
+  .intent .item-title { color: #2980b9; }
 
   .orchestrator .layer-header { background: #8e44ad; }
   .orchestrator .group { background: #f4ecf7; border: 1px solid #8e44ad; }
@@ -191,7 +191,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 规划模式架构</h1>
-<p class="page-meta">规划-执行分离 + 前端编排 · v0.2 · Phase 1/2 已落地</p>
+<p class="page-meta">规划-执行分离 + 后端编排器 · v0.4 · plan_enter/exit 已移除</p>
 
 <div class="main-layout">
 
@@ -202,109 +202,106 @@
 <div class="layer plan">
   <div class="layer-header">规划层 — Plan Agent · 只规划不执行</div>
   <div class="group">
-    <div class="group-title">primary 智能体 · mode=plan · deny task/bash/edit</div>
+    <div class="group-title">primary 智能体 · mode=plan · deny 执行类工具</div>
     <div class="agent-card">
       <div class="ac-name">plan <span class="ac-mode">primary</span></div>
       <div class="ac-desc">
-        澄清 · 调研(read/glob/grep/websearch/webfetch) · todo_add 仅 pending · 禁止落地执行<br>
-        允许：todo_* · plan_exit · ask_question · batch<br>
-        禁止：edit · write · bash · task · skill · MCP 全禁（mcp.deny=*）
+        多轮澄清 · 调研(read/list/glob/grep/code_search/websearch/webfetch) · todo_add 仅 pending<br>
+        允许：todo_* · ask_question · batch<br>
+        禁止：edit · write · bash · task · skill · todo_orchestrate · MCP 全禁（mcp.deny=*）
       </div>
     </div>
     <div class="item">
       <div class="item-title">PlanAgent.build()</div>
-      <div class="item-body">系统提示词约束：自动链可 plan_exit；手动链不强制 plan_exit，用户切换即退出</div>
+      <div class="item-body">asset/builtin/PlanAgent.java — 系统提示词约束：todo_add 成功后停止工具调用，等待用户审阅；由用户在非 plan 智能体点「开始执行」</div>
     </div>
     <div class="item">
-      <div class="item-title">PlanTurnGuard · Plan 轮次收束</div>
-      <div class="item-body">shouldNudgeForTodoWrite() · 寒暄豁免 · Jaccard 重复检测 · 禁止长文报告代替 todo_add</div>
+      <div class="item-title">PlanTurnGuard · PlanTurnExtension</div>
+      <div class="item-body">shouldNudgeForTodoWrite() · 寒暄豁免 · Jaccard 重复检测 · 禁止长文报告代替 todo_add · 显式/数量兜底写入 pending</div>
     </div>
   </div>
 </div>
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">plan_enter 记录 originAgent · 异步切 plan</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">plan_exit metadata · autoExecutePlanTodos</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">todo_add(pending) · source=plan</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">用户切非 plan + 点执行 / NL 自动意图</span></span>
   </div>
 </div>
 
-<!-- 切换层 -->
-<div class="layer switch">
-  <div class="layer-header">切换层 — plan_enter / plan_exit · PlanTransitionStore</div>
+<!-- 意图层 -->
+<div class="layer intent">
+  <div class="layer-header">意图层 — ExecutionIntent · 四路触发汇入编排器</div>
   <div class="group">
-    <div class="group-title">tools/agent/PlanEnterTool · PlanExitTool · sess/content/PlanTransitionStore</div>
+    <div class="group-title">sess/content/ExecutionIntent · 进程内临时状态（不落盘）</div>
     <div class="dual-chain">
       <div class="chain-box auto">
-        <span class="cb-label cb-label-auto">自动链</span>
+        <span class="cb-label cb-label-auto">自动执行</span>
         <div class="cb-content">
-          build → plan_enter<br>
-          rememberOriginAgent(sessionId)<br>
-          plan 产出 pending todo<br>
-          plan_exit → consumeOriginAgent<br>
-          metadata: autoSwitch=true<br>
-          autoExecutePlanTodos=true<br>
-          前端 SSE 当次信号 → 自动执行一次
+          NL_AUTO：NlIntentDetector 检测「生成并执行」<br>
+          AGENT_TODO：build 自发 todo_add<br>
+          TOOL：todo_orchestrate 工具<br>
+          autoExecute=true · scope=ALL<br>
+          prompt.complete 后 OrchestratorAutoStart
         </div>
       </div>
       <div class="chain-box manual">
-        <span class="cb-label cb-label-manual">手动链</span>
+        <span class="cb-label cb-label-manual">手动执行</span>
         <div class="cb-content">
-          用户 UI 切到 plan<br>
-          无 originAgent 记录<br>
-          多轮 todo_add 迭代<br>
-          不强制 plan_exit<br>
-          metadata: autoExecute=false<br>
-          用户点击「开始执行 / 继续执行」
+          用户 UI 切 plan 多轮 todo_add<br>
+          切回 build 等执行智能体<br>
+          点击「开始执行 / 继续执行」<br>
+          POST /todo/orchestrate · trigger=MANUAL<br>
+          plan 智能体消息跳过 NL 检测
         </div>
       </div>
     </div>
     <div class="item" style="margin-top:8px;">
-      <div class="item-title">PlanEnterTool</div>
-      <div class="item-body">__suspend → scheduleAutoSwitch → promptSyntheticUser(agent=plan) · metadata.autoSwitch=true</div>
+      <div class="item-title">NlIntentDetector</div>
+      <div class="item-body">PromptInternalExecutor 入口检测 · 含执行词 + 明确建待办 → autoExecute=true · 仅生成词 → autoExecute=false · 否定前缀（「不要执行」）豁免</div>
     </div>
     <div class="item">
-      <div class="item-title">PlanExitTool</div>
-      <div class="item-body">consumeOriginAgent · 有 origin → autoExecutePlanTodos=true · 无 origin → requiresManualExecution=true</div>
+      <div class="item-title">TodoTurnExtension handoff</div>
+      <div class="item-body">todo_add 成功后 append 提示文案 · AGENT_TODO 意图 →「编排器将自动逐步执行」· plan 模式 →「请在待办面板确认并继续执行」</div>
     </div>
   </div>
 </div>
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">SSE plan_exit 实时信号 · 回切 originAgent</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">todo.updated · session.status.idle</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">TodoOrchestrator.start(intent)</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">orchestrator.* SSE · todo.updated</span></span>
   </div>
 </div>
 
-<!-- 前端编排层 -->
+<!-- 后端编排层 -->
 <div class="layer orchestrator">
-  <div class="layer-header">编排层 — useTodoBatchExecution · 唯一状态机驱动方</div>
+  <div class="layer-header">编排层 — TodoOrchestrator · 后端唯一状态机</div>
   <div class="group">
-    <div class="group-title">chatmsg/src/session/useTodoBatchExecution.ts + planExitAutoRun.ts</div>
+    <div class="group-title">chat/orchest/* · 前端 useTodoOrchestratorView 仅订阅与遥控</div>
     <div class="phase-row">
       <div class="phase-card">
         <div class="ph-num">①</div>
         <div class="ph-name">启动</div>
-        <div class="ph-desc">plan_exit 信号 / 用户点击</div>
+        <div class="ph-desc">start / autoStart / todo_orchestrate</div>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-card">
         <div class="ph-num">②</div>
         <div class="ph-name">in_progress</div>
-        <div class="ph-desc">PUT /todo/{id}</div>
+        <div class="ph-desc">SessionTodo.updateStatusById</div>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-card">
         <div class="ph-num">③</div>
         <div class="ph-name">execute</div>
-        <div class="ph-desc">POST execute_async</div>
+        <div class="ph-desc">promptSyntheticUser</div>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-card">
         <div class="ph-num">④</div>
         <div class="ph-name">idle</div>
-        <div class="ph-desc">finish=end-turn</div>
+        <div class="ph-desc">finish=end-turn 判定</div>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-card">
@@ -315,17 +312,17 @@
     </div>
     <div style="margin-top:10px;">
       <div class="item">
-        <div class="item-title">planExitAutoRun · 防重复消费</div>
-        <div class="item-body">历史消息 bootstrap → 全部标记已消费 · 仅 SSE 实时信号可触发 · sessionStorage 持久化 signal key</div>
+        <div class="item-title">TodoOrchIdleHandler · OrchestratorAutoStart</div>
+        <div class="item-body">订阅 session.status.idle + prompt.complete · 避免在 todo_add 中途误启动 · 防重复 messageId · clarification_needed 暂停</div>
       </div>
       <div class="item">
         <div class="item-title">状态机约束</div>
         <div class="item-body">
+          <span class="principle-tag">IDLE→RUNNING→PAUSED</span>
           <span class="principle-tag">单 in_progress</span>
           <span class="principle-tag">禁止跳步</span>
-          <span class="principle-tag">停止保持 in_progress</span>
-          <span class="principle-tag">继续从 in_progress 续跑</span>
-          <span class="principle-tag">orchestratorFinishedOnce</span>
+          <span class="principle-tag">scope: ALL/COUNT/RANDOM/IDS/RESUME</span>
+          <span class="principle-tag">编排中禁止 todo_add</span>
         </div>
       </div>
     </div>
@@ -334,27 +331,27 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">POST /todo/execute_async · 单条执行 prompt</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">MainLoopRunner end-turn · assistant finish</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">单条执行 prompt · MainLoopRunner</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">assistant finish · TodoTurnGuard 兜底</span></span>
   </div>
 </div>
 
 <!-- 执行层 -->
 <div class="layer execute">
-  <div class="layer-header">执行层 — originAgent · execute_async · MainLoopRunner</div>
+  <div class="layer-header">执行层 — build 等执行智能体 · promptSyntheticUser</div>
   <div class="group">
-    <div class="group-title">base/action/ChatController · chat/loop/TodoTurnGuard</div>
+    <div class="group-title">TodoOrchExecution · TodoTurnGuard · TodoController</div>
     <div class="item">
-      <div class="item-title">POST /session/{sid}/todo/execute_async</div>
-      <div class="item-body">promptSyntheticUser · 合成 user 消息（不在输入区展示）· TodoTurnGuard.enrichExecutionPrompt 注入队列快照</div>
+      <div class="item-title">单条执行 prompt</div>
+      <div class="item-body">TodoOrchExecution.buildExecutionPrompt：「你现在只执行第 X/Y 条待办」+ 当前内容 · TodoTurnGuard.enrichExecutionPrompt 注入队列快照</div>
     </div>
     <div class="item">
-      <div class="item-title">单条执行 prompt 格式</div>
-      <div class="item-body">「你现在只执行第 X/Y 条待办」+ 当前待办内容 · 禁止宣称全部完成 · 状态由编排器更新</div>
+      <div class="item-title">API 端点</div>
+      <div class="item-body">POST /todo/orchestrate（start/resume/pause）· GET /todo/orchestrate/status · POST /todo/execute_async（外部单条触发，编排器主路径走 promptSyntheticUser）</div>
     </div>
     <div class="item">
       <div class="item-title">完成判定</div>
-      <div class="item-body">前端：idle + finish=end-turn（非 tool-calls/aborted/error）→ PUT completed · 后端兜底：tryCompleteMatchingInProgressTodo</div>
+      <div class="item-body">编排器：TodoOrchTurn.terminal + isSuccessfulExecutionFinish → PUT completed · aborted/error/clarification → PAUSED · TodoTurnGuard 兜底 tryCompleteMatchingInProgressTodo</div>
     </div>
   </div>
 </div>
@@ -367,7 +364,7 @@
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
       <div class="item">
         <div class="item-title">Plan 模式</div>
-        <div class="item-body">同一会话切 agent · todo 串行 · deny task · 产物=pending 列表</div>
+        <div class="item-body">同一会话手动切 agent · todo 串行 · deny task · 产物=pending 列表</div>
       </div>
       <div class="item">
         <div class="item-title">多智能体 TaskTool</div>
@@ -380,30 +377,32 @@
 <!-- 核心调用链代码树 -->
 <div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
   <div class="group-title" style="color:#2c3e50;">核心调用链</div>
-  <div class="code-tree"><span class="comment"># 规划-执行分离 + 前端编排</span>
-<span class="dir">Build Agent (originAgent)</span>
-<span class="file">  └─ plan_enter</span>                    <span class="comment">← PlanTransitionStore.rememberOriginAgent</span>
-<span class="file">      └─ Plan Agent</span>
-<span class="file">          ├─ 澄清 / 调研</span>
-<span class="file">          ├─ todo_add (pending only)</span>
-<span class="file">          └─ plan_exit</span>               <span class="highlight">← autoExecutePlanTodos=true</span>
-<span class="file">              └─ planExitAutoRun (前端)</span>
-<span class="file">                  └─ useTodoBatchExecution</span>
-<span class="file">                      ├─ PUT /todo/{id} in_progress</span>
-<span class="file">                      ├─ POST /todo/execute_async</span>
-<span class="file">                      ├─ SSE idle + finish=end-turn</span>
-<span class="file">                      ├─ PUT /todo/{id} completed</span>
-<span class="file">                      └─ 循环 pending</span>
-<span class="file">                          └─ TodoDeletionScheduler (+15s) → 物理清空</span></div>
+  <div class="code-tree"><span class="comment"># 规划-执行分离 + 后端编排器（v0.4）</span>
+<span class="dir">Plan Agent</span>
+<span class="file">  ├─ 澄清 / 调研 / PlanTurnGuard 收束</span>
+<span class="file">  └─ todo_add (pending, source=plan)</span>
+<span class="dir">用户 / NL / 工具触发</span>
+<span class="file">  ├─ UI 切 build → POST /todo/orchestrate (MANUAL)</span>
+<span class="file">  ├─ NlIntentDetector → ExecutionIntent (NL_AUTO)</span>
+<span class="file">  ├─ TodoAddTool → AGENT_TODO intent</span>
+<span class="file">  └─ todo_orchestrate 工具 (TOOL)</span>
+<span class="file">      └─ OrchestratorAutoStart @ prompt.complete</span>
+<span class="file">          └─ TodoOrchestrator</span>
+<span class="file">              ├─ updateStatusById → in_progress</span>
+<span class="file">              ├─ promptSyntheticUser (单条执行 prompt)</span>
+<span class="file">              ├─ idle + finish=end-turn → completed</span>
+<span class="file">              ├─ SSE orchestrator.* → useTodoOrchestratorView</span>
+<span class="file">              └─ 循环 pending → COMPLETED</span>
+<span class="file">                  └─ TodoCleanupScheduler (+15s) → 物理清空</span></div>
 </div>
 
 <!-- 底部总结条 -->
 <div class="flow-bar">
   <span><span class="label">设计原则</span></span>
   <span><span class="path">规划执行分离</span></span>
-  <span><span class="path">前端编排状态机</span></span>
+  <span><span class="path">后端编排状态机</span></span>
   <span><span class="path">end-turn 完成判定</span></span>
-  <span><span class="path">自动链一次性执行</span></span>
+  <span><span class="path">prompt.complete 后启动</span></span>
   <span><span class="path">15s 物理删除</span></span>
   <span><span class="path">单 in_progress</span></span>
 </div>
@@ -416,44 +415,43 @@
 <div class="flow-panel">
   <div class="flow-panel-header">关键流程 · 判定语义 · 路线图</div>
 
-  <!-- 自动链路 -->
+  <!-- 手动 Plan 链路 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      自动链路
-      <span class="badge badge-green">plan_enter → plan_exit</span>
-    </div>
-    <div class="flow-section-body">
-      非 plan 智能体触发 plan_enter
-      <div class="step">
-        1. PlanTransitionStore.rememberOriginAgent<br>
-        2. 异步切 plan 智能体<br>
-        3. 调研 + todo_add(pending)<br>
-        4. plan_exit → consumeOriginAgent<br>
-        5. metadata: autoExecutePlanTodos=true<br>
-        6. 前端 SSE 当次信号 → 回切 originAgent<br>
-        7. 编排器自动启动 · 只执行一次<br>
-        8. 刷新/重连不重复消费历史信号
-      </div>
-    </div>
-  </div>
-
-  <!-- 手动链路 -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      手动链路
+      手动 Plan 链路
       <span class="badge badge-blue">UI 切 plan</span>
     </div>
     <div class="flow-section-body">
       用户手动切换到 plan 智能体
       <div class="step">
-        多轮澄清 / todo_add 迭代<br>
-        不强制 plan_exit<br>
-        切回非 plan → 不自动执行<br>
-        plan_exit metadata: autoExecute=false<br>
-        用户点击「开始执行 / 继续执行」
+        1. 多轮澄清 / 调研 / todo_add(pending)<br>
+        2. PlanTurnGuard 确保以待办收束（非长文报告）<br>
+        3. todo_add 后停止工具调用，等待审阅<br>
+        4. 用户切回 build 等非 plan 智能体<br>
+        5. 点击「开始执行」→ POST /todo/orchestrate<br>
+        6. 后端 TodoOrchestrator 逐条推进
       </div>
       <div class="highlight">
-        不能因为历史 plan 内容或 todo 列表就自动执行
+        plan 智能体不执行、不调用 todo_orchestrate；NL 检测在 plan 下跳过
+      </div>
+    </div>
+  </div>
+
+  <!-- 自动执行链路 -->
+  <div class="flow-section">
+    <div class="flow-section-title">
+      自动执行链路
+      <span class="badge badge-green">NL / AGENT / TOOL</span>
+    </div>
+    <div class="flow-section-body">
+      非 plan 智能体下的自动推进
+      <div class="step">
+        NL_AUTO：用户说「生成待办并执行」→ NlIntentDetector<br>
+        AGENT_TODO：build 自发 todo_add → writeAgentTodoAutoExecuteIntent<br>
+        TOOL：模型调 todo_orchestrate → __suspend 结束本轮<br>
+        写入 ExecutionIntent(autoExecute=true)<br>
+        prompt.complete 后 OrchestratorAutoStart.tryAutoStart<br>
+        不切 plan、不依赖 plan_exit 信号
       </div>
     </div>
   </div>
@@ -462,19 +460,20 @@
   <div class="flow-section">
     <div class="flow-section-title">
       编排器单条循环
-      <span class="badge badge-purple">前端主路径</span>
+      <span class="badge badge-purple">后端主路径</span>
     </div>
     <div class="flow-section-body">
-      useTodoBatchExecution.onAgentIdle()
+      TodoOrchestrator.advanceToNext()
       <div class="step">
-        队列 = in_progress(续跑) + pending<br>
-        PUT in_progress → execute_async<br>
-        等待 session.status.idle<br>
-        evaluateCurrentTodoCompletion():<br>
-        &nbsp;&nbsp;finish=end-turn → PUT completed<br>
-        &nbsp;&nbsp;aborted/error → 暂停编排<br>
-        推进下一条 · awaitingIdleForIndex 对齐<br>
-        pendingIdleRetry 防并发 idle
+        TodoRunQueue.build(scope) → 选条<br>
+        updateStatusById → in_progress<br>
+        promptSyntheticUser(执行 prompt)<br>
+        TodoOrchIdleHandler.onSessionIdle():<br>
+        &nbsp;&nbsp;TodoOrchTurn.assessTerminalTurn<br>
+        &nbsp;&nbsp;finish=end-turn → completed + runIndex++<br>
+        &nbsp;&nbsp;aborted/error → PAUSED<br>
+        &nbsp;&nbsp;clarification_needed → PAUSED<br>
+        idle 重试 + messageId 去重
       </div>
     </div>
   </div>
@@ -488,10 +487,10 @@
     <div class="flow-section-body">
       <div class="step">
         LLM 本轮推理结束（无后续 tool-calls）<br>
-        finish=end-turn → 编排器标 completed<br>
-        aborted/error → 中断暂停，不视为完成<br>
-        ❌ 已移除 TODO_DONE 魔法字符串<br>
-        后端兜底：TodoTurnGuard.tryCompleteMatchingInProgressTodo
+        finish=end-turn → 编排器标 completed 并推进<br>
+        tool-calls / aborted / error → 不视为完成<br>
+        TodoTurnGuard：禁止模型宣称「全部待办已完成」<br>
+        后端兜底：tryCompleteMatchingInProgressTodo
       </div>
     </div>
   </div>
@@ -506,10 +505,10 @@
       <div class="step">
         仅当<strong>全部</strong>待办 completed 才启动倒计时<br>
         到期时刻 = max(updatedAt) + 15s<br>
-        removeAllForSession：内存 + DB 物理清空<br>
+        TodoCleanupScheduler → SessionTodo 物理清空<br>
         SSE 推送 todo.updated 空列表<br>
         部分 completed：已完成项仍可见<br>
-        无 archive · 各来源策略一致
+        加载时 reconcileCompletedDeletion 静默过期清理
       </div>
     </div>
   </div>
@@ -521,12 +520,14 @@
       <span class="badge badge-gray">Q&amp;A</span>
     </div>
     <div class="flow-section-body">
-      <strong>为何前端编排？</strong>
-      <div class="step">LLM 推进状态不可靠 → 前端 PUT + execute_async 确定性可控</div>
-      <strong>为何只消费当次 SSE plan_exit？</strong>
-      <div class="step">刷新后历史 plan_exit 会误触发 · sessionStorage 去重</div>
-      <strong>plan 为何 deny task？</strong>
-      <div class="step">Plan 拆待办 · build 执行期再用 TaskTool 委派子智能体</div>
+      <strong>为何后端编排？</strong>
+      <div class="step">刷新/重连后前端状态机不可靠 → 后端 TodoOrchestrator 为唯一真相源，前端仅订阅 SSE</div>
+      <strong>为何移除 plan_enter/exit？</strong>
+      <div class="step">v0.4 不再自动切 plan 智能体；规划=手动切 agent + todo_add，执行=ExecutionIntent + 编排器</div>
+      <strong>为何 prompt.complete 后才 autoStart？</strong>
+      <div class="step">避免 todo_add 工具调用中途 idle 被误判为执行轮而空跑完成</div>
+      <strong>plan 为何 deny task / todo_orchestrate？</strong>
+      <div class="step">Plan 只拆待办；执行期由 build 智能体 + 编排器或 TaskTool 委派落地</div>
     </div>
   </div>
 
@@ -534,20 +535,22 @@
   <div class="flow-section">
     <div class="flow-section-title">
       实现状态
-      <span class="badge badge-gray">v0.2</span>
+      <span class="badge badge-gray">v0.4</span>
     </div>
     <div class="flow-section-body">
       <div class="status-grid">
-        <div class="status-item status-done"><strong>✅ plan_enter/exit</strong>自动链 + originAgent</div>
-        <div class="status-item status-done"><strong>✅ 手动链隔离</strong>不自动执行</div>
-        <div class="status-item status-done"><strong>✅ 前端编排器</strong>逐条 execute</div>
-        <div class="status-item status-done"><strong>✅ end-turn 判定</strong>完成推进</div>
-        <div class="status-item status-done"><strong>✅ 15s 物理删除</strong>TodoDeletionScheduler</div>
-        <div class="status-item status-done"><strong>✅ 单 in_progress</strong>禁止跳步</div>
-        <div class="status-item status-done"><strong>✅ 自动执行时序</strong>tryAutoStart + watch retry</div>
-        <div class="status-item status-done"><strong>✅ finish 同步</strong>finish 先于 idle 可推进</div>
-        <div class="status-item status-done"><strong>✅ 继续执行</strong>idle 补调 onAgentIdle</div>
-        <div class="status-item status-done"><strong>✅ Dock 标题</strong>当前待办正文 + 2/5 badge</div>
+        <div class="status-item status-done"><strong>✅ PlanAgent</strong>多轮规划 + todo 收束</div>
+        <div class="status-item status-done"><strong>✅ 后端编排器</strong>TodoOrchestrator 全链路</div>
+        <div class="status-item status-done"><strong>✅ 四路触发</strong>MANUAL/NL/TOOL/AGENT_TODO</div>
+        <div class="status-item status-done"><strong>✅ end-turn 判定</strong>完成推进 + 暂停语义</div>
+        <div class="status-item status-done"><strong>✅ 15s 物理删除</strong>TodoCleanupScheduler</div>
+        <div class="status-item status-done"><strong>✅ 单 in_progress</strong>SessionTodo 顺序守卫</div>
+        <div class="status-item status-done"><strong>✅ 前端薄层</strong>useTodoOrchestratorView</div>
+        <div class="status-item status-done"><strong>✅ 冷启动恢复</strong>GET /orchestrate/status</div>
+        <div class="status-item status-done"><strong>✅ 继续/暂停</strong>resume / pause API</div>
+        <div class="status-item status-done"><strong>✅ Dock 标题</strong>当前待办 + step/total badge</div>
+        <div class="status-item status-todo"><strong>❌ plan_enter/exit</strong>已移除（v0.4）</div>
+        <div class="status-item status-todo"><strong>❌ 前端编排器</strong>useTodoBatchExecution 已废弃</div>
       </div>
     </div>
   </div>
@@ -556,44 +559,20 @@
   <div class="flow-section">
     <div class="flow-section-title">
       验收标准 Checklist
-      <span class="badge badge-red">9 项</span>
+      <span class="badge badge-red">E2E</span>
     </div>
     <div class="flow-section-body">
       <div class="step">
-        1. plan_enter→plan_exit 自动执行且只一次<br>
-        2. 手动链离开 plan 不自动执行<br>
-        3. 停止保持 in_progress 不回滚<br>
-        4. end-turn 后 completed 并推进<br>
-        5. 全 completed 15s 物理清空<br>
-        6. 刷新不重复自动执行<br>
+        1. plan 模式 todo_add 仅 pending，不执行<br>
+        2. 手动切 build 后点执行 → 编排器逐条推进<br>
+        3. NL「生成并执行」→ autoStart 只触发一次<br>
+        4. 停止/暂停保持 in_progress 不回滚<br>
+        5. end-turn 后 completed 并推进下一条<br>
+        6. 全 completed 15s 物理清空<br>
         7. 全程单 in_progress<br>
         <br>
-        脚本：scripts/plan-mode-verify.sh
-      </div>
-    </div>
-  </div>
-
-  <!-- 关键文件 -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      关键源码文件
-      <span class="badge badge-gray">Java + TS</span>
-    </div>
-    <div class="flow-section-body">
-      <strong>后端</strong>
-      <div class="step">
-        core/agents/PlanAgent.java<br>
-        tools/agent/PlanEnterTool.java · PlanExitTool.java<br>
-        sess/content/PlanTransitionStore.java · SessionTodo.java<br>
-        chat/loop/PlanTurnGuard.java · TodoTurnGuard.java<br>
-        sess/content/TodoDeletionScheduler.java<br>
-        base/action/ChatController.java
-      </div>
-      <strong>前端</strong>
-      <div class="step">
-        session/useTodoBatchExecution.ts<br>
-        session/planExitAutoRun.ts<br>
-        sespage/SessionTodoDockLite.vue
+        脚本：scripts/todo-orchestrator-e2e.py<br>
+        兼容：scripts/orchestrator-plan-e2e.py · plan-mode-verify.sh
       </div>
     </div>
   </div>

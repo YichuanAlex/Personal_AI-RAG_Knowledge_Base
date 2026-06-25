@@ -244,7 +244,8 @@
 <body>
 
 <h1>灵犀智能体平台 · 记忆体系架构</h1>
-<p class="page-meta">七类记忆 · Active/Passive 双来源 · Hybrid Search · v0.2 · Phase 5–6 已落地</p>
+<p class="page-meta">六类记忆 · 长期/短期两档 · Hybrid Search · v1.0 · 对齐 agt2java 记忆重构</p>
+<p class="page-meta" style="margin-top:-12px;color:#2980b9;">术语：<strong>记忆权重</strong>（库字段 <code>confidence</code>）· 检索打分：<strong>语义相似度</strong>（向量 cosine）· <strong>字面相似度</strong>（文本 text_similarity）</p>
 
 <div class="main-layout">
 
@@ -253,171 +254,135 @@
 
 <!-- 触发层 -->
 <div class="layer trigger">
-  <div class="layer-header">触发层 — LLMLoopTurn · JobService · MemoryService</div>
+  <div class="layer-header">触发层 — TurnPromptBuilder · MemoryService · JobHandler</div>
   <div class="group">
     <div class="group-title">会话中（MainLoop 推理循环）</div>
     <div class="trigger-row">
       <div class="item">
         <div><span class="arrow">→</span> <span class="tool-name">memory_write</span></div>
-        <div class="desc">主动覆盖写入 · source=ACTIVE · conf≈0.9</div>
-      </div>
-      <div class="item">
-        <div><span class="arrow">→</span> <span class="tool-name">memory_append</span></div>
-        <div class="desc">主动追加 · hash 比对 + 回弹</div>
+        <div class="desc">LLM 显式写入 · 权重=1.0 · embedding 去重</div>
       </div>
       <div class="item">
         <div><span class="arrow">→</span> <span class="tool-name">memory_search</span></div>
-        <div class="desc">Hybrid 检索 · 向量 0.7 + BM25 0.3</div>
+        <div class="desc">Hybrid 检索 · 语义相似度 0.7 + 字面相似度 0.3 · touchAccessed</div>
       </div>
       <div class="item">
-        <div><span class="arrow">→</span> <span class="tool-name">memory_validate</span></div>
-        <div class="desc">StaleValidator · 文件/grep/URL 校验</div>
+        <div><span class="arrow">→</span> <span class="tool-name">session_search</span></div>
+        <div class="desc">搜当前/近期会话消息表 · 非记忆库</div>
       </div>
     </div>
 
-    <div class="group-title">会话首条（LLMLoopTurn.loadMemoryPreload）</div>
+    <div class="group-title">会话首条 step=1（TurnPromptBuilder.loadMemoryPreload）</div>
     <div class="trigger-row">
       <div class="item">
-        <div><span class="arrow">→</span> <span class="tool-name">SmartPreload</span></div>
-        <div class="desc">hybridSearch → dedup → selectTopK(≤5) → format 注入上下文</div>
+        <div><span class="arrow">→</span> <span class="tool-name">Pin + Recall</span></div>
+        <div class="desc">loadPin(IDENTITY+PREFERENCE) + loadForPreload(hybrid) → &lt;memory_preload&gt; 注入</div>
       </div>
     </div>
 
-    <div class="group-title">会话末 / 后台作业</div>
+    <div class="group-title">定时作业 — JobHandler（非 JobService @Scheduled）</div>
     <div class="tool-grid">
+      <div class="card">
+        <div class="card-name">memory.extract <span class="duration-tag duration-short">短期</span></div>
+        <div class="card-desc">MemoryExtractJob · 默认 5min · 扫描 24h 会话</div>
+        <div class="algo-list">
+          <span class="algo-tag">JournalExtractor</span>
+          <span class="algo-tag">LessonExtractor</span>
+          <span class="algo-tag">LLM 抽取</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-name">memory.maintain <span class="badge badge-gray">维护</span></div>
+        <div class="card-desc">MemoryMaintainJob · batchDecay 线性衰减</div>
+        <div class="algo-list">
+          <span class="algo-tag">batchDecay</span>
+        </div>
+      </div>
       <div class="card card-deprecated">
-        <div class="card-name">MemoryFlush <span class="badge badge-gray">已废弃</span></div>
-        <div class="card-desc">LoopCompact.runMemoryFlushOnly 已跳过 · 改走 5 层压缩管线</div>
-      </div>
-      <div class="card">
-        <div class="card-name">MemoryExtractor <span class="badge badge-green">后台</span></div>
-        <div class="card-desc">triggerExtraction · 启发式提取 · 互斥检测</div>
-        <div class="algo-list">
-          <span class="algo-tag">hasMemoryWritesSince</span>
-          <span class="algo-tag">ContentScanner</span>
-          <span class="algo-tag">type 推断</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="group-title">定时作业 — JobService @Scheduled</div>
-    <div class="tool-grid">
-      <div class="card">
-        <div class="card-name">memoryDailyJob <span class="duration-tag duration-short">短期</span></div>
-        <div class="card-desc">默认 5min · DailySessionLogBuilder 扫描 24h 会话</div>
-        <div class="algo-list">
-          <span class="algo-tag">content_hash 去重</span>
-          <span class="algo-tag">Consolidator</span>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-name">memoryLongTermJob <span class="duration-tag duration-long">长期</span></div>
-        <div class="card-desc">LLM 摘要 · 冷存储归档 · embedding 补齐</div>
-        <div class="algo-list">
-          <span class="algo-tag">ColdStorage</span>
-          <span class="algo-tag">Consolidator</span>
-          <span class="algo-tag">衰减淘汰</span>
-        </div>
+        <div class="card-name">REST /memory/* <span class="badge badge-orange">部分</span></div>
+        <div class="card-desc">MemoryController · write/append/search · get/remove 待迁移</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 写入来源层 -->
+<!-- 写入路径层 -->
 <div class="layer source">
-  <div class="layer-header">写入来源层 — MemorySource 枚举（谁决定写）</div>
+  <div class="layer-header">写入路径 — 主动工具 vs 后台 Job（无 MemorySource 枚举）</div>
   <div class="group" style="background:#fef9e7;border:1px solid #f39c12;">
-    <div class="group-title" style="color:#d35400;">ACTIVE / FLUSH / PASSIVE · 互斥规则防重复</div>
+    <div class="group-title" style="color:#d35400;">会话内主动写 · 定时被动写 · embedding 语义去重</div>
     <div class="dual-path">
       <div class="path-box active">
-        <span class="pb-label pb-active">主动 · ACTIVE / FLUSH</span>
+        <span class="pb-label pb-active">主动 · memory_write</span>
         <div class="pb-body">
-          memory_write / memory_append（LLM 显式调用）<br>
-          用户指令「记住这个」<br>
-          <span class="principle-tag">init conf 0.9</span>
-          <span class="principle-tag">λ×0.5 打折</span>
-          <span class="principle-tag">衰减慢</span>
+          LLM 调用 memory_write，type 由参数指定<br>
+          用户层（IDENTITY/PREFERENCE/PRACTICE）→ scope 强制空串<br>
+          PROJECT_PORTRAIT 需 chapter 四选一<br>
+          <span class="principle-tag">权重=1.0</span>
+          <span class="principle-tag">ContentScanner</span>
+          <span class="principle-tag">语义相似度&gt;0.95 合并更新</span>
         </div>
       </div>
       <div class="path-box passive">
-        <span class="pb-label pb-passive">被动 · PASSIVE</span>
+        <span class="pb-label pb-passive">被动 · memory.extract</span>
         <div class="pb-body">
-          MemoryExtractor 后台提取<br>
-          DailyJob 定时扫描 · archiveSession<br>
-          Consolidator 聚类整合<br>
-          <span class="principle-tag">init conf 0.7</span>
-          <span class="principle-tag">λ 不打折</span>
-          <span class="principle-tag">衰减快</span>
+          MemoryExtractJob 扫描近 24h 会话<br>
+          JournalExtractor → PROJECT_JOURNAL（权重=0.8）<br>
+          LessonExtractor → PROJECT_LESSON（权重=0.8）<br>
+          <span class="principle-tag">每日 cap 限制</span>
+          <span class="principle-tag">tool 调用信号检测</span>
+          <span class="principle-tag">batchWrite 去重</span>
         </div>
       </div>
     </div>
-    <div class="exclusion-box" style="background:#fdedec;border:1px solid #e74c3c;margin-top:10px;">
-      <strong>互斥规则：</strong>MemoryExtractor.markSessionWrite() 标记后 → shouldSkipExtraction() 跳过被动提取。<br>
-      主动写的比自动提取更准确；同一会话不重复写入。
+    <div class="exclusion-box" style="background:#ebf5fb;border:1px solid #3498db;margin-top:10px;">
+      分身会话（AvatarInfo）跳过记忆写入。
     </div>
   </div>
 </div>
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">写：ContentScanner → MemoryType.infer → Embedding → IndexManager → Store</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">读：Preload/Search → HybridSearchPipeline → ConfidenceCalculator 衰减过滤</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">写：ContentScanner → MemoryType → Embedding → findSimilar 去重 → MemoryStore.insert</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">读：loadPin/loadForPreload/search → searchHybrid → touchAccessed</span></span>
   </div>
 </div>
 
 <!-- 工具层 -->
 <div class="layer tool">
-  <div class="layer-header">工具层 — tools/mem/MemoryTool.java（7 个）</div>
+  <div class="layer-header">工具层 — tools/mem/（3 个注册工具）</div>
   <div class="sub-group">
     <div class="tool-grid">
       <div class="card">
         <div class="card-name">memory_write</div>
-        <div class="card-desc">覆盖写入</div>
+        <div class="card-desc">写入 6 类记忆</div>
         <div class="algo-list">
           <span class="algo-tag">ContentScanner</span>
-          <span class="algo-tag">type 推断</span>
-          <span class="algo-tag">embedding</span>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-name">memory_append</div>
-        <div class="card-desc">追加条目</div>
-        <div class="algo-list">
-          <span class="algo-tag">content_hash</span>
-          <span class="algo-tag">回弹 reinforce</span>
+          <span class="algo-tag">6 MemoryType</span>
+          <span class="algo-tag">embedding 去重</span>
         </div>
       </div>
       <div class="card">
         <div class="card-name">memory_search</div>
-        <div class="card-desc">Hybrid 搜索</div>
+        <div class="card-desc">语义 + 文本 Hybrid 搜索</div>
         <div class="algo-list">
-          <span class="algo-tag">向量 0.7</span>
-          <span class="algo-tag">BM25 0.3</span>
-          <span class="algo-tag">Reranker</span>
+          <span class="algo-tag">语义 0.7</span>
+          <span class="algo-tag">字面 0.3</span>
+          <span class="algo-tag">类型过滤</span>
         </div>
       </div>
       <div class="card">
-        <div class="card-name">memory_validate</div>
-        <div class="card-desc">陈旧校验</div>
+        <div class="card-name">session_search</div>
+        <div class="card-desc">搜会话消息历史</div>
         <div class="algo-list">
-          <span class="algo-tag">StaleValidator</span>
-          <span class="algo-tag">grep/URL</span>
+          <span class="algo-tag">MessageService</span>
+          <span class="algo-tag">关键词匹配</span>
         </div>
       </div>
-      <div class="card">
-        <div class="card-name">memory_get</div>
-        <div class="card-desc">按 path 精确读</div>
-        <div class="no-algo">直读 Store</div>
-      </div>
-      <div class="card">
-        <div class="card-name">memory_list</div>
-        <div class="card-desc">列举 path</div>
-        <div class="no-algo">直读 Store</div>
-      </div>
-      <div class="card">
-        <div class="card-name">memory_delete</div>
-        <div class="card-desc">删除记忆</div>
-        <div class="no-algo">直删 Store</div>
+      <div class="card card-deprecated">
+        <div class="card-name">memory_append 等</div>
+        <div class="card-desc">已移除 · AskAgent 权限列表有残留</div>
+        <div class="no-algo">REST /memory/append 仍可用</div>
       </div>
     </div>
   </div>
@@ -425,112 +390,76 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">记忆工厂 → 文件存储 / PostgreSQL 存储</span></span>
-    <span><span class="arrow-up">▲</span> <span class="read-flow">workspace_scope + directory 双维隔离检索</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">PgMemoryStore（DB）/ DiskMemoryStore（无 DB）二选一</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">user_id + workspace_scope 隔离 · 用户级记忆 scope 为空串全局可见</span></span>
   </div>
 </div>
 
 <!-- 存储层 -->
 <div class="layer storage">
-  <div class="layer-header">存储层 — 记忆工厂 · 双引擎 · 七类记忆</div>
+  <div class="layer-header">存储层 — 六类记忆 · 两档衰减</div>
   <div class="group">
-    <div class="group-title">记忆类型 · 七子类 → 四大类（用户 / 反馈 / 项目 / 引用）</div>
+    <div class="group-title">记忆类型 · MemoryType 枚举（用户层 3 + 工作空间层 3）· 初始记忆权重按<strong>写入路径</strong>设定</div>
     <div class="type-stack">
       <div class="duration-section duration-section-long">
-        <div class="duration-section-title"><span class="duration-tag duration-long">长期</span> 衰减慢 · λ=0.001</div>
-        <div class="type-grid type-grid-2">
-          <div class="type-card">
-            <div class="tc-name">身份记忆 USER_IDENTITY</div>
-            <div class="tc-subtitle">「我是谁」</div>
-            <div class="tc-desc">职业、角色、语言习惯</div>
-            <div class="tc-mapping">衰减 λ=0.001</div>
-          </div>
-          <div class="type-card">
-            <div class="tc-name">偏好记忆 USER_PREFERENCE</div>
-            <div class="tc-subtitle">「我喜欢/讨厌什么」</div>
-            <div class="tc-desc">用中文回复、不要写注释</div>
-            <div class="tc-mapping">衰减 λ=0.001</div>
-          </div>
-        </div>
-      </div>
-      <div class="duration-section" style="background:#e8f6f3;border-radius:6px;padding:8px;margin:6px 0;">
-        <div class="duration-section-title"><span class="duration-tag duration-mid">中期</span> 中等衰减 · λ=0.005</div>
+        <div class="duration-section-title"><span class="duration-tag duration-long">长期</span> longTerm=true · λ=0.001</div>
         <div class="type-grid">
           <div class="type-card">
-            <div class="tc-name">事实记忆 PROJECT_FACT</div>
-            <div class="tc-subtitle">「发生了什么」</div>
-            <div class="tc-desc">冻结合并、上线日期</div>
-            <div class="tc-mapping">衰减 λ=0.005 · 大类 PROJECT</div>
+            <div class="tc-name">IDENTITY 身份</div>
+            <div class="tc-subtitle">「我是谁」</div>
+            <div class="tc-desc">职业、角色、语言习惯</div>
+            <div class="tc-mapping">用户级 · scope="" · Pin 加载</div>
+            <div class="tc-mapping" style="color:#27ae60;">初始记忆权重 1.0 · memory_write</div>
           </div>
           <div class="type-card">
-            <div class="tc-name">程序记忆 PROJECT_PROCEDURE</div>
-            <div class="tc-subtitle">「怎么做」</div>
-            <div class="tc-desc">部署流程、测试步骤</div>
-            <div class="tc-mapping">衰减 λ=0.005</div>
+            <div class="tc-name">PREFERENCE 偏好</div>
+            <div class="tc-subtitle">「我喜欢/讨厌什么」</div>
+            <div class="tc-desc">用中文回复、不要写注释</div>
+            <div class="tc-mapping">用户级 · scope="" · Pin 加载</div>
+            <div class="tc-mapping" style="color:#27ae60;">初始记忆权重 1.0 · memory_write</div>
           </div>
           <div class="type-card">
-            <div class="tc-name">项目全景 PROJECT_OVERVIEW</div>
+            <div class="tc-name">PRACTICE 惯例</div>
+            <div class="tc-subtitle">「一贯怎么做」</div>
+            <div class="tc-desc">部署习惯、编码风格、流程偏好</div>
+            <div class="tc-mapping">用户级 · scope=""</div>
+            <div class="tc-mapping" style="color:#27ae60;">初始记忆权重 1.0 · memory_write</div>
+          </div>
+          <div class="type-card">
+            <div class="tc-name">PROJECT_PORTRAIT 画像</div>
             <div class="tc-subtitle">「项目在干嘛」</div>
-            <div class="tc-desc">架构决策、团队约定</div>
-            <div class="tc-mapping">衰减 λ=0.005</div>
-          </div>
-          <div class="type-card">
-            <div class="tc-name">引用记忆 REFERENCE</div>
-            <div class="tc-subtitle">「去哪查」</div>
-            <div class="tc-desc">文档链接、外部参考 · 路径/内容推断</div>
-            <div class="tc-mapping">衰减 λ=0.005 · 四大类之一</div>
+            <div class="tc-desc">四章节：概况与架构 / 技术栈与决策 / 协作与流程 / 进展与里程碑</div>
+            <div class="tc-mapping">工作空间级 · memory_write 按章节写入</div>
+            <div class="tc-mapping" style="color:#27ae60;">初始记忆权重 1.0 · memory_write</div>
           </div>
         </div>
       </div>
       <div class="duration-section duration-section-short">
-        <div class="duration-section-title"><span class="duration-tag duration-short">短期</span> 衰减较快 · λ=0.01</div>
+        <div class="duration-section-title"><span class="duration-tag duration-short">短期</span> longTerm=false · λ=0.01</div>
         <div class="type-grid type-grid-3">
           <div class="type-card">
-            <div class="tc-name">情感记忆 EMOTION</div>
-            <div class="tc-subtitle">「当时的情绪」</div>
-            <div class="tc-desc">挫败感、满意度</div>
-            <div class="tc-mapping">衰减 λ=0.01 · 归属 USER 大类扩展</div>
+            <div class="tc-name">PROJECT_JOURNAL 流水</div>
+            <div class="tc-subtitle">「发生了什么」</div>
+            <div class="tc-desc">决策、进展、技术变更 · ExtractJob 抽取</div>
+            <div class="tc-mapping">工作空间级 · ExtractJob 抽取</div>
+            <div class="tc-mapping" style="color:#27ae60;">初始记忆权重 1.0 · memory_write</div>
+            <div class="tc-mapping" style="color:#e67e22;">初始记忆权重 0.8 · memory.extract 抽取</div>
           </div>
           <div class="type-card">
-            <div class="tc-name">反馈大类 FEEDBACK</div>
-            <div class="tc-subtitle">「做得对不对」</div>
-            <div class="tc-desc">正误反馈汇总</div>
-            <div class="tc-mapping">衰减 λ=0.01</div>
-          </div>
-          <div class="type-card">
-            <div class="tc-name">反馈明细 FEEDBACK_DETAIL</div>
-            <div class="tc-subtitle">「具体纠正点」</div>
-            <div class="tc-desc">别用 mock、这样做对了</div>
-            <div class="tc-mapping">衰减 λ=0.01</div>
+            <div class="tc-name">PROJECT_LESSON 教训</div>
+            <div class="tc-subtitle">「踩坑与修正」</div>
+            <div class="tc-desc">错误做法 + 正确做法 · ExtractJob 抽取</div>
+            <div class="tc-mapping">工作空间级 · ExtractJob 抽取</div>
+            <div class="tc-mapping" style="color:#27ae60;">初始记忆权重 1.0 · memory_write</div>
+            <div class="tc-mapping" style="color:#e67e22;">初始记忆权重 0.8 · memory.extract 抽取</div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="item">
-      <div class="item-title">存储引擎 · MemoryFactory 二选一</div>
-      <div class="item-body">store.isDb() → PgMemoryStore（PostgreSQL content 列 + pgvector）／ 否则 FileMemoryStore（.md + .meta.json）· 非双写</div>
-    </div>
-    <div class="item">
-      <div class="item-title">工作空间作用域（与目录维度正交）</div>
-      <div class="item-body">
-        <span class="principle-tag">全局 global</span>
-        <span class="principle-tag">智能体 agent:{目录ID}</span>
-        <span class="principle-tag">分身 avatar:{目录}</span>
-        · 由会话消息解析作用域
-      </div>
-    </div>
-    <div class="item">
-      <div class="item-title">冷热分层</div>
-      <div class="item-body">置信度≤0.2 且 ≥90 天无引用 → 归档表 agentrt_memory_archive · 归档后 180 天可查 · 超期删除</div>
-    </div>
-    <div class="item">
-      <div class="item-title">置信度衰减</div>
-      <div class="item-body">置信度(t) = 初始值 × e^(-λ×天数) · 主动写入/刷盘来源 λ×0.5 · 被引用回弹至初始值×0.8</div>
-    </div>
-    <div class="item">
-      <div class="item-title">索引管理（单机文件模式）</div>
-      <div class="item-body">.memory-index/ 维护 MEMORY.md 索引 · 双上限 200 行且 25KB</div>
+      <div class="item-title">记忆权重与引用</div>
+      <div class="item-body">初始权重见各类卡片（按写入路径，非 MemoryType 枚举配置）· 写入后 batchDecay 线性衰减 · 检索命中 touchAccessed：权重+0.01（上限 1.0）并刷新 updated_at</div>
     </div>
   </div>
 </div>
@@ -542,24 +471,14 @@
     <div class="lifecycle-bar">
       <span class="lifecycle-stage lc-write">写入</span>
       <span class="lifecycle-arrow">→</span>
-      <span class="lifecycle-stage lc-use">引用(回弹)</span>
+      <span class="lifecycle-stage lc-use">检索(touch)</span>
       <span class="lifecycle-arrow">→</span>
       <span class="lifecycle-stage lc-decay">衰减</span>
-      <span class="lifecycle-arrow">→</span>
-      <span class="lifecycle-stage lc-stale">陈旧标记</span>
-      <span class="lifecycle-arrow">→</span>
-      <span class="lifecycle-stage lc-consolidate">整合提炼</span>
-      <span class="lifecycle-arrow">→</span>
-      <span class="lifecycle-stage lc-cold">冷存储</span>
-      <span class="lifecycle-arrow">→</span>
-      <span class="lifecycle-stage lc-delete">删除</span>
     </div>
     <div class="lifecycle-note">
-      回弹：ConfidenceCalculator.reinforce() → init×0.8<br>
-      陈旧：StaleValidator ≥30 天 → ⚠️ 标注 + memory_validate<br>
-      整合：MemoryConsolidator.cluster(emb&gt;0.8) · 5 条→1 条精华 · conf&lt;0.3 淘汰<br>
-      冷存储：JobService + ColdStorage.shouldArchive() → archive 表<br>
-      删除：归档超期 / memory_delete / 整合合并后删
+      写入：memory_write(权重=1.0) 或 ExtractJob(权重=0.8) → ContentScanner → embedding 去重<br>
+      检索：search/preload 命中 → touchAccessed(权重+0.01, updated_at=now)<br>
+      衰减：MemoryMaintainJob → batchDecay(长期λ=0.001 / 短期λ=0.01) 线性公式
     </div>
   </div>
 </div>
@@ -570,79 +489,60 @@
   <div class="group">
     <div class="item">
       <div class="item-title">ContentScanner 安全扫描</div>
-      <div class="item-body">所有 write/append/archive/extraction 写入前必过 · 防注入 · 防外泄 · 路径穿越</div>
+      <div class="item-body">memory_write / batchWrite 写入前必过 · 防注入 · 防外泄 · 路径穿越</div>
     </div>
     <div class="item">
       <div class="item-title">AuditLog 旁路审计</div>
-      <div class="item-body">logAsync 记录 operation/source/confidence · PG 持久化 · 无 Mapper 时内存降级</div>
+      <div class="item-body">AuditLog → MemoryMapper.insertAuditLog · 部分查询 API 待迁移</div>
     </div>
   </div>
 </div>
 
 <!-- 核心算法 -->
 <div class="algo-panel">
-  <div class="group-title">核心算法 · ConfidenceCalculator / HybridSearch / ColdStorage</div>
+  <div class="group-title">核心算法 · MemoryMapper / MemoryService</div>
 
   <div class="algo-block decay">
-    <div class="ab-title">① 置信度衰减（检索前有效分）</div>
-    <div class="ab-formula">有效置信度 = init × e^(−λ<sub>有效</sub> × 天数)</div>
+    <div class="ab-title">① 定时衰减（MaintainJob · batchDecay）</div>
+    <div class="ab-formula">记忆权重 ← 记忆权重 × (1 − λ × 天数)</div>
     <div class="ab-body">
-      <strong>init</strong>：库中 confidence（写入时多为来源初始值 0.9 / 0.85 / 0.7）<br>
-      <strong>天数</strong>：距 <code>updatedAt</code> 的自然日<br>
-      <strong>λ</strong>：由 MemoryType（记忆类型）决定（长期 0.001、中期 0.005、短期 0.01，见存储层）
+      <strong>长期</strong>：IDENTITY, PREFERENCE, PRACTICE, PROJECT_PORTRAIT · λ=0.001<br>
+      <strong>短期</strong>：PROJECT_JOURNAL, PROJECT_LESSON · λ=0.01<br>
+      <strong>天数</strong>：基于 updated_at 与 now() 的时间差
     </div>
-    <div class="ab-note">实现：ConfidenceCalculator.decay() · 低于 minScore 的记忆由 filterDecayed() 剔除，不注入上下文</div>
-  </div>
-
-  <div class="algo-block decay">
-    <div class="ab-title">② 来源加权（主动写入衰减慢）</div>
-    <div class="ab-formula">若来源为 ACTIVE 或 FLUSH → λ<sub>有效</sub> = λ × 0.5；PASSIVE 不打折</div>
-    <div class="ab-body">
-      ACTIVE（memory_write/append）初始 0.9 · FLUSH（压缩联动）初始 0.85 · PASSIVE（后台提取）初始 0.7<br>
-      同样天数下，主动写入的记忆有效置信度掉得更慢，更易被搜到
-    </div>
-    <div class="ab-note">实现：MemorySource.isLambdaDiscount() + LAMBDA_DISCOUNT_FACTOR=0.5</div>
+    <div class="ab-note">实现：MemoryMapper.batchDecay() · MemoryMaintainJob 每日触发</div>
   </div>
 
   <div class="algo-block reinforce">
-    <div class="ab-title">③ 搜索命中回弹</div>
-    <div class="ab-formula">回弹目标 = 来源初始置信度 × 0.8（仅当 &gt; 当前存库 confidence 时更新）</div>
+    <div class="ab-title">② 检索命中 touchAccessed</div>
+    <div class="ab-formula">记忆权重 ← LEAST(记忆权重 + 0.01, 1.0) · updated_at ← now()</div>
     <div class="ab-body">
-      例：ACTIVE 命中 → 0.9×0.8=0.72；同时刷新 updatedAt，衰减时钟从引用时刻重计<br>
-      被动提取 PASSIVE 命中 → 0.7×0.8=0.56
+      memory_search / loadForPreload 返回后调用 MemoryService.touchAccessed()<br>
+      非旧版「命中后记忆权重×0.8」大幅回弹模型
     </div>
-    <div class="ab-note">实现：memory_search / preload 结果集 → MemoryService.reinforceAsync() → ConfidenceCalculator.reinforce()</div>
+    <div class="ab-note">实现：MemoryMapper.touchAccessed()</div>
   </div>
 
   <div class="algo-block search">
-    <div class="ab-title">④ Hybrid 检索融合</div>
-    <div class="ab-formula">向量路 ∪ BM25 路（按 path 去重）→ 可选 Reranker 重排 → TopK → 再 decay 过滤</div>
+    <div class="ab-title">③ Hybrid 检索（PgMemoryStore）</div>
+    <div class="ab-formula">score = 语义相似度×0.7 + 字面相似度×0.3 × 记忆权重</div>
     <div class="ab-body">
-      PG 模式：PgVectorStrategy + Bm25Strategy，默认权重向量 0.7、全文 0.3<br>
-      无 PG：降级 FileKeywordStrategy；SmartPreload 再 dedup / selectTopK / 陈旧标注
+      MemoryMapper.searchHybridScoped · scope 匹配或 workspace_scope=''（用户级全局可见）<br>
+      PG 模式：score = (语义×0.7 + 字面×0.3) × 记忆权重 · 整段乘权重<br>
+      无向量时降级 searchByText · Disk 模式：语义相似度×0.7 + 字面相似度×0.3×记忆权重<br>
+      HybridSearchPipeline 类存在但未接入主路径
     </div>
-    <div class="ab-note">实现：HybridSearchPipeline.search() · MemoryService.hybridSearch()</div>
-  </div>
-
-  <div class="algo-block cold">
-    <div class="ab-title">⑤ 冷归档与整合（生命周期后段）</div>
-    <div class="ab-formula">归档：confidence ≤ 阈值 且 距 updatedAt ≥ 90 天 · 归档表保留 180 天后删除</div>
-    <div class="ab-body">
-      整合：MemoryConsolidator 对 embedding 相似簇（&gt;0.8）合并为精华条，低价值 conf&lt;0.3 淘汰<br>
-      陈旧：StaleValidator ≥30 天打 ⚠️，memory_validate 可触发路径/内容校验
-    </div>
-    <div class="ab-note">实现：ColdStorage.shouldArchive() · JobService 长周期任务 · 与衰减公式串联</div>
+    <div class="ab-note">实现：MemoryService.loadForPreload() / search() → store.searchHybrid()</div>
   </div>
 </div>
 
 <!-- 底部总结条 -->
 <div class="flow-bar">
   <span><span class="label">设计原则</span></span>
-  <span><span class="path">主动优先</span></span>
-  <span><span class="path">互斥防重</span></span>
+  <span><span class="path">六类两档</span></span>
   <span><span class="path">Hybrid 检索</span></span>
-  <span><span class="path">置信衰减</span></span>
-  <span><span class="path">冷热分层</span></span>
+  <span><span class="path">语义去重</span></span>
+  <span><span class="path">scope 隔离</span></span>
   <span><span class="path">写入安检</span></span>
 </div>
 
@@ -658,18 +558,16 @@
   <div class="flow-section">
     <div class="flow-section-title">
       主动写入流程
-      <span class="badge badge-green">主路径</span>
+      <span class="badge badge-green">memory_write</span>
     </div>
     <div class="flow-section-body">
-      LLM 调用 memory_write / memory_append
+      LLM 调用 memory_write（type + content + 可选 chapter）
       <div class="step">
-        1. MemoryTool → MemoryService.write/append()<br>
-        2. ContentScanner 安全扫描（danger → 拒绝）<br>
-        3. MemoryType.inferFromPath/Content 分类<br>
-        4. source=ACTIVE · initConfidence=0.9<br>
-        5. markSessionWrite(sessionId) 互斥标记<br>
-        6. Embedding 生成（cluster 模式）<br>
-        7. Store 持久化 + AuditLog 异步审计
+        1. MemoryWriteTool → MemoryToolExecutor → MemoryService.write()<br>
+        2. Avatar 会话跳过 · ContentScanner（danger → 拒绝）<br>
+        3. 用户级类型强制 scope="" · PROJECT_PORTRAIT 走 writePortraitChapter<br>
+        4. EmbeddingService.embed() · findSimilar 语义相似度&gt;0.95 则更新<br>
+        5. 权重=1.0 · store.insert() 写入 agentrt_memory
       </div>
     </div>
   </div>
@@ -677,16 +575,16 @@
   <!-- Preload -->
   <div class="flow-section">
     <div class="flow-section-title">
-      SmartPreload 智能注入
-      <span class="badge badge-blue">读路径</span>
+      首条预加载 Pin + Recall
+      <span class="badge badge-blue">TurnPromptBuilder</span>
     </div>
     <div class="flow-section-body">
-      LLMLoopTurn 首条用户消息前自动执行
+      step=1 且非 Avatar 时注入 &lt;memory_preload&gt;
       <div class="step">
         memory.enabled + preload.enabled 检查<br>
-        hybridSearch(userQuery) → 向量+BM25<br>
-        SmartPreload.dedup → selectTopK(≤maxEntries) → format(maxTokens)<br>
-        静默注入 system/context，LLM 无需主动 search
+        loadPin(userId) → IDENTITY + PREFERENCE<br>
+        loadForPreload(userId, scope, lastUserQuery) → searchHybrid<br>
+        长短期分流 · token 预算截断 · formatMemoryPreload XML 注入
       </div>
     </div>
   </div>
@@ -698,13 +596,12 @@
       <span class="badge badge-purple">PgMemoryStore</span>
     </div>
     <div class="flow-section-body">
-      HybridSearchPipeline：向量 70% + BM25 30%
+      MemoryMapper.searchHybridScoped：语义相似度 70% + 字面相似度 30% × 记忆权重
       <div class="step">
-        PgVectorStrategy + Bm25Strategy 两路召回<br>
-        mergeAndWeight 去重合并<br>
-        Reranker.rerank 重排（可选）<br>
-        ConfidenceCalculator.filterDecayed 衰减过滤<br>
-        无 PG 时降级 FileKeywordStrategy
+        search() / loadForPreload() 调用 store.searchHybrid<br>
+        向量不可用 → 降级 searchByText<br>
+        命中后 touchAccessed(ids)<br>
+        Disk 模式：内存算语义相似度 + 关键词字面匹配
       </div>
     </div>
   </div>
@@ -712,34 +609,14 @@
   <!-- 衰减 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      衰减与回弹
-      <span class="badge badge-orange">ConfidenceCalculator</span>
+      衰减与 touch
+      <span class="badge badge-orange">MaintainJob</span>
     </div>
     <div class="flow-section-body">
-      <div class="formula">confidence(t) = init × e^(-λ×天数)</div>
+      <div class="formula">batchDecay: 权重 × (1 − λ×天数)</div>
       <div class="step">
-        type 决定基础 λ（0.001~0.01）<br>
-        ACTIVE/FLUSH → λ×0.5（衰减慢）<br>
-        PASSIVE → λ 不打折（衰减快）<br>
-        再次引用 → reinforce = init×0.8
-      </div>
-    </div>
-  </div>
-
-  <!-- Consolidator -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      整合提炼 Consolidator
-      <span class="badge badge-green">JobService</span>
-    </div>
-    <div class="flow-section-body">
-      DailyJob / LongTermJob 内调用
-      <div class="step">
-        tryAcquireLock(userId) 防并发<br>
-        cluster(memories, 0.8) 聚类<br>
-        refine() 5 条→1 条精华<br>
-        findDowngradeCandidates(conf&lt;0.3) → downgrade()<br>
-        isOldEnough ≥24h 才参与整合
+        长期 λ=0.001 · 短期 λ=0.01<br>
+        检索命中 touchAccessed: 权重+0.01
       </div>
     </div>
   </div>
@@ -747,19 +624,16 @@
   <!-- 被动提取 -->
   <div class="flow-section">
     <div class="flow-section-title">
-      被动提取 Extractor
-      <span class="badge badge-orange">部分落地</span>
+      被动提取 ExtractJob
+      <span class="badge badge-green">memory.extract</span>
     </div>
     <div class="flow-section-body">
-      MemoryService.triggerExtraction() 会话结束时
+      MemoryExtractJob 定时扫描近 24h 会话
       <div class="step">
-        shouldSkipExtraction → 主动已写则跳过<br>
-        capMessages(5 turn) + 关键词启发式提取<br>
-        MemoryMarkdown.sessionExcerpt 格式化<br>
-        source=PASSIVE · conf=0.7 写入
-      </div>
-      <div class="highlight">
-        ForkedAgent LLM 提取（白名单工具 + 5 turn）设计已有，当前为启发式降级
+        hasProjectSignals（tool 调用 + 可选关键词）<br>
+        JournalExtractor(LLM) → PROJECT_JOURNAL · 权重=0.8<br>
+        LessonExtractor(LLM) → PROJECT_LESSON · 权重=0.8<br>
+        journal/lesson 每日 cap · batchWrite 语义去重
       </div>
     </div>
   </div>
@@ -768,24 +642,23 @@
   <div class="flow-section">
     <div class="flow-section-title">
       实现状态
-      <span class="badge badge-gray">v0.2</span>
+      <span class="badge badge-gray">v1.0</span>
     </div>
     <div class="flow-section-body">
       <div class="status-grid">
-        <div class="status-item status-done"><strong>✅ 7 工具</strong>MemoryTool 全注册</div>
-        <div class="status-item status-done"><strong>✅ Hybrid Search</strong>向量+BM25+Reranker</div>
-        <div class="status-item status-done"><strong>✅ SmartPreload</strong>LLMLoopTurn 集成</div>
-        <div class="status-item status-done"><strong>✅ 衰减回弹</strong>ConfidenceCalculator</div>
-        <div class="status-item status-done"><strong>✅ 双模式</strong>FileMemoryStore / PgMemoryStore 二选一</div>
-        <div class="status-item status-done"><strong>✅ 定时 Job</strong>Daily + LongTerm</div>
-        <div class="status-item status-done"><strong>✅ 冷存储</strong>ColdStorage + archive 表</div>
-        <div class="status-item status-done"><strong>✅ 安全审计</strong>ContentScanner + AuditLog</div>
-        <div class="status-item status-partial"><strong>⚠️ MemoryFlush</strong>LoopCompact 已废弃</div>
-        <div class="status-item status-partial"><strong>⚠️ Extractor</strong>启发式，非 LLM Fork</div>
-        <div class="status-item status-partial"><strong>⚠️ workspace_scope</strong>检索边界部分</div>
-        <div class="status-item status-todo"><strong>❌ 多模态</strong>MultimodalSearch Phase 8-1</div>
-        <div class="status-item status-todo"><strong>❌ Team 共享域</strong>/team/ 目录</div>
-        <div class="status-item status-todo"><strong>❌ Flush 新链路</strong>5 层压缩联动写入</div>
+        <div class="status-item status-done"><strong>✅ 3 工具</strong>write/search/session_search</div>
+        <div class="status-item status-done"><strong>✅ 六类记忆</strong>MemoryType 两档衰减</div>
+        <div class="status-item status-done"><strong>✅ 预加载</strong>TurnPromptBuilder step=1</div>
+        <div class="status-item status-done"><strong>✅ Hybrid Search</strong>searchHybridScoped SQL</div>
+        <div class="status-item status-done"><strong>✅ 双 Store</strong>PgMemoryStore / DiskMemoryStore</div>
+        <div class="status-item status-done"><strong>✅ 两 Job</strong>extract / maintain</div>
+        <div class="status-item status-done"><strong>✅ LLM 抽取</strong>Journal + Lesson Extractor</div>
+        <div class="status-item status-done"><strong>✅ 安全扫描</strong>ContentScanner</div>
+        <div class="status-item status-partial"><strong>⚠️ 默认关闭</strong>memory.enabled=false</div>
+        <div class="status-item status-partial"><strong>⚠️ REST API</strong>get/remove 待迁移</div>
+        <div class="status-item status-partial"><strong>⚠️ AskAgent</strong>仍引用 memory_append</div>
+        <div class="status-item status-todo"><strong>❌ 引用记忆</strong>REFERENCE 类型未实现</div>
+        <div class="status-item status-todo"><strong>❌ 陈旧校验</strong>StaleValidator 已移除</div>
       </div>
     </div>
   </div>
@@ -798,16 +671,16 @@
     </div>
     <div class="flow-section-body">
       <div class="step">
-        tools/mem/MemoryTool.java<br>
-        base/service/MemoryService.java<br>
-        base/service/JobService.java<br>
-        core/memory/MemoryFactory.java<br>
-        core/memory/HybridSearchPipeline.java<br>
-        core/memory/MemoryExtractor.java<br>
-        core/memory/MemoryConsolidator.java<br>
-        core/memory/SmartPreload.java · ColdStorage.java<br>
-        core/memory/ConfidenceCalculator.java · StaleValidator.java<br>
-        chat/loop/LLMLoopTurn.java（Preload 入口）
+        core/memory/MemoryType.java · MemoryWorkspaceScope.java<br>
+        base/service/MemoryService.java · base/model/Memory.java<br>
+        core/memory/PgMemoryStore.java · DiskMemoryStore.java<br>
+        tools/mem/MemoryWriteTool.java · MemorySearchTool.java · SessionSearchTool.java<br>
+        core/memory/MemoryExtractJob.java · JournalExtractor.java · LessonExtractor.java<br>
+        core/memory/MemoryMaintainJob.java<br>
+        core/memory/ContentScanner.java<br>
+        base/mapper/MemoryMapper.java<br>
+        chat/loop/TurnPromptBuilder.java（Preload 入口）<br>
+        core/config/MemoryConfig.java · agentrt-default.properties
       </div>
     </div>
   </div>
