@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 工作空间 CRUD 控制器。
+ * 工作空间 CRUD + 文件树读取控制器。
  */
 @RestController
 @RequestMapping("/api/workspace")
@@ -65,5 +65,29 @@ public class AgenticWorkspaceController {
         String id = String.valueOf(body.get("id")).trim();
         workspaceService.delete(id);
         return ApiResponse.ok(null);
+    }
+
+    /**
+     * POST /api/workspace/file-tree — 懒加载：读取某级目录的子项。
+     * body: { directory: string, subPath?: string }
+     * directory 为空或 "default" → default 工作空间
+     * subPath 为空 → 返回根目录子项；非空 → 返回 directory/subPath 下子项
+     */
+    @PostMapping("/file-tree")
+    public ApiResponse<List<Map<String, Object>>> fileTree(@RequestBody(required = false) Map<String, Object> body) {
+        String directory = null;
+        String subPath = null;
+        if (body != null) {
+            if (body.get("directory") != null) {
+                directory = String.valueOf(body.get("directory")).trim();
+            }
+            if (body.get("subPath") != null) {
+                subPath = String.valueOf(body.get("subPath")).trim();
+            }
+        }
+        if (directory == null || directory.isBlank() || "default".equals(directory)) {
+            return ApiResponse.ok(workspaceService.listDefaultChildren(subPath));
+        }
+        return ApiResponse.ok(workspaceService.listChildren(directory, subPath));
     }
 }

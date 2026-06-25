@@ -112,7 +112,7 @@ async function onSessionCreated(newSessionId: string) {
               </div>
             </Transition>
           </div>
-          <ShellRightSidebar v-if="shellStore.section === 'tasks' && shellStore.activeSessionId" />
+          <ShellRightSidebar />
         </div>
       </div>
     </div>
@@ -161,6 +161,12 @@ async function onSessionCreated(newSessionId: string) {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: var(--lx-main-bg);
+  /* 覆盖 agentrt-chat 内部 CSS 变量，使会话区底色与项目一致 */
+  --background-base: var(--lx-main-bg);
+  --background-weak: var(--lx-main-bg);
+  --background-strong: var(--lx-panel);
+  --background-stronger: var(--lx-panel);
 }
 
 .tasks-error {
