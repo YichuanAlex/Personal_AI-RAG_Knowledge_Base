@@ -148,6 +148,7 @@ public class MemoryExtractJob implements JobHandler {
         return written;
     }
 
+    /** 构建对话文本 — 仅取 TEXT 类型 part，排除 REASONING/TOOL 等非对话内容 */
     private String buildConversationText(List<ChatMessage> messages) {
         StringBuilder sb = new StringBuilder();
         int count = 0;
@@ -156,6 +157,8 @@ public class MemoryExtractJob implements JobHandler {
             String role = msg.getInfo() != null ? msg.getInfo().getRole() : "unknown";
             if (msg.getParts() != null) {
                 for (var part : msg.getParts()) {
+                    // 只提取 TEXT 类型的 part，REASONING（agent 内部推理）、TOOL 等不属于对话内容
+                    if (part.getType() != com.winning.ihs.agentrt.msg.core.MsgPartType.TEXT) continue;
                     String text = part.getText();
                     if (text != null && !text.isBlank()) {
                         sb.append(role).append(": ").append(text.length() > 500 ? text.substring(0, 500) : text).append("\n");
