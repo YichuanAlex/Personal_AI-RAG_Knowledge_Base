@@ -22,10 +22,12 @@ export interface WorkspaceGroup {
 export function useWorkspaceList() {
   const workspaceStore = useWorkspaceStore()
 
+  const defaultDir = import.meta.env.VITE_DEFAULT_WORKSPACE || 'default'
+
   // "任务"组 — default 空间的会话
   const defaultGroup = reactive<WorkspaceGroup>({
     workspace: null,
-    directory: 'default',
+    directory: defaultDir,
     name: '任务',
     sessions: [],
     loading: false,
@@ -55,7 +57,7 @@ export function useWorkspaceList() {
 
   /** 加载所有空间的会话 */
   async function loadAllSessions() {
-    await loadSessions('default')
+    await loadSessions(defaultDir)
     for (const ws of workspaceStore.workspaces) {
       await loadSessions(ws.directory)
     }
@@ -63,7 +65,7 @@ export function useWorkspaceList() {
 
   /** 获取某个空间的 group */
   function getGroup(dir: string): WorkspaceGroup | undefined {
-    if (dir === 'default') return defaultGroup
+    if (dir === defaultDir) return defaultGroup
     return otherGroups.get(dir)
   }
 
