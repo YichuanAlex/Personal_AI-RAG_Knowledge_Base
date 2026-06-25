@@ -138,12 +138,28 @@ public class WorkspaceService {
     }
 
     private Path resolveDefaultRoot() {
-        String defaultDir = System.getProperty("agentrt.root-dir", ".run");
-        Path root = Paths.get(defaultDir, "dgspace");
-        if (!Files.exists(root)) {
-            root = Paths.get(".");
+        // default 工作空间 = dgspace 数据目录（agentrt 空间根目录）
+        // 优先查找 dgspace.repo-root 配置，再尝试项目根下的 dgspace 子目录，再 .run/dgspace
+        String repoRoot = System.getProperty("agentrt.dgspace.repo-root", "");
+        if (!repoRoot.isBlank()) {
+            Path root = Paths.get(repoRoot).normalize();
+            if (Files.exists(root) && Files.isDirectory(root)) {
+                return root;
+            }
         }
-        return root.normalize();
+        Path projectDgspace = Paths.get("dgspace").normalize();
+        if (Files.exists(projectDgspace) && Files.isDirectory(projectDgspace)) {
+            return projectDgspace;
+        }
+        Path runDgspace = Paths.get(".run", "dgspace").normalize();
+        if (Files.exists(runDgspace) && Files.isDirectory(runDgspace)) {
+            return runDgspace;
+        }
+        Path runData = Paths.get(".run", "data").normalize();
+        if (Files.exists(runData) && Files.isDirectory(runData)) {
+            return runData;
+        }
+        return Paths.get(".").normalize();
     }
 
     /**

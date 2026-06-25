@@ -14,11 +14,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   // 从后端加载的工作空间列表
   const workspaces = ref<WorkspaceInfo[]>([])
 
-  // 当前选中的工作空间路径（directory）
-  const activeWorkspace = ref('default')
+  // 默认工作空间的 directory 标识，从 VITE 环境参数读取
+  const defaultWorkspace = computed(() => import.meta.env.VITE_DEFAULT_WORKSPACE || 'default')
 
-  // 默认工作空间标识
-  const defaultWorkspace = computed(() => 'default')
+  // 当前选中的工作空间路径（directory）
+  const activeWorkspace = ref(import.meta.env.VITE_DEFAULT_WORKSPACE || 'default')
 
   // 加载状态
   const loading = ref(false)

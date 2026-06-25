@@ -34,14 +34,14 @@ const rootLoading = ref(false)
 // 当前工作空间名称
 const workspaceName = computed(() => {
   const dir = workspaceStore.activeWorkspace
-  if (dir === 'default') return '默认工作空间'
+  if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
   const ws = workspaceStore.workspaces.find(w => w.directory === dir)
   return ws ? ws.name : dir.split('/').pop() || dir
 })
 
 // 加载某级目录的子项
 async function loadChildren(parentPath: string) {
-  const dir = workspaceStore.activeWorkspace || 'default'
+  const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
   const res = await fetch('/api/workspace/file-tree', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
