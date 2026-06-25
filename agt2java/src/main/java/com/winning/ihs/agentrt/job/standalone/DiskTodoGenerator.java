@@ -5,6 +5,7 @@ import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.core.job.DiskJobStore;
 import com.winning.ihs.agentrt.job.definition.JobDefRecord;
 import com.winning.ihs.agentrt.job.schedule.CronNextFireCalculator;
+import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,7 +46,7 @@ public class DiskTodoGenerator {
                 continue;
             }
             long fireAt = def.getNextFireAt() > 0 ? def.getNextFireAt() : now;
-            if (insertTodo(store, def, fireAt, "cron")) {
+            if (insertTodo(store, def, fireAt, triggerModeFor(def))) {
                 created++;
             }
             if (JobDefRecord.MISFIRE_EXECUTE_ONCE.equals(def.getMisfireStrategy()) && fireAt < now - 1000) {
@@ -102,12 +103,11 @@ public class DiskTodoGenerator {
     }
 
     private void advanceNextFire(DiskJobStore store, JobDef def, long now) {
-        long next = fireCalculator.nextFireAfter(def, Math.max(now, def.getNextFireAt()));
-        if (JobDefRecord.MISFIRE_IGNORE.equals(def.getMisfireStrategy())) {
-            while (next < now) {
-                next = fireCalculator.nextFireAfter(def, next);
-            }
-        }
+        long next = JobNextFireSupport.nextFireAfterTodoGenerated(def, now, fireCalculator);
         store.updateNextFire(def.getJobKey(), next);
+    }
+
+    private static String triggerModeFor(JobDef def) {
+        return "once".equals(def.getTriggerType()) ? "once" : "cron";
     }
 }

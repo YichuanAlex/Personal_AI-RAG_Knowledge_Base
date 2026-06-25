@@ -21,6 +21,7 @@ import com.winning.ihs.agentrt.job.execute.JobResult;
 import com.winning.ihs.agentrt.job.config.JobProperties;
 import com.winning.ihs.agentrt.job.schedule.CronNextFireCalculator;
 import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
+import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
 import com.winning.ihs.agentrt.core.agtjob.JobLogFactory;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import org.slf4j.Logger;
@@ -295,6 +296,11 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), status, result.summary());
             log.info("standalone job {} -> {} ({}ms)", def.getJobKey(), status, durationMs);
 
+            if (JobDialogOperations.isDialog(def)) {
+                JobDialogOperations.recordExecution(def, status, System.currentTimeMillis(), result.summary());
+                store.upsertDef(def);
+            }
+
             // 终态 Todo 已记录到 JobLog，删除文件避免累积
             store.deleteTodo(todo.getId());
 
@@ -304,6 +310,11 @@ public class StandaloneJobCoordinator {
                 null, e.getMessage());
             appendJobLog(def.getJobKey(), "FAIL", e.getMessage());
             log.warn("standalone job {} failed: {}", def.getJobKey(), e.getMessage());
+
+            if (JobDialogOperations.isDialog(def)) {
+                JobDialogOperations.recordExecution(def, "failed", System.currentTimeMillis(), e.getMessage());
+                store.upsertDef(def);
+            }
 
             // 失败的 Todo 也删除文件（结果已记录到 JobLog）
             store.deleteTodo(todo.getId());

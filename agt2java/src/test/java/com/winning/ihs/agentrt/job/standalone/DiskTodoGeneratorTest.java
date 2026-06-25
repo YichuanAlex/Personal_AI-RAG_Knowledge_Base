@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.job.standalone;
 
 import com.winning.ihs.agentrt.base.model.JobDef;
+import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.job.DiskJobStore;
 import com.winning.ihs.agentrt.core.project.StorageTestSupport;
@@ -53,6 +54,27 @@ class DiskTodoGeneratorTest {
     }
 
     @Test
+    void onceJobCreatesSingleTodoAndConsumesSchedule() {
+        long fireAt = System.currentTimeMillis() - 1000;
+        JobDef def = onceDialogJob("weather-once");
+        def.setNextFireAt(fireAt);
+        store.upsertDef(def);
+
+        int first = generator.generateDueTodos(5000);
+        assertThat(first).isEqualTo(1);
+        assertThat(store.listPendingByJobKey(def.getJobKey())).hasSize(1);
+        assertThat(store.getDefByKey(def.getJobKey()).getNextFireAt()).isEqualTo(JobNextFireSupport.ONCE_CONSUMED);
+
+        // 模拟 Todo 执行完毕被删除后，不应再次生成
+        for (JobTodo todo : store.listPendingByJobKey(def.getJobKey())) {
+            store.deleteTodo(todo.getId());
+        }
+        int second = generator.generateDueTodos(5000);
+        assertThat(second).isZero();
+        assertThat(store.listPendingByJobKey(def.getJobKey())).isEmpty();
+    }
+
+    @Test
     void doesNotCreateTodoWhenNextFireIsFarAway() {
         JobDef def = dialogJob("future-job", "0 0 8 * * ?");
         def.setNextFireAt(JobNextFireSupport.initialNextFire(def, System.currentTimeMillis()));
@@ -62,6 +84,13 @@ class DiskTodoGeneratorTest {
 
         assertThat(created).isZero();
         assertThat(store.listPendingByJobKey(def.getJobKey())).isEmpty();
+    }
+
+    private static JobDef onceDialogJob(String name) {
+        JobDef def = dialogJob(name, "");
+        def.setTriggerType("once");
+        def.setTriggerExpr("");
+        return def;
     }
 
     private static JobDef dialogJob(String name, String cron) {

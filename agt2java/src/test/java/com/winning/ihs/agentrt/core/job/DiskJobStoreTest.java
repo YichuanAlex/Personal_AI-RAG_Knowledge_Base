@@ -411,7 +411,7 @@ class DiskJobStoreTest {
             boolean killed = api.killTodo("api_kill1");
             assertThat(killed).isTrue();
 
-            List<JobTodo> todos = api.listTodosByJobKey("api:scope:job1");
+            List<JobTodo> todos = api.listAllTodosByJobKey("api:scope:job1");
             assertThat(todos.get(0).getStatus()).isEqualTo("killed");
         }
 

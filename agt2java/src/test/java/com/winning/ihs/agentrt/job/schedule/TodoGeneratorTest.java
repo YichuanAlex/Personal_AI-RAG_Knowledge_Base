@@ -64,6 +64,21 @@ class TodoGeneratorTest {
     }
 
     @Test
+    void onceJobConsumesScheduleAfterTodoGenerated() {
+        JobDef def = baseDef();
+        def.setTriggerType("once");
+        def.setTriggerExpr("");
+        def.setNextFireAt(System.currentTimeMillis() - 1000);
+        when(defRepository.listDue(anyLong(), anyInt())).thenReturn(List.of(def));
+        when(todoMapper.countActiveByJobKey(anyString())).thenReturn(0);
+
+        generator.generateDueTodos(5000);
+
+        verify(todoMapper, times(1)).insert(any());
+        verify(defRepository).updateNextFire(def.getJobKey(), JobNextFireSupport.ONCE_CONSUMED);
+    }
+
+    @Test
     void uniqueJobKeyFireAtIgnoresDuplicate() {
         JobDef def = baseDef();
         def.setNextFireAt(System.currentTimeMillis());

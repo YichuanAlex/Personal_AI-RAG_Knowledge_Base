@@ -65,7 +65,11 @@ public final class JobToolSupport {
     }
 
     public static String workspaceScope() {
-        return "workspace:" + Instance.directory();
+        return workspaceScope(Instance.directory());
+    }
+
+    public static String workspaceScope(String directory) {
+        return "workspace:" + Path.of(directory).toAbsolutePath().normalize();
     }
 
     /** 数字空间 agent 的 {@code options.workspace_root}；无则 null。 */
@@ -84,6 +88,10 @@ public final class JobToolSupport {
      * dialog 任务 scope：数字空间 agent 用其资料根目录，否则用当前对话 workspace。
      */
     public static String jobScopeForAgent(String agentName) {
+        return jobScopeForAgent(agentName, Instance.directory());
+    }
+
+    public static String jobScopeForAgent(String agentName, String workspaceDirectory) {
         if (agentName != null && !agentName.isBlank()) {
             Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
             String dir = agentWorkspaceDirectory(runtime != null ? runtime.info() : null);
@@ -91,7 +99,7 @@ public final class JobToolSupport {
                 return "workspace:" + dir;
             }
         }
-        return workspaceScope();
+        return workspaceScope(workspaceDirectory);
     }
 
     public static String resolveUserId() {
@@ -108,14 +116,12 @@ public final class JobToolSupport {
 
     /** 当前对话可见的 job scope：工作区 + 各 agent 资料根（与 job_schedule / resolveJobKey 一致） */
     public static List<String> visibleJobScopes() {
-        LinkedHashSet<String> scopes = new LinkedHashSet<>();
-        scopes.add(workspaceScope());
-        if (AgentService.INSTANCE != null) {
-            for (Agent agent : AgentService.INSTANCE.listAgents()) {
-                scopes.add(jobScopeForAgent(agent.name()));
-            }
-        }
-        return new ArrayList<>(scopes);
+        return visibleJobScopes(Instance.directory());
+    }
+
+    public static List<String> visibleJobScopes(String workspaceDirectory) {
+        return JobDialogOperations.visibleScopes(workspaceDirectory,
+                agent -> jobScopeForAgent(agent, workspaceDirectory));
     }
 
     /** 汇总当前上下文可见的全部 JobDef（去重 jobKey） */

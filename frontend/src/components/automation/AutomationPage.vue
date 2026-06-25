@@ -1,14 +1,44 @@
 <script setup lang="ts">
-import { AUTOMATIONS } from '@/mock/data'
+import { onMounted, ref } from 'vue'
 import { C } from '@/theme/colors'
+import { useAutomationList } from '@/composables/useAutomationList'
+import type { AutomationView } from '@/types/automation'
 import AutomationCard from './AutomationCard.vue'
+import AutomationEditorModal from './AutomationEditorModal.vue'
+
+const { items, loading, error, load, refresh } = useAutomationList()
+
+const showModal = ref(false)
+const modalMode = ref<'create' | 'edit'>('create')
+const editingItem = ref<AutomationView | null>(null)
+
+onMounted(() => {
+  void load()
+})
+
+function openCreate() {
+  modalMode.value = 'create'
+  editingItem.value = null
+  showModal.value = true
+}
+
+function openDetail(item: AutomationView) {
+  modalMode.value = 'edit'
+  editingItem.value = item
+  showModal.value = true
+}
+
+function closeModal() {
+  showModal.value = false
+}
+
+function handleSaved() {
+  void refresh()
+}
 </script>
 
 <template>
-  <div
-    class="page-root"
-  >
-    <!-- Header -->
+  <div class="page-root">
     <div class="mb-5 flex items-center justify-between">
       <div>
         <h2
@@ -24,23 +54,66 @@ import AutomationCard from './AutomationCard.vue'
       <button
         class="rounded-2xl px-4 py-2 text-sm transition-all hover:opacity-90"
         :style="{ background: C.text, color: '#fff' }"
+        @click="openCreate"
       >
         新建自动化
       </button>
     </div>
 
-    <!-- Card list -->
-    <div class="space-y-3">
+    <div v-if="loading" class="py-12 text-center text-sm" :style="{ color: C.textMute }">
+      加载中…
+    </div>
+
+    <div
+      v-else-if="error"
+      class="rounded-2xl border px-5 py-8 text-center"
+      :style="{ borderColor: C.border, background: C.panel }"
+    >
+      <p class="text-sm" :style="{ color: C.red }">
+        {{ error }}
+      </p>
+      <button
+        class="mt-4 rounded-xl border px-4 py-2 text-sm"
+        :style="{ borderColor: C.border, color: C.textDim }"
+        @click="refresh"
+      >
+        重试
+      </button>
+    </div>
+
+    <div
+      v-else-if="items.length === 0"
+      class="rounded-2xl border px-5 py-12 text-center"
+      :style="{ borderColor: C.border, background: C.panel }"
+    >
+      <p class="text-sm" :style="{ color: C.textMute }">
+        暂无自动化任务
+      </p>
+      <button
+        class="mt-4 rounded-xl px-4 py-2 text-sm text-white"
+        :style="{ background: C.text }"
+        @click="openCreate"
+      >
+        新建第一个自动化
+      </button>
+    </div>
+
+    <div v-else class="space-y-3 overflow-y-auto flex-1 min-h-0">
       <AutomationCard
-        v-for="item in AUTOMATIONS"
-        :key="item.name"
-        :name="item.name"
-        :trigger="item.trigger"
-        :owner="item.owner"
-        :status="item.status"
-        :result="item.result"
+        v-for="item in items"
+        :key="item.jobKey"
+        :item="item"
+        @detail="openDetail"
       />
     </div>
+
+    <AutomationEditorModal
+      :show="showModal"
+      :mode="modalMode"
+      :initial="editingItem"
+      @close="closeModal"
+      @saved="handleSaved"
+    />
   </div>
 </template>
 

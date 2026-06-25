@@ -61,9 +61,9 @@ class JobControllerTest {
         def.setJobKey("builtin:global:memory.daily");
         def.setScope("global");
         def.setEnabled(1);
-        when(defMapper.listDue(anyLong(), anyInt())).thenReturn(List.of(def));
+        when(defMapper.listByScope("global", 500)).thenReturn(List.of(def));
 
-        List<JobDef> result = controller.listDefs(null);
+        List<JobDef> result = controller.listDefs("global");
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getJobKey()).isEqualTo("builtin:global:memory.daily");
