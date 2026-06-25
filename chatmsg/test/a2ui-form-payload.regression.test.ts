@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import { A2uiRender } from "../src/shared/a2ui/A2uiRender"
 import { A2uiHttpConfig } from "../src/shared/a2ui/A2uiHttpConfig"
 import { A2UI_ACTION_AGENT_RELY_ANSWER_KEY } from "../src/shared/types/a2ui"

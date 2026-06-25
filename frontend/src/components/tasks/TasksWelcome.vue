@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, ref, computed } from 'vue'
+import { inject, ref, computed, nextTick, watch } from 'vue'
 import { ChevronDown, FolderOpen } from 'lucide-vue-next'
 import { PromptArea, resolveQueryFileContent } from 'agentrt-chat'
 import { C } from '@/theme/colors'
@@ -90,7 +90,7 @@ interface WorkspaceOption {
 }
 
 const workspaceOptions = computed<WorkspaceOption[]>(() => [
-  { id: 'default', label: '默认工作空间', icon: 'FolderOpen' },
+  { id: workspace.defaultWorkspace, label: '默认工作空间', icon: 'FolderOpen' },
   { id: 'open-local', label: '打开本地工作空间', icon: 'FolderOpen', isAction: true },
   ...workspace.workspaces.map(w => ({
     id: w.directory,
@@ -101,7 +101,7 @@ const workspaceOptions = computed<WorkspaceOption[]>(() => [
 
 const activeOptionLabel = computed(() => {
   const active = workspace.activeWorkspace
-  if (active === 'default') return '默认工作空间'
+  if (active === workspace.defaultWorkspace) return '默认工作空间'
   const ws = workspace.workspaces.find(w => w.directory === active)
   return ws ? ws.name : active
 })
@@ -115,11 +115,26 @@ function selectWorkspace(option: WorkspaceOption) {
   isWorkspaceDropdownOpen.value = false
 }
 
-// ===== 文件选择器：desktop IPC / web showDirectoryPicker / fallback =====
-const hiddenDirInput = ref<HTMLInputElement | null>(null)
+// ===== 文件选择器：desktop IPC / web 路径输入弹窗 =====
+
+// Web 环境下的路径输入弹窗
+const showPathInput = ref(false)
+const pathInputValue = ref('')
+const pathInputRef = ref<HTMLInputElement | null>(null)
+
+// 弹窗打开时自动聚焦输入框
+watch(showPathInput, (val) => {
+  if (val) {
+    pathInputValue.value = ''
+    // 等一帧让 DOM 渲染后聚焦
+    nextTick(() => {
+      pathInputRef.value?.focus()
+    })
+  }
+})
 
 async function openFilePicker() {
-  // Desktop (Electron): 使用 IPC 调用原生目录选择器
+  // Desktop (Electron): 使用 IPC 调用原生目录选择器 → 返回完整绝对路径
   if (typeof window !== 'undefined' && (window as any).api?.invoke) {
     try {
       const selected = await (window as any).api.invoke('config:selectDgspacePath')
@@ -132,46 +147,51 @@ async function openFilePicker() {
     return
   }
 
-  // Chrome/Edge web: showDirectoryPicker API
-  if (typeof window !== 'undefined' && 'showDirectoryPicker' in window) {
-    try {
-      const dirHandle = await (window as any).showDirectoryPicker()
-      workspace.openLocalWorkspace(dirHandle.name)
-    } catch (err) {
-      // 用户取消不报错
-      if ((err as DOMException).name !== 'AbortError') {
-        console.error('Web showDirectoryPicker failed:', err)
-      }
-    }
-    return
-  }
-
-  // Fallback: 使用隐藏的 <input webkitdirectory>
-  hiddenDirInput.value?.click()
+  // Web 环境：浏览器无法获取绝对路径，弹出输入框让用户手动填写
+  showPathInput.value = true
 }
 
-function onHiddenDirInputChange(e: Event) {
-  const input = e.target as HTMLInputElement
-  const files = input.files
-  if (files?.length) {
-    const firstPath = files[0].webkitRelativePath
-    const dirName = firstPath.split('/')[0]
-    workspace.openLocalWorkspace(dirName)
+function confirmPathInput() {
+  const path = pathInputValue.value.trim()
+  if (path) {
+    workspace.openLocalWorkspace(path)
   }
-  input.value = ''
+  showPathInput.value = false
+  pathInputValue.value = ''
+}
+
+function cancelPathInput() {
+  showPathInput.value = false
+  pathInputValue.value = ''
 }
 </script>
 
 <template>
   <div class="tasks-welcome">
-    <!-- 隐藏的目录选择 input (fallback) -->
-    <input
-      ref="hiddenDirInput"
-      type="file"
-      webkitdirectory
-      style="display: none"
-      @change="onHiddenDirInputChange"
-    />
+    <!-- Web 环境：路径输入弹窗 -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showPathInput" class="path-overlay" @click="cancelPathInput">
+          <div class="path-dialog" :style="{ background: C.panel, borderColor: C.border }">
+            <p class="path-dialog-title" :style="{ color: C.text }">打开本地工作空间</p>
+            <p class="path-dialog-desc" :style="{ color: C.textMute }">请输入工作空间的完整路径</p>
+            <input
+              ref="pathInputRef"
+              class="path-dialog-input"
+              :style="{ background: 'transparent', borderColor: C.border, color: C.text }"
+              v-model="pathInputValue"
+              placeholder="/path/to/workspace"
+              @keyup.enter="confirmPathInput"
+              @keyup.escape="cancelPathInput"
+            />
+            <div class="path-dialog-actions">
+              <button class="path-dialog-btn cancel" :style="{ color: C.textMute }" @click="cancelPathInput">取消</button>
+              <button class="path-dialog-btn confirm" :style="{ background: C.accent || '#2d6a4f', color: '#fff' }" @click="confirmPathInput">确认</button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
 
     <div class="welcome-center">
       <!-- 品牌标题 -->
@@ -431,4 +451,88 @@ function onHiddenDirInputChange(e: Event) {
   opacity: 0;
   transform: translateY(-4px);
 }
+
+/* ---- Path input dialog ---- */
+.path-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.path-dialog {
+  width: 380px;
+  border-radius: 12px;
+  border: 1px solid;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.path-dialog-title {
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--lx-font-heading);
+  margin-bottom: 4px;
+}
+
+.path-dialog-desc {
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+  margin-bottom: 12px;
+}
+
+.path-dialog-input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+  outline: none;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+}
+
+.path-dialog-input:focus {
+  border-color: var(--lx-accent);
+}
+
+.path-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.path-dialog-btn {
+  height: 32px;
+  border-radius: 6px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--lx-font-body);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.path-dialog-btn.cancel {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.path-dialog-btn.cancel:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.path-dialog-btn.confirm:hover {
+  opacity: 0.9;
+}
+
+.modal-enter-active { transition: all 0.2s ease-out; }
+.modal-leave-active { transition: all 0.15s ease-in; }
+.modal-enter-from { opacity: 0; }
+.modal-leave-to { opacity: 0; }
 </style>

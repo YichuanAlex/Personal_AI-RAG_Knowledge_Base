@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import type { ConnectorItem, McpConnectorAuth } from "../session/ConnectorSessionApi"
+import type { ConnectorItem, McpConnectorAuth, RestConnectorAuth } from "../session/ConnectorSessionApi"
 import {
   postSessionMcpAuth,
   restConnectorAuthToDefaults,
@@ -100,7 +100,9 @@ async function onToggle(item: ConnectorItem, enabled: boolean) {
   }
 
   pendingRest.value = item
-  loginInitialAuth.value = item.auth ? restConnectorAuthToDefaults(item.auth) : undefined
+  loginInitialAuth.value = item.auth
+    ? restConnectorAuthToDefaults(item.auth as RestConnectorAuth)
+    : undefined
   loginVisible.value = true
 }
 

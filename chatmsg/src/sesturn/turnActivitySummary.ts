@@ -1,4 +1,6 @@
 import type { AssistantMessage, Part as PartType, ReasoningPart, ToolPart } from "../shared/sdk/client"
+import type { SessionCompactPhase } from "../session/SessionDataContext"
+import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import {
   computeModelWaitStats,
   formatModelWaitFooterLine,
@@ -26,6 +28,8 @@ export type TurnActivityStats = {
 }
 
 type FlatItem = { messageID: string; message: AssistantMessage; part: PartType }
+
+type StatTranslate = (key: UiI18nKey, params?: UiI18nParams) => string
 
 const READ_TOOLS = new Set(["read"])
 const CREATE_TOOLS = new Set(["write", "apply_patch", "patch"])
@@ -103,7 +107,7 @@ export function computeProcessWallClockSeconds(
 
 export function isProcessSummaryEmptyLine(
   line: string | undefined,
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: StatTranslate,
 ): boolean {
   if (!line?.trim()) return true
   return line === t("ui.sessionTurn.process.summaryEmpty")
@@ -216,8 +220,6 @@ export function hasTurnActivityProcess(stats: TurnActivityStats): boolean {
 }
 
 export const SURFACE_TIMELINE_TOOLS = new Set(["await_surface", "display_surface"])
-
-type StatTranslate = (key: string, params?: Record<string, string | number>) => string
 
 export function buildTurnActivityStatSegments(
   stats: TurnActivityStats,
@@ -351,7 +353,7 @@ export function detectTurnFlowFailure(items: FlatItem[], messages: AssistantMess
 function appendActivityCountSegments(
   segments: string[],
   stats: TurnActivityStats,
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: StatTranslate,
 ): void {
   if (stats.filesRead > 0) {
     segments.push(t("ui.sessionTurn.contextGroup.readFiles", { count: stats.filesRead }))
@@ -413,7 +415,7 @@ export function buildProcessPhaseSummaryLine(
 export function buildProcessCollapsedSummary(
   items: FlatItem[],
   messages: AssistantMessage[],
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: StatTranslate,
   options?: ProcessSummaryOptions,
 ): string {
   void options?.tick

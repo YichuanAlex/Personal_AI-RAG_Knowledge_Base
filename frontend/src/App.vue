@@ -26,13 +26,13 @@ const workspaceStore = useWorkspaceStore()
 const sessionPageReady = ref(false)
 const setupError = ref<string | null>(null)
 
-const directory = ref(workspaceStore.activeWorkspace || 'default')
+const directory = ref(workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace)
 
 provideAgentrtSessionDirectory(() => directory.value || undefined)
 
 // 监听 workspace 变化同步到 directory
 watch(() => workspaceStore.activeWorkspace, (val) => {
-  directory.value = val || 'default'
+  directory.value = val || workspaceStore.defaultWorkspace
 })
 
 onMounted(() => {
@@ -53,6 +53,11 @@ async function onSessionCreated(newSessionId: string) {
   const dir = directory.value
   if (dir) {
     await ensureSessionRestAuth(newSessionId, dir)
+  }
+  // 如果当前工作空间不是 default 且尚未持久化到后端，则创建工作空间记录
+  if (dir && dir !== workspaceStore.defaultWorkspace && !workspaceStore.workspaces.find(w => w.directory === dir)) {
+    const name = dir.split('/').pop() || dir
+    await workspaceStore.addWorkspace(dir, name)
   }
 }
 </script>
@@ -107,7 +112,7 @@ async function onSessionCreated(newSessionId: string) {
               </div>
             </Transition>
           </div>
-          <ShellRightSidebar v-if="shellStore.section === 'tasks' && shellStore.activeSessionId" />
+          <ShellRightSidebar />
         </div>
       </div>
     </div>
@@ -156,6 +161,12 @@ async function onSessionCreated(newSessionId: string) {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: var(--lx-main-bg);
+  /* 覆盖 agentrt-chat 内部 CSS 变量，使会话区底色与项目一致 */
+  --background-base: var(--lx-main-bg);
+  --background-weak: var(--lx-main-bg);
+  --background-strong: var(--lx-panel);
+  --background-stronger: var(--lx-panel);
 }
 
 .tasks-error {

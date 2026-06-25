@@ -119,6 +119,15 @@ export function isTurnWallClockSettled(assistantMessages: AssistantMessage[]): b
   return typeof resolveMessageCompletedMs(last) === "number"
 }
 
+/** 墙钟是否仍以 Date.now() 续计（仅当前 turn 且会话在跑；不含等人/断线空等） */
+export function isTurnWallClockLive(
+  working: boolean,
+  settled: boolean,
+  awaitingUser: boolean,
+): boolean {
+  return working && !settled && !awaitingUser
+}
+
 export function resolveTurnStartMs(
   userMessageCreated: unknown,
   assistantMessages: AssistantMessage[],

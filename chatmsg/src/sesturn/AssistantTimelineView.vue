@@ -212,14 +212,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots, watch, withDefaults } from "vue"
-import {
-  type AssistantMessage,
-  type Part as PartType,
-  type ReasoningPart,
-  type TextPart,
-  type ToolPart,
-} from "../shared/sdk/client"
+import { computed, ref, useSlots, watch } from "vue"
+import type { AssistantMessage, Part as PartType, ReasoningPart, TextPart, ToolPart, UserMessage } from "../shared/sdk/client"
 import { SessionDataContext } from "../session/SessionDataContext"
 import { GlobalSyncContext } from "../runtime/sync/GlobalSyncContext"
 import { useLanguage } from "../runtime/i18n/LanguageContext"
@@ -245,7 +239,7 @@ import {
   isProcessSummaryEmptyLine,
   UI_HEADER_PROCESS_SUMMARY_OPTIONS,
 } from "./turnActivitySummary"
-import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds, isTurnWallClockSettled } from "./turnTimeUtils"
+import { resolveMessageEpochMs, coerceEpochMs, computePartWallClockSeconds, isTurnWallClockSettled, isTurnWallClockLive } from "./turnTimeUtils"
 import { isAwaitingModelResponse } from "./turnModelWaitStats"
 import { buildProcessFlatDisplayEntries } from "./turnActivityBand"
 import {
@@ -256,7 +250,7 @@ import {
 import {
   hasActiveProcessWhileWorking,
 } from "./turnProcessHeader"
-import { isPendingActionGroup } from "./turnProcessInteraction"
+import { isPendingActionGroup, isTurnAwaitingUserInput } from "./turnProcessInteraction"
 import { isTimelineDeliverableGroup } from "./turnDeliverables"
 import { buildProcessPartErrorSeed } from "./turnProcessToolErrors"
 import {
@@ -299,7 +293,8 @@ import {
   getTurnProcessSnapshot,
 } from "./turnProcessTurnSnapshot"
 import { computeTurnActionsReady, resolveExportableBodyText } from "./turnActionsVisibility"
-import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
+import type { TimelineGroupDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
+import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import type { ReasoningDisplay } from "./ViewProps"
 
 const props = withDefaults(
@@ -325,7 +320,7 @@ const isViewportMode = computed(() => props.reasoningDisplay !== "inline")
 const data = SessionDataContext.use()
 const sync = GlobalSyncContext.use()
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = (k: UiI18nKey, params?: UiI18nParams) => lang.t(k, params)
 
 const timelineUx = computed(() => timelineUxFromConfig(sync.data.config))
 const sessionID = computed(() => props.assistantMessages[0]?.sessionID ?? "")
@@ -666,7 +661,7 @@ const hasFinalResponse = computed(() =>
   }),
 )
 
-const actionDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] => {
+const actionDisplayEntries = computed((): (TimelineGroupDisplayEntry & { key: string })[] => {
   return actionGroups.value.map((g) => ({
     kind: "group" as const,
     group: g,
@@ -779,7 +774,9 @@ function segmentProcessHasViewportBody(seg: Extract<ViewportTimelineSegment, { k
   return segmentProcessDisplayEntries(seg).length > 0
 }
 
-function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { kind: "process" }>) {
+function segmentProcessDisplayEntries(
+  seg: Extract<ViewportTimelineSegment, { kind: "process" }>,
+): (TimelineGroupDisplayEntry & { key: string })[] {
   const visible = (g: TimelineGroupEntry) => {
     if (shouldHideFromProcessViewport(g)) return false
     if (g.kind === "part" && g.part.type === "tool") {
@@ -809,7 +806,7 @@ function segmentProcessDisplayEntries(seg: Extract<ViewportTimelineSegment, { ki
     if (g.kind === "part") displayedPartIds.add(g.part.id)
     else for (const p of g.parts) displayedPartIds.add(p.part.id)
   }
-  const archived: (TimelineDisplayEntry & { key: string })[] = []
+  const archived: (TimelineGroupDisplayEntry & { key: string })[] = []
   for (const item of segmentViewportFlatItems(seg)) {
     if (displayedPartIds.has(item.part.id)) continue
     if (item.part.type === "reasoning") {
@@ -987,7 +984,7 @@ const inlineGroups = computed(() =>
   resolveInlineTimelineGroups(groups.value, isPendingActionEntry),
 )
 
-const inlineDisplayEntries = computed((): (TimelineDisplayEntry & { key: string })[] =>
+const inlineDisplayEntries = computed((): (TimelineGroupDisplayEntry & { key: string })[] =>
   buildProcessFlatDisplayEntries(inlineGroups.value, isInlineTimelineGroupVisible).map((e) => ({
     ...e,
     key: e.group.key,
@@ -1065,9 +1062,32 @@ const turnActionsReady = computed(() =>
 
 const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnActionsReady.value)
 
+const assistantMessageIds = computed(() => props.assistantMessages.map((m) => m.id))
+
+/** 表单/问答等待用户操作：墙钟「已用时」冻结，不计入空等 */
+const isAwaitingUserInput = computed(() => {
+  const sid = sessionID.value
+  if (!sid) return false
+  return isTurnAwaitingUserInput(
+    data.store,
+    sid,
+    assistantMessageIds.value,
+    flatItems.value,
+  )
+})
+
+/** 墙钟是否仍以 Date.now() 续计（仅当前 turn 且会话在跑；不含等人/断线空等） */
+const turnWallClockLive = computed(() =>
+  isTurnWallClockLive(
+    props.working,
+    turnDurationSettled.value,
+    isAwaitingUserInput.value,
+  ),
+)
+
 const durationTick = ref(0)
 watch(
-  () => !turnDurationSettled.value,
+  () => turnWallClockLive.value,
   (active, _, onCleanup) => {
     if (!active) return
     const id = window.setInterval(() => {
@@ -1081,7 +1101,7 @@ watch(
 const turnTotalSeconds = computed(() => {
   void durationTick.value
   const fromTurn = computeTurnTotalWallClockSeconds(resolvedUserMessageCreated.value, props.assistantMessages, {
-    useNowIfIncomplete: !turnDurationSettled.value,
+    useNowIfIncomplete: turnWallClockLive.value,
   })
   if (fromTurn > 0) return fromTurn
   return computePartWallClockSeconds(flatItems.value)
@@ -1091,7 +1111,7 @@ const turnPhaseSummaryLine = computed(() => {
   void durationTick.value
   return buildProcessPhaseSummaryLine(flatItems.value, props.assistantMessages, t, {
     userMessageCreated: resolvedUserMessageCreated.value,
-    useNowIfIncomplete: !turnDurationSettled.value,
+    useNowIfIncomplete: turnWallClockLive.value,
     tick: durationTick.value,
     compactPhase: sessionCompactPhase.value,
     allPartsByMessage: data.store.part,

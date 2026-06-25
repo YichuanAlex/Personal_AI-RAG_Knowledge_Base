@@ -178,7 +178,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 推理循环架构</h1>
-<p class="page-meta">三层 Agentic Loop · v0.2 · 基线已落地（对齐 agt2java 源码）</p>
+<p class="page-meta">双层 Agentic Loop + 流式分发 · v0.4 · 对齐 agt2java 2026-06-25 · 压缩单轨 CompactBridge</p>
 
 <div class="main-layout">
 
@@ -218,11 +218,11 @@
 <div class="layer mainloop">
   <div class="layer-header">
     Layer 1 — 外层主循环 MainLoopRunner
-    <div class="layer-header-sub">会话级 while(true) 调度器：持互斥锁后每轮扫描消息，按优先级进入四分支之一，直到完整 assistant 回复、用户中止或步数超限；退出后裁剪历史并触发记忆提取。</div>
+    <div class="layer-header-sub">会话级 while(true) 调度器：持互斥锁后每轮由 LoopIterExecutor 扫描消息，按 task 进入子任务或正常轮次；依据 <code style="font-size:11px;">MessageInfo.finish</code> 判断是否已有终态回复，直到完整 assistant、用户中止或步数超限；退出后仅 postLoopPrune（记忆提取为独立 MemoryExtractJob，非本路径）。</div>
   </div>
   <div class="group">
-    <div class="group-title">分支调度（按最近 task / 溢出 / 正常轮次）</div>
-    <div class="group-title-desc">逆向遍历消息列表，收集最近的 COMPACT/SUBTASK part 作为 task；无 task 时再判断是否 Token 溢出；否则走默认 LLM 单轮。优先级：子任务 &gt; 压缩任务 &gt; 溢出 &gt; 正常轮次。</div>
+    <div class="group-title">分支调度（MainTurnRouter）</div>
+    <div class="group-title-desc">LoopIterExecutor 逆向扫描，收集 SUBTASK part 作为 task。退出条件：<code style="font-size:11px;">checkReplyComplete</code> / <code style="font-size:11px;">shouldStopForTerminalAssistant</code>（<code style="font-size:11px;">LoopStateHelper.isTerminalAssistantFinish</code>：<strong>tool-calls</strong> 非终态，<strong>end-turn</strong> 等可退出）。压缩不在路由层，由 LLMLoopTurn PRE_CHECK 与 Turn 结束 POST_CHECK 经 CompactBridge 处理。</div>
     <div class="branch-grid">
       <div class="branch-tag">
         <strong>SUBTASK</strong>
@@ -230,31 +230,21 @@
         <span class="branch-path">MsgPartType.SUBTASK → LoopSubtask.runSubtask（见多智能体）</span>
       </div>
       <div class="branch-tag">
-        <strong>COMPACT</strong>
-        <span class="branch-cn">处理压缩任务 part：按配置走 CompactBridge 五层管道，或 LoopCompact 遗留路径；压缩完成后 continue 进入下一轮扫描。</span>
-        <span class="branch-path">compact task → LoopCompact 或 CompactBridge pipeline</span>
-      </div>
-      <div class="branch-tag">
-        <strong>OVERFLOW</strong>
-        <span class="branch-cn">无待办 task 且最近已完成 assistant 非 summary 时，若上下文 Token 估算溢出，则刷写溢出摘要并创建后续 compact task。</span>
-        <span class="branch-path">SessionCompaction.isOverflow → runOverflowFlushAndCreate</span>
-      </div>
-      <div class="branch-tag">
         <strong>NORMAL</strong>
-        <span class="branch-cn">默认路径：调用 LLMLoopTurn 跑一轮 assistant（预备 → 流式 → 工具 → 收束），由 TurnResult 决定主循环继续或退出。</span>
-        <span class="branch-path">LLMLoopTurn.runMainTurn → TurnResult</span>
+        <span class="branch-cn">默认路径：LLMLoopTurn 跑一轮 assistant（PRE_CHECK → 流式 → 工具 → 收束）；MainTurnResult=COMPACT 时在 NORMAL 分支末尾调用 runPostCheckCompaction。</span>
+        <span class="branch-path">LLMLoopTurn.runMainTurn → MainTurnResult · CompactBridge POST_CHECK</span>
       </div>
     </div>
     <div style="margin-top:10px;">
       <div class="item">
-        <div class="item-title">TurnResult · 会话级出口</div>
-        <div class="item-body">STOP · SUSPEND · COMPACT（可触发 pipeline / createCompactionTask）</div>
-        <div class="item-desc">单轮结束后映射到主循环动作：STOP 直接 break 结束会话推理；SUSPEND 挂起等待用户填表/确认等交互；COMPACT 触发压缩管道或创建 compact task 后继续 while。</div>
+        <div class="item-title">MainTurnResult · 会话级出口</div>
+        <div class="item-body">STOP · SUSPEND · COMPACT（→ CompactBridge.runPostCheckCompaction）</div>
+        <div class="item-desc">LLMLoopTurn 将 SessionProcessor 的 AfterLoopResult 映射为 MainTurnResult：STOP 直接 break；SUSPEND 挂起等待交互；COMPACT 在 NORMAL 分支末尾由 StepFinish usage 触发 needsCompaction 后执行 POST_CHECK 管道，再继续 while。</div>
       </div>
       <div class="item">
         <div class="item-title">步数与中止</div>
-        <div class="item-body">AgentInfo.steps 超限 break · requestAbort 级联后代 · 结束 prune + memory extraction</div>
-        <div class="item-desc">每轮 step 与 agent 配置的 steps 比较，超限则 warn 并 break；requestAbort 幂等设置标记并级联所有子会话，流/工具阶段可感知；finally 释放互斥锁、广播 prompt.complete，并 prune 消息 + 后台记忆提取。</div>
+        <div class="item-body">AgentInfo.steps 超限 break · requestAbort 级联后代 · 结束 postLoopPrune</div>
+        <div class="item-desc">每轮 step 与 agent 配置的 steps 比较，超限则 warn 并 break；requestAbort 幂等并级联子会话；finally 释放互斥锁、广播 prompt.complete，并 postLoopPrune 折叠旧工具回执。</div>
       </div>
     </div>
   </div>
@@ -294,18 +284,23 @@
       <div class="phase-card">
         <div class="ph-num">④</div>
         <div class="ph-name">收束</div>
-        <div class="ph-desc">PlanTurnGuard · finish · AfterLoopHandler</div>
+        <div class="ph-desc">StepFinishHandler 写 finish · AfterLoopHandler 兜底 · TurnExtensionCoordinator</div>
       </div>
     </div>
-    <div class="group-title" style="margin-top:10px;">SessionProcessor · while(true) 迭代</div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">收束协议 · MessageInfo.finish</div>
+      <div class="item-body">每条 assistant 的最终收场标签，经 message.updated 同步前端与编排。<strong>end-turn</strong> 可交付；<strong>tool-calls</strong> 本步结束还要跑工具（非消息终态，主循环继续）；<strong>error</strong> / <strong>aborted</strong> 失败或用户中止。多 step 时 part 级 <code style="font-size:11px;">step-finish.reason</code> 常为 tool-calls，消息级 finish 为最终落库值。</div>
+      <div class="item-desc">写入：StreamDispatch → StepFinishHandler.setFinish；兜底：AfterLoopHandler；扩展可 finishOverride（PlanTurnExtension 等）。读取：LoopStateHelper · MainTurnRouter.checkReplyComplete · chatmsg turnProcessCollapse。</div>
+    </div>
+    <div class="group-title" style="margin-top:10px;">SessionProcessor · while(true) 迭代<span style="font-weight:400;color:#666;font-size:12px;"> — 内嵌调用 Layer 3 StreamDispatch（非整轮 L2 结束后再进 L3）</span></div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
       <div class="item">
         <div class="item-title">有 toolCalls</div>
-        <div class="item-body">ToolCallExecutor → POST_CHECK 溢出 pipeline → continue；交互工具 → SUSPEND</div>
+        <div class="item-body">ToolCallExecutor → <strong>若溢出</strong> POST_CHECK pipeline → continue；交互工具 → SUSPEND</div>
       </div>
       <div class="item">
         <div class="item-title">无 toolCalls</div>
-        <div class="item-body">Plan nudge / end-turn → AfterLoopHandler.run</div>
+        <div class="item-body">TurnExtensionCoordinator（Plan/Todo/Group）· setFinish(end-turn) → AfterLoopHandler</div>
       </div>
       <div class="item">
         <div class="item-title">ProcessorContext</div>
@@ -321,14 +316,14 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">Flux&lt;ChatResponse&gt; · streamChunkTimeout</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">嵌在 L2 单次 stream 内 · Flux + streamChunkTimeout</span></span>
     <span><span class="arrow-up">▲</span> <span class="read-flow">SseEventEmitter → GlobalBus → SSE</span></span>
   </div>
 </div>
 
 <!-- Layer 3 -->
 <div class="layer stream">
-  <div class="layer-header">Layer 3 — 流式分发 StreamDispatch</div>
+  <div class="layer-header">Layer 3 — 流式分发 StreamDispatch<span class="layer-header-sub">在 SessionProcessor 每次 chatModel.stream 时调用，非独立第三层循环</span></div>
   <div class="group">
     <div class="group-title">chat/handler/StreamDispatch.dispatch()</div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
@@ -346,7 +341,11 @@
       </div>
       <div class="item">
         <div class="item-title">ToolChunkHandler</div>
-        <div class="item-body">工具块 pending → running · finalizeStream → step-finish + Usage</div>
+        <div class="item-body">工具块 pending → running · finalizeStream → step-finish Part + Usage</div>
+      </div>
+      <div class="item">
+        <div class="item-title">StepFinishHandler</div>
+        <div class="item-body">写 MessageInfo.finish（tool-calls / end-turn）· step-finish Part · needsCompaction 判定</div>
       </div>
     </div>
     <div class="item" style="margin-top:6px;">
@@ -358,32 +357,58 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">横切 · 安全带与收束标签</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">横切 · 全流程安全带</span></span>
   </div>
 </div>
 
 <!-- 横切 -->
 <div class="layer guard">
-  <div class="layer-header">横切能力 — 全流程安全带<span class="layer-header-sub">贯穿 L1～L3，防死循环、防乱调工具、标明「本条 assistant 怎么停的」</span></div>
+  <div class="layer-header">横切能力 — AgentGuard 护栏体系<span class="layer-header-sub">core/gurad · AgentGuards.ALL 注册 7 类 + InvalidTool 兜底；按挂载点分 Turn 级 / 工具级 / 展示级</span></div>
   <div class="group">
-    <div class="group-title-desc">主循环照常跑；下面规则在关键节点「插一脚」。流式相邻 chunk 超时见 Layer 3（streamChunkTimeout，默认约 120s）。</div>
+    <div class="group-title">统一注册 · AgentGuard + TurnExtensionCoordinator</div>
+    <div class="group-title-desc">接口 <code style="font-size:11px;">AgentGuard</code> 标记护栏身份；<code style="font-size:11px;">AgentGuards.ALL</code> 集中列举便于监控。Turn 级规则经 <strong>TurnExtensionCoordinator</strong> + 各 *TurnExtension 接入；工具级在 ToolInvoker / 具体 @Tool 内调用。收束标签 finish 见 Layer 2，不是 AgentGuard。</div>
+    <div class="group-title" style="margin-top:10px;">Turn 级（轮次 / 编排）</div>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
       <div class="item">
-        <div class="item-title">ToolGuardrail · 工具护栏</div>
-        <div class="item-body">调工具前检查：同一工具 + 同一参数反复失败时，第 3 次在结果里警告，第 5 次直接拦住并返回错误，逼模型换做法；成功一次则计数清零。</div>
+        <div class="item-title">PlanTurnGuard · guardId=plan-turn</div>
+        <div class="item-body">PlanTurnExtension：plan 智能体须 todo_add 收束；闲聊放行；未 todo 就结束 → nudge；可 clearFinish / finishOverride。</div>
       </div>
       <div class="item">
-        <div class="item-title">InvalidTool · 无效工具兜底</div>
-        <div class="item-body">模型喊了系统里没有的工具名：走 invalid 占位，把「不存在」当工具结果还给模型；不猜相近名字、不做模糊纠错。</div>
+        <div class="item-title">TodoTurnGuard · guardId=todo-turn</div>
+        <div class="item-body">TodoTurnExtension + TodoOrchestrator：单条 execute_async prompt 约束；过早宣称完成 → nudge；end-turn 兜底标 completed。</div>
       </div>
       <div class="item">
-        <div class="item-title">PlanTurnGuard · 规划轮守卫</div>
-        <div class="item-body">plan 智能体下，正经任务须用 todo_add 列表收束，不能只用长文糊弄；闲聊（你好/谢谢等）放行；未 todo 就想结束 → 最多提醒 3 次继续写 todo；与规划模式、前端 todo 编排联动。</div>
+        <div class="item-title">DbMDTurnGuard · guardId=db-metadata-turn</div>
+        <div class="item-body">DbMdTurnExtension：DB 元数据意图 → 预调 db_schema；end-turn 前防编造表结构，未 grounded 则 nudge 或失败说明。</div>
       </div>
       <div class="item">
-        <div class="item-title">收束标签 · MessageInfo.finish</div>
-        <div class="item-body">本条 assistant「怎么收场」，经 message.updated 给前端编排/发送态。<strong>可交付</strong> end-turn；<strong>还要跑工具</strong> tool-calls；<strong>失败</strong> error（配 error 文案）；<strong>用户停</strong> aborted；另有 blocked、compaction 等字符串约定。</div>
+        <div class="item-title">TurnExtensionCoordinator</div>
+        <div class="item-body">Plan / Todo / DbMd / Group 扩展统一编排：preflight · AFTER_TOOL_CALLS · BEFORE_END_TURN · runPostTurn（Group 见群组会商，非 AgentGuards 注册项）。</div>
       </div>
+    </div>
+    <div class="group-title" style="margin-top:10px;">工具 / 路径级</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+      <div class="item">
+        <div class="item-title">ToolGuardrail · guardId=tool-guardrail</div>
+        <div class="item-body">ToolInvoker 调工具前：同工具+同参反复失败，第 3 次警告、第 5 次硬拦；成功清零。</div>
+      </div>
+      <div class="item">
+        <div class="item-title">InvalidTool ·（非 AgentGuard）</div>
+        <div class="item-body">ToolCallExecutor：模型调用不存在的工具名 → invalid 占位结果还给模型，不做模糊纠错。</div>
+      </div>
+      <div class="item">
+        <div class="item-title">DgSpacePathGuard · guardId=dgspace-path</div>
+        <div class="item-body">文件工具 read/write/list/grep/glob…：dgspace 路径解析、禁入 .agent/.git、资料区可见性。</div>
+      </div>
+      <div class="item">
+        <div class="item-title">BatchPathGuard · guardId=batch-path</div>
+        <div class="item-body">BatchTool：批处理内多写同一路径冲突校验；工具名归一化。</div>
+      </div>
+    </div>
+    <div class="group-title" style="margin-top:10px;">展示级</div>
+    <div class="item">
+      <div class="item-title">OutputGuardSanitizer · guardId=chatbi-output</div>
+      <div class="item-body">ChatBI 最终文本清洗（表格前前言剔除、「未查到数据」截断等）；注册于 AgentGuards，供 ChatBI 展示路径使用。</div>
     </div>
   </div>
 </div>
@@ -413,7 +438,7 @@
       </div>
       <div class="item">
         <div class="item-title">CompactBridge EntryPoint</div>
-        <div class="item-body">PRE_CHECK（轮次前）· POST_CHECK（工具后）· PTL_ERROR（异常拦截）</div>
+        <div class="item-body">PRE_CHECK（LLMLoopTurn 轮次前）· POST_CHECK（工具后若溢出 / StepFinish needsCompaction / 手动 summarize）· PTL_ERROR</div>
       </div>
     </div>
   </div>
@@ -421,7 +446,7 @@
 
 <div class="flow-bar">
   <span><span class="label">设计原则</span></span>
-  <span><span class="path">三层 while 循环</span></span>
+  <span><span class="path">双层 while + 流式分发</span></span>
   <span><span class="path">流式优先</span></span>
   <span><span class="path">PTL→压缩管道</span></span>
   <span><span class="path">可重试退避</span></span>
@@ -442,14 +467,15 @@
       <span class="badge badge-red">L1</span>
     </div>
     <div class="flow-section-body">
-      每轮解析 lastUser / tasks / lastFinished
+      每轮 LoopIterExecutor：lastUser / tasks / lastFinished（finish≠null）
       <div class="step">
-        1. 有 SUBTASK part → LoopSubtask<br>
-        2. 有 COMPACT part → pipeline 或 LoopCompact<br>
-        3. 无 task 且溢出 → OverflowFlush + 创建 compact task<br>
-        4. 否则 NORMAL → LLMLoopTurn<br>
-        5. step &gt; AgentInfo.steps → break<br>
-        6. 退出后 prune + triggerMemoryExtraction
+        1. 悬挂 assistant → repair（finish=error）<br>
+        2. shouldStopForTerminalAssistant / checkReplyComplete → break<br>
+        3. SUBTASK part → LoopSubtask<br>
+        4. 否则 NORMAL → LLMLoopTurn（PRE_CHECK）<br>
+        5. MainTurnResult=COMPACT → runPostCheckCompaction（NORMAL 末尾）<br>
+        6. step &gt; AgentInfo.steps → break<br>
+        7. 退出后 postLoopPrune
       </div>
     </div>
   </div>
@@ -462,10 +488,10 @@
     <div class="flow-section-body">
       SessionProcessor 内层 while(true)
       <div class="step">
-        resetForNextIteration → 拼 Prompt（含上轮 tool 结果）<br>
-        stream + streamChunkTimeout<br>
-        hasToolCalls → 执行工具 → POST_CHECK → continue<br>
-        无工具 → Plan nudge 或 setFinish(end-turn)<br>
+        resetForNextIteration → 拼 Prompt（getLLMMessages）<br>
+        stream → StreamDispatch → StepFinishHandler 写 finish<br>
+        hasToolCalls → 工具 → <strong>若溢出</strong> POST_CHECK → continue<br>
+        无工具 → TurnExtension → AfterLoopHandler → needsCompaction?<br>
         异常 → PTL 管道成功则 continue，否则 RetryHandler
       </div>
       <div class="highlight">
@@ -496,7 +522,7 @@
     </div>
     <div class="flow-section-body">
       <strong>规划模式</strong>
-      <div class="step">同会话切 plan agent · SessionProcessor 内 PlanTurnGuard · 执行期走 execute_async（非本图主路径）</div>
+      <div class="step">PlanTurnExtension + TurnExtensionCoordinator · PlanTurnGuard 规则库 · 执行期 execute_async 见规划模式.html</div>
       <strong>多智能体</strong>
       <div class="step">task 工具 → 子会话 MainLoop · 或 SUBTASK part → LoopSubtask · 见多智能体.html</div>
     </div>
@@ -505,12 +531,14 @@
   <div class="flow-section">
     <div class="flow-section-title">
       实现状态
-      <span class="badge badge-gray">v0.2</span>
+      <span class="badge badge-gray">v0.4</span>
     </div>
     <div class="flow-section-body">
       <div class="status-grid">
-        <div class="status-item status-done"><strong>✅ 三层循环</strong>MainLoop / SessionProcessor / StreamDispatch</div>
-        <div class="status-item status-done"><strong>✅ 四分支调度</strong>SUBTASK·COMPACT·OVERFLOW·NORMAL</div>
+        <div class="status-item status-done"><strong>✅ 双层循环</strong>MainLoop + SessionProcessor（L3 嵌在 stream 内）</div>
+        <div class="status-item status-done"><strong>✅ finish 协议</strong>StepFinishHandler 写 · LoopStateHelper 读</div>
+        <div class="status-item status-done"><strong>✅ TurnExtension</strong>Plan/Todo/Group 统一编排</div>
+        <div class="status-item status-done"><strong>✅ 双分支调度</strong>SUBTASK · NORMAL（压缩走 CompactBridge）</div>
         <div class="status-item status-done"><strong>✅ 流式 SSE</strong>reasoning·text·tool·step</div>
         <div class="status-item status-done"><strong>✅ ErrorClassifier</strong>5 类 + PTL 管道</div>
         <div class="status-item status-done"><strong>✅ RetryHandler</strong>退避 3 次</div>
@@ -545,22 +573,27 @@
       <div class="step">
         chat/core/PromptService.java<br>
         chat/loop/MainLoopRunner.java<br>
+        chat/loop/LoopIterExecutor.java · LoopStateHelper.java<br>
+        chat/loop/MainTurnRouter.java<br>
         chat/loop/LLMLoopTurn.java<br>
         chat/loop/SessionProcessor.java<br>
         chat/loop/ToolCallExecutor.java<br>
+        chat/plugin/TurnExtensionCoordinator.java<br>
         chat/state/ProcessorContext.java
       </div>
       <strong>流式与收尾</strong>
       <div class="step">
         chat/handler/StreamDispatch.java<br>
+        chat/handler/StepStartHandler.java · StepFinishHandler.java<br>
         chat/handler/ReasonChunkHandler.java · TextChunkHandler · ToolChunkHandler<br>
         chat/handler/RetryHandler.java · AfterLoopHandler.java
       </div>
       <strong>错误与压缩</strong>
       <div class="step">
         chat/compact/ErrorClassifier.java<br>
-        chat/compact/CompactBridge.java<br>
-        chat/loop/LoopCompact.java · PlanTurnGuard.java
+        chat/compact/CompactBridge.java · CompactService.java<br>
+        core/gurad/AgentGuards.java · PlanTurnGuard · TodoTurnGuard · DbMDTurnGuard<br>
+        core/gurad/ToolGuardrail.java · DgSpacePathGuard · BatchPathGuard · OutputGuardSanitizer
       </div>
     </div>
   </div>

@@ -70,7 +70,7 @@ const props = defineProps<{
 }>()
 
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = lang.t
 const pinProcessScroll = inject(turnProcessPinScrollKey, undefined)
 const { hasError, hasExpandableContent } = useProcessToolGroupErrors(props.parts)
 

@@ -609,7 +609,7 @@
 <h1>灵犀智能体平台 · 六层分层架构</h1>
 <p class="page-meta">
   交互入口 → 业务应用 → 智能体 → 能力层 → Agent（智能体）引擎 → 存储层 &nbsp;|&nbsp;
-  对齐代码 2026-06-22 · 含群组会商 v0.7.1 &nbsp;|&nbsp;
+  对齐代码 2026-06-25 · 压缩单轨 CompactBridge · 含群组会商 v0.7.1 &nbsp;|&nbsp;
   <a href="index.html">← 返回架构全景</a> · <a href="../设计方案/群组设计.md">群组设计</a>
 </p>
 
@@ -800,20 +800,20 @@
             <div class="loop-cell">
               <span class="lc-tag">L1</span>
               <div class="lc-name">主循环</div>
-              <div class="lc-desc">启动/终止 · 迭代预算 · StopHook（停止钩子）· 错误分类器</div>
+              <div class="lc-desc">LoopIterExecutor 扫描 → MainTurnRouter（子任务 / 正常轮次）· 步数与中止</div>
             </div>
             <div class="loop-cell">
               <span class="lc-tag">L2</span>
               <div class="lc-name">单轮推理</div>
-              <div class="lc-desc">Prompt（提示词）→ LLM（大语言模型）流式 → ToolCallExecutor（工具执行器）同轮串行 · batch/task 可并行</div>
+              <div class="lc-desc">LLMLoopTurn · Turn 入口 PRE_CHECK · Prompt → LLM 流式 → ToolCallExecutor</div>
             </div>
             <div class="loop-cell">
               <span class="lc-tag">L3</span>
               <div class="lc-name">事件分发</div>
-              <div class="lc-desc">StreamDispatch（流式分发）· SSE（服务端推送）边想边说 · SessionProcessor（会话处理器）</div>
+              <div class="lc-desc">SessionProcessor · StreamDispatch · 工具后 POST_CHECK · PTL→L5</div>
             </div>
           </div>
-          <div class="engine-hero-foot">自愈状态机：限流退避 · 认证刷新 · 溢出→压缩 · 模型降级 · 工具重试</div>
+          <div class="engine-hero-foot">自愈状态机：限流退避 · PRE_CHECK/POST_CHECK/PTL → CompactBridge · 模型降级 · 工具重试</div>
         </div>
 
         <div class="engine-grid-2">
@@ -828,6 +828,10 @@
                 <div class="compact-step"><span class="cs-lv">L4</span>70% 摘要 · 最近 20 条原文 · L4AutoCompactHandler</div>
                 <div class="compact-step"><span class="cs-lv">L5</span>紧急折叠 · 丢最旧 20%×3 次 · L5PtlEmergencyHandler</div>
               </div>
+              <div class="mem-line" style="margin-top:8px;"><strong>编排</strong> CompactBridge → CompactPipeline（L1→L5）</div>
+              <div class="mem-line"><strong>存储</strong> CompactService · 原始 message 不可变 · getLLMMessages 拼接快照</div>
+              <div class="mem-line"><strong>入口</strong> PRE_CHECK（Turn 前）· POST_CHECK（StepFinish/工具后/手动 summarize）· PTL_ERROR</div>
+              <div class="mem-line"><strong>收尾</strong> MainLoop 结束 → postLoopPrune（轻量修剪）</div>
             </div>
           </div>
           <div class="engine-module mem-compact">
@@ -963,7 +967,7 @@
           <div class="sc-name">PostgreSQL（关系型数据库）</div>
           <div class="sc-list">
             19 张核心表<br>
-            session（会话）· message（消息）· memory（记忆）· compact（压缩）<br>
+            session（会话）· message（消息）· memory（记忆）· compact（CompactContext 快照，不替换 message）<br>
             interact（交互）· permission（权限）· job（任务）· audit_log（审计）…<br>
             向量检索 + 全文 Hybrid Search（混合检索）
           </div>

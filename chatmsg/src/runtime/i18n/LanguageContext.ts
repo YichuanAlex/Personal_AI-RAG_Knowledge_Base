@@ -4,7 +4,7 @@ import { ZhDictionary } from "./ZhDictionary"
 import { SessionDataContext } from "../../session/SessionDataContext"
 
 export interface LanguageShape {
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: UiI18nParams) => string
   locale: () => string
 }
 
@@ -18,7 +18,7 @@ const key: InjectionKey<LanguageShape> = Symbol("LanguageContext")
  */
 const zhFallback: LanguageShape = {
   locale: () => "zh-CN",
-  t: (key: string, params?: Record<string, string | number>) => {
+  t: (key: string, params?: UiI18nParams) => {
     let value = ZhDictionary.dict[key]
     if (!value) return key
     if (params) {
@@ -40,7 +40,7 @@ function tryGetSessionI18n(): LanguageShape | undefined {
     if (data && typeof data.t === "function") {
       return {
         locale: () => (typeof data.locale === "function" ? data.locale() : (data.locale as string) ?? "zh-CN"),
-        t: (k: string, params?: Record<string, string | number>) => data.t(k, params),
+        t: (k: string, params?: UiI18nParams) => data.t(k, params),
       }
     }
   } catch {

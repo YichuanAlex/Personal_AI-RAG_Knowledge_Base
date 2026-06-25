@@ -13,16 +13,13 @@ export const useShellStore = defineStore('shell', () => {
 
   // 侧边栏状态 — desktop 可通过暴露的 API 控制
   const isLeftSidebarOpen = ref(true)
-  const isRightSidebarOpen = ref(false)
+  const isRightSidebarOpen = ref(true)   // web 调试模式默认展开，desktop 对接后改为 false
   const isMoreMenuOpen = ref(false)
 
   // Section 切换
   function setSection(s: Section) {
     section.value = s
-    // 切换到非 tasks 时关闭右侧边栏
-    if (s !== 'tasks') {
-      isRightSidebarOpen.value = false
-    }
+    // web 调试阶段右侧边栏始终可见，desktop 对接后恢复：if (s !== 'tasks') isRightSidebarOpen.value = false
   }
 
   // 点击"新建任务" — 回到欢迎页（无活跃会话）

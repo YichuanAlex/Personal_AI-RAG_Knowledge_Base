@@ -61,6 +61,18 @@ export function hasActiveInteractiveToolInTurn(
   return false
 }
 
+/** 本 turn 是否在等待用户操作表单/问答（墙钟「已用时」应冻结） */
+export function isTurnAwaitingUserInput(
+  store: SessionDataStore,
+  sessionID: string,
+  assistantMessageIDs: readonly string[],
+  flatItems: { part: PartType }[],
+): boolean {
+  if (hasTurnPendingInteraction(store, sessionID, assistantMessageIDs)) return true
+  if (hasActiveInteractiveToolInTurn(flatItems)) return true
+  return false
+}
+
 export function isPartPendingInteraction(
   part: PartType,
   store: SessionDataStore,

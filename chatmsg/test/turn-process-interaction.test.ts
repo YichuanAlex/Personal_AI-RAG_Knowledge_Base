@@ -6,7 +6,9 @@ import {
   hasPendingInteraction,
   hasTurnPendingInteraction,
   isPendingActionGroup,
+  isTurnAwaitingUserInput,
 } from "../src/sesturn/turnProcessInteraction"
+import { isTurnWallClockLive } from "../src/sesturn/turnTimeUtils"
 import type { Part as PartType, ToolPart } from "../src/shared/sdk/client"
 import type { TimelineGroupEntry } from "../src/sesturn/TimelineGroupEntriesView"
 
@@ -78,6 +80,49 @@ describe("turnProcessInteraction", () => {
       state: { status: "running" },
     } as ToolPart
     expect(hasActiveInteractiveToolInTurn([{ part: part as PartType }])).toBe(false)
+  })
+
+  test("isTurnAwaitingUserInput true for running await_surface in turn", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "await_surface",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    expect(
+      isTurnAwaitingUserInput(makeStore(), "s1", ["m1"], [{ part }]),
+    ).toBe(true)
+  })
+
+  test("isTurnAwaitingUserInput true when surface store pending for current turn", () => {
+    const store = makeStore({
+      surface: {
+        s1: [{ id: "sf1", sessionID: "s1", tool: { messageID: "m1", callID: "c1" } }],
+      },
+    })
+    expect(isTurnAwaitingUserInput(store, "s1", ["m1"], [])).toBe(true)
+  })
+
+  test("isTurnAwaitingUserInput false when agent still streaming tools only", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "grep",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    expect(
+      isTurnAwaitingUserInput(makeStore(), "s1", ["m1"], [{ part: part as PartType }]),
+    ).toBe(false)
+  })
+
+  test("wall clock live only when session working on this turn", () => {
+    expect(isTurnWallClockLive(false, false, false)).toBe(false)
+    expect(isTurnWallClockLive(false, false, true)).toBe(false)
+    expect(isTurnWallClockLive(true, false, false)).toBe(true)
+    expect(isTurnWallClockLive(true, false, true)).toBe(false)
+    expect(isTurnWallClockLive(true, true, false)).toBe(false)
   })
 
   test("isPendingActionGroup keeps await_surface in deliverable zone", () => {

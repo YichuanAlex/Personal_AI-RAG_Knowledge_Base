@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "vitest"
 import { QuestionToA2ui } from "../src/a2ui-util/question/QuestionToA2ui"
 import type { QuestionRequest } from "../src/a2ui-util/question/QuestionTypes"
 

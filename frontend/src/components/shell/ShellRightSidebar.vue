@@ -1,51 +1,138 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import {
   ChevronDown,
   ChevronRight,
-  Check,
-  Clock3,
-  Sparkles,
-  Bot,
-  User,
-  Database,
+  FolderOpen,
+  FolderClosed,
   FileText,
   Image,
-  FolderOpen,
+  Database,
+  FileCode2,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
-import { FILES, MEMORIES, EXECUTION_LOGS, PARTICIPANTS } from '@/mock/data'
+import { useWorkspaceStore } from '@/stores/workspace'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
+const workspaceStore = useWorkspaceStore()
 
-const expandedSections = ref({
-  artifacts: true,
-  references: false,
-  logs: false,
-  participants: false,
+interface FileNode {
+  name: string
+  path: string        // 相对于 workspace root 的路径，如 "src/components"
+  type: 'dir' | 'file'
+  size?: number
+  ext?: string
+  children?: FileNode[]  // 目录展开后才填充
+  loading?: boolean
+}
+
+// 根级节点列表
+const rootNodes = ref<FileNode[]>([])
+const rootLoading = ref(false)
+
+// 当前工作空间名称
+const workspaceName = computed(() => {
+  const dir = workspaceStore.activeWorkspace
+  if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
+  const ws = workspaceStore.workspaces.find(w => w.directory === dir)
+  return ws ? ws.name : dir.split('/').pop() || dir
 })
 
-function toggleSection(section: keyof typeof expandedSections.value) {
-  expandedSections.value[section] = !expandedSections.value[section]
+// 加载某级目录的子项
+async function loadChildren(parentPath: string) {
+  const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+  const res = await fetch('/api/workspace/file-tree', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ directory: dir, subPath: parentPath }),
+  })
+  if (!res.ok) throw new Error(`file-tree failed: ${res.status}`)
+  const json = await res.json()
+  if (json.success && Array.isArray(json.data)) {
+    return (json.data as any[]).map(item => ({
+      name: item.name,
+      path: item.path,
+      type: item.type as 'dir' | 'file',
+      size: item.size,
+      ext: item.ext,
+      children: item.type === 'dir' ? undefined : undefined,
+      loading: false,
+    })) as FileNode[]
+  }
+  return [] as FileNode[]
 }
 
-const threadTitle = computed(() => store.activeSessionId ? '活跃会话' : '未选择会话')
+// 加载根目录
+async function loadRoot() {
+  rootLoading.value = true
+  try {
+    rootNodes.value = await loadChildren('')
+    // 根级目录默认不展开
+  } catch (e) {
+    console.error('Failed to load root:', e)
+    rootNodes.value = []
+  } finally {
+    rootLoading.value = false
+  }
+}
 
-// Resolve file icons
-const fileIconMap: Record<string, ReturnType<typeof FileText>> = {
-  FileText, Image, FolderOpen,
-}
-function resolveFileIcon(iconName: string) {
-  return fileIconMap[iconName] ?? FileText
+// 展开/折叠目录 — 懒加载子项
+async function toggleDir(node: FileNode) {
+  if (node.type !== 'dir') return
+
+  if (node.children !== undefined) {
+    // 已加载过，直接折叠
+    node.children = undefined
+    return
+  }
+
+  // 懒加载子项
+  node.loading = true
+  try {
+    node.children = await loadChildren(node.path)
+  } catch (e) {
+    console.error('Failed to load children:', e)
+    node.children = []
+  } finally {
+    node.loading = false
+  }
 }
 
-// Resolve participant icons
-function resolveParticipantIcon(kind: string) {
-  if (kind === 'assistant') return Sparkles
-  if (kind === 'agent') return Bot
-  return User
+// workspace 变化时重新加载根目录
+watch(() => workspaceStore.activeWorkspace, () => {
+  loadRoot()
+})
+
+onMounted(() => {
+  loadRoot()
+})
+
+// 文件图标
+function getFileIcon(node: FileNode) {
+  if (node.type === 'dir') {
+    return node.children !== undefined ? FolderOpen : FolderClosed
+  }
+  const ext = node.ext || ''
+  if (['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico'].includes(ext)) return Image
+  if (['db', 'sqlite', 'sql'].includes(ext)) return Database
+  if (['js', 'ts', 'vue', 'jsx', 'tsx', 'py', 'java', 'json', 'xml', 'yaml', 'yml', 'toml', 'properties', 'md', 'txt'].includes(ext)) return FileCode2
+  return FileText
 }
+
+// 递归扁平化可见节点（只展开有 children 的目录）
+function flattenVisible(nodes: FileNode[], depth: number): { node: FileNode, depth: number }[] {
+  const result: { node: FileNode, depth: number }[] = []
+  for (const node of nodes) {
+    result.push({ node, depth })
+    if (node.type === 'dir' && node.children !== undefined) {
+      result.push(...flattenVisible(node.children, depth + 1))
+    }
+  }
+  return result
+}
+
+const visibleList = computed(() => flattenVisible(rootNodes.value, 0))
 
 const sidebarStyle = computed(() => ({
   width: store.isRightSidebarOpen ? 280 : 0,
@@ -65,138 +152,42 @@ const sidebarStyle = computed(() => ({
       <!-- Header -->
       <div class="sidebar-header">
         <span v-if="store.isRightSidebarOpen" class="sidebar-title" :style="{ color: C.text }">
-          工作空间
+          工作空间 - {{ workspaceName }}
         </span>
       </div>
 
-      <!-- Thread info -->
+      <!-- File tree -->
       <div v-if="store.isRightSidebarOpen" class="scroll-area">
-        <div class="thread-info">
-          <h3 class="thread-title" :style="{ color: C.text }">{{ threadTitle }}</h3>
-          <p class="thread-subtitle" :style="{ color: C.textMute }">
-            当前任务现场 · 刚刚更新
-          </p>
+        <div v-if="rootLoading" class="tree-status" :style="{ color: C.textFaint }">
+          加载中...
         </div>
-
-        <div class="sections-list">
-          <!-- Artifacts -->
-          <div>
+        <div v-else-if="visibleList.length === 0" class="tree-status" :style="{ color: C.textFaint }">
+          无文件
+        </div>
+        <div v-else class="tree-list">
+          <div
+            v-for="item in visibleList"
+            :key="item.node.path"
+            class="tree-row"
+            :style="{ paddingLeft: 8 + item.depth * 16 + 'px' }"
+          >
+            <!-- 目录行 -->
             <button
-              class="section-toggle"
-              :style="{ color: C.textMute }"
-              @click="toggleSection('artifacts')"
+              v-if="item.node.type === 'dir'"
+              class="tree-row-btn"
+              @click="toggleDir(item.node)"
             >
-              <ChevronDown v-if="expandedSections.artifacts" :size="12" />
-              <ChevronRight v-else :size="12" />
-              <span class="section-toggle-label">制品</span>
-              <span class="section-count" :style="{ color: C.textFaint }">
-                {{ FILES.slice(0, 3).length }}
-              </span>
+              <ChevronDown v-if="item.node.children !== undefined" :size="10" :style="{ color: C.textFaint }" />
+              <ChevronRight v-else :size="10" :style="{ color: C.textFaint }" />
+              <component :is="getFileIcon(item.node)" :size="13" :style="{ color: C.textMute }" />
+              <span class="tree-row-name" :style="{ color: C.textMute }">{{ item.node.name }}</span>
+              <span v-if="item.node.loading" class="tree-row-loading" :style="{ color: C.textFaint }">...</span>
             </button>
-            <div v-if="expandedSections.artifacts" class="section-content">
-              <div
-                v-for="file in FILES.slice(0, 3)"
-                :key="file.name"
-                class="section-item"
-              >
-                <component :is="resolveFileIcon(file.icon)" :size="12" :style="{ color: C.textMute }" />
-                <span class="section-item-text" :style="{ color: C.textMute }">{{ file.name }}</span>
-              </div>
-            </div>
-          </div>
 
-          <!-- References -->
-          <div>
-            <button
-              class="section-toggle"
-              :style="{ color: C.textMute }"
-              @click="toggleSection('references')"
-            >
-              <ChevronDown v-if="expandedSections.references" :size="12" />
-              <ChevronRight v-else :size="12" />
-              <span class="section-toggle-label">引用</span>
-              <span class="section-count" :style="{ color: C.textFaint }">
-                {{ MEMORIES.slice(0, 2).length }}
-              </span>
-            </button>
-            <div v-if="expandedSections.references" class="section-content">
-              <div
-                v-for="mem in MEMORIES.slice(0, 2)"
-                :key="mem.title"
-                class="section-item"
-              >
-                <Database :size="12" :style="{ color: C.textMute }" />
-                <span class="section-item-text" :style="{ color: C.textMute }">{{ mem.title }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Execution logs -->
-          <div>
-            <button
-              class="section-toggle"
-              :style="{ color: C.textMute }"
-              @click="toggleSection('logs')"
-            >
-              <ChevronDown v-if="expandedSections.logs" :size="12" />
-              <ChevronRight v-else :size="12" />
-              <span class="section-toggle-label">执行记录</span>
-              <span class="section-count" :style="{ color: C.textFaint }">
-                {{ EXECUTION_LOGS.length }}
-              </span>
-            </button>
-            <div v-if="expandedSections.logs" class="section-content-logs">
-              <div v-for="log in EXECUTION_LOGS" :key="log.id" class="log-item">
-                <div
-                  class="log-dot"
-                  :style="{
-                    background: log.status === 'done' ? C.accentSoft : C.panelAlt,
-                    color: log.status === 'done' ? C.accentStrong : C.textMute,
-                  }"
-                >
-                  <Check v-if="log.status === 'done'" :size="6" />
-                  <Clock3 v-else :size="6" />
-                </div>
-                <p
-                  class="log-text"
-                  :style="{ color: log.status === 'done' ? C.textDim : C.textMute }"
-                >
-                  {{ log.text }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Participants -->
-          <div>
-            <button
-              class="section-toggle"
-              :style="{ color: C.textMute }"
-              @click="toggleSection('participants')"
-            >
-              <ChevronDown v-if="expandedSections.participants" :size="12" />
-              <ChevronRight v-else :size="12" />
-              <span class="section-toggle-label">参与对象</span>
-              <span class="section-count" :style="{ color: C.textFaint }">
-                {{ PARTICIPANTS.length }}
-              </span>
-            </button>
-            <div v-if="expandedSections.participants" class="section-content">
-              <div v-for="p in PARTICIPANTS" :key="p.name" class="participant-item">
-                <div class="participant-left">
-                  <div
-                    class="participant-icon"
-                    :style="{
-                      background: p.kind === 'assistant' ? C.text : C.panelAlt,
-                      color: p.kind === 'assistant' ? '#fff' : C.textDim,
-                    }"
-                  >
-                    <component :is="resolveParticipantIcon(p.kind)" :size="8" />
-                  </div>
-                  <span class="section-item-text" :style="{ color: C.textMute }">{{ p.name }}</span>
-                </div>
-                <span class="participant-status" :style="{ color: C.textFaint }">{{ p.status }}</span>
-              </div>
+            <!-- 文件行 -->
+            <div v-else class="tree-row-file">
+              <component :is="getFileIcon(item.node)" :size="13" :style="{ color: C.textMute }" />
+              <span class="tree-row-name" :style="{ color: C.textMute }">{{ item.node.name }}</span>
             </div>
           </div>
         </div>
@@ -234,13 +225,17 @@ const sidebarStyle = computed(() => ({
   display: flex;
   align-items: center;
   padding: 0 4px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .sidebar-title {
   font-size: 13px;
   font-weight: 600;
   font-family: var(--lx-font-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
 }
 
 .scroll-area {
@@ -248,161 +243,66 @@ const sidebarStyle = computed(() => ({
   overflow-y: auto;
   scrollbar-width: none;
 }
-.scroll-area::-webkit-scrollbar {
-  display: none;
-}
+.scroll-area::-webkit-scrollbar { display: none; }
 
-.thread-info {
-  padding: 0 4px;
-  margin-bottom: 20px;
-}
-
-.thread-title {
+.tree-status {
+  padding: 8px 12px;
   font-size: 13px;
-  font-weight: 600;
-  font-family: var(--lx-font-body);
-  margin-bottom: 4px;
-}
-
-.thread-subtitle {
-  font-size: 11px;
   font-family: var(--lx-font-body);
 }
 
-.sections-list {
+.tree-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
-.section-toggle {
+.tree-row {
+  margin-bottom: 1px;
+}
+
+.tree-row-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
+  gap: 4px;
+  height: 26px;
   width: 100%;
-  border-radius: 6px;
-  padding: 0 8px;
-  text-align: left;
-  transition: all 0.15s;
+  border-radius: 4px;
+  padding: 0 4px;
   cursor: pointer;
   border: none;
   background: none;
+  transition: background 0.15s;
+  text-align: left;
 }
 
-.section-toggle:hover {
-  background: rgba(0, 0, 0, 0.05);
+.tree-row-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 
-.section-toggle-label {
-  min-width: 0;
+.tree-row-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.tree-row-file:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.tree-row-name {
+  font-size: 12px;
+  font-family: var(--lx-font-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   flex: 1;
-  font-size: 13px;
-  font-family: var(--lx-font-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
 
-.section-count {
-  font-size: 11px;
-}
-
-.section-content {
-  margin-left: 24px;
-  margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.section-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-  border-radius: 6px;
-  padding: 0 8px;
-  transition: all 0.15s;
-  cursor: default;
-}
-
-.section-item:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.section-item-text {
-  font-size: 12px;
-  font-family: var(--lx-font-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.section-content-logs {
-  margin-left: 24px;
-  margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-right: 8px;
-}
-
-.log-item {
-  display: flex;
-  items-center: flex-start;
-  gap: 8px;
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-
-.log-dot {
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 8px;
-  width: 8px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-}
-
-.log-text {
-  font-size: 12px;
-  font-family: var(--lx-font-body);
-  line-height: 1.5;
-}
-
-.participant-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 32px;
-  border-radius: 6px;
-  padding: 0 8px;
-  transition: all 0.15s;
-}
-
-.participant-item:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.participant-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.participant-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 16px;
-  width: 16px;
-  border-radius: 6px;
-}
-
-.participant-status {
+.tree-row-loading {
   font-size: 10px;
   font-family: var(--lx-font-body);
 }

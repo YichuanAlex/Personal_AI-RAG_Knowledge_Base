@@ -1,13 +1,9 @@
+import type { Part as PartType } from "../shared/sdk/client"
 import { isActiveReasoningPart } from "./turnProcessReasoning"
 import { sortTimelinePartRefs } from "./turnTimelineOrder"
 
 type TimelinePartRef = {
-  part: {
-    id: string
-    type: string
-    state?: { status?: string; time?: { start?: number; end?: number } }
-    time?: { start?: number; end?: number }
-  }
+  part: PartType
 }
 
 export { sortTimelinePartRefs }

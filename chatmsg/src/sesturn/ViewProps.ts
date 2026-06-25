@@ -2,7 +2,9 @@
  * 单轮会话根视图入参（用户消息 + 助手时间线 + 操作栏）
  */
 
-export type { ReasoningDisplay } from "../session/types"
+import type { ReasoningDisplay } from "../session/types"
+
+export type { ReasoningDisplay }
 
 export interface ViewProps {
   sessionID: string

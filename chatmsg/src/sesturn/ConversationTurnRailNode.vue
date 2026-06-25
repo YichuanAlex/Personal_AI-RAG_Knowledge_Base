@@ -49,7 +49,7 @@ const emit = defineEmits<{ select: [] }>()
 
 const data = SessionDataContext.use()
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = lang.t
 
 const dotRef = ref<HTMLButtonElement | null>(null)
 const tooltipVisible = ref(false)

@@ -1,7 +1,11 @@
 import type { ToolPart } from "../shared/sdk/client"
 import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import { PartUtils, type ContextToolPart } from "./PartUtils"
-import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
+import type {
+  TimelineDisplayEntry,
+  TimelineGroupDisplayEntry,
+  TimelineGroupEntry,
+} from "./TimelineGroupEntriesView"
 
 export type TurnTranslator = (key: UiI18nKey, params?: UiI18nParams) => string
 
@@ -255,7 +259,7 @@ export function buildTimelineDisplayEntries(
 export function buildProcessFlatDisplayEntries(
   groups: TimelineGroupEntry[],
   isVisible: (g: TimelineGroupEntry) => boolean,
-): TimelineDisplayEntry[] {
+): TimelineGroupDisplayEntry[] {
   return groups.filter(isVisible).map((group) => ({ kind: "group", group }))
 }
 

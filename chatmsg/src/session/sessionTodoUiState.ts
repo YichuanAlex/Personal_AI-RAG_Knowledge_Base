@@ -173,7 +173,7 @@ export function getSessionTodosForUi(
 
 /** @deprecated 使用 getSessionTodosForUi */
 export function getLiveSessionTodos(
-  store: Pick<SessionDataStore, "todo">,
+  store: Pick<SessionDataStore, "todo" | "session_status">,
   sessionID: string,
   fallback: Todo[] = [],
 ): Todo[] {

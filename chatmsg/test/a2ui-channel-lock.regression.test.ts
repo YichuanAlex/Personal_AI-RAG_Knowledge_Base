@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "vitest"
 import { A2uiChannelLock } from "../src/shared/a2ui/A2uiChannelLock"
 
 describe("A2uiChannelLock regression", () => {

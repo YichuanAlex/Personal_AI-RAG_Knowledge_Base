@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import {
   coerceEpochMs,
   computePartWallClockSeconds,
+  isTurnWallClockLive,
   isTurnWallClockSettled,
   normalizeEpochMs,
   resolveTurnEndMs,
@@ -149,6 +150,13 @@ describe("computeTurnTotalWallClockSeconds", () => {
     expect(resolveTurnEndMs(messages)).toBe(24_000)
   })
 
+  test("isTurnWallClockLive only when working and not settled or awaiting user", () => {
+    expect(isTurnWallClockLive(false, false, false)).toBe(false)
+    expect(isTurnWallClockLive(true, false, false)).toBe(true)
+    expect(isTurnWallClockLive(true, true, false)).toBe(false)
+    expect(isTurnWallClockLive(true, false, true)).toBe(false)
+  })
+
   test("resolveTurnEndMs stops at completed when turn is end-turn", () => {
     const messages = [
       {
@@ -182,5 +190,25 @@ describe("computeTurnTotalWallClockSeconds", () => {
         now: 45_000,
       }),
     ).toBe(44)
+  })
+
+  test("multi-step turn wall clock freezes at last completed when not live", () => {
+    const userCreated = 1_000
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "tool-calls",
+        time: { created: 2_000, completed: 24_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(
+      computeTurnTotalWallClockSeconds(userCreated, messages, {
+        useNowIfIncomplete: false,
+        now: 120_000,
+      }),
+    ).toBe(23)
   })
 })

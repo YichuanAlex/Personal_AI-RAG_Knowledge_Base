@@ -22,7 +22,7 @@ function escapeText(value: string): string {
     .replace(/>/g, "&gt;")
 }
 
-export function isSkillChip(el: Element | null | undefined): el is HTMLElement {
+export function isSkillChip(el: Element | null | undefined): boolean {
   if (!el || !(el instanceof HTMLElement)) return false
   return el.hasAttribute(CHATMSG_SKILL_CHIP_ATTR)
 }

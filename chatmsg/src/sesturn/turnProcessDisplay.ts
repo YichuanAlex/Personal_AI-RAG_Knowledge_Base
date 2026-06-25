@@ -1,5 +1,5 @@
 import type { ReasoningDisplay } from "../session/types"
-import type { TimelineDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
+import type { TimelineGroupDisplayEntry, TimelineGroupEntry } from "./TimelineGroupEntriesView"
 
 export type { ReasoningDisplay }
 
@@ -8,14 +8,14 @@ export type { ReasoningDisplay }
  */
 export function mergeProcessDisplayEntriesByGroupOrder(
   groups: TimelineGroupEntry[],
-  routed: (TimelineDisplayEntry & { key: string })[],
-  archived: (TimelineDisplayEntry & { key: string })[],
-): (TimelineDisplayEntry & { key: string })[] {
-  const byKey = new Map<string, TimelineDisplayEntry & { key: string }>()
+  routed: (TimelineGroupDisplayEntry & { key: string })[],
+  archived: (TimelineGroupDisplayEntry & { key: string })[],
+): (TimelineGroupDisplayEntry & { key: string })[] {
+  const byKey = new Map<string, TimelineGroupDisplayEntry & { key: string }>()
   for (const e of [...routed, ...archived]) {
     byKey.set(e.key, e)
   }
-  const merged: (TimelineDisplayEntry & { key: string })[] = []
+  const merged: (TimelineGroupDisplayEntry & { key: string })[] = []
   const emitted = new Set<string>()
   for (const g of groups) {
     const entry = byKey.get(g.key)

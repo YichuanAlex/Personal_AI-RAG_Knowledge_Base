@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>灵犀智能体平台 · 群组会商架构</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    padding: 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 { text-align: center; font-size: 22px; margin-bottom: 4px; color: #1a1a2e; }
+  .page-meta { text-align: center; font-size: 12px; color: #7f8c8d; margin-bottom: 20px; }
+
+  .main-layout { display: flex; gap: 20px; }
+  .left-col { flex: 1; min-width: 0; }
+  .right-col { width: 380px; flex-shrink: 0; }
+
+  .flow-arrow { text-align: center; margin: -4px 0; }
+  .flow-arrow-inner { display: flex; justify-content: center; gap: 40px; font-size: 11px; }
+  .arrow-down { display: inline-block; color: #27ae60; font-weight: 600; font-size: 18px; line-height: 1; }
+  .arrow-up { display: inline-block; color: #3498db; font-weight: 600; font-size: 18px; line-height: 1; }
+  .write-flow { color: #27ae60; font-size: 12px; }
+  .read-flow { color: #3498db; font-size: 12px; }
+
+  .layer { margin-bottom: 6px; }
+  .layer-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 6px;
+    font-size: 15px; font-weight: 600; color: #fff;
+  }
+
+  .core .layer-header { background: #2c3e50; }
+  .core .group { background: #f2f4f4; border: 1px solid #2c3e50; }
+  .core .group-title { color: #34495e; }
+  .core .item { border-left: 3px solid #2c3e50; }
+  .core .item-title { color: #34495e; }
+
+  .config .layer-header { background: #5d6d7e; }
+  .config .group { background: #f2f4f4; border: 1px solid #5d6d7e; }
+  .config .group-title { color: #34495e; }
+  .config .item { border-left: 3px solid #5d6d7e; }
+  .config .item-title { color: #34495e; }
+
+  .route .layer-header { background: #3498db; }
+  .route .group { background: #ebf5fb; border: 1px solid #3498db; }
+  .route .group-title { color: #2980b9; }
+  .route .item { border-left: 3px solid #3498db; }
+  .route .item-title { color: #2980b9; }
+
+  .discuss .layer-header { background: #27ae60; }
+  .discuss .group { background: #e8f8f0; border: 1px solid #27ae60; }
+  .discuss .group-title { color: #1e8449; }
+  .discuss .item { border-left: 3px solid #27ae60; }
+  .discuss .item-title { color: #1e8449; }
+
+  .direct .layer-header { background: #8e44ad; }
+  .direct .group { background: #f4ecf7; border: 1px solid #8e44ad; }
+  .direct .group-title { color: #8e44ad; }
+  .direct .item { border-left: 3px solid #8e44ad; }
+  .direct .item-title { color: #8e44ad; }
+
+  .guard .layer-header { background: #e67e22; }
+  .guard .group { background: #fef5e7; border: 1px solid #e67e22; }
+  .guard .group-title { color: #d35400; }
+  .guard .item { border-left: 3px solid #e67e22; }
+  .guard .item-title { color: #d35400; }
+
+  .group { border-radius: 6px; padding: 12px 16px; margin-top: 8px; }
+  .group-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .item { background: #fff; padding: 6px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-body { font-size: 13px; color: #555; margin-top: 2px; }
+
+  .phase-row { display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .phase-card {
+    flex: 1; min-width: 88px;
+    background: #fff; border-radius: 5px; padding: 7px 8px;
+    border: 1px solid #a9dfbf; text-align: center; font-size: 11px;
+  }
+  .phase-card.purple { border-color: #d7bde2; }
+  .phase-card .ph-num { font-size: 16px; font-weight: 700; color: #27ae60; }
+  .phase-card.purple .ph-num { color: #8e44ad; }
+  .phase-card .ph-name { font-size: 12px; font-weight: 600; color: #1e8449; margin: 2px 0; }
+  .phase-card.purple .ph-name { color: #8e44ad; }
+  .phase-card .ph-desc { color: #555; font-size: 10px; line-height: 1.4; }
+  .phase-arrow { font-size: 16px; color: #27ae60; font-weight: 600; flex-shrink: 0; }
+
+  .dual-chain {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+  }
+  .chain-box {
+    background: #fff; border-radius: 6px; padding: 10px 12px;
+    border: 2px dashed;
+  }
+  .chain-box.discuss { border-color: #27ae60; }
+  .chain-box.direct { border-color: #8e44ad; }
+  .chain-box .cb-label {
+    font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px;
+    color: #fff; display: inline-block; margin-bottom: 6px;
+  }
+  .cb-label-discuss { background: #27ae60; }
+  .cb-label-direct { background: #8e44ad; }
+  .chain-box .cb-content { font-size: 12px; color: #555; line-height: 1.55; }
+
+  .role-card {
+    background: #fff; border-radius: 6px; padding: 8px 10px;
+    border-top: 3px solid #3498db; margin-bottom: 6px;
+  }
+  .role-card .rc-name { font-size: 13px; font-weight: 600; color: #2980b9; }
+  .role-card .rc-tag {
+    font-size: 10px; padding: 1px 5px; border-radius: 8px;
+    background: #3498db; color: #fff; font-weight: 500; margin-left: 4px;
+  }
+  .role-card .rc-desc { font-size: 11px; color: #555; margin-top: 3px; line-height: 1.45; }
+
+  .code-tree {
+    background: #1e1e2e; color: #cdd6f4;
+    font-family: "SF Mono", "Monaco", "Menlo", monospace;
+    font-size: 11px; padding: 10px 14px; border-radius: 4px;
+    line-height: 1.65; overflow-x: auto; white-space: pre;
+  }
+  .code-tree .dir { color: #89b4fa; }
+  .code-tree .file { color: #a6e3a1; }
+  .code-tree .comment { color: #6c7086; }
+  .code-tree .highlight { color: #fab387; }
+
+  .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .status-item {
+    background: #fff; border-radius: 4px; padding: 6px 8px;
+    font-size: 11px; border-left: 3px solid;
+  }
+  .status-done { border-left-color: #27ae60; }
+  .status-partial { border-left-color: #f39c12; }
+  .status-todo { border-left-color: #e74c3c; }
+  .status-item strong { display: block; font-size: 12px; color: #2c3e50; }
+
+  .flow-bar {
+    background: #2c3e50; color: #fff; padding: 10px 16px;
+    border-radius: 6px; margin-top: 16px;
+    display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px;
+    font-size: 13px;
+  }
+  .flow-bar .label { color: #ecf0f1; }
+  .flow-bar .path { color: #1abc9c; font-weight: 500; }
+
+  .flow-panel {
+    background: #fff; border-radius: 8px;
+    border: 2px solid #34495e; overflow: hidden;
+  }
+  .flow-panel-header {
+    background: #34495e; color: #fff;
+    padding: 10px 16px; font-size: 16px; font-weight: 600; text-align: center;
+  }
+  .flow-section { padding: 10px 14px; border-bottom: 1px solid #ecf0f1; }
+  .flow-section:last-child { border-bottom: none; }
+  .flow-section-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; color: #fff; font-weight: 500; }
+  .badge-green { background: #27ae60; }
+  .badge-blue { background: #3498db; }
+  .badge-purple { background: #8e44ad; }
+  .badge-orange { background: #e67e22; }
+  .badge-red { background: #e74c3c; }
+  .badge-gray { background: #5d6d7e; }
+  .badge-teal { background: #16a085; }
+  .flow-section-body { font-size: 12px; color: #555; line-height: 1.6; }
+  .flow-section-body .step {
+    background: #f8f9fa; border: 1px dashed #bdc3c7;
+    border-radius: 4px; padding: 3px 6px; margin-top: 3px;
+    font-size: 11px; color: #7f8c8d;
+  }
+  .flow-section-body .highlight {
+    background: #fef5e7; border-radius: 4px; padding: 3px 6px;
+    margin-top: 3px; font-size: 12px; color: #d35400; font-weight: 500;
+  }
+  .principle-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .principle-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 3px;
+    background: #eaf2f8; color: #2980b9; font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { flex-direction: column; }
+    .right-col { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .dual-chain, .status-grid { grid-template-columns: 1fr; }
+    .phase-row { flex-direction: column; }
+    .phase-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<h1>灵犀智能体平台 · 群组会商架构</h1>
+<p class="page-meta">圆桌会商 · 主会话时间线 · v0.8 · stock-team 范本</p>
+
+<div class="main-layout">
+
+<!-- ========== 左栏 ========== -->
+<div class="left-col">
+
+<!-- 核心模型 -->
+<div class="layer core">
+  <div class="layer-header">核心模型 — 普通对话流扩展 · 不发明新消息形态</div>
+  <div class="group">
+    <div class="group-title">主会话唯一时间线</div>
+    <div class="item">
+      <div class="item-title">基本 turn</div>
+      <div class="item-body">user 消息 → assistant 流式发言 → end_turn（与单智能体会话相同）</div>
+    </div>
+    <div class="item">
+      <div class="item-title">扩展点</div>
+      <div class="item-body">任意 assistant end_turn 后，编排器读 seat_queue 或 direct runQueue → synthetic user / 原话直通 → 下一智能体再跑一轮</div>
+    </div>
+    <div class="code-tree"><span class="comment"># 用户可见会商时间线（顺序由总管动态 seat_queue 决定）</span>
+[用户] /讨论 卫宁健康是否值得短线关注
+[stkhds] 正文开题 + seat_queue set → end_turn
+[seat-emolin] 情绪分析（synthetic 触发）→ end_turn
+[seat-ldrone] 龙一研判 → end_turn
+… 总管再 set 下一批
+[stkhds] 评进展/收尾 + seat_queue pause → end_turn</div>
+    <div style="margin-top:8px;font-size:12px;color:#c0392b;">
+      禁止：relay_* 子会话 · host_turn 特殊气泡 · group.message 镜像 · 预置 play/ 剧本
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">groupRouting / slash / @</span></span>
+    <span><span class="arrow-up">▲</span> <span class="read-flow">GroupTurnExtension POST_TURN</span></span>
+  </div>
+</div>
+
+<!-- 路由层 -->
+<div class="layer route">
+  <div class="layer-header">路由层 — GroupBoundPromptRouter · L1 显式路由</div>
+  <div class="group">
+    <div class="group-title">chat/service/GroupBoundPromptRouter · GroupRouteResolver</div>
+    <div class="dual-chain">
+      <div class="chain-box discuss">
+        <span class="cb-label cb-label-discuss">host 会商</span>
+        <div class="cb-content">
+          /讨论 → OPEN_TOPIC<br>
+          /续议 → CONTINUE<br>
+          /结束 → CLOSE_REQUEST<br>
+          纯文本 → NEUTRAL（总管澄清）<br>
+          effectiveAgent → 总管 stkhds
+        </div>
+      </div>
+      <div class="chain-box direct">
+        <span class="cb-label cb-label-direct">direct 点名</span>
+        <div class="cb-content">
+          @ / chip → mode=direct + seatIds<br>
+          DirectKindInfer → QA/REVIEW/TASK<br>
+          GroupOrch.start 短路<br>
+          不跑总管 mainLoop<br>
+          v0.8 答完不 wake 总管
+        </div>
+      </div>
+    </div>
+    <div class="item" style="margin-top:8px;">
+      <div class="item-title">busy 策略</div>
+      <div class="item-body">DISCUSS 阶段 busy → UserMessageQueue 入队 · allow_mention_jump → abort 抢占 · flush 时再 resolve</div>
+    </div>
+    <div class="item">
+      <div class="item-title">L2 未实现</div>
+      <div class="item-body">纯文本 Classifier / TextResolver — 无 slash/@ 一律 host + NEUTRAL</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">notifyTurnComplete</span></span>
+  </div>
+</div>
+
+<!-- DISCUSS 编排 -->
+<div class="layer discuss">
+  <div class="layer-header">会商编排 — GroupRelayOrch · DISCUSS + seat_queue</div>
+  <div class="group">
+    <div class="group-title">chat/group/GroupRelayOrch · tools/group/SeatQueueTool</div>
+    <div class="phase-row">
+      <div class="phase-card">
+        <div class="ph-num">①</div>
+        <div class="ph-name">开题</div>
+        <div class="ph-desc">总管正文 + seat_queue set</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">②</div>
+        <div class="ph-name">叫席</div>
+        <div class="ph-desc">RelayOrch dispatch</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">③</div>
+        <div class="ph-name">成员发言</div>
+        <div class="ph-desc">synthetic relay prompt</div>
+      </div>
+      <span class="phase-arrow">→</span>
+      <div class="phase-card">
+        <div class="ph-num">④</div>
+        <div class="ph-name">wake</div>
+        <div class="ph-desc">队列空 → 薄 wake 总管</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <div class="item">
+        <div class="item-title">seat_queue 工具</div>
+        <div class="item-body">set / append / remove / clear / set_next_hint / pause · 总管正文写完再调工具 → end_turn</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Relay prompt 结构</div>
+        <div class="item-body">&lt;orchestrator-turn&gt; + &lt;coordinator-ask&gt; / &lt;peer-ask&gt; · 无 prior-turns · 上下文靠 MainLoop 全历史</div>
+      </div>
+      <div class="item">
+        <div class="item-title">控场状态</div>
+        <div class="item-body">
+          <span class="principle-tag">HostDrive</span>
+          <span class="principle-tag">RelayDrive</span>
+          <span class="principle-tag">awaitingUser</span>
+          <span class="principle-tag">Phase.DISCUSS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">@ direct 不走 RelayOrch</span></span>
+  </div>
+</div>
+
+<!-- DIRECT 编排 -->
+<div class="layer direct">
+  <div class="layer-header">点名编排 — GroupOrch · DIRECT 状态机</div>
+  <div class="group">
+    <div class="group-title">仅 mode=direct + seatIds · IDLE→RUNNING→COMPLETED/FAILED</div>
+    <div class="phase-row">
+      <div class="phase-card purple">
+        <div class="ph-num">①</div>
+        <div class="ph-name">start</div>
+        <div class="ph-desc">写 user 气泡 + runQueue</div>
+      </div>
+      <span class="phase-arrow" style="color:#8e44ad;">→</span>
+      <div class="phase-card purple">
+        <div class="ph-num">②</div>
+        <div class="ph-name">dispatch</div>
+        <div class="ph-desc">原话 + extraSystemPrompt</div>
+      </div>
+      <span class="phase-arrow" style="color:#8e44ad;">→</span>
+      <div class="phase-card purple">
+        <div class="ph-num">③</div>
+        <div class="ph-name">idle</div>
+        <div class="ph-desc">GroupOrchIdleHandler</div>
+      </div>
+      <span class="phase-arrow" style="color:#8e44ad;">→</span>
+      <div class="phase-card purple">
+        <div class="ph-num">④</div>
+        <div class="ph-name">下一席</div>
+        <div class="ph-desc">或 COMPLETED</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <div class="item">
+        <div class="item-title">GroupDirectSeatPrompt</div>
+        <div class="item-body">用户正文原样进 MainLoop · 意图约束走 extraSystemPrompt · metadata: group.orch_user + seatId</div>
+      </div>
+      <div class="item">
+        <div class="item-title">多席 / 抢占</div>
+        <div class="item-body">runQueue 串行 · mentionJump → abortRunning · 与 TodoOrch RUNNING 互斥拒绝 start</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-arrow">
+  <div class="flow-arrow-inner">
+    <span><span class="arrow-down">▼</span> <span class="write-flow">配置：groups/{id}/.agent</span></span>
+  </div>
+</div>
+
+<!-- 配置层 -->
+<div class="layer config">
+  <div class="layer-header">配置层 — groups/{id}/.agent · 一层一事</div>
+  <div class="group">
+    <div class="code-tree"><span class="dir">groups/stock-team/</span>
+<span class="file">├── .agent/group.md</span>       <span class="comment">← 成员索引 · routing_hints · convergence</span>
+<span class="file">├── .agent/seats/*/seat.yaml</span> <span class="comment">← 权限 · doppel 绑定 · on_call(总管)</span>
+<span class="file">├── .agent/skills/</span>
+<span class="file">├── .agent/mcp/mcp.yaml</span>
+<span class="file">└── artifacts/</span>              <span class="comment">← 可写产出</span></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px;">
+      <div class="item">
+        <div class="item-title">运行时合并</div>
+        <div class="item-body">tools/skills/mcp ← seat.yaml · model/SOUL ← doppel · scope = seat ∪ doppel</div>
+      </div>
+      <div class="item">
+        <div class="item-title">GroupPromptBuilder</div>
+        <div class="item-body">注入 &lt;group&gt; · current_topic · last_user_utterance · phase 状态 · 禁止 goal.md</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- 左栏 -->
+
+<!-- ========== 右栏 ========== -->
+<div class="right-col">
+
+<div class="flow-panel">
+  <div class="flow-panel-header">关键流程 · 路由 · 状态</div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      /讨论 会商主路径
+      <span class="badge badge-green">DISCUSS</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        1. 前端 slash → OPEN_TOPIC metadata<br>
+        2. GroupBoundPromptRouter → host → stkhds mainLoop<br>
+        3. 总管正文开题 + seat_queue set → end_turn<br>
+        4. GroupTurnExtension → GroupRelayOrch<br>
+        5. SeatDispatcher 拟合 relay prompt → 成员发言<br>
+        6. 队列空 → 薄 wake 总管评进展/收尾
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      @ 点名问答
+      <span class="badge badge-purple">DIRECT</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        1. chip / @ → mode=direct + seatIds<br>
+        2. GroupOrch.start：写 user 气泡 + runQueue<br>
+        3. 原话 user + GroupDirectSeatPrompt.extraSystemPrompt<br>
+        4. GroupOrchIdleHandler idle 推进多席<br>
+        5. COMPLETED · 不 wake 总管
+      </div>
+      <div class="highlight">Ad-hoc QA 不需要先 /讨论 开题</div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      UtteranceKind
+      <span class="badge badge-blue">枚举</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        OPEN_TOPIC · DIRECT_QA · DIRECT_REVIEW · DIRECT_TASK<br>
+        CONTINUE · CLOSE_REQUEST · EXECUTE · NEUTRAL<br>
+        <br>
+        L1：slash / groupRouting 确定性解析<br>
+        L2 纯文本 Classifier：⏳ 未实现
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      与 TodoOrchestrator 对比
+      <span class="badge badge-teal">互斥</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        群组 seat_queue / direct runQueue vs todo 列表<br>
+        DISCUSS：end_turn 一拍叫席<br>
+        DIRECT：idle handler 状态机（对齐 TodoOrch 形态）<br>
+        GroupTodoGate defer · 结束后恢复 relay
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      前端展示
+      <span class="badge badge-gray">UI</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="step">
+        与普通对话流一致 · 隐藏 synthetic user<br>
+        成员头像按 seat-* agent 解析<br>
+        GroupSessionTools 成员 chip · /讨论 slash chip<br>
+        @ mention · 「将发送给：{name}」
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      实现状态
+      <span class="badge badge-gray">v0.8</span>
+    </div>
+    <div class="flow-section-body">
+      <div class="status-grid">
+        <div class="status-item status-done"><strong>✅ L1 显式路由</strong>slash/@/chip</div>
+        <div class="status-item status-done"><strong>✅ GroupRelayOrch</strong>DISCUSS 叫席</div>
+        <div class="status-item status-done"><strong>✅ GroupOrch</strong>DIRECT 状态机</div>
+        <div class="status-item status-done"><strong>✅ seat_queue</strong>叫席队列工具</div>
+        <div class="status-item status-done"><strong>✅ GroupTodoGate</strong>Todo 互斥</div>
+        <div class="status-item status-done"><strong>✅ mentionJump</strong>busy 抢占</div>
+        <div class="status-item status-done"><strong>✅ Bundle v2.1</strong>group.md + seats</div>
+        <div class="status-item status-done"><strong>✅ Phase.EXECUTE</strong>task 阶段门控</div>
+        <div class="status-item status-todo"><strong>❌ L2 Classifier</strong>纯文本自动路由</div>
+        <div class="status-item status-todo"><strong>❌ relay_*</strong>已废弃</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-section">
+    <div class="flow-section-title">
+      关键设计决策
+      <span class="badge badge-orange">Q&amp;A</span>
+    </div>
+    <div class="flow-section-body">
+      <strong>为何全走主会话？</strong>
+      <div class="step">一个群聊窗口心智 · 复用流式/SSE/压缩全链路</div>
+      <strong>为何 /讨论 不猜开题？</strong>
+      <div class="step">自然语言歧义大 · 纯文本一律 NEUTRAL → 总管引导显式入口</div>
+      <strong>为何双编排器？</strong>
+      <div class="step">DISCUSS 一拍一叫席 · DIRECT 需 runQueue 状态机 + idle 协调</div>
+      <strong>为何 synthetic user？</strong>
+      <div class="step">MainLoop 需 user 触发 · 成员 turn 不展示 synthetic 气泡</div>
+      <strong>议题在哪？</strong>
+      <div class="step">主会话消息 + current_topic 注入 · 不写 goal.md / thread.md</div>
+    </div>
+  </div>
+
+</div><!-- flow-panel -->
+
+</div><!-- 右栏 -->
+
+</div><!-- main-layout -->
+
+</body>
+</html>

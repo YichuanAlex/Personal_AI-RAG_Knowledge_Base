@@ -47,7 +47,7 @@ const props = defineProps<{
 const emit = defineEmits<{ toggle: [] }>()
 
 const lang = useLanguage()
-const t = (k: string, params?: Record<string, string | number>) => lang.t(k, params)
+const t = lang.t
 
 const expandLabel = computed(() => t("ui.sessionTurn.activitySummary.expand"))
 const collapseLabel = computed(() => t("ui.sessionTurn.activitySummary.collapse"))

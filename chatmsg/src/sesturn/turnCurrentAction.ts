@@ -1,4 +1,5 @@
 import type { Part as PartType, ToolPart } from "../shared/sdk/client"
+import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
 import { PathUtil } from "../shared/agutils/PathUtil"
 import { PartUtils } from "./PartUtils"
 import { SURFACE_TIMELINE_TOOLS } from "./turnActivitySummary"
@@ -20,7 +21,7 @@ export type TurnCurrentAction = {
 
 type FlatItem = { messageID: string; part: PartType }
 
-type ActionTranslate = (key: string, params?: Record<string, string | number>) => string
+type ActionTranslate = (key: UiI18nKey, params?: UiI18nParams) => string
 
 const SKIPPED_TOOLS = new Set(["todo_get", "plan_enter", "plan_exit", "mcp_status"])
 
@@ -124,8 +125,8 @@ export function buildTurnCurrentAction(
     }
   }
 
-  if (PartUtils.isMcpTool(part)) {
-    const server = PartUtils.getMcpServer(part) ?? "MCP"
+  if (PartUtils.isMcpTool(part as PartType)) {
+    const server = PartUtils.getMcpServer(part as PartType) ?? "MCP"
     return {
       partId: part.id,
       icon: "mcp",

@@ -1,0 +1,127 @@
+{
+  "000021.SZ": {
+    "main_theme": "半导体",
+    "main_ratio": "74%",
+    "detail": "存储半导体业务74%=主线存储芯片"
+  },
+  "000063.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "62%",
+    "detail": "运营商网络62%=5G/AI基础设施"
+  },
+  "000100.SZ": {
+    "main_theme": "面板",
+    "main_ratio": "83%",
+    "detail": "半导体显示器件83%=面板主业"
+  },
+  "000725.SZ": {
+    "main_theme": "面板+MLED",
+    "main_ratio": "84%",
+    "detail": "显示器件84%+MLED5%+物联网20%"
+  },
+  "002156.SZ": {
+    "main_theme": "半导体封测",
+    "main_ratio": "97%",
+    "detail": "集成电路封装测试97%=先进封装主线"
+  },
+  "002185.SZ": {
+    "main_theme": "半导体封测",
+    "main_ratio": "99%",
+    "detail": "集成电路产品99%=封测主线"
+  },
+  "002371.SZ": {
+    "main_theme": "半导体设备",
+    "main_ratio": "93%",
+    "detail": "电子工艺装备93%=半导体设备主线"
+  },
+  "002475.SZ": {
+    "main_theme": "消费电子+AI",
+    "main_ratio": "7%",
+    "detail": "消费性电子73%+通讯7%=AI连接器占比低"
+  },
+  "300750.SZ": {
+    "main_theme": "新能源",
+    "main_ratio": "80%",
+    "detail": "动力电池80%+储能16%=新能源主线"
+  },
+  "688008.SH": {
+    "main_theme": "半导体存储",
+    "main_ratio": "94%",
+    "detail": "内存接口芯片94%=DDR5/HBM主线"
+  },
+  "601318.SH": {
+    "main_theme": "金融",
+    "main_ratio": "100%",
+    "detail": "综合金融，非主线"
+  },
+  "600030.SH": {
+    "main_theme": "金融",
+    "main_ratio": "100%",
+    "detail": "证券经纪+投资+资管，非主线"
+  },
+  "603986.SH": {
+    "main_theme": "半导体存储",
+    "main_ratio": "96%",
+    "detail": "存储芯片74%+MCU22%=存储+MCU主线"
+  },
+  "000636.SZ": {
+    "main_theme": "半导体材料",
+    "main_ratio": "98%",
+    "detail": "电子元器件及材料98%=被动元件主线"
+  },
+  "002008.SZ": {
+    "main_theme": "激光设备",
+    "main_ratio": "31%",
+    "detail": "PCB设备31%+智能制造69%=部分主线"
+  },
+  "002281.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "71%",
+    "detail": "光通信接入+数据71%=光模块主线"
+  },
+  "002407.SZ": {
+    "main_theme": "新能源材料",
+    "main_ratio": "4%",
+    "detail": "电子信息材料4%=半导体材料极少"
+  },
+  "002428.SZ": {
+    "main_theme": "半导体材料+资源",
+    "main_ratio": "40%",
+    "detail": "化合物半导体16%+红外14%+光纤24%=部分主线"
+  },
+  "002463.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "76%",
+    "detail": "企业通讯市场板76%=AI服务器PCB主线"
+  },
+  "300308.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "97%",
+    "detail": "高端光通讯收发模块97%=光模块主线"
+  },
+  "300394.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "99%",
+    "detail": "光有源+光无源99%=CPO主线"
+  },
+  "300476.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "97%",
+    "detail": "PCB制造97%=服务器PCB主线"
+  },
+  "300502.SZ": {
+    "main_theme": "AI算力链",
+    "main_ratio": "99.7%",
+    "detail": "光互联产品99.7%=光模块主线"
+  },
+  "300666.SZ": {
+    "main_theme": "半导体材料",
+    "main_ratio": "70%",
+    "detail": "超高纯靶材70%=半导体材料主线"
+  },
+  "600105.SH": {
+    "main_theme": "AI算力链",
+    "main_ratio": "24%",
+    "detail": "光通信24%=部分主线，占比低"
+  }
+}

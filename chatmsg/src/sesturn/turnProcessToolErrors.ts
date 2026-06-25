@@ -19,7 +19,8 @@ export function resolveToolPartProcessError(
   t: ProcessErrorTranslator,
 ): string | undefined {
   const status = tp.state?.status
-  const embedded = parseToolResultError(tp.state?.output)
+  const stateOutput = tp.state && "output" in tp.state ? tp.state.output : undefined
+  const embedded = parseToolResultError(stateOutput)
 
   if (status === "error") {
     const fromState = (tp.state as { error?: string } | undefined)?.error?.trim()

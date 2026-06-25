@@ -11,8 +11,8 @@ export type BatchResult = {
   status?: string
   result?: unknown
   error?: unknown
-  durationMs?: number
-  duration_ms?: number
+  durationMs?: number | string
+  duration_ms?: number | string
 }
 
 export type BatchItem = {

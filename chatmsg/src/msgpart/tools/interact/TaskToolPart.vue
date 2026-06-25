@@ -103,7 +103,7 @@ const subagentParamLabel = computed(() =>
   formatSubagentParamLabel(
     input.value as Record<string, unknown>,
     toolProps.metadata,
-    lang.value === "en" ? "en" : "zh",
+    lang.locale().startsWith("en") ? "en" : "zh",
   ),
 )
 const executionModeLabel = computed(() => {
