@@ -8,7 +8,6 @@ import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,9 +15,14 @@ import java.util.Map;
 
 /**
  * 记忆 API 实现类 — 委托 {@link MemoryService} 执行所有记忆操作。
+ *
+ * <p>Disk 模式由 {@link com.winning.ihs.agentrt.auto.configure.MemoryServiceDiskAutoConfiguration} 初始化；
+ * PG 模式由 {@link com.winning.ihs.agentrt.auto.configure.MemoryServiceAutoConfiguration} 初始化。</p>
+ *
+ * <p>原有 CRUD/搜索接口在 MemoryService 未就绪时软失败（空/null/false）；
+ * 新增的跨 scope 管理接口 {@link #listAllByUser} / {@link #searchAllByUser} 会显式抛错。</p>
  */
 @Component
-@DependsOn("memoryService")
 public class MemoryApiImpl implements MemoryApi {
 
     private static final Logger log = LoggerFactory.getLogger(MemoryApiImpl.class);
@@ -54,7 +58,11 @@ public class MemoryApiImpl implements MemoryApi {
     }
 
     private boolean serviceAvailable() {
-        return ms() != null;
+        if (ms() == null) {
+            log.warn("MemoryService not initialized — memory operations unavailable");
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -69,7 +77,9 @@ public class MemoryApiImpl implements MemoryApi {
         if (memoryType == null) throw new IllegalArgumentException("memoryType is required");
         if (content == null || content.isBlank()) throw new IllegalArgumentException("content is required");
 
-        MemoryService svc = requireMs();
+        if (!serviceAvailable()) return null;
+
+        MemoryService svc = ms();
         String scope = resolveScope(workspaceScope, memoryType);
         String metadataJson = metadata != null ? svc.toJsonString(metadata) : null;
 
@@ -144,15 +154,17 @@ public class MemoryApiImpl implements MemoryApi {
     @Override
     public Memory getById(String memoryId) {
         if (memoryId == null || memoryId.isBlank()) return null;
-        return requireMs().getStore().findById(memoryId);
+        if (!serviceAvailable()) return null;
+        return ms().getStore().findById(memoryId);
     }
 
     @Override
     public Memory update(String memoryId, String content, MemoryType memoryType,
                          Map<String, Object> metadata) {
         if (memoryId == null || memoryId.isBlank()) throw new IllegalArgumentException("memoryId is required");
-        MemoryService svc = requireMs();
+        if (!serviceAvailable()) return null;
 
+        MemoryService svc = ms();
         Memory existing = svc.getStore().findById(memoryId);
         if (existing == null) throw new IllegalArgumentException("Memory not found: " + memoryId);
 
@@ -176,7 +188,9 @@ public class MemoryApiImpl implements MemoryApi {
     @Override
     public boolean deleteById(String memoryId) {
         if (memoryId == null || memoryId.isBlank()) return false;
-        MemoryService svc = requireMs();
+        if (!serviceAvailable()) return false;
+
+        MemoryService svc = ms();
 
         Memory existing = svc.getStore().findById(memoryId);
         if (existing == null) return false;
