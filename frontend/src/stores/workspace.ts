@@ -1,99 +1,155 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
+export interface WorkspaceInfo {
+  id: string
+  name: string
+  directory: string
+  userId?: string
+  created_at?: string
+  updated_at?: string
+}
+
 export const useWorkspaceStore = defineStore('workspace', () => {
-  // 已打开的工作空间列表（本地目录路径）
-  const workspaces = ref<string[]>([])
+  // 从后端加载的工作空间列表
+  const workspaces = ref<WorkspaceInfo[]>([])
 
-  // 当前选中的工作空间路径
-  const activeWorkspace = ref('')
+  // 当前选中的工作空间路径（directory）
+  const activeWorkspace = ref('default')
 
-  // 默认工作空间 — 项目运行目录同级的 workspace 文件夹
-  const defaultWorkspace = computed(() => {
-    // 在 desktop 中由 main 进程提供，这里用相对路径
-    // web 环境下用 'default' 作为标识，实际路径由后端解析
-    return 'default'
-  })
+  // 默认工作空间标识
+  const defaultWorkspace = computed(() => 'default')
 
-  // 初始化：默认选中默认工作空间
-  function init() {
-    if (!activeWorkspace.value) {
-      activeWorkspace.value = defaultWorkspace.value
+  // 加载状态
+  const loading = ref(false)
+
+  // ===== 后端 API 调用 =====
+
+  async function loadWorkspaces() {
+    loading.value = true
+    try {
+      const res = await fetch('/api/workspace/list', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      })
+      if (!res.ok) throw new Error(`GET workspace/list failed: ${res.status}`)
+      const json = await res.json()
+      // ApiResponse: { success, message, data }
+      if (json.success && Array.isArray(json.data)) {
+        workspaces.value = json.data as WorkspaceInfo[]
+      } else {
+        workspaces.value = []
+      }
+    } catch (e) {
+      console.error('Failed to load workspaces:', e)
+      workspaces.value = []
+    } finally {
+      loading.value = false
     }
   }
 
-  // 添加工作空间到列表（去重）
-  function addWorkspace(path: string) {
+  async function addWorkspace(path: string, name?: string) {
     if (!path || path === defaultWorkspace.value) return
-    if (!workspaces.value.includes(path)) {
-      workspaces.value.push(path)
+    const displayName = name || path.split('/').pop() || path
+    try {
+      const res = await fetch('/api/workspace/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: displayName, directory: path }),
+      })
+      if (!res.ok) throw new Error(`POST workspace/create failed: ${res.status}`)
+      const json = await res.json()
+      if (json.success && json.data) {
+        // 添加到本地列表并去重
+        const ws = json.data as WorkspaceInfo
+        if (!workspaces.value.find(w => w.id === ws.id)) {
+          workspaces.value.push(ws)
+        }
+      }
+    } catch (e) {
+      console.error('Failed to create workspace:', e)
     }
-    // 保存到 localStorage
-    saveToLocal()
   }
 
-  // 切换当前工作空间
+  async function removeWorkspace(id: string) {
+    try {
+      const res = await fetch('/api/workspace/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      })
+      if (!res.ok) throw new Error(`POST workspace/delete failed: ${res.status}`)
+      workspaces.value = workspaces.value.filter(w => w.id !== id)
+      if (activeWorkspace.value === workspaces.value.find(w => w.id === id)?.directory) {
+        activeWorkspace.value = defaultWorkspace.value
+      }
+    } catch (e) {
+      console.error('Failed to delete workspace:', e)
+    }
+  }
+
+  async function renameWorkspace(id: string, name: string) {
+    try {
+      const res = await fetch('/api/workspace/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name }),
+      })
+      if (!res.ok) throw new Error(`POST workspace/update failed: ${res.status}`)
+      const json = await res.json()
+      if (json.success && json.data) {
+        const ws = json.data as WorkspaceInfo
+        const idx = workspaces.value.findIndex(w => w.id === id)
+        if (idx >= 0) workspaces.value[idx] = ws
+      }
+    } catch (e) {
+      console.error('Failed to rename workspace:', e)
+    }
+  }
+
   function setActiveWorkspace(path: string) {
     activeWorkspace.value = path
-    saveToLocal()
+    // 活跃空间是前端偏好，存 localStorage
+    try {
+      localStorage.setItem('lx-active-workspace', path)
+    } catch { /* ignore */ }
   }
 
-  // 打开本地工作空间 — 暂用 input 手动输入路径
-  // 在 desktop 环境中可通过 IPC 调用原生目录选择器
-  function openLocalWorkspace(path: string) {
+  function openLocalWorkspace(path: string, name?: string) {
     if (!path) return
-    addWorkspace(path)
+    // 只切换活跃空间，不立即创建 — 等到首个会话创建后才持久化
     setActiveWorkspace(path)
   }
 
-  // 从 localStorage 恢复
-  function loadFromLocal() {
+  // 初始化
+  async function init() {
+    // 恢复上次活跃空间（前端偏好）
     try {
-      const saved = localStorage.getItem('lx-workspaces')
-      if (saved) {
-        workspaces.value = JSON.parse(saved)
-      }
       const savedActive = localStorage.getItem('lx-active-workspace')
       if (savedActive) {
         activeWorkspace.value = savedActive
-      } else {
-        activeWorkspace.value = defaultWorkspace.value
       }
-    } catch {
-      activeWorkspace.value = defaultWorkspace.value
-    }
+    } catch { /* ignore */ }
+
+    // 从后端加载工作空间列表
+    await loadWorkspaces()
   }
 
-  // 保存到 localStorage
-  function saveToLocal() {
-    try {
-      localStorage.setItem('lx-workspaces', JSON.stringify(workspaces.value))
-      localStorage.setItem('lx-active-workspace', activeWorkspace.value)
-    } catch {
-      // ignore
-    }
-  }
-
-  // 删除工作空间
-  function removeWorkspace(path: string) {
-    workspaces.value = workspaces.value.filter(w => w !== path)
-    if (activeWorkspace.value === path) {
-      activeWorkspace.value = defaultWorkspace.value
-    }
-    saveToLocal()
-  }
-
-  // 初始化加载
-  loadFromLocal()
+  // 立即执行初始化
+  init()
 
   return {
     workspaces,
     activeWorkspace,
     defaultWorkspace,
+    loading,
+    loadWorkspaces,
     addWorkspace,
+    removeWorkspace,
+    renameWorkspace,
     setActiveWorkspace,
     openLocalWorkspace,
-    removeWorkspace,
     init,
   }
 })

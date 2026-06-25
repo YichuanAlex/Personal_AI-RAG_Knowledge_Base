@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, watch, onMounted, ref } from 'vue'
 import {
   Zap,
   SquarePen,
@@ -13,36 +13,60 @@ import {
   ChevronDown,
   ChevronRight,
   Settings,
+  Trash2,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
-import { useSessionList } from '@/composables/useSessionList'
+import { useWorkspaceList } from '@/composables/useWorkspaceList'
 import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
 const workspaceStore = useWorkspaceStore()
 
-// ===== 真实会话列表 =====
-const { filteredSessions, loading: sessionsLoading, collapsed: sessionsCollapsed, loadSessions, toggleCollapsed } = useSessionList({
-  directory: () => workspaceStore.activeWorkspace || 'default',
-  currentSessionId: () => store.activeSessionId ?? undefined,
-  onNavigate: (id: string) => {
-    store.setSection('tasks')
-    store.setActiveSessionId(id)
-  },
+// ===== 删除确认状态 =====
+const showDeleteConfirm = ref(false)
+const deleteTarget = ref<{ type: 'session' | 'workspace', id: string, directory: string, name: string } | null>(null)
+
+// ===== 多空间分组会话列表 =====
+const {
+  defaultGroup,
+  workspaceSectionCollapsed,
+  syncGroups,
+  loadSessions,
+  loadAllSessions,
+  getSessions,
+  getSessionCount,
+  toggleCollapsed,
+  toggleDefaultCollapsed,
+  toggleWorkspaceSectionCollapsed,
+  workspaceSubGroups,
+  totalWorkspaceSessionCount,
+} = useWorkspaceList()
+
+// 初始同步 + 加载所有空间会话
+onMounted(async () => {
+  syncGroups()
+  await loadAllSessions()
 })
 
-// 监听 workspace 变化刷新会话列表
-watch(() => workspaceStore.activeWorkspace, () => {
-  loadSessions()
+// workspace store 变化时同步 groups + 加载新空间会话
+watch(() => workspaceStore.workspaces, async () => {
+  syncGroups()
+  for (const ws of workspaceStore.workspaces) {
+    await loadSessions(ws.directory)
+  }
+}, { deep: true })
+
+// activeWorkspace 变化时刷新对应空间的会话
+watch(() => workspaceStore.activeWorkspace, (newDir) => {
+  if (newDir) loadSessions(newDir)
 })
 
-// 监听新建会话 — activeSessionId 从 undefined 变为有值时刷新列表
+// 新建会话后刷新当前空间列表
 watch(() => store.activeSessionId, (newId, oldId) => {
   if (newId && !oldId) {
-    // 新会话刚创建，刷新列表
-    loadSessions()
+    loadSessions(workspaceStore.activeWorkspace || 'default')
   }
 })
 
@@ -80,10 +104,74 @@ function onNavClick(id: string) {
   }
 }
 
-// 会话点击
-function onSessionClick(sessionId: string) {
+// 会话点击 — 切换空间和会话
+function onSessionClick(sessionId: string, directory: string) {
+  workspaceStore.setActiveWorkspace(directory)
   store.setSection('tasks')
   store.setActiveSessionId(sessionId)
+}
+
+// ===== 删除操作 =====
+
+function requestDeleteSession(sessionId: string, directory: string, sessionTitle: string) {
+  deleteTarget.value = { type: 'session', id: sessionId, directory, name: sessionTitle }
+  showDeleteConfirm.value = true
+}
+
+function requestDeleteWorkspace(workspaceId: string, directory: string, workspaceName: string) {
+  deleteTarget.value = { type: 'workspace', id: workspaceId, directory, name: workspaceName }
+  showDeleteConfirm.value = true
+}
+
+function cancelDelete() {
+  showDeleteConfirm.value = false
+  deleteTarget.value = null
+}
+
+async function confirmDelete() {
+  const target = deleteTarget.value
+  if (!target) return
+
+  if (target.type === 'session') {
+    try {
+      const res = await fetch(
+        `/agentrt/session/${encodeURIComponent(target.id)}?directory=${encodeURIComponent(target.directory)}`,
+        { method: 'DELETE' },
+      )
+      if (!res.ok) throw new Error(`DELETE session failed: ${res.status}`)
+      // 刷新对应空间的会话列表
+      await loadSessions(target.directory)
+      // 若删除的是当前会话，回到新任务
+      if (store.activeSessionId === target.id) {
+        store.setNewTask()
+      }
+    } catch (e) {
+      console.error('Failed to delete session:', e)
+    }
+  } else if (target.type === 'workspace') {
+    await workspaceStore.removeWorkspace(target.id)
+    // 若删除的是当前活跃空间，回到 default
+    if (workspaceStore.activeWorkspace === target.directory) {
+      workspaceStore.setActiveWorkspace('default')
+    }
+    syncGroups()
+  }
+
+  showDeleteConfirm.value = false
+  deleteTarget.value = null
+}
+
+// 辅助：判断会话是否活跃
+function isSessionActive(sessionId: string, directory: string): boolean {
+  return store.section === 'tasks'
+    && store.activeSessionId === sessionId
+    && workspaceStore.activeWorkspace === directory
+}
+
+// 辅助：获取 workspace id by directory
+function getWorkspaceId(directory: string): string {
+  const ws = workspaceStore.workspaces.find(w => w.directory === directory)
+  return ws?.id ?? ''
 }
 
 const sidebarStyle = computed(() => ({
@@ -100,6 +188,26 @@ const sidebarStyle = computed(() => ({
     :class="{ 'shell-sidebar--collapsed': !store.isLeftSidebarOpen }"
     :style="sidebarStyle"
   >
+    <!-- ===== 删除确认对话框 ===== -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="showDeleteConfirm" class="delete-overlay" @click="cancelDelete">
+          <div class="delete-dialog" :style="{ background: C.panel, borderColor: C.border }">
+            <p class="delete-dialog-title" :style="{ color: C.text }">
+              {{ deleteTarget?.type === 'workspace' ? '删除工作空间' : '删除会话' }}
+            </p>
+            <p class="delete-dialog-desc" :style="{ color: C.textMute }">
+              确定要删除「{{ deleteTarget?.name }}」吗？此操作不可撤销。
+            </p>
+            <div class="delete-dialog-actions">
+              <button class="delete-dialog-btn cancel" :style="{ color: C.textMute }" @click="cancelDelete">取消</button>
+              <button class="delete-dialog-btn confirm" :style="{ background: '#e53e3e', color: '#fff' }" @click="confirmDelete">删除</button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
     <div class="shell-sidebar-inner">
       <!-- App logo -->
       <div class="sidebar-logo">
@@ -181,50 +289,102 @@ const sidebarStyle = computed(() => ({
         </Transition>
       </div>
 
-      <!-- Scrollable content: 会话列表 -->
+      <!-- Scrollable content: 两级分组会话列表 -->
       <div class="scroll-area">
-        <!-- 会话列表 header -->
-        <div class="section-header">
-          <span class="section-title" :style="{ color: C.textFaint }">
-            任务（{{ filteredSessions.length }}）
-          </span>
+        <!-- ===== 第一级：任务 ===== -->
+        <div class="section-group">
           <button
-            class="section-header-btn"
-            :style="{ color: C.textFaint }"
-            @click="toggleCollapsed()"
+            class="section-header"
+            @click="toggleDefaultCollapsed()"
           >
-            <ChevronDown v-if="!sessionsCollapsed" :size="12" />
-            <ChevronRight v-else :size="12" />
+            <ChevronDown v-if="!defaultGroup.collapsed" :size="12" :style="{ color: C.textFaint }" />
+            <ChevronRight v-else :size="12" :style="{ color: C.textFaint }" />
+            <span class="section-title" :style="{ color: C.textFaint }">任务</span>
+            <span class="section-count" :style="{ color: C.textFaint }">{{ defaultGroup.sessions.length }}</span>
           </button>
+
+          <!-- default 空间的会话 -->
+          <div v-if="!defaultGroup.collapsed" class="session-list">
+            <div v-if="defaultGroup.loading" class="thread-loading" :style="{ color: C.textFaint }">
+              加载中...
+            </div>
+            <button
+              v-for="session in defaultGroup.sessions"
+              :key="session.id"
+              class="hover-row"
+              :class="{ 'hover-row--active': isSessionActive(session.id, 'default') }"
+              @click="onSessionClick(session.id, 'default')"
+            >
+              <span
+                class="hover-row-title"
+                :style="{ color: isSessionActive(session.id, 'default') ? C.text : C.textMute }"
+              >{{ session.title }}</span>
+              <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, 'default', session.title)">
+                <Trash2 :size="13" />
+              </span>
+            </button>
+          </div>
         </div>
 
-        <!-- 会话列表 -->
-        <div v-if="!sessionsCollapsed" class="thread-list">
-          <div v-if="sessionsLoading" class="thread-loading" :style="{ color: C.textFaint }">
-            加载中...
-          </div>
+        <!-- ===== 第一级：工作空间 ===== -->
+        <div v-if="workspaceSubGroups().length > 0" class="section-group">
           <button
-            v-for="session in filteredSessions"
-            :key="session.id"
-            class="thread-item"
-            :style="{
-              background: store.section === 'tasks' && store.activeSessionId === session.id
-                ? 'rgba(24,33,22,0.08)' : '',
-            }"
-            @click="onSessionClick(session.id)"
+            class="section-header"
+            @click="toggleWorkspaceSectionCollapsed()"
           >
-            <div class="thread-row">
-              <p
-                class="thread-title"
-                :style="{
-                  color: store.section === 'tasks' && store.activeSessionId === session.id
-                    ? C.text : C.textMute,
-                }"
-              >
-                {{ session.title }}
-              </p>
-            </div>
+            <ChevronDown v-if="!workspaceSectionCollapsed" :size="12" :style="{ color: C.textFaint }" />
+            <ChevronRight v-else :size="12" :style="{ color: C.textFaint }" />
+            <span class="section-title" :style="{ color: C.textFaint }">工作空间</span>
+            <span class="section-count" :style="{ color: C.textFaint }">{{ totalWorkspaceSessionCount() }}</span>
           </button>
+
+          <!-- 第二级：各具体工作空间 -->
+          <div v-if="!workspaceSectionCollapsed" class="workspace-sub-list">
+            <div
+              v-for="group in workspaceSubGroups()"
+              :key="group.directory"
+              class="workspace-sub-group"
+            >
+              <!-- 工作空间名称标题 + 悬浮删除（不随子会话选中而高亮） -->
+              <div
+                class="hover-row hover-row--ws"
+                @click="toggleCollapsed(group.directory)"
+              >
+                <ChevronDown v-if="!group.collapsed" :size="10" :style="{ color: C.textFaint }" />
+                <ChevronRight v-else :size="10" :style="{ color: C.textFaint }" />
+                <span
+                  class="hover-row-title"
+                  :style="{ color: C.textMute }"
+                >{{ group.name }}</span>
+                <span class="hover-row-count" :style="{ color: C.textFaint }">{{ group.sessions.length }}</span>
+                <span class="hover-row-action" @click.stop="requestDeleteWorkspace(getWorkspaceId(group.directory), group.directory, group.name)">
+                  <Trash2 :size="13" />
+                </span>
+              </div>
+
+              <!-- 该空间的会话列表 -->
+              <div v-if="!group.collapsed" class="session-list session-list--nested">
+                <div v-if="group.loading" class="thread-loading" :style="{ color: C.textFaint }">
+                  加载中...
+                </div>
+                <button
+                  v-for="session in group.sessions"
+                  :key="session.id"
+                  class="hover-row"
+                  :class="{ 'hover-row--active': isSessionActive(session.id, group.directory) }"
+                  @click="onSessionClick(session.id, group.directory)"
+                >
+                  <span
+                    class="hover-row-title"
+                    :style="{ color: isSessionActive(session.id, group.directory) ? C.text : C.textMute }"
+                  >{{ session.title }}</span>
+                  <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, group.directory, session.title)">
+                    <Trash2 :size="13" />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -254,7 +414,7 @@ const sidebarStyle = computed(() => ({
   transition: all 0.3s ease-in-out;
   border-right-width: 1px;
   border-right-style: solid;
-  padding: 12px 12px 12px 12px;
+  padding: 12px;
 }
 
 .shell-sidebar--collapsed {
@@ -276,8 +436,7 @@ const sidebarStyle = computed(() => ({
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: 4px;
-  padding-right: 4px;
+  padding: 0 4px;
   margin-bottom: 16px;
 }
 
@@ -369,15 +528,8 @@ const sidebarStyle = computed(() => ({
 }
 
 /* ---- Flyout submenu ---- */
-.flyout-wrapper {
-  position: relative;
-}
-
-.flyout-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-}
+.flyout-wrapper { position: relative; }
+.flyout-overlay { position: fixed; inset: 0; z-index: 40; }
 
 .flyout-menu {
   position: absolute;
@@ -392,11 +544,7 @@ const sidebarStyle = computed(() => ({
   box-shadow: 0 8px 24px rgba(43, 54, 40, 0.12);
 }
 
-.flyout-group {
-  display: flex;
-  flex-direction: column;
-  padding: 6px 6px 2px;
-}
+.flyout-group { display: flex; flex-direction: column; padding: 6px 6px 2px; }
 
 .flyout-item {
   display: flex;
@@ -411,36 +559,14 @@ const sidebarStyle = computed(() => ({
   width: 100%;
 }
 
-.flyout-item:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
+.flyout-item:hover { background: rgba(0, 0, 0, 0.05); }
+.flyout-item-label { font-size: 13px; font-weight: 500; font-family: var(--lx-font-body); }
+.flyout-divider { margin: 4px 8px; height: 1px; }
 
-.flyout-item-label {
-  font-size: 13px;
-  font-weight: 500;
-  font-family: var(--lx-font-body);
-}
-
-.flyout-divider {
-  margin: 4px 8px;
-  height: 1px;
-}
-
-/* Flyout transition */
-.flyout-enter-active {
-  transition: all 0.15s ease-out;
-}
-.flyout-leave-active {
-  transition: all 0.15s ease-in;
-}
-.flyout-enter-from {
-  opacity: 0;
-  transform: translateX(-10px) scale(0.95);
-}
-.flyout-leave-to {
-  opacity: 0;
-  transform: translateX(-10px) scale(0.95);
-}
+.flyout-enter-active { transition: all 0.15s ease-out; }
+.flyout-leave-active { transition: all 0.15s ease-in; }
+.flyout-enter-from { opacity: 0; transform: translateX(-10px) scale(0.95); }
+.flyout-leave-to { opacity: 0; transform: translateX(-10px) scale(0.95); }
 
 /* ---- Scrollable area ---- */
 .scroll-area {
@@ -449,50 +575,46 @@ const sidebarStyle = computed(() => ({
   padding-bottom: 16px;
   scrollbar-width: none;
 }
+.scroll-area::-webkit-scrollbar { display: none; }
 
-.scroll-area::-webkit-scrollbar {
-  display: none;
-}
+/* ---- Section group (一级标题: 任务/工作空间) ---- */
+.section-group { margin-bottom: 12px; }
 
-/* ---- Section headers ---- */
 .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 8px;
-  margin-bottom: 6px;
-  margin-top: 2px;
+  gap: 6px;
+  height: 24px;
+  padding: 0 4px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  margin-bottom: 4px;
+  justify-content: flex-start;
 }
 
 .section-title {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
+  font-family: var(--lx-font-body);
+  letter-spacing: 0.5px;
+}
+
+.section-count {
+  font-size: 11px;
   font-family: var(--lx-font-body);
 }
 
-.section-header-btn {
-  border-radius: 6px;
-  padding: 4px;
-  cursor: pointer;
-  border: none;
-  background: none;
-}
-
-/* ---- Thread list ---- */
-.thread-list {
-  margin-bottom: 8px;
-}
-
-.thread-loading {
-  padding: 8px 12px;
-  font-size: 13px;
-  font-family: var(--lx-font-body);
-}
-
-.thread-item {
+/* ---- Hover row: 通用行组件（会话 + 工作空间子标题） ---- */
+.hover-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
+  height: 30px;
   border-radius: 6px;
-  padding: 6px 8px;
+  padding: 0 8px;
   text-align: left;
   transition: all 0.15s;
   cursor: pointer;
@@ -501,19 +623,21 @@ const sidebarStyle = computed(() => ({
   margin-bottom: 2px;
 }
 
-.thread-item:hover {
-  background: rgba(0, 0, 0, 0.05);
+.hover-row:hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 
-.thread-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.hover-row--active {
+  background: rgba(24, 33, 22, 0.08);
 }
 
-.thread-title {
+.hover-row:hover.hover-row--active {
+  background: rgba(24, 33, 22, 0.1);
+}
+
+.hover-row-title {
   font-size: 13px;
+  font-weight: 400;
   font-family: var(--lx-font-body);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -521,6 +645,125 @@ const sidebarStyle = computed(() => ({
   flex: 1;
   min-width: 0;
 }
+
+.hover-row--active .hover-row-title {
+  font-weight: 500;
+}
+
+.hover-row--ws .hover-row-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hover-row-count {
+  font-size: 11px;
+  font-family: var(--lx-font-body);
+}
+
+.hover-row-action {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: var(--lx-text-faint);
+  transition: all 0.15s;
+}
+
+.hover-row:hover .hover-row-action {
+  display: flex;
+}
+
+.hover-row-action:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #e53e3e;
+}
+
+/* ---- Session list ---- */
+.session-list { margin-bottom: 4px; }
+.session-list--nested { padding-left: 10px; }
+
+.thread-loading {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+}
+
+/* ---- Workspace sub-group (二级) ---- */
+.workspace-sub-list { margin-bottom: 4px; }
+.workspace-sub-group { margin-bottom: 2px; }
+
+/* ---- Delete dialog ---- */
+.delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.delete-dialog {
+  width: 320px;
+  border-radius: 12px;
+  border: 1px solid;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.delete-dialog-title {
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--lx-font-heading);
+  margin-bottom: 8px;
+}
+
+.delete-dialog-desc {
+  font-size: 13px;
+  font-family: var(--lx-font-body);
+  margin-bottom: 16px;
+}
+
+.delete-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.delete-dialog-btn {
+  height: 32px;
+  border-radius: 6px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--lx-font-body);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.delete-dialog-btn.cancel {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.delete-dialog-btn.cancel:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.delete-dialog-btn.confirm:hover {
+  opacity: 0.9;
+}
+
+.modal-enter-active { transition: all 0.2s ease-out; }
+.modal-leave-active { transition: all 0.15s ease-in; }
+.modal-enter-from { opacity: 0; }
+.modal-leave-to { opacity: 0; }
+.modal-enter-from .delete-dialog { transform: scale(0.95); }
+.modal-leave-to .delete-dialog { transform: scale(0.95); }
 
 /* ---- User section ---- */
 .user-section {
@@ -539,9 +782,7 @@ const sidebarStyle = computed(() => ({
   cursor: pointer;
 }
 
-.user-row:hover {
-  background: rgba(0, 0, 0, 0.05);
-}
+.user-row:hover { background: rgba(0, 0, 0, 0.05); }
 
 .user-avatar {
   display: flex;
@@ -561,11 +802,7 @@ const sidebarStyle = computed(() => ({
   flex: 1;
 }
 
-.user-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
+.user-actions { display: flex; align-items: center; gap: 4px; }
 
 .user-action-btn {
   border-radius: 6px;
@@ -576,7 +813,5 @@ const sidebarStyle = computed(() => ({
   background: none;
 }
 
-.user-action-btn:hover {
-  background: rgba(0, 0, 0, 0.1);
-}
+.user-action-btn:hover { background: rgba(0, 0, 0, 0.1); }
 </style>

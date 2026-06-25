@@ -38,6 +38,9 @@ public interface MemoryStore {
     /** 查找相似记忆（去重用） */
     Memory findSimilar(String userId, String workspaceScope, MemoryType type, float[] queryVector);
 
+    /** 基于文本关键词重叠查找相似记忆（embedding 不可用时兜底去重） */
+    Memory findSimilarByText(String userId, String workspaceScope, MemoryType type, String queryContent);
+
     /** 获取 ACTIVE 短期记忆 */
     List<Memory> findActiveShortTerm(String userId, String workspaceScope);
 

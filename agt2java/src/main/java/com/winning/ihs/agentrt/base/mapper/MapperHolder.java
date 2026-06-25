@@ -1,22 +1,23 @@
 package com.winning.ihs.agentrt.base.mapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 
 /**
  * Mapper 持有者 — 存储所有 Spring 管理的 Mapper Bean 的静态引用。
  * 供非 Spring 管理类（如 ChatService 等）通过 MapperHolder.INSTANCE.xxxMapper 访问。
+ * <p>
+ * 不使用 @Component 注册（@ConditionalOnBean 在 @Component 上不可靠），
+ * 而由 {@code AgentRTMyBatisConfiguration} 以 @Bean 方式注册，
+ * 确保创建顺序在 DataSource 和 Mapper 之后。
  */
-@Component
-@ConditionalOnBean(name = "agentrtDataSource")
 public class MapperHolder {
 
-    public MapperHolder() { INSTANCE = this; }
-    /** 全局静态实例 */
+    /** 全局静态实例 — 由构造方法赋值，Spring @Bean 创建后生效 */
     public static volatile MapperHolder INSTANCE;
+
+    public MapperHolder() { INSTANCE = this; }
 
     @Autowired public SessionMapper sessionMapper;
     @Autowired public ShareMapper shareMapper;

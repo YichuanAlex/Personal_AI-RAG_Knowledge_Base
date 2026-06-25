@@ -7,12 +7,18 @@ import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.job.DiskJobStore;
 import com.winning.ihs.agentrt.core.project.Storage;
+import com.winning.ihs.agentrt.asset.bundle.BundleChecksum;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.job.definition.JobDefParseException;
 import com.winning.ihs.agentrt.job.definition.JobDefRecord;
+import com.winning.ihs.agentrt.job.definition.JobDefYamlParser;
 import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobHandlerRegistry;
 import com.winning.ihs.agentrt.job.execute.JobResult;
+import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 import com.winning.ihs.agentrt.core.agtjob.JobLogFactory;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import org.slf4j.Logger;
@@ -23,12 +29,23 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Disk 模式 Job 协调器 — 使用 {@link DiskJobStore} 持久化 JobDef 和 Todo。
  *
- * <p>替代纯内存队列（StandaloneJobQueue），进程重启后 pending Todo 从文件恢复继续执行。</p>
+ * <p>使用 DiskJobStore 持久化 JobDef 和 Todo，进程重启后 pending Todo 从文件恢复继续执行。</p>
+ *
+ * <p>启动时自动注册：
+ * <ul>
+ *   <li>builtin memory Job（memory.extract / consolidate / maintain）</li>
+ *   <li>YAML 定义的 Job（扫描 dgspace 目录下 {@code *.job.yaml}）</li>
+ * </ul></p>
  */
 @Component
 @ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
@@ -37,9 +54,11 @@ public class StandaloneJobCoordinator {
     private static final Logger log = LoggerFactory.getLogger(StandaloneJobCoordinator.class);
 
     private final JobHandlerRegistry handlerRegistry;
+    private final JobDefYamlParser yamlParser;
 
-    public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry) {
+    public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry, JobDefYamlParser yamlParser) {
         this.handlerRegistry = handlerRegistry;
+        this.yamlParser = yamlParser;
     }
 
     @PostConstruct
@@ -55,7 +74,21 @@ public class StandaloneJobCoordinator {
             return;
         }
 
-        // 注册 builtin memory JobDef（upsert 语义，重启不会重复注册）
+        // 1. 注册 builtin memory JobDef
+        registerBuiltinDefs(store);
+
+        // 2. 清理遗留的终态 Todo 文件
+        purgeTerminalTodos(store);
+
+        // 3. 扫描 YAML 定义的 JobDef
+        int yamlCount = scanYamlDefs(store);
+
+        log.info("StandaloneJobCoordinator initialized with DiskJobStore (builtin + {} YAML defs)", yamlCount);
+    }
+
+    // ==================== builtin 注册 ====================
+
+    private void registerBuiltinDefs(DiskJobStore store) {
         MemoryConfig.JobsConfig jobs = AgentRTProp.INSTANCE.getMemory().getJobs();
         long now = System.currentTimeMillis();
 
@@ -77,9 +110,136 @@ public class StandaloneJobCoordinator {
             scheduleTodo(store, maintainDef, now);
             log.info("Registered builtin job: memory.maintain (disk)");
         }
-
-        log.info("StandaloneJobCoordinator initialized with DiskJobStore");
     }
+
+    // ==================== YAML 扫描 ====================
+
+    /** 扫描 dgspace 目录下的 *.job.yaml，解析并写入 DiskJobStore */
+    private int scanYamlDefs(DiskJobStore store) {
+        if (!DgspaceService.isEnabled()) {
+            log.info("DgspaceService not enabled, skipping YAML job scan");
+            return 0;
+        }
+
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        int count = 0;
+
+        // system repo
+        count += scanRepoYamlJobs(store, DgSpacePaths.systemRepo(props), "workspace:system");
+
+        // agents repo — 每个 agent 的 .agent/jobs/
+        Path agentsRoot = DgSpacePaths.agentsRepo(props);
+        if (Files.isDirectory(agentsRoot)) {
+            try (Stream<Path> stream = Files.list(agentsRoot)) {
+                for (Path agentDir : stream.filter(Files::isDirectory).sorted().toList()) {
+                    String agentId = agentDir.getFileName().toString();
+                    if (agentId.startsWith(".")) continue;
+                    Path dotAgent = agentDir.resolve(DgSpacePaths.AGENT_CONFIG_DIR);
+                    count += scanDirectoryYamlJobs(store, dotAgent.resolve("jobs"), "workspace:agent-" + agentId);
+                }
+            } catch (IOException e) {
+                log.warn("Failed to list agents for YAML job scan: {}", e.getMessage());
+            }
+        }
+
+        // doppel repo — 每个用户的 jobs/
+        Path doppelRoot = DgSpacePaths.doppelRoot(props);
+        if (Files.isDirectory(doppelRoot)) {
+            try (Stream<Path> stream = Files.list(doppelRoot)) {
+                for (Path userDir : stream.filter(Files::isDirectory).sorted().toList()) {
+                    String userId = userDir.getFileName().toString();
+                    if (userId.startsWith(".")) continue;
+                    count += scanRepoYamlJobs(store, userDir, "workspace:user-" + userId);
+                }
+            } catch (IOException e) {
+                log.warn("Failed to list doppel users for YAML job scan: {}", e.getMessage());
+            }
+        }
+
+        if (count > 0) {
+            log.info("YAML job scan: {} definition(s) upserted to DiskJobStore", count);
+        }
+        return count;
+    }
+
+    private int scanRepoYamlJobs(DiskJobStore store, Path repoRoot, String scope) {
+        if (!Files.isDirectory(repoRoot)) return 0;
+        int count = 0;
+        Path sharedRoot = DgSpacePaths.userSharedDir(repoRoot);
+        if (Files.isDirectory(sharedRoot)) {
+            count += scanDirectoryYamlJobs(store, sharedRoot.resolve("jobs"), scope);
+        }
+        count += scanDirectoryYamlJobs(store, repoRoot.resolve("jobs"), scope);
+        return count;
+    }
+
+    /** 扫描单个目录下的 *.job.yaml 文件 */
+    private int scanDirectoryYamlJobs(DiskJobStore store, Path jobsRoot, String scope) {
+        if (!Files.isDirectory(jobsRoot)) return 0;
+
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(jobsRoot)) {
+            files = walk.filter(Files::isRegularFile)
+                .filter(p -> p.getFileName().toString().endsWith(".job.yaml"))
+                .toList();
+        } catch (IOException e) {
+            log.warn("YAML job scan failed for {}: {}", jobsRoot, e.getMessage());
+            return 0;
+        }
+
+        int upserts = 0;
+        for (Path file : files) {
+            if (upsertYamlFile(store, file, scope)) {
+                upserts++;
+            }
+        }
+        return upserts;
+    }
+
+    /** 解析单个 YAML 文件并写入 DiskJobStore（checksum 变化时才更新） */
+    private boolean upsertYamlFile(DiskJobStore store, Path file, String scope) {
+        try {
+            String checksum = BundleChecksum.calculateChecksum(file.toString());
+            JobDefYamlParser.ParsedJobDef parsed = yamlParser.parse(file);
+            String jobKey = JobKey.of("resource", scope, parsed.getName()).canonical();
+
+            // checksum 未变则跳过（幂等）
+            JobDef existing = store.getDefByKey(jobKey);
+            if (existing != null && checksum.equals(existing.getChecksum())) {
+                return false;
+            }
+
+            JobDef def = yamlParser.toJobDef(parsed, scope, checksum, handlerRegistry);
+
+            // 版本号递增
+            int nextVersion = existing != null ? existing.getVersion() + 1 : 1;
+            def.setVersion(nextVersion);
+            if (existing != null) {
+                def.setCreatedAt(existing.getCreatedAt());
+            } else {
+                def.setCreatedAt(System.currentTimeMillis());
+            }
+            def.setUpdatedAt(System.currentTimeMillis());
+
+            store.upsertDef(def);
+
+            // 首次注册时调度初始 Todo
+            if (existing == null && def.getEnabled() == 1) {
+                scheduleTodo(store, def, System.currentTimeMillis());
+            }
+
+            log.info("YAML job upserted (disk): jobKey={} file={}", jobKey, file);
+            return true;
+        } catch (JobDefParseException e) {
+            log.warn("Skip invalid YAML job file {}: {}", file, e.getMessage());
+            return false;
+        } catch (Exception e) {
+            log.warn("Failed to upsert YAML job from {}: {}", file, e.getMessage());
+            return false;
+        }
+    }
+
+    // ==================== 调度执行 ====================
 
     @Scheduled(fixedDelayString = "${agentrt.job.scheduler.schedule-tick-ms:5000}")
     public void runnerTick() {
@@ -98,9 +258,8 @@ public class StandaloneJobCoordinator {
 
     /** 执行单个 Todo */
     private void executeOne(DiskJobStore store, JobTodo todo, long now) {
-        // 认领
         boolean claimed = store.claimTodo(todo.getId(), "standalone", now, now);
-        if (!claimed) return; // 被其他实例抢走或状态已变
+        if (!claimed) return;
 
         JobDef def = store.getDefByKey(todo.getJobKey());
         if (def == null) {
@@ -126,7 +285,9 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), status, result.summary());
             log.info("standalone job {} -> {} ({}ms)", def.getJobKey(), status, durationMs);
 
-            // 执行完后调度下一次（fixed_delay 模式）
+            // 终态 Todo 已记录到 JobLog，删除文件避免累积
+            store.deleteTodo(todo.getId());
+
             scheduleNext(store, def, System.currentTimeMillis());
 
         } catch (Exception e) {
@@ -135,25 +296,28 @@ public class StandaloneJobCoordinator {
                 null, e.getMessage());
             appendJobLog(def.getJobKey(), "FAIL", e.getMessage());
             log.warn("standalone job {} failed: {}", def.getJobKey(), e.getMessage());
+
+            // 失败的 Todo 也删除文件（结果已记录到 JobLog）
+            store.deleteTodo(todo.getId());
         }
     }
 
+    // ==================== Todo 调度 ====================
+
     /** 调度下一次 Todo */
     private void scheduleNext(DiskJobStore store, JobDef def, long afterMs) {
-        if ("once".equals(def.getTriggerType())) return; // 一次性任务不再调度
+        if ("once".equals(def.getTriggerType())) return;
 
         long nextFireMs;
         if ("fixed_delay".equals(def.getTriggerType())) {
             long intervalMs = parseIntervalMs(def.getTriggerExpr());
             nextFireMs = afterMs + intervalMs;
         } else if ("cron".equals(def.getTriggerType())) {
-            // Disk 模式简化处理：cron 按 fixed_delay 间隔近似
-            // 精确 cron 需要引入 CronExpression 库，Disk 模式降级即可
             long intervalMs = parseIntervalMs(def.getTriggerExpr());
             if (intervalMs > 0) {
                 nextFireMs = afterMs + intervalMs;
             } else {
-                // 纯 cron 表达式（含空格），使用默认 5 分钟间隔
+                // 纯 cron 表达式，Disk 模式降级为默认 5 分钟
                 nextFireMs = afterMs + 5 * 60 * 1000;
             }
         } else {
@@ -164,11 +328,10 @@ public class StandaloneJobCoordinator {
         store.updateNextFire(def.getJobKey(), nextFireMs);
     }
 
-    /** 创建 pending Todo */
+    /** 创建 pending Todo（去重：已有 pending 则不重复） */
     private void scheduleTodo(DiskJobStore store, JobDef def, long fireAtMs) {
-        // 检查是否有重复 pending Todo
         List<JobTodo> existing = store.listPendingByJobKey(def.getJobKey());
-        if (!existing.isEmpty()) return; // 已有 pending，不重复创建
+        if (!existing.isEmpty()) return;
 
         JobTodo todo = new JobTodo();
         todo.setId("job_std_" + System.currentTimeMillis() + "_" + def.getName());
@@ -182,6 +345,21 @@ public class StandaloneJobCoordinator {
         todo.setParamsSnapshot(def.getParamsJson());
         todo.setCreatedAt(System.currentTimeMillis());
         store.insertTodo(todo);
+    }
+
+    // ==================== 辅助方法 ====================
+
+    /** 启动时清理遗留的终态 Todo 文件 */
+    private void purgeTerminalTodos(DiskJobStore store) {
+        List<JobTodo> terminal = store.listTerminalTodos();
+        int purged = 0;
+        for (JobTodo t : terminal) {
+            store.deleteTodo(t.getId());
+            purged++;
+        }
+        if (purged > 0) {
+            log.info("Purged {} terminal JobTodo files on startup", purged);
+        }
     }
 
     private DiskJobStore getStore() {
@@ -218,15 +396,13 @@ public class StandaloneJobCoordinator {
         def.setEnabled(1);
         def.setCreatedAt(System.currentTimeMillis());
         def.setUpdatedAt(System.currentTimeMillis());
-        def.setNextFireAt(System.currentTimeMillis());
+        def.setNextFireAt(JobNextFireSupport.initialNextFire(def, System.currentTimeMillis()));
         return def;
     }
 
-    /** 解析 fixed_delay:Ns/Nm/Nh 格式的间隔毫秒数 */
     private static long parseIntervalMs(String expr) {
-        if (expr == null) return 5 * 60 * 1000; // 默认 5 分钟
+        if (expr == null) return 5 * 60 * 1000;
         try {
-            // 格式: fixed_delay:Ns / fixed_delay:Nm / fixed_delay:Nh
             String trimmed = expr.startsWith("fixed_delay:") ? expr.substring("fixed_delay:".length()) : expr;
             if (trimmed.endsWith("s")) {
                 return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 1000;
@@ -235,10 +411,10 @@ public class StandaloneJobCoordinator {
             } else if (trimmed.endsWith("h")) {
                 return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 3600 * 1000;
             } else {
-                return Long.parseLong(trimmed); // 纯数字，当作秒
+                return Long.parseLong(trimmed) * 1000;
             }
         } catch (NumberFormatException e) {
-            return 5 * 60 * 1000; // 解析失败，默认 5 分钟
+            return 5 * 60 * 1000;
         }
     }
 

@@ -54,6 +54,11 @@ async function onSessionCreated(newSessionId: string) {
   if (dir) {
     await ensureSessionRestAuth(newSessionId, dir)
   }
+  // 如果当前工作空间不是 default 且尚未持久化到后端，则创建工作空间记录
+  if (dir && dir !== 'default' && !workspaceStore.workspaces.find(w => w.directory === dir)) {
+    const name = dir.split('/').pop() || dir
+    await workspaceStore.addWorkspace(dir, name)
+  }
 }
 </script>
 
@@ -75,7 +80,7 @@ async function onSessionCreated(newSessionId: string) {
                   :session-id="shellStore.activeSessionId"
                   api-base="/agentrt"
                   :navigate="navigateToSession"
-                  :show-title-bar="true"
+                  :show-title-bar="false"
                   :show-content-area="true"
                   :show-prompt-bar="true"
                   :show-turn-actions="false"
@@ -84,9 +89,9 @@ async function onSessionCreated(newSessionId: string) {
                   show-datasource-picker
                   :i18n-dict="ZhDictionary"
                   placeholder="随便问点什么..."
-                  bot-name="灵犀助手"
                   :on-session-created="onSessionCreated"
                   :new-session-view="TasksWelcome"
+                  :user-id="'1776648119377593'"
                 />
               </div>
 
