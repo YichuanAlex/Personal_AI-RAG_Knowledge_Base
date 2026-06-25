@@ -56,6 +56,13 @@ public interface MemoryStore {
     /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
     List<Memory> findActiveByScope(String userId, String workspaceScope, int limit);
 
+    /** 用户全部 ACTIVE 记忆（不限 workspaceScope） */
+    List<Memory> findAllActiveByUser(String userId, int limit);
+
+    /** 跨 scope 混合搜索 */
+    List<Memory> searchAllByUser(String userId, float[] queryVector, String query,
+                                  List<MemoryType> types, int maxResults);
+
     /** 当日计数 */
     int countTodayByType(String userId, String workspaceScope, MemoryType type);
 
