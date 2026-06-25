@@ -57,6 +57,11 @@
   .pipeline .layer-card .lc-name { font-size: 14px; font-weight: 600; }
   .pipeline .layer-card .lc-trigger { font-size: 12px; color: #7f8c8d; margin-left: 4px; }
   .pipeline .layer-card .lc-desc { font-size: 12px; color: #555; margin-top: 2px; line-height: 1.5; }
+  .pipeline .layer-card .lc-plain {
+    font-size: 12px; color: #5d6d7e; margin-top: 6px; line-height: 1.55;
+    padding: 6px 8px; background: #f8f9fa; border-radius: 4px; border-left: 3px solid #bdc3c7;
+  }
+  .pipeline .layer-card .lc-plain strong { color: #34495e; }
   .pipeline .layer-card .lc-tag { font-size: 11px; padding: 1px 6px; border-radius: 3px; color: #fff; font-weight: 500; vertical-align: middle; }
   .lc-done { border: 1px solid #27ae60 !important; }
   .lc-partial { border: 1px solid #f39c12 !important; }
@@ -187,7 +192,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 压缩体系架构</h1>
-<p class="page-meta">五层管道 L1–L5 + L0 估算器 · v0.4 · 管道主路径已接入（PRE/POST/StepFinish），分支 C 与 Recovery 等待完善 · <a href="多智能体.html">多智能体 →</a> · <a href="../设计方案/压缩方案.md">设计文档</a></p>
+<p class="page-meta">五层管道 L1–L5 + L0 估算器 · v0.5.4 · 单轨 CompactBridge（PRE/POST/PTL）· 2026-06-25 · <a href="多智能体.html">多智能体 →</a> · <a href="../设计方案/压缩方案.md">设计文档</a></p>
 
 <div class="main-layout">
 
@@ -202,18 +207,18 @@
 
 <!-- 触发入口 -->
 <div class="layer trigger">
-  <div class="layer-header">触发入口 — OverflowDetector · 三入口（接入程度不一）</div>
+  <div class="layer-header">触发入口 — OverflowDetector · 三入口（CompactBridge 统一编排）</div>
   <div class="group">
     <div class="entry-row">
       <div class="entry-card ec-a">
         <div class="ec-name">① 预检查 PRE_CHECK</div>
-        <div class="ec-cond">阈值 80%−buffer · Turn 开始前</div>
+        <div class="ec-cond">阈值 80%×窗口−buffer（默认 buffer=13000）· Turn 开始前</div>
         <div class="ec-path">LLMLoopTurn → CompactBridge.runPreCheckIfNeeded → runPipeline(PRE_CHECK)</div>
       </div>
       <div class="entry-card ec-b">
         <div class="ec-name">② 后检查 POST_CHECK</div>
-        <div class="ec-cond">SessionProcessor 工具轮次后 · 85%−buffer</div>
-        <div class="ec-path">→ CompactBridge.runPipeline(POST_CHECK)</div>
+        <div class="ec-cond">StepFinish usage（&gt;窗口×85%，不含 buffer）· SessionProcessor 工具后溢出检测（85%−buffer）· 手动 /summarize</div>
+        <div class="ec-path">MainTurnRouter COMPACT → runPostCheckCompaction · SessionProcessor POST_CHECK</div>
       </div>
       <div class="entry-card ec-c">
         <div class="ec-name">③ PTL 错误驱动</div>
@@ -221,14 +226,13 @@
         <div class="ec-path">→ runPipeline(PTL_ERROR) 直跳 L5</div>
       </div>
     </div>
-    <div class="item" style="margin-top:8px;">
-      <div class="item-title">遗留溢出路径</div>
-      <div class="item-body">① usePipeline=false：StepFinish → needsCompaction → createCompactionTask → LoopCompact；② 分支 C：MainLoopRunner 仍走 SessionCompaction.isOverflow → LoopCompact.runOverflowFlushAndCreate（未接 CompactBridge）</div>
-    </div>
     <div class="principle-tags">
-      <span class="principle-tag">新管道：CompactPipeline（usePipeline=true，Java 默认）</span>
-      <span class="principle-tag">StepFinish：COMPACT → CompactBridge.runPostCheckCompaction(POST_CHECK)</span>
-      <span class="principle-tag">PRE_CHECK + getLLMMessages 已接入 LLMLoopTurn</span>
+      <span class="principle-tag">编排：CompactBridge → CompactPipeline（L1→L5）</span>
+      <span class="principle-tag">存储：CompactService · 原始 message 不可变 · getLLMMessages 拼接</span>
+      <span class="principle-tag">StepFinish：needsCompaction → AfterLoopHandler.COMPACT → runPostCheckCompaction</span>
+      <span class="principle-tag">Turn 内 POST_CHECK/PTL：SessionProcessor 重建 aiMessages</span>
+      <span class="principle-tag">MainLoop 结束：postLoopPrune（保留最近 10 条，折叠旧工具回执）</span>
+      <span class="principle-tag">FATAL 不落库：保留上次有效 compact 快照</span>
     </div>
   </div>
 </div>
@@ -251,35 +255,38 @@
       <span class="lc-num" style="background:#4caf50;">L1</span>
       <span class="lc-name" style="color:#2e7d32;">工具预算 · L1ToolBudgetHandler</span>
       <span class="lc-tag" style="background:#27ae60;">✅</span>
-      <div class="lc-desc">单个工具返回别太长——正文超过 40 万字符就从开头保留 30%，后面删掉，并在末尾注明原长与保留长度（<code style="font-size:11px;">original N chars, kept M chars</code>）。</div>
+      <div class="lc-desc">单个工具返回别太长——超过 <code style="font-size:11px;">min(60k 字符, 模型窗口×10%×4)</code> 即从开头截断至上限，末尾注明原长与保留长度（<code style="font-size:11px;">tool result truncated, original N chars, kept M chars</code>）；<code style="font-size:11px;">protectedTools</code>（默认含 skill）不截。</div>
     </div>
 
     <div class="layer-card lc-done" style="border:1px solid #2196f3;">
       <span class="lc-num" style="background:#2196f3;">L2</span>
       <span class="lc-name" style="color:#1565c0;">逐条截断 · L2SnipCompact</span>
       <span class="lc-tag" style="background:#27ae60;">✅</span>
-      <div class="lc-desc">L1 后仍太长就逐条看消息——工具结果占该条消息 ≥50% 时整块删掉；占 ≥30% 时留开头、结尾各 1500 字，中间注明 <code style="font-size:11px;">已截断，原文 N 字符</code>。最近 3 条助手消息、5 分钟内的新消息不剪。</div>
+      <div class="lc-desc">L1 后仍太长就逐条看消息——工具结果占该条 ≥50% 时硬清除（保留头部 200 字 + <code style="font-size:11px;">已清除，原文 N 字符</code>）；占 ≥30% 时软裁剪，留开头、结尾各 1500 字，中间注明 <code style="font-size:11px;">已截断，原文 N 字符</code>。最近 3 条助手消息、5 分钟内的新消息不剪。</div>
     </div>
 
     <div class="layer-card lc-done" style="border:1px solid #5c6bc0;">
       <span class="lc-num" style="background:#5c6bc0;">L3</span>
       <span class="lc-name" style="color:#283593;">微压缩 · L3MicroCompact</span>
       <span class="lc-tag" style="background:#27ae60;">✅</span>
-      <div class="lc-desc">旧工具回执堆多了再收一轮——<b>触发</b>（满足任一）：① 最近两条助手回复间隔 ≥60 分钟；② 会话内成功工具回执累计 ≥5 个。<b>压缩</b>（与时间无关，两种触发共用）：只动工具回执正文，用户/助手文字不动；从旧到新，保留最近 5 个完整，更早的换成 <code style="font-size:11px;">[工具名 完成: 前100字...]</code>（回执 ≤5 个时触发也不折）。</div>
+      <div class="lc-desc">旧工具回执堆多了再收一轮——<b>触发</b>（满足任一）：① 最近两条助手回复间隔 ≥60 分钟；② 会话内已完成工具回执累计 ≥10 个（L2 已裁剪时跳过计数触发）。<b>压缩</b>：只动工具回执正文，用户/助手文字不动；从旧到新保留最近 5 个完整，更早的换成 <code style="font-size:11px;">[工具名 完成: 前100字...]</code>（可折叠数 ≤5 时不折）。</div>
+      <div class="lc-plain"><strong>大白话 · 计数触发：</strong>智能体调了很多次工具（读文件、搜代码等），每次回执都占地方。当「跑完的工具回执」攒到 <b>10 条</b>，就把更早的回执收成一行短摘要，<b>最近 5 条</b>仍保持完整——像把旧发票叠成小条，新发票仍摊开看。若 L2 刚裁过同一批，就不再按条数触发，避免压两遍。</div>
     </div>
 
     <div class="layer-card lc-done" style="border:1px solid #c62828;">
       <span class="lc-num" style="background:#c62828;">L4</span>
       <span class="lc-name" style="color:#b71c1c;">自动摘要 · L4AutoCompactHandler</span>
       <span class="lc-tag" style="background:#27ae60;">✅ LLM</span>
-      <div class="lc-desc">前面仍塞不下就写摘要——前 70% 消息经 <b>L4LlmSummarizer</b> 调用 <b>CompactionAgent</b> 生成摘要（<code style="font-size:11px;">useLlmSummary</code> 默认 true），最近 20 条原样保留；LLM 失败时降级为规则拼接正文。</div>
+      <div class="lc-desc"><b>按「整条消息」做对话摘要</b>，不是 L1–L3 那种只裁工具回执——取时间轴上前 70% 的 user/assistant/system 消息（含其中尚未被 L1–L3 收掉的工具输出），经 <b>L4LlmSummarizer</b> 调 <b>CompactionAgent</b> 合成一条 COMPACT 摘要；最近 20 条消息原样保留。已有旧摘要消息只提取关键事实携带，不重复摘要。LLM 失败/超时则规则拼接正文降级。</div>
+      <div class="lc-plain"><strong>大白话：</strong>L1–L3 还在「修工具回执」；到 L4 是「写会议纪要」——把较早的整段对话（用户/助手正文 + 工具 output，<b>不含 REASONING 思考块</b>）压成一篇摘要，最近 20 条对话完整留着。</div>
     </div>
 
     <div class="layer-card lc-done" style="border:1px solid #b71c1c;">
       <span class="lc-num" style="background:#b71c1c;">L5</span>
       <span class="lc-name" style="color:#880e4f;">紧急降级 · L5PtlEmergencyHandler</span>
       <span class="lc-tag" style="background:#27ae60;">✅</span>
-      <div class="lc-desc">最后兜底——单段正文超过 5000 字标为 <code style="font-size:11px;">已折叠，原文 N 字符</code>，只留系统提示 + 最近 5 条；仍超限则每次扔掉最旧 20%，最多 3 次，还不行则终止并报错。</div>
+      <div class="lc-desc">最后兜底——单段正文/工具输出超过 5000 字时 head 400 + tail 200 折叠并标注 <code style="font-size:11px;">已折叠: 原文 N 字符</code>；保留全部 system + 最近 5 条非 system（丢弃段生成规则摘要）；仍超限则每次扔掉最旧 20%，最多 3 次 → <code style="font-size:11px;">isFatal</code> + <code style="font-size:11px;">session.compact.fatal</code> SSE。</div>
+      <div class="lc-plain"><strong>大白话：</strong>L1–L4 仍塞不进窗口，或模型直接报「提示太长」（PTL 直跳 L5）。先折超长段落，再只留 system + 最近 5 轮对话，被扔掉的旧消息会生成简短备忘；还不行就反复删最旧 20%，最多 3 次。仍失败则宣告 FATAL，提示新开对话或清 compact——<b>比 L3 狠得多</b>：L3 只收工具回执，L5 会动整段对话甚至丢消息。</div>
     </div>
 
   </div>
@@ -287,7 +294,7 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">L4 后 PostCompactRecovery + CompactQualityChecker</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">L4 成功且未再溢出时：PostCompactRecovery + CompactQualityChecker（失败仅告警）</span></span>
   </div>
 </div>
 
@@ -307,10 +314,11 @@
       <span class="restore-stage rs-reset">状态重置</span>
     </div>
     <div class="quality-tags" style="margin-top:8px;">
-      <span class="quality-tag">CompactQualityChecker ✅ 四项校验</span>
-      <span class="quality-tag">PostCompactRecovery ⚠️ 管道内仍 new RecoveryContext()</span>
-      <span class="quality-tag">CompactBridge.buildRecoveryContext 已实现未接线</span>
-      <span class="quality-tag">Turn 内压缩后 aiMessages 未重建 ⚠️</span>
+      <span class="quality-tag">CompactQualityChecker ✅ 四项校验（L4 未超限时执行）</span>
+      <span class="quality-tag">PostCompactRecovery ✅ L4 后注入恢复块</span>
+      <span class="quality-tag">buildRecoveryContext ✅ userQuery + SessionTodo 计划已接入</span>
+      <span class="quality-tag">recentFiles / skills / memory ⚠️ 仍为 null</span>
+      <span class="quality-tag">resetState ⚠️ 当前空实现（恢复条仅计划段可能非空）</span>
     </div>
   </div>
 </div>
@@ -326,11 +334,11 @@
       </div>
       <div class="item">
         <div class="item-title">PTL 重试</div>
-        <div class="item-body">最多 3 次 · truncateHead 20% · 仍超 → L5</div>
+        <div class="item-body">最多 3 次 · 每次丢弃最旧约 20% <b>消息条数</b>（非 truncateHead 截断正文）</div>
       </div>
       <div class="item">
         <div class="item-title">FATAL</div>
-        <div class="item-body">PROMPT_TOO_LONG_FATAL · /reset 或换大窗口模型</div>
+        <div class="item-body">PipelineResult.isFatal · session.compact.fatal SSE · 新开会话或清除 compact 上下文</div>
       </div>
     </div>
   </div>
@@ -364,32 +372,9 @@
       </div>
       <div class="item">
         <div class="item-title">abort 级联</div>
-        <div class="item-body">SessionHierarchy 级联 abort · 管道内检查 abort · removeSession(child) 待串联</div>
+        <div class="item-body">SessionHierarchy 级联 abort · CompactPipeline 内<b>无</b> abort 检查 · removeSession 在删会话时调用</div>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- 基础设施 -->
-<div class="layer infra">
-  <div class="layer-header">基础设施 — L0TokenEstimatorV2 · CompactionConfig</div>
-  <div class="group">
-    <div class="code-tree"><span class="comment"># 新管道（CompactionConfig.usePipeline，Java 默认 true）</span>
-<span class="dir">LLMLoopTurn</span>
-<span class="file">  └─ runPreCheckIfNeeded(PRE_CHECK) → getLLMMessages → buildPrompt</span>
-
-<span class="dir">SessionProcessor</span>
-<span class="file">  └─ POST_CHECK / PTL_ERROR → CompactBridge.runPipeline</span>
-
-<span class="dir">StepFinishHandler</span> → needsCompaction → AfterLoopHandler.COMPACT
-<span class="file">  └─ MainLoopRunner: usePipeline ? runPostCheckCompaction(POST_CHECK)</span>
-<span class="file">      └─ CompactPipelineFactory → L1→L5（L4: L4LlmSummarizer + CompactionAgent）</span>
-<span class="file">      └─ CompactService.save()</span>  <span class="highlight">→ 内存 + agentrt_compact</span>
-
-<span class="comment"># 遗留路径（仍活跃）</span>
-<span class="file">usePipeline=false</span> → createCompactionTask → LoopCompact.runCompactionTask
-<span class="file">分支 C</span> → SessionCompaction.isOverflow → LoopCompact.runOverflowFlushAndCreate
-<span class="file">SessionCompaction</span>.prune</div>
   </div>
 </div>
 
@@ -408,29 +393,29 @@
 <div class="right-col">
 
 <div class="flow-panel">
-  <div class="flow-panel-header">关键流程 · 状态 · 双轨</div>
+  <div class="flow-panel-header">关键流程 · 状态</div>
 
   <div class="flow-section">
     <div class="flow-section-title">压缩主路径 <span class="badge badge-green">已接入</span></div>
     <div class="flow-section-body">
       <div class="step">
         LLMLoopTurn：PRE_CHECK → runPipeline → getLLMMessages 构建 prompt ✅<br>
-        SessionProcessor：POST_CHECK + PTL → runPipeline → CompactService.save ✅<br>
-        StepFinish：needsCompaction → runPostCheckCompaction(POST_CHECK) ✅（usePipeline=true）<br>
-        ⚠️ Turn 内 POST_CHECK 压缩后 aiMessages 未从 getLLMMessages 重建
+        SessionProcessor：工具后 POST_CHECK / PTL → runPipeline + rebuildAiMessagesAfterCompaction ✅<br>
+        StepFinish：needsCompaction → AfterLoopHandler.COMPACT → runPostCheckCompaction ✅<br>
+        手动 POST /{sessionID}/summarize → runPostCheckCompaction ✅<br>
+        MainLoop 结束：postLoopPrune（保留最近 10 条）✅
       </div>
     </div>
   </div>
 
   <div class="flow-section">
-    <div class="flow-section-title">双轨并行 <span class="badge badge-orange">部分合并</span></div>
+    <div class="flow-section-title">已移除遗留路径 <span class="badge badge-green">2026-06</span></div>
     <div class="flow-section-body">
-      <div class="highlight">
-        新（默认）：CompactPipeline + CompactService + StepFinish POST_CHECK ✅<br>
-        旧（降级）：usePipeline=false → LoopCompact + createCompactionTask<br>
-        旧（分支 C）：SessionCompaction.isOverflow → runOverflowFlushAndCreate
+      <div class="step">
+        LoopCompact · SessionCompaction · createCompactionTask 已下线<br>
+        MainTurnRouter 分支 B（COMPACT task）· 分支 C（路由层 PRE_CHECK）已删除<br>
+        溢出压缩统一由 LLMLoopTurn 入口 PRE_CHECK 与 CompactBridge 三入口承担
       </div>
-      <div class="step">待办：分支 C 接入 CompactBridge；usePipeline=false 灰度结束后移除 LoopCompact</div>
     </div>
   </div>
 
@@ -451,23 +436,26 @@
         ✅ 子会话 token 不计入父窗口<br>
         ✅ finalText/summary 经 task 回传主会话<br>
         ❌ protectedTools 含 task<br>
-        ⚠️ abort 时停止管道 · removeSession(child)
+        ⚠️ abort 级联中止推理循环 · CompactPipeline 无 abort 钩子 · removeSession 随会话删除
       </div>
     </div>
   </div>
 
   <div class="flow-section">
-    <div class="flow-section-title">实现状态 <span class="badge badge-gray">v0.4</span></div>
+    <div class="flow-section-title">实现状态 <span class="badge badge-gray">v0.5.4</span></div>
     <div class="flow-section-body">
       <div class="status-grid">
-        <div class="status-item status-done"><strong>✅ 双路径存储</strong>CompactService + agentrt_compact</div>
-        <div class="status-item status-done"><strong>✅ L1–L3 L5</strong>管道处理器已实现</div>
+        <div class="status-item status-done"><strong>✅ 双路径存储</strong>内存 + DB/disk 持久化</div>
+        <div class="status-item status-done"><strong>✅ L1–L5</strong>管道处理器已实现</div>
         <div class="status-item status-done"><strong>✅ PRE_CHECK</strong>Turn 前 runPipeline</div>
         <div class="status-item status-done"><strong>✅ getLLMMessages</strong>LLMLoopTurn prompt 路径</div>
         <div class="status-item status-done"><strong>✅ L4 摘要</strong>L4LlmSummarizer + CompactionAgent，规则降级</div>
-        <div class="status-item status-done"><strong>✅ StepFinish</strong>usePipeline → runPostCheckCompaction</div>
-        <div class="status-item status-partial"><strong>⚠️ Post-Compact</strong>RecoveryContext 空；aiMessages 未重建</div>
-        <div class="status-item status-partial"><strong>⚠️ 双轨遗留</strong>分支 C + usePipeline=false 仍走 LoopCompact</div>
+        <div class="status-item status-done"><strong>✅ StepFinish</strong>needsCompaction → runPostCheckCompaction（未判 usePipeline）</div>
+        <div class="status-item status-done"><strong>✅ Turn 内重建</strong>SessionProcessor rebuildAiMessages</div>
+        <div class="status-item status-done"><strong>✅ 单轨管道</strong>CompactBridge · 无 LoopCompact 双轨</div>
+        <div class="status-item status-partial"><strong>⚠️ usePipeline</strong>仅 SessionProcessor 路径判断</div>
+        <div class="status-item status-partial"><strong>⚠️ compaction.auto</strong>配置项未接线</div>
+        <div class="status-item status-partial"><strong>⚠️ Post-Compact</strong>文件/Skill/记忆数据源待接入</div>
         <div class="status-item status-todo"><strong>❌ task 保护</strong>protectedTools 未含 task</div>
         <div class="status-item status-todo"><strong>❌ 压缩 metrics</strong>AgentOps 未接</div>
       </div>
@@ -480,13 +468,13 @@
       <div class="step">
         chat/compact/CompactPipeline.java<br>
         chat/compact/L4LlmSummarizer.java · L4AutoCompactHandler.java<br>
-        core/agents/CompactionAgent.java<br>
+        asset/builtin/CompactionAgent.java<br>
         chat/compact/CompactService.java<br>
-        chat/loop/CompactBridge.java（runPostCheckCompaction）<br>
+        chat/loop/CompactBridge.java<br>
+        chat/loop/MainTurnRouter.java（COMPACT → runPostCheckCompaction）<br>
         chat/loop/SessionProcessor.java（POST_CHECK/PTL）<br>
         chat/loop/LLMLoopTurn.java（PRE_CHECK + getLLMMessages）<br>
-        chat/loop/LoopCompact.java（遗留 · usePipeline=false / 分支 C）<br>
-        sess/flow/SessionCompaction.java
+        chat/loop/MainLoopRunner.java（postLoopPrune）
       </div>
     </div>
   </div>
