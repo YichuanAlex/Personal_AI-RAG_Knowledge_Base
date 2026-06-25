@@ -118,7 +118,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   function openLocalWorkspace(path: string, name?: string) {
     if (!path) return
-    addWorkspace(path, name)
+    // 只切换活跃空间，不立即创建 — 等到首个会话创建后才持久化
     setActiveWorkspace(path)
   }
 

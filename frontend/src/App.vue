@@ -54,6 +54,11 @@ async function onSessionCreated(newSessionId: string) {
   if (dir) {
     await ensureSessionRestAuth(newSessionId, dir)
   }
+  // 如果当前工作空间不是 default 且尚未持久化到后端，则创建工作空间记录
+  if (dir && dir !== 'default' && !workspaceStore.workspaces.find(w => w.directory === dir)) {
+    const name = dir.split('/').pop() || dir
+    await workspaceStore.addWorkspace(dir, name)
+  }
 }
 </script>
 
