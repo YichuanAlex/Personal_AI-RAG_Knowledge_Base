@@ -2,10 +2,10 @@ package com.winning.ihs.agentic.modules.memory;
 
 import com.winning.ihs.agentic.common.response.ApiResponse;
 import com.winning.ihs.agentic.common.response.PageResponse;
+import com.winning.ihs.agentic.modules.memory.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -13,72 +13,60 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AgenticMemoryController {
 
-    private final MemoryService memoryService;
+    private final MemoryManagementService memoryManagementService;
 
+    @PostMapping("/summary")
+    public ApiResponse<MemorySummaryView> summary(@RequestBody MemorySummaryRequest req) {
+        return ApiResponse.ok(memoryManagementService.summary(req.getDirectory(), req.getUserId()));
+    }
+
+    /** @deprecated use /summary */
     @PostMapping("/directory")
-    public ApiResponse<Map<String, Object>> directory(@RequestBody(required = false) Map<String, Object> body) {
-        String directory = body != null ? (String) body.get("directory") : null;
-        return ApiResponse.ok(memoryService.directory(directory));
+    public ApiResponse<Map<String, Object>> directory(@RequestBody(required = false) MemorySummaryRequest req) {
+        MemorySummaryView view = memoryManagementService.summary(
+                req != null ? req.getDirectory() : null,
+                req != null ? req.getUserId() : null);
+        return ApiResponse.ok(Map.of(
+                "directory", view.getDirectory(),
+                "totalMemoryCount", view.getTotalMemoryCount(),
+                "types", view.getTypes() != null ? view.getTypes() : Map.of()));
     }
 
     @PostMapping("/list")
-    public ApiResponse<PageResponse<Map<String, Object>>> list(@RequestBody Map<String, Object> body) {
-        String directory = (String) body.get("directory");
-        String keyword = (String) body.getOrDefault("keyword", null);
-        String type = (String) body.getOrDefault("type", null);
-        int page = body.get("page") != null ? ((Number) body.get("page")).intValue() : 1;
-        int size = body.get("size") != null ? ((Number) body.get("size")).intValue() : 20;
-        return ApiResponse.ok(memoryService.list(directory, keyword, type, page, size));
+    public ApiResponse<PageResponse<MemoryView>> list(@RequestBody MemoryListRequest req) {
+        return ApiResponse.ok(memoryManagementService.list(req));
     }
 
     @PostMapping("/detail")
-    public ApiResponse<Map<String, Object>> detail(@RequestBody Map<String, Object> body) {
-        String id = (String) body.get("id");
-        return ApiResponse.ok(memoryService.detail(id));
-    }
-
-    @PostMapping("/archives")
-    public ApiResponse<PageResponse<Map<String, Object>>> archives(@RequestBody Map<String, Object> body) {
-        String directory = (String) body.get("directory");
-        int page = body.get("page") != null ? ((Number) body.get("page")).intValue() : 1;
-        int size = body.get("size") != null ? ((Number) body.get("size")).intValue() : 20;
-        return ApiResponse.ok(memoryService.archives(directory, page, size));
-    }
-
-    @PostMapping("/audits")
-    public ApiResponse<List<Map<String, Object>>> audits(@RequestBody Map<String, Object> body) {
-        String directory = (String) body.get("directory");
-        return ApiResponse.ok(memoryService.audits(directory));
+    public ApiResponse<MemoryView> detail(@RequestBody MemoryDetailRequest req) {
+        return ApiResponse.ok(memoryManagementService.detail(req.getId(), req.getDirectory()));
     }
 
     @PostMapping("/create")
-    public ApiResponse<Map<String, Object>> create(@RequestBody Map<String, Object> body) {
-        String directory = (String) body.get("directory");
-        String userId = (String) body.getOrDefault("userId", null);
-        String path = (String) body.getOrDefault("path", null);
-        String content = (String) body.get("content");
-        String memoryType = (String) body.get("memoryType");
-        String description = (String) body.getOrDefault("description", null);
-        Double confidence = body.get("confidence") != null ? ((Number) body.get("confidence")).doubleValue() : null;
-        String source = (String) body.getOrDefault("source", null);
-        String metadata = (String) body.getOrDefault("metadata", null);
-        return ApiResponse.ok(memoryService.create(directory, userId, path, content, memoryType,
-                description, confidence, source, metadata));
+    public ApiResponse<MemoryView> create(@RequestBody MemoryCreateRequest req) {
+        return ApiResponse.ok(memoryManagementService.create(req));
     }
 
     @PostMapping("/update")
-    public ApiResponse<Map<String, Object>> update(@RequestBody Map<String, Object> body) {
-        String id = (String) body.get("id");
-        String content = (String) body.getOrDefault("content", null);
-        String description = (String) body.getOrDefault("description", null);
-        Double confidence = body.get("confidence") != null ? ((Number) body.get("confidence")).doubleValue() : null;
-        return ApiResponse.ok(memoryService.update(id, content, description, confidence));
+    public ApiResponse<MemoryView> update(@RequestBody MemoryUpdateRequest req) {
+        return ApiResponse.ok(memoryManagementService.update(req));
+    }
+
+    @PostMapping("/archive")
+    public ApiResponse<Void> archive(@RequestBody MemoryIdRequest req) {
+        memoryManagementService.archive(req.getId());
+        return ApiResponse.ok("Memory archived", null);
+    }
+
+    @PostMapping("/restore")
+    public ApiResponse<Void> restore(@RequestBody MemoryIdRequest req) {
+        memoryManagementService.restore(req.getId());
+        return ApiResponse.ok("Memory restored", null);
     }
 
     @PostMapping("/delete")
-    public ApiResponse<Void> delete(@RequestBody Map<String, Object> body) {
-        String id = (String) body.get("id");
-        memoryService.delete(id);
+    public ApiResponse<Void> delete(@RequestBody MemoryIdRequest req) {
+        memoryManagementService.delete(req.getId());
         return ApiResponse.ok("Memory deleted", null);
     }
 }

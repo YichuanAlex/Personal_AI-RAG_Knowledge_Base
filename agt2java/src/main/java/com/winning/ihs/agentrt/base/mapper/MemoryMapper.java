@@ -249,6 +249,19 @@ public interface MemoryMapper {
         @Param("workspaceScope") String workspaceScope,
         @Param("memoryType") String memoryType);
 
+    @Select("""
+        SELECT COUNT(*) FROM agentrt_memory
+        WHERE user_id = #{userId} AND workspace_scope = #{workspaceScope}
+          AND memory_type = #{memoryType}
+          AND status = 'ACTIVE'
+          AND metadata->>'sourceSessionId' = #{sourceSessionId}
+        """)
+    int countBySourceSession(
+        @Param("userId") String userId,
+        @Param("workspaceScope") String workspaceScope,
+        @Param("memoryType") String memoryType,
+        @Param("sourceSessionId") String sourceSessionId);
+
     /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
     @Select("""
         SELECT * FROM agentrt_memory

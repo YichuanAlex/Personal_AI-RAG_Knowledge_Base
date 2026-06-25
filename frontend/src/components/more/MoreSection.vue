@@ -3,7 +3,7 @@ import { useShellStore } from '@/stores/shell'
 import FilesPage from './FilesPage.vue'
 import ConnectionsPage from './ConnectionsPage.vue'
 import DataSourcesPage from './DataSourcesPage.vue'
-import MemoriesPage from './MemoriesPage.vue'
+import MemoriesPage from '@/components/memory/MemoriesPage.vue'
 
 const shell = useShellStore()
 </script>

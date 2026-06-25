@@ -9,6 +9,7 @@ import {
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
+import { useUserStore } from '@/stores/user'
 
 import ShellSidebar from './components/shell/ShellSidebar.vue'
 import ShellRightSidebar from './components/shell/ShellRightSidebar.vue'
@@ -22,6 +23,9 @@ import MoreSection from './components/more/MoreSection.vue'
 const shellStore = useShellStore()
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
+const userStore = useUserStore()
+
+userStore.init()
 
 const sessionPageReady = ref(false)
 const setupError = ref<string | null>(null)
@@ -164,7 +168,7 @@ function mountKey(item: { directory: string; sessionId: string }) {
                       placeholder="随便问点什么..."
                       :on-session-created="onSessionCreated"
                       :new-session-view="TasksWelcome"
-                      :user-id="'1776648119377593'"
+                      :user-id="userStore.userId"
                     />
                     <!-- 多会话并行：仅 busy 会话保持后台挂载 -->
                     <SessionPageView
@@ -187,7 +191,7 @@ function mountKey(item: { directory: string; sessionId: string }) {
                       placeholder="随便问点什么..."
                       :on-session-created="onSessionCreated"
                       :new-session-view="TasksWelcome"
-                      :user-id="'1776648119377593'"
+                      :user-id="userStore.userId"
                       :on-prompt-start="makePromptStartHandler(item.directory)"
                       :on-prompt-stop="makePromptStopHandler(item.directory)"
                     />

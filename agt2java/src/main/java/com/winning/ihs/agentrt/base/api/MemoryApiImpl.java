@@ -2,13 +2,18 @@ package com.winning.ihs.agentrt.base.api;
 
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.service.MemoryService;
+import com.winning.ihs.agentrt.core.memory.MemoryStatus;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
 import com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope;
+import com.winning.ihs.agentrt.tools.mem.MemoryListQuery;
+import com.winning.ihs.agentrt.tools.mem.MemoryListResult;
+import com.winning.ihs.agentrt.tools.mem.MemoryManagementSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +37,10 @@ public class MemoryApiImpl implements MemoryApi {
     /** 全局静态实例 — Spring 初始化后可用 */
     public static volatile MemoryApiImpl INSTANCE;
 
-    public MemoryApiImpl() { INSTANCE = this; }
+    public MemoryApiImpl() {
+        INSTANCE = this;
+        MemoryApiHolder.INSTANCE = this;
+    }
 
     /** 检查 MemoryService 是否可用 — 不可用时记录警告 */
     private boolean serviceAvailable() {
@@ -59,19 +67,22 @@ public class MemoryApiImpl implements MemoryApi {
         if (!serviceAvailable()) return null;
 
         String scope = resolveScope(workspaceScope, memoryType);
-        String metadataJson = metadata != null ? MemoryService.INSTANCE.toJsonString(metadata) : null;
+        LinkedHashMap<String, Object> mergedMetadata = new LinkedHashMap<>();
+        if (metadata != null) {
+            mergedMetadata.putAll(metadata);
+        }
 
         // MemoryService.write 支持 chapter 参数，非 portrait 类型 chapter 传 null
         String chapter = null;
-        if (memoryType == MemoryType.PROJECT_PORTRAIT && metadata != null) {
-            chapter = (String) metadata.get("chapter");
+        if (memoryType == MemoryType.PROJECT_PORTRAIT && mergedMetadata.get("chapter") instanceof String c) {
+            chapter = c;
         }
 
         Memory result = MemoryService.INSTANCE.write(userId, scope, memoryType, content, chapter);
 
         // write 可能因去重合并返回已有记录，此时附加 metadata
-        if (result != null && metadataJson != null) {
-            result.setMetadata(metadataJson);
+        if (result != null && !mergedMetadata.isEmpty()) {
+            result.setMetadata(MemoryService.INSTANCE.toJsonString(mergedMetadata));
             MemoryService.INSTANCE.getStore().update(result);
         }
 
@@ -177,6 +188,34 @@ public class MemoryApiImpl implements MemoryApi {
 
         MemoryService.INSTANCE.archive(memoryId);
         log.info("Memory archived: id={}", memoryId);
+        return true;
+    }
+
+    @Override
+    public MemoryListResult listVisible(String userId, String directory, MemoryListQuery query) {
+        if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
+        if (!serviceAvailable()) return new MemoryListResult(List.of(), 0);
+        return MemoryManagementSupport.listVisible(userId, directory, query);
+    }
+
+    @Override
+    public Map<String, Object> summary(String userId, String directory) {
+        if (userId == null || userId.isBlank()) throw new IllegalArgumentException("userId is required");
+        if (!serviceAvailable()) return Map.of();
+        return MemoryManagementSupport.buildSummary(userId, directory);
+    }
+
+    @Override
+    public boolean restoreById(String memoryId) {
+        if (memoryId == null || memoryId.isBlank()) return false;
+        if (!serviceAvailable()) return false;
+
+        Memory existing = MemoryService.INSTANCE.getStore().findById(memoryId);
+        if (existing == null || existing.isActive()) return false;
+
+        existing.setStatusEnum(MemoryStatus.ACTIVE);
+        MemoryService.INSTANCE.getStore().update(existing);
+        log.info("Memory restored: id={}", memoryId);
         return true;
     }
 

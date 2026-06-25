@@ -59,6 +59,9 @@ public interface MemoryStore {
     /** 当日计数 */
     int countTodayByType(String userId, String workspaceScope, MemoryType type);
 
+    /** 某会话来源（metadata.sourceSessionId）下 ACTIVE 记忆计数 */
+    int countBySourceSession(String userId, String workspaceScope, MemoryType type, String sourceSessionId);
+
     /** 批量衰减 */
     int batchDecay(String typesCsv, double lambda);
 

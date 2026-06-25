@@ -124,6 +124,11 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
+    public int countBySourceSession(String userId, String workspaceScope, MemoryType type, String sourceSessionId) {
+        return mapper.countBySourceSession(userId, workspaceScope, type.name(), sourceSessionId);
+    }
+
+    @Override
     public int batchDecay(String typesCsv, double lambda) {
         return mapper.batchDecay(typesCsv, lambda);
     }

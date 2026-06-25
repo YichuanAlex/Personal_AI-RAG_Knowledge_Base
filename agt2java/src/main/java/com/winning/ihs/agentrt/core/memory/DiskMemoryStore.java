@@ -310,6 +310,19 @@ public class DiskMemoryStore implements MemoryStore {
             .count();
     }
 
+    @Override
+    public int countBySourceSession(String userId, String workspaceScope, MemoryType type, String sourceSessionId) {
+        if (userId == null || type == null || sourceSessionId == null || sourceSessionId.isBlank()) {
+            return 0;
+        }
+        List<Memory> all = scanByUserAndType(userId, type);
+        return (int) all.stream()
+            .filter(m -> m.isActive())
+            .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
+            .filter(m -> sourceSessionId.equals(MemoryExtractSupport.sourceSessionIdFromMetadata(m.getMetadata())))
+            .count();
+    }
+
     // ── 衰减 / 归档 / 清理 ──
 
     @Override
