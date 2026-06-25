@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.auto.configure;
 
+import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.mybatis.Char19TimestampTypeHandler;
 import com.winning.ihs.agentrt.base.mybatis.TimestamptzInstantTypeHandler;
 import org.apache.ibatis.session.Configuration;
@@ -49,6 +50,18 @@ public class AgentRTMyBatisConfiguration {
             factory.setTypeAliasesPackage(typeAliasesPackage);
         }
         return factory.getObject();
+    }
+
+    /**
+     * 注册 MapperHolder — 存储 MyBatis Mapper 和 DataSource 的静态引用，
+     * 供非 Spring 管理类通过 MapperHolder.INSTANCE.xxxMapper 访问。
+     * <p>
+     * 必须在 DataSource 和 @MapperScan 注册之后创建，
+     * 因此放在 AgentRTMyBatisConfiguration 而非 @Component 扫描。
+     */
+    @Bean
+    public MapperHolder mapperHolder() {
+        return new MapperHolder();
     }
 
     private static Resource[] resolveMapperLocations(String pattern) throws Exception {

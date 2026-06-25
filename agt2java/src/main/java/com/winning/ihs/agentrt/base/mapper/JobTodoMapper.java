@@ -89,4 +89,8 @@ public interface JobTodoMapper {
     @Select("SELECT * FROM agentrt_job_todo WHERE job_key = #{jobKey} AND status = 'pending'")
     @ResultMap("jobTodoMap")
     List<JobTodo> listPendingByJobKey(@Param("jobKey") String jobKey);
+
+    @Delete("DELETE FROM agentrt_job_todo WHERE status IN ('completed','failed','killed','timeout') " +
+            "AND finished_at < #{beforeMs, typeHandler=" + CHAR19 + "}")
+    int purgeTerminalBefore(@Param("beforeMs") long beforeMs);
 }

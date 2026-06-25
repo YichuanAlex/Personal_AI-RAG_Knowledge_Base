@@ -38,6 +38,24 @@ public class MemoryService {
             log.debug("Memory write skipped: avatar session");
             return null;
         }
+        // 空内容拒绝
+        if (content == null || content.isBlank()) {
+            log.warn("Memory write rejected: content is blank");
+            return null;
+        }
+        // PORTRAIT 类型必须有 chapter 且 chapter 名称合规
+        if (type == MemoryType.PROJECT_PORTRAIT) {
+            if (chapter == null || chapter.isBlank()) {
+                log.warn("Memory write rejected: PROJECT_PORTRAIT requires chapter");
+                return null;
+            }
+            if (!isValidChapter(chapter)) {
+                log.warn("Memory write rejected: invalid PORTRAIT chapter '{}'", chapter);
+                return null;
+            }
+            return writePortraitChapter(userId, scope, chapter, content);
+        }
+
         // 安全检查
         ContentScanner.ScanResult scan = ContentScanner.scan(content);
         if (!scan.isSafe()) {
@@ -53,23 +71,28 @@ public class MemoryService {
             content = content.substring(0, maxLen);
         }
 
-        // 画像特殊处理：更新指定章节
-        if (type == MemoryType.PROJECT_PORTRAIT && chapter != null) {
-            return writePortraitChapter(userId, scope, chapter, content);
-        }
-
         // scope：用户层强制 global
         if (type.isUserLevel()) scope = MemoryWorkspaceScope.forUserLevel();
 
         // 生成 embedding
         float[] embedding = generateEmbedding(content);
 
-        // 去重检查（需要有效的 embedding）
+        // 去重检查
         if (embedding != null && embedding.length > 0) {
             Memory similar = store.findSimilar(userId, scope, type, embedding);
             if (similar != null && cosineSimilarity(similar.getEmbeddingVector(), embedding) > config.getWrite().getDeduplicationThreshold()) {
                 similar.setContent(content);
                 similar.setEmbeddingVector(embedding);
+                similar.setUpdatedAt(Instant.now());
+                store.update(similar);
+                return similar;
+            }
+        } else {
+            // embedding 不可用 → 文本关键词兜底去重
+            Memory similar = store.findSimilarByText(userId, scope, type, content);
+            if (similar != null) {
+                log.info("Memory dedup by text: merged with existing memoryId={}", similar.getId());
+                similar.setContent(content);
                 similar.setUpdatedAt(Instant.now());
                 store.update(similar);
                 return similar;
@@ -118,6 +141,17 @@ public class MemoryService {
                         && cosineSimilarity(similar.getEmbeddingVector(), embedding) > dedupThreshold) {
                         similar.setContent(entry.getContent());
                         similar.setEmbeddingVector(embedding);
+                        similar.setUpdatedAt(Instant.now());
+                        store.update(similar);
+                        written.add(similar);
+                        continue;
+                    }
+                } else if (entry.getType() != null && entry.getContent() != null) {
+                    // embedding 不可用 → 文本关键词兜底去重
+                    Memory similar = store.findSimilarByText(entry.getUserId(), entry.getWorkspaceScope(), entry.getType(), entry.getContent());
+                    if (similar != null) {
+                        log.info("batchWrite dedup by text: merged with existing memoryId={}", similar.getId());
+                        similar.setContent(entry.getContent());
                         similar.setUpdatedAt(Instant.now());
                         store.update(similar);
                         written.add(similar);
@@ -174,7 +208,20 @@ public class MemoryService {
 
     private static final String[] PORTRAIT_CHAPTERS = {"概况与架构", "技术栈与决策", "协作与流程", "进展与里程碑"};
 
+    /** 校验 chapter 是否属于 PORTRAIT 规范列表 */
+    private boolean isValidChapter(String chapter) {
+        for (String ch : PORTRAIT_CHAPTERS) {
+            if (ch.equals(chapter)) return true;
+        }
+        return false;
+    }
+
     private Memory writePortraitChapter(String userId, String scope, String chapter, String chapterContent) {
+        // 空内容或过短内容拒绝 — 空标题模板不是有效画像
+        if (chapterContent == null || chapterContent.isBlank() || chapterContent.trim().length() < 20) {
+            log.warn("PORTRAIT chapter '{}' content too short or empty, write rejected", chapter);
+            return null;
+        }
         Memory portrait = store.findPortrait(userId, scope);
         String fullContent;
         String metadata;

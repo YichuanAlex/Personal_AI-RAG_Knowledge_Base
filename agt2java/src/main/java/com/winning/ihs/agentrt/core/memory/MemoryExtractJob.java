@@ -1,6 +1,6 @@
 package com.winning.ihs.agentrt.core.memory;
 
-import com.winning.ihs.agentrt.base.mapper.MapperHolder;
+import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.MemoryService;
@@ -34,9 +34,7 @@ public class MemoryExtractJob implements JobHandler {
     @Override
     public JobResult execute(ExecutionContext ctx) {
         if (MemoryService.INSTANCE == null) return JobResult.fail("MemoryService not initialized");
-        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.sessionMapper == null) {
-            return JobResult.fail("SessionMapper not available");
-        }
+        if (SessionService.INSTANCE == null) return JobResult.fail("SessionService not initialized");
 
         MemoryConfig.ExtractConfig cfg = AgentRTProp.INSTANCE.getMemory().getJobs().getExtract();
         if (!cfg.isEnabled()) return JobResult.success("MemoryExtractJob disabled");
@@ -48,7 +46,7 @@ public class MemoryExtractJob implements JobHandler {
         try {
             // 1. 计算截止时间（24h 前）
             long cutoffTime = Instant.now().minus(24, ChronoUnit.HOURS).toEpochMilli();
-            List<Session> sessions = MapperHolder.INSTANCE.sessionMapper.listRecent(cutoffTime, cfg.getMaxSessionsPerRun());
+            List<Session> sessions = SessionService.INSTANCE.listRecent(cutoffTime, cfg.getMaxSessionsPerRun());
             log.info("MemoryExtractJob: found {} sessions updated in last 24h", sessions.size());
 
             for (Session session : sessions) {

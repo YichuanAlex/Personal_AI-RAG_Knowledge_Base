@@ -466,3 +466,16 @@ CREATE TABLE IF NOT EXISTS agentrt_audit_log (
     content_snippet TEXT,
     timestamp       TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 25. 工作空间
+CREATE TABLE IF NOT EXISTS agentrt_workspace (
+    id          TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    directory   TEXT NOT NULL,
+    userId      TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_agentrt_workspace_user ON agentrt_workspace(userId, directory);
+CREATE INDEX IF NOT EXISTS idx_agentrt_workspace_directory ON agentrt_workspace(directory);
