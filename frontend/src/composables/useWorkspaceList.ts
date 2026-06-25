@@ -37,22 +37,45 @@ export function useWorkspaceList() {
   // "工作空间"组 — 各具体空间的子组
   const workspaceSectionCollapsed = ref(false)
   const otherGroups = reactive<Map<string, WorkspaceGroup>>(new Map())
+  /** 忽略过期的并发列表请求 */
+  const loadGeneration = new Map<string, number>()
+
+  function parseSessionRows(json: unknown): { id: string; title?: string }[] {
+    if (Array.isArray(json)) return json
+    if (json && typeof json === 'object' && Array.isArray((json as { data?: unknown }).data)) {
+      return (json as { data: { id: string; title?: string }[] }).data
+    }
+    return []
+  }
 
   /** 加载某个空间的会话 */
-  async function loadSessions(dir: string) {
+  async function loadSessions(dir: string, opts?: { force?: boolean }) {
     const group = getGroup(dir)
     if (!group) return
-    group.loading = true
+    const gen = (loadGeneration.get(dir) ?? 0) + 1
+    loadGeneration.set(dir, gen)
+    const showLoading = group.sessions.length === 0
+    if (showLoading) group.loading = true
     try {
       const res = await fetch(`/agentrt/session?directory=${encodeURIComponent(dir)}`)
       if (!res.ok) throw new Error(`GET /session list failed: ${res.status}`)
-      const rows: { id: string; title?: string }[] = await res.json()
-      group.sessions = rows.map(r => ({ id: r.id, title: r.title ?? '未命名会话' }))
+      if (!opts?.force && loadGeneration.get(dir) !== gen) return
+      const rows = parseSessionRows(await res.json())
+      group.sessions = rows.map((r) => ({ id: r.id, title: r.title ?? '未命名会话' }))
     } catch (e) {
       console.error(`Failed to load sessions for ${dir}:`, e)
     } finally {
-      group.loading = false
+      if (showLoading && loadGeneration.get(dir) === gen) {
+        group.loading = false
+      }
     }
+  }
+
+  /** 本地立即移除会话（删除成功后乐观更新，避免并发 load 把已删项刷回来） */
+  function removeSessionFromList(dir: string, sessionId: string) {
+    const group = getGroup(dir)
+    if (!group) return
+    group.sessions = group.sessions.filter((s) => s.id !== sessionId)
   }
 
   /** 加载所有空间的会话 */
@@ -150,6 +173,7 @@ export function useWorkspaceList() {
     otherGroups,
     loadSessions,
     loadAllSessions,
+    removeSessionFromList,
     syncGroups,
     getGroup,
     getSessionCount,

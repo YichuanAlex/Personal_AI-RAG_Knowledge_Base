@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount, computed } from 'vue'
 import {
   SessionPageView,
   ZhDictionary,
@@ -8,12 +8,12 @@ import {
 } from 'agentrt-chat'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 
 import ShellSidebar from './components/shell/ShellSidebar.vue'
 import ShellRightSidebar from './components/shell/ShellRightSidebar.vue'
 import TasksWelcome from './components/tasks/TasksWelcome.vue'
 
-// Section page imports
 import AgentHubPage from './components/agents/AgentHubPage.vue'
 import SkillsPage from './components/skills/SkillsPage.vue'
 import AutomationPage from './components/automation/AutomationPage.vue'
@@ -21,8 +21,8 @@ import MoreSection from './components/more/MoreSection.vue'
 
 const shellStore = useShellStore()
 const workspaceStore = useWorkspaceStore()
+const runtimeStore = useSessionRuntimeStore()
 
-// Session/chat state — directory 来自 workspace store
 const sessionPageReady = ref(false)
 const setupError = ref<string | null>(null)
 
@@ -30,17 +30,50 @@ const directory = ref(workspaceStore.activeWorkspace || workspaceStore.defaultWo
 
 provideAgentrtSessionDirectory(() => directory.value || undefined)
 
-// 监听 workspace 变化同步到 directory
 watch(() => workspaceStore.activeWorkspace, (val) => {
   directory.value = val || workspaceStore.defaultWorkspace
 })
 
-onMounted(() => {
-  sessionPageReady.value = true
+/** 轮询所有工作空间的会话运行时状态（侧栏 icon + 发现后台 busy 会话） */
+const watchedDirectories = computed(() => {
+  const dirs = new Set<string>([workspaceStore.defaultWorkspace])
+  for (const ws of workspaceStore.workspaces) dirs.add(ws.directory)
+  if (workspaceStore.activeWorkspace) dirs.add(workspaceStore.activeWorkspace)
+  return [...dirs]
 })
 
-// SPA 导航：SessionPageView 的 defaultWelcomeSubmit 会调用 navigate(`/session/${sid}`)
-// 我们不做页面跳转，而是更新 shell store 的 activeSessionId，让 SessionPageView 内部切换
+let statusPollTimer: ReturnType<typeof setInterval> | undefined
+
+function pollSessionStatuses() {
+  void runtimeStore.refreshAllStatuses(
+    watchedDirectories.value,
+    workspaceStore.activeWorkspace,
+    shellStore.activeSessionId,
+  )
+}
+
+onMounted(() => {
+  sessionPageReady.value = true
+  pollSessionStatuses()
+  statusPollTimer = setInterval(pollSessionStatuses, 5000)
+})
+
+onBeforeUnmount(() => {
+  if (statusPollTimer) clearInterval(statusPollTimer)
+})
+
+// 切换活跃会话时确保挂载；离开空闲会话时释放挂载，避免多层 SessionPageView 抢占连接
+watch(
+  () => [shellStore.activeSessionId, workspaceStore.activeWorkspace] as const,
+  ([sid, dir]) => {
+    if (sid && dir) {
+      runtimeStore.ensureMounted(dir, sid)
+    }
+    runtimeStore.releaseInactiveMounts(dir, sid)
+  },
+  { immediate: true },
+)
+
 function navigateToSession(path: string) {
   const match = path.match(/\/session\/([^/]+)/)
   if (match) {
@@ -49,16 +82,54 @@ function navigateToSession(path: string) {
 }
 
 async function onSessionCreated(newSessionId: string) {
-  shellStore.setActiveSessionId(newSessionId)
   const dir = directory.value
+  shellStore.setActiveSessionId(newSessionId)
   if (dir) {
+    runtimeStore.ensureMounted(dir, newSessionId)
     await ensureSessionRestAuth(newSessionId, dir)
   }
-  // 如果当前工作空间不是 default 且尚未持久化到后端，则创建工作空间记录
   if (dir && dir !== workspaceStore.defaultWorkspace && !workspaceStore.workspaces.find(w => w.directory === dir)) {
     const name = dir.split('/').pop() || dir
     await workspaceStore.addWorkspace(dir, name)
   }
+}
+
+function onPromptStart(info: { sessionId: string }, itemDirectory: string) {
+  runtimeStore.setStatus(
+    itemDirectory,
+    info.sessionId,
+    'busy',
+    workspaceStore.activeWorkspace,
+    shellStore.activeSessionId,
+  )
+}
+
+function onPromptStop(info: { sessionId: string }, itemDirectory: string) {
+  runtimeStore.setStatus(
+    itemDirectory,
+    info.sessionId,
+    'idle',
+    workspaceStore.activeWorkspace,
+    shellStore.activeSessionId,
+  )
+}
+
+function makePromptStartHandler(itemDirectory: string) {
+  return (info: { sessionId: string }) => onPromptStart(info, itemDirectory)
+}
+
+function makePromptStopHandler(itemDirectory: string) {
+  return (info: { sessionId: string }) => onPromptStop(info, itemDirectory)
+}
+
+function isSessionVisible(itemDirectory: string, sessionId: string): boolean {
+  return shellStore.section === 'tasks'
+    && shellStore.activeSessionId === sessionId
+    && workspaceStore.activeWorkspace === itemDirectory
+}
+
+function mountKey(item: { directory: string; sessionId: string }) {
+  return `${item.directory}::${item.sessionId}`
 }
 </script>
 
@@ -70,29 +141,58 @@ async function onSessionCreated(newSessionId: string) {
           <ShellSidebar />
           <div class="shell-content">
             <Transition name="section-switch" mode="out-in">
-              <!-- Tasks section — 始终渲染 SessionPageView，TasksWelcome 作为 newSessionView prop -->
               <div v-if="shellStore.section === 'tasks'" key="tasks" class="section-page">
                 <p v-if="setupError" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">{{ setupError }}</p>
                 <p v-else-if="!sessionPageReady" class="tasks-error" :style="{ background: '#fff2f0', color: '#a61b1b' }">准备会话数据…</p>
-                <SessionPageView
-                  v-else
-                  :directory="directory"
-                  :session-id="shellStore.activeSessionId"
-                  api-base="/agentrt"
-                  :navigate="navigateToSession"
-                  :show-title-bar="false"
-                  :show-content-area="true"
-                  :show-prompt-bar="true"
-                  :show-turn-actions="false"
-                  show-skill-picker
-                  show-connector-picker
-                  show-datasource-picker
-                  :i18n-dict="ZhDictionary"
-                  placeholder="随便问点什么..."
-                  :on-session-created="onSessionCreated"
-                  :new-session-view="TasksWelcome"
-                  :user-id="'1776648119377593'"
-                />
+                <template v-else>
+                  <div class="tasks-session-stack">
+                    <!-- 欢迎页 / 新建任务（无活跃会话） -->
+                    <SessionPageView
+                      v-if="!shellStore.activeSessionId"
+                      class="tasks-session-layer tasks-session-layer--welcome"
+                      :directory="directory"
+                      api-base="/agentrt"
+                      :navigate="navigateToSession"
+                      :show-title-bar="false"
+                      :show-content-area="true"
+                      :show-prompt-bar="true"
+                      :show-turn-actions="false"
+                      show-skill-picker
+                      show-connector-picker
+                      show-datasource-picker
+                      :i18n-dict="ZhDictionary"
+                      placeholder="随便问点什么..."
+                      :on-session-created="onSessionCreated"
+                      :new-session-view="TasksWelcome"
+                      :user-id="'1776648119377593'"
+                    />
+                    <!-- 多会话并行：仅 busy 会话保持后台挂载 -->
+                    <SessionPageView
+                      v-for="item in runtimeStore.mountedSessions"
+                      :key="mountKey(item)"
+                      v-show="isSessionVisible(item.directory, item.sessionId)"
+                      class="tasks-session-layer"
+                      :directory="item.directory"
+                      :session-id="item.sessionId"
+                      api-base="/agentrt"
+                      :navigate="navigateToSession"
+                      :show-title-bar="false"
+                      :show-content-area="true"
+                      :show-prompt-bar="true"
+                      :show-turn-actions="false"
+                      show-skill-picker
+                      show-connector-picker
+                      show-datasource-picker
+                      :i18n-dict="ZhDictionary"
+                      placeholder="随便问点什么..."
+                      :on-session-created="onSessionCreated"
+                      :new-session-view="TasksWelcome"
+                      :user-id="'1776648119377593'"
+                      :on-prompt-start="makePromptStartHandler(item.directory)"
+                      :on-prompt-stop="makePromptStopHandler(item.directory)"
+                    />
+                  </div>
+                </template>
               </div>
 
               <div v-else-if="shellStore.section === 'agents'" key="agents" class="section-page">
@@ -162,7 +262,6 @@ async function onSessionCreated(newSessionId: string) {
   height: 100%;
   overflow: hidden;
   background: var(--lx-main-bg);
-  /* 覆盖 agentrt-chat 内部 CSS 变量，使会话区底色与项目一致 */
   --background-base: var(--lx-main-bg);
   --background-weak: var(--lx-main-bg);
   --background-strong: var(--lx-panel);
@@ -176,7 +275,25 @@ async function onSessionCreated(newSessionId: string) {
   font-size: 13px;
 }
 
-/* Section switch animation */
+.tasks-session-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tasks-session-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tasks-session-layer--welcome {
+  z-index: 2;
+}
+
 .section-switch-enter-active {
   transition: opacity 0.18s ease-out, transform 0.18s ease-out;
 }

@@ -14,19 +14,25 @@ import {
   ChevronRight,
   Settings,
   Trash2,
+  Loader2,
+  Square,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
+import { deleteSession as apiDeleteSession } from '@/api/sessionApi'
 import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
 const workspaceStore = useWorkspaceStore()
+const runtimeStore = useSessionRuntimeStore()
 
 // ===== 删除确认状态 =====
 const showDeleteConfirm = ref(false)
 const deleteTarget = ref<{ type: 'session' | 'workspace', id: string, directory: string, name: string } | null>(null)
+const deleting = ref(false)
 
 // ===== 多空间分组会话列表 =====
 const {
@@ -35,6 +41,7 @@ const {
   syncGroups,
   loadSessions,
   loadAllSessions,
+  removeSessionFromList,
   getSessions,
   getSessionCount,
   toggleCollapsed,
@@ -104,11 +111,20 @@ function onNavClick(id: string) {
   }
 }
 
-// 会话点击 — 切换空间和会话
+// 会话点击 — 切换空间和会话；停止态点击后清除侧栏状态 icon
 function onSessionClick(sessionId: string, directory: string) {
+  runtimeStore.ensureMounted(directory, sessionId)
+  const icon = runtimeStore.listStatusIcon(directory, sessionId)
+  if (icon === 'stopped') {
+    runtimeStore.acknowledge(directory, sessionId)
+  }
   workspaceStore.setActiveWorkspace(directory)
   store.setSection('tasks')
   store.setActiveSessionId(sessionId)
+}
+
+function sessionListIcon(directory: string, sessionId: string) {
+  return runtimeStore.listStatusIcon(directory, sessionId)
 }
 
 // ===== 删除操作 =====
@@ -130,35 +146,36 @@ function cancelDelete() {
 
 async function confirmDelete() {
   const target = deleteTarget.value
-  if (!target) return
+  if (!target || deleting.value) return
 
-  if (target.type === 'session') {
-    try {
-      const res = await fetch(
-        `/agentrt/session/${encodeURIComponent(target.id)}?directory=${encodeURIComponent(target.directory)}`,
-        { method: 'DELETE' },
-      )
-      if (!res.ok) throw new Error(`DELETE session failed: ${res.status}`)
-      // 刷新对应空间的会话列表
-      await loadSessions(target.directory)
-      // 若删除的是当前会话，回到新任务
+  deleting.value = true
+  try {
+    if (target.type === 'session') {
+      const busy = runtimeStore.isBusy(target.directory, target.id)
+      await apiDeleteSession(target.id, target.directory, busy)
+      removeSessionFromList(target.directory, target.id)
+      runtimeStore.removeMounted(target.directory, target.id)
       if (store.activeSessionId === target.id) {
         store.setNewTask()
       }
-    } catch (e) {
-      console.error('Failed to delete session:', e)
+      await loadSessions(target.directory, { force: true })
+    } else if (target.type === 'workspace') {
+      await workspaceStore.removeWorkspace(target.id)
+      if (workspaceStore.activeWorkspace === target.directory) {
+        workspaceStore.setActiveWorkspace(workspaceStore.defaultWorkspace)
+      }
+      syncGroups()
     }
-  } else if (target.type === 'workspace') {
-    await workspaceStore.removeWorkspace(target.id)
-    // 若删除的是当前活跃空间，回到 default
-    if (workspaceStore.activeWorkspace === target.directory) {
-      workspaceStore.setActiveWorkspace(workspaceStore.defaultWorkspace)
+    showDeleteConfirm.value = false
+    deleteTarget.value = null
+  } catch (e) {
+    console.error('Failed to delete:', e)
+    if (target.type === 'session') {
+      await loadSessions(target.directory, { force: true })
     }
-    syncGroups()
+  } finally {
+    deleting.value = false
   }
-
-  showDeleteConfirm.value = false
-  deleteTarget.value = null
 }
 
 // 辅助：判断会话是否活跃
@@ -191,8 +208,8 @@ const sidebarStyle = computed(() => ({
     <!-- ===== 删除确认对话框 ===== -->
     <Teleport to="body">
       <Transition name="modal">
-        <div v-if="showDeleteConfirm" class="delete-overlay" @click="cancelDelete">
-          <div class="delete-dialog" :style="{ background: C.panel, borderColor: C.border }">
+        <div v-if="showDeleteConfirm" class="delete-overlay" @click.self="cancelDelete">
+          <div class="delete-dialog" :style="{ background: C.panel, borderColor: C.border }" @click.stop>
             <p class="delete-dialog-title" :style="{ color: C.text }">
               {{ deleteTarget?.type === 'workspace' ? '删除工作空间' : '删除会话' }}
             </p>
@@ -201,7 +218,14 @@ const sidebarStyle = computed(() => ({
             </p>
             <div class="delete-dialog-actions">
               <button class="delete-dialog-btn cancel" :style="{ color: C.textMute }" @click="cancelDelete">取消</button>
-              <button class="delete-dialog-btn confirm" :style="{ background: '#e53e3e', color: '#fff' }" @click="confirmDelete">删除</button>
+              <button
+                class="delete-dialog-btn confirm"
+                :style="{ background: '#e53e3e', color: '#fff' }"
+                :disabled="deleting"
+                @click.stop="confirmDelete"
+              >
+                {{ deleting ? '删除中…' : '删除' }}
+              </button>
             </div>
           </div>
         </div>
@@ -305,7 +329,11 @@ const sidebarStyle = computed(() => ({
 
           <!-- default 空间的会话 -->
           <div v-if="!defaultGroup.collapsed" class="session-list">
-            <div v-if="defaultGroup.loading" class="thread-loading" :style="{ color: C.textFaint }">
+            <div
+              v-if="defaultGroup.loading && defaultGroup.sessions.length === 0"
+              class="thread-loading"
+              :style="{ color: C.textFaint }"
+            >
               加载中...
             </div>
             <button
@@ -315,6 +343,24 @@ const sidebarStyle = computed(() => ({
               :class="{ 'hover-row--active': isSessionActive(session.id, workspaceStore.defaultWorkspace) }"
               @click="onSessionClick(session.id, workspaceStore.defaultWorkspace)"
             >
+              <span
+                v-if="sessionListIcon(workspaceStore.defaultWorkspace, session.id)"
+                class="hover-row-status"
+                :title="sessionListIcon(workspaceStore.defaultWorkspace, session.id) === 'busy' ? '进行中' : '已停止'"
+              >
+                <Loader2
+                  v-if="sessionListIcon(workspaceStore.defaultWorkspace, session.id) === 'busy'"
+                  :size="12"
+                  class="status-icon--busy"
+                  :style="{ color: C.accentStrong }"
+                />
+                <Square
+                  v-else
+                  :size="10"
+                  fill="currentColor"
+                  :style="{ color: C.textDim }"
+                />
+              </span>
               <span
                 class="hover-row-title"
                 :style="{ color: isSessionActive(session.id, workspaceStore.defaultWorkspace) ? C.text : C.textMute }"
@@ -364,7 +410,11 @@ const sidebarStyle = computed(() => ({
 
               <!-- 该空间的会话列表 -->
               <div v-if="!group.collapsed" class="session-list session-list--nested">
-                <div v-if="group.loading" class="thread-loading" :style="{ color: C.textFaint }">
+                <div
+                  v-if="group.loading && group.sessions.length === 0"
+                  class="thread-loading"
+                  :style="{ color: C.textFaint }"
+                >
                   加载中...
                 </div>
                 <button
@@ -374,6 +424,24 @@ const sidebarStyle = computed(() => ({
                   :class="{ 'hover-row--active': isSessionActive(session.id, group.directory) }"
                   @click="onSessionClick(session.id, group.directory)"
                 >
+                  <span
+                    v-if="sessionListIcon(group.directory, session.id)"
+                    class="hover-row-status"
+                    :title="sessionListIcon(group.directory, session.id) === 'busy' ? '进行中' : '已停止'"
+                  >
+                    <Loader2
+                      v-if="sessionListIcon(group.directory, session.id) === 'busy'"
+                      :size="12"
+                      class="status-icon--busy"
+                      :style="{ color: C.accentStrong }"
+                    />
+                    <Square
+                      v-else
+                      :size="10"
+                      fill="currentColor"
+                      :style="{ color: C.textDim }"
+                    />
+                  </span>
                   <span
                     class="hover-row-title"
                     :style="{ color: isSessionActive(session.id, group.directory) ? C.text : C.textMute }"
@@ -633,6 +701,24 @@ const sidebarStyle = computed(() => ({
 
 .hover-row:hover.hover-row--active {
   background: rgba(24, 33, 22, 0.1);
+}
+
+.hover-row-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.status-icon--busy {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .hover-row-title {
