@@ -75,7 +75,7 @@ async function onSessionCreated(newSessionId: string) {
                   :session-id="shellStore.activeSessionId"
                   api-base="/agentrt"
                   :navigate="navigateToSession"
-                  :show-title-bar="true"
+                  :show-title-bar="false"
                   :show-content-area="true"
                   :show-prompt-bar="true"
                   :show-turn-actions="false"
@@ -84,9 +84,9 @@ async function onSessionCreated(newSessionId: string) {
                   show-datasource-picker
                   :i18n-dict="ZhDictionary"
                   placeholder="随便问点什么..."
-                  bot-name="灵犀助手"
                   :on-session-created="onSessionCreated"
                   :new-session-view="TasksWelcome"
+                  :user-id="'1776648119377593'"
                 />
               </div>
 

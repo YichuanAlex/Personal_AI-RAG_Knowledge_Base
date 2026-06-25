@@ -1,8 +1,8 @@
 package com.winning.ihs.agentrt.tools.job;
 
-import com.winning.ihs.agentrt.base.mapper.JobDefMapper;
+import com.winning.ihs.agentrt.base.api.JobApi;
+import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
-import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 
 import java.time.Instant;
@@ -25,21 +25,21 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class JobScheduleToolTest {
 
-    @Mock JobDefMapper mapper;
+    @Mock JobApi jobApi;
 
-    private JobDefRepository repository;
     private JobScheduleTool tool;
 
     @BeforeEach
     void setUp() {
         JobToolSupport.setForceEnabled(true);
-        repository = new JobDefRepository(mapper);
-        tool = new JobScheduleTool(repository);
+        JobApiHolder.INSTANCE = jobApi;
+        tool = new JobScheduleTool();
     }
 
     @AfterEach
     void tearDown() {
         JobToolSupport.setForceEnabled(null);
+        JobApiHolder.INSTANCE = null;
     }
 
     @Test
@@ -55,7 +55,7 @@ class JobScheduleToolTest {
 
         assertThat(result).doesNotContainKey("error");
         ArgumentCaptor<JobDef> captor = ArgumentCaptor.forClass(JobDef.class);
-        verify(mapper).upsert(captor.capture());
+        verify(jobApi).registerDef(captor.capture());
         JobDef def = captor.getValue();
         assertThat(def.getSource()).isEqualTo("dialog");
         assertThat(def.getHandler()).isEqualTo("prompt.run");
@@ -92,6 +92,6 @@ class JobScheduleToolTest {
                 true);
 
         assertThat(result).containsKey("error");
-        verify(mapper, never()).upsert(any());
+        verify(jobApi, never()).registerDef(any());
     }
 }

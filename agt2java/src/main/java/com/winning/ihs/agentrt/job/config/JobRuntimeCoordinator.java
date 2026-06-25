@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.job.config;
 
+import com.winning.ihs.agentrt.base.mapper.JobTodoMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.job.definition.BuiltinJobCatalog;
 import com.winning.ihs.agentrt.job.definition.JobDefScanner;
@@ -29,16 +30,19 @@ public class JobRuntimeCoordinator {
     private final BuiltinJobCatalog builtinJobCatalog;
     private final JobDefScanner jobDefScanner;
     private final JobOrphanRecovery orphanRecovery;
+    private final JobTodoMapper jobTodoMapper;
 
     public JobRuntimeCoordinator(JobScheduler jobScheduler, JobExecutor jobExecutor,
                                  JobWatchdog jobWatchdog, BuiltinJobCatalog builtinJobCatalog,
-                                 JobDefScanner jobDefScanner, JobOrphanRecovery orphanRecovery) {
+                                 JobDefScanner jobDefScanner, JobOrphanRecovery orphanRecovery,
+                                 JobTodoMapper jobTodoMapper) {
         this.jobScheduler = jobScheduler;
         this.jobExecutor = jobExecutor;
         this.jobWatchdog = jobWatchdog;
         this.builtinJobCatalog = builtinJobCatalog;
         this.jobDefScanner = jobDefScanner;
         this.orphanRecovery = orphanRecovery;
+        this.jobTodoMapper = jobTodoMapper;
     }
 
     @PostConstruct
@@ -69,6 +73,16 @@ public class JobRuntimeCoordinator {
     public void watchdogTick() {
         if (!isCluster()) return;
         jobWatchdog.scan();
+    }
+
+    @Scheduled(fixedDelayString = "${agentrt.job.cleanup.interval-ms:3600000}")
+    public void cleanupTick() {
+        if (!isCluster()) return;
+        long cutoff = System.currentTimeMillis() - 3600_000; // 保留最近 1 小时
+        int purged = jobTodoMapper.purgeTerminalBefore(cutoff);
+        if (purged > 0) {
+            log.info("JobTodo cleanup: purged {} terminal records older than 1h", purged);
+        }
     }
 
     private boolean isCluster() {

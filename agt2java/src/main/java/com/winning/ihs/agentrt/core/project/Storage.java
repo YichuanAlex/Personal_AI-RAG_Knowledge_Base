@@ -30,9 +30,10 @@ public class Storage {
     private static final Logger log =
             LoggerFactory.getLogger(Storage.class);
 
-    /** Jackson ObjectMapper，注册 JavaTimeModule 支持 Java 时间类型 */
+    /** Jackson ObjectMapper，注册 JavaTimeModule 支持 Java 时间类型，忽略未知字段兼容 deprecated getter */
     private static final ObjectMapper mapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule());
+            .registerModule(new JavaTimeModule())
+            .disable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     /**
      * 重置存储状态 — 测试中使用，清除缓存目录。

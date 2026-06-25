@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.job;
 
-import com.winning.ihs.agentrt.base.mapper.MapperHolder;
+import com.winning.ihs.agentrt.base.api.JobApi;
+import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.asset.agent.Agent;
@@ -8,7 +9,6 @@ import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.job.definition.JobDefRepository;
 import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.core.project.Instance;
 
@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** 对话 job_* tools 共享逻辑。 */
+/** 对话 job_* tools 共享逻辑 — 通过 {@link JobApiHolder#INSTANCE} 支持 DB + Disk 双模式。 */
 public final class JobToolSupport {
 
     public static final Set<String> HANDLER_WHITELIST = Set.of(
@@ -33,6 +33,7 @@ public final class JobToolSupport {
         forceEnabled = enabled;
     }
 
+    /** Job Tools 启用条件：agentrt.job.enabled=true 且 JobApi 已初始化 */
     public static boolean isEnabled() {
         if (forceEnabled != null) {
             return forceEnabled;
@@ -40,17 +41,13 @@ public final class JobToolSupport {
         if (!AgentRTProp.INSTANCE.getJob().isEnabled()) {
             return false;
         }
-        if (!AgentRTProp.INSTANCE.getStore().isDb()) {
-            return false;
-        }
-        return MapperHolder.INSTANCE != null && MapperHolder.INSTANCE.jobDefMapper != null;
+        // DB 和 Disk 模式均可：只要 JobApi 初始化了就行
+        return JobApiHolder.INSTANCE != null;
     }
 
-    public static JobDefRepository repository() {
-        if (MapperHolder.INSTANCE == null || MapperHolder.INSTANCE.jobDefMapper == null) {
-            return null;
-        }
-        return new JobDefRepository(MapperHolder.INSTANCE.jobDefMapper);
+    /** 获取当前活跃的 JobApi 实例 */
+    public static JobApi jobApi() {
+        return JobApiHolder.INSTANCE;
     }
 
     public static boolean isHandlerAllowed(String handler) {
@@ -107,28 +104,33 @@ public final class JobToolSupport {
     }
 
     /**
-     * 将模型传入的 jobKey 或任务名（如 {@code daily-mini-game}）解析为库表 canonical job_key。
-     * 优先精确匹配；短名在当前 workspace scope 内按 {@code metadata.name} 或 dialog job_key 查找。
+     * 将模型传入的 jobKey 或任务名解析为 canonical job_key。
+     * 通过 JobApi 查询，DB 和 Disk 模式均可。
      */
-    public static Optional<String> resolveJobKey(JobDefRepository repository, String jobKeyOrName) {
-        if (repository == null || jobKeyOrName == null || jobKeyOrName.isBlank()) {
+    public static Optional<String> resolveJobKey(String jobKeyOrName) {
+        JobApi api = JobApiHolder.INSTANCE;
+        if (api == null || jobKeyOrName == null || jobKeyOrName.isBlank()) {
             return Optional.empty();
         }
         String trimmed = jobKeyOrName.trim();
-        if (repository.getByKey(trimmed).isPresent()) {
+        // 精确匹配
+        if (api.getByKey(trimmed) != null) {
             return Optional.of(trimmed);
         }
+        // dialog jobKey 按当前 scope 查
         String scope = workspaceScope();
         String dialogKey = dialogJobKey(scope, trimmed);
-        if (repository.getByKey(dialogKey).isPresent()) {
+        if (api.getByKey(dialogKey) != null) {
             return Optional.of(dialogKey);
         }
-        List<JobDef> inScope = repository.listByScope(scope, 200);
+        // 在当前 scope 内按 name 查找
+        List<JobDef> inScope = api.listDefs(scope);
         for (JobDef def : inScope) {
             if (trimmed.equals(def.getName()) || trimmed.equals(def.getJobKey())) {
                 return Optional.of(def.getJobKey());
             }
         }
+        // 模糊匹配后缀
         if (trimmed.contains(":")) {
             for (JobDef def : inScope) {
                 if (def.getJobKey() != null && def.getJobKey().endsWith(":" + trimmed)) {
@@ -136,6 +138,7 @@ public final class JobToolSupport {
                 }
             }
         }
+        // 跨 agent scope 查找
         if (AgentService.INSTANCE != null) {
             for (Agent agent : AgentService.INSTANCE.listAgents()) {
                 String agentScope = jobScopeForAgent(agent.name());
@@ -143,7 +146,7 @@ public final class JobToolSupport {
                     continue;
                 }
                 String agentKey = dialogJobKey(agentScope, trimmed);
-                if (repository.getByKey(agentKey).isPresent()) {
+                if (api.getByKey(agentKey) != null) {
                     return Optional.of(agentKey);
                 }
             }
@@ -152,7 +155,7 @@ public final class JobToolSupport {
     }
 
     public static Map<String, Object> disabled() {
-        return Map.of("error", "Job scheduling is not enabled (cluster + job.enabled required)");
+        return Map.of("error", "Job scheduling is not enabled (agentrt.job.enabled=true required)");
     }
 
     public static Map<String, Object> error(String message) {
