@@ -3,6 +3,7 @@ export type AgentPickerDisplayMode = "agent" | "group"
 const STORAGE_PREFIX = "chatmsg:agent-picker-display:"
 const PENDING_GROUP_PREFIX = "chatmsg:pending-group-id:"
 const SESSION_AGENT_PREFIX = "chatmsg:session-picker-agent:"
+const SESSION_MODEL_PREFIX = "chatmsg:session-picker-model:"
 const SESSION_GROUP_PREFIX = "chatmsg:session-picker-group-id:"
 const SESSION_GROUP_LABEL_PREFIX = "chatmsg:session-picker-group-label:"
 
@@ -93,6 +94,35 @@ export function writePickerAgent(storageKey: string | undefined, agentName: stri
   }
 }
 
+export function readPickerModel(storageKey?: string): { modelID: string; providerID: string } | null {
+  if (!storageKey?.trim()) return null
+  try {
+    const raw = sessionStorage.getItem(`${SESSION_MODEL_PREFIX}${storageKey.trim()}`)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { modelID?: string; providerID?: string }
+    if (parsed?.modelID && parsed?.providerID) {
+      return { modelID: parsed.modelID, providerID: parsed.providerID }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+export function writePickerModel(storageKey: string | undefined, model: { modelID: string; providerID: string } | null): void {
+  if (!storageKey?.trim()) return
+  try {
+    const key = `${SESSION_MODEL_PREFIX}${storageKey.trim()}`
+    if (model?.modelID && model?.providerID) {
+      sessionStorage.setItem(key, JSON.stringify({ modelID: model.modelID, providerID: model.providerID }))
+    } else {
+      sessionStorage.removeItem(key)
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 export function readSessionPickerGroupId(storageKey?: string): string | null {
   if (!storageKey?.trim()) return null
   try {
@@ -135,7 +165,7 @@ export function writeSessionPickerGroupLabel(storageKey: string | undefined, lab
   }
 }
 
-/** 会话创建后：把欢迎页上的群组选择复制到真实 sessionId（不清欢迎页 storage，避免发送等待期间底部闪回 agent 名） */
+/** 会话创建后：把欢迎页上的群组选择和模型选择复制到真实 sessionId（不清欢迎页 storage，避免发送等待期间底部闪回 agent 名） */
 export function migratePickerStateToSession(directory: string | undefined, sessionId: string): void {
   const preKey = preSessionPickerKey(directory)
   if (!preKey || !sessionId.trim()) return
@@ -157,6 +187,11 @@ export function migratePickerStateToSession(directory: string | undefined, sessi
   } else {
     writePickerAgent(sessionId, null)
   }
+  // 迁移模型选择：与 agent 同样从 pre-session 复制到真实 sessionId
+  const preModel = readPickerModel(preKey)
+  if (preModel && !readPickerModel(sessionId)) {
+    writePickerModel(sessionId, preModel)
+  }
 }
 
 /** 进入真实会话页或离开欢迎页后清理欢迎页 picker 缓存 */
@@ -165,6 +200,7 @@ export function clearPreSessionPickerState(directory: string | undefined): void 
   if (!preKey) return
   clearAgentPickerDisplayMode(preKey)
   writePickerAgent(preKey, null)
+  writePickerModel(preKey, null)
   writeSessionPickerGroupLabel(preKey, null)
   writePendingGroupId(directory, null)
 }

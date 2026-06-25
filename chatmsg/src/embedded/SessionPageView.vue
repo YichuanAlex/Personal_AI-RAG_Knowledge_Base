@@ -45,6 +45,8 @@ import {
   pickerStorageKey,
   readPickerAgent,
   writePickerAgent,
+  readPickerModel,
+  writePickerModel,
   readSessionPickerGroupId,
   isGroupPickerMode,
 } from "../prompt/agentPickerDisplayMode"
@@ -107,8 +109,9 @@ const params = reactive({ id: props.sessionId ?? undefined, dir: props.directory
 /** 每嵌入实例独立 handler，避免 PageSingletons 共享导致 setTransport/abort 落到错误的 SSE */
 const sessionPagePromptHandler = new PromptSubmitHandler()
 
-const SESSION_STORAGE_KEY_MODEL = "agentrt:lastSelectedModel"
 const serverConfigAgent = ref<string | undefined>(undefined)
+
+const defaultModel = computed(() => props.defaultModel ?? readAgentrtDefaultsFromEnv().model)
 
 function configuredDefaultAgent(): string {
   const fromServer = serverConfigAgent.value?.trim()
@@ -158,6 +161,26 @@ async function applySessionPickerAgentAsync(sessionId: string | undefined): Prom
   selectedAgent.value = stored ?? configuredDefaultAgent()
 }
 
+function applyWelcomeDefaultModel(): void {
+  if (!isWelcomeSessionContext(props.sessionId)) return
+  const preKey = pickerStorageKey(undefined, props.directory)
+  const stored = readPickerModel(preKey)
+  if (stored) return // 欢迎页已有存储的模型选择，保留
+  selectedModel.value = defaultModel.value
+}
+
+function applySessionPickerModel(sessionId: string | undefined): void {
+  const sid = sessionId?.trim()
+  if (!sid || sid === pendingSessionKey()) return
+  const stored = readPickerModel(sid)
+  if (stored) {
+    selectedModel.value = stored
+  } else {
+    // 没有存储的模型选择时，从消息历史恢复或用默认值
+    recoverModelFromMessages(sid)
+  }
+}
+
 /** 群会商提交用 coordinator；绝不写入 selectedAgent，避免底部 picker 变成 MDT秘书 */
 async function resolvePromptSubmitAgent(baseAgent: string): Promise<string> {
   const sid = params.id
@@ -195,19 +218,18 @@ async function loadAgentrtServerConfig(dir: string): Promise<void> {
   }
 }
 
-function readPersistedModel(): { modelID: string; providerID: string } {
-  try {
-    const saved = sessionStorage.getItem(SESSION_STORAGE_KEY_MODEL)
-    if (saved) {
-      const parsed = JSON.parse(saved) as { modelID?: string; providerID?: string }
-      if (parsed?.modelID && parsed?.providerID) {
-        return { modelID: parsed.modelID, providerID: parsed.providerID }
-      }
-    }
-  } catch {
-    /* ignore */
+/** 已有会话：从 per-session storage 读上次模型；欢迎页：从 pre-session storage 读，兜底用 defaultModel */
+function resolveInitialModel(sessionId?: string): { modelID: string; providerID: string } {
+  const sid = sessionId?.trim()
+  if (sid && sid !== pendingSessionKey()) {
+    const fromSession = readPickerModel(sid)
+    if (fromSession) return fromSession
+    return defaultModel.value
   }
-  return props.defaultModel ?? readAgentrtDefaultsFromEnv().model
+  const preKey = pickerStorageKey(undefined, props.directory)
+  const fromPre = readPickerModel(preKey)
+  if (fromPre) return fromPre
+  return defaultModel.value
 }
 
 function persistPickerAgent(name: string, sessionIdOverride?: string) {
@@ -224,20 +246,18 @@ function persistPickerAgent(name: string, sessionIdOverride?: string) {
   writePickerAgent(storageKey, trimmed)
 }
 
-function persistPickerModel(model: { modelID: string; providerID: string }) {
+function persistPickerModel(model: { modelID: string; providerID: string }, sessionIdOverride?: string) {
   if (!model?.modelID || !model?.providerID) return
-  try {
-    sessionStorage.setItem(
-      SESSION_STORAGE_KEY_MODEL,
-      JSON.stringify({ modelID: model.modelID, providerID: model.providerID }),
-    )
-  } catch {
-    /* ignore */
-  }
+  const sid = sessionIdOverride ?? params.id
+  const storageKey = pickerStorageKey(
+    sid && sid !== pendingSessionKey() ? sid : undefined,
+    props.directory,
+  )
+  writePickerModel(storageKey, model)
 }
 
 const selectedAgent = ref(resolveInitialAgent(props.sessionId))
-const selectedModel = ref(readPersistedModel())
+const selectedModel = ref(resolveInitialModel(props.sessionId))
 
 watch(selectedAgent, (name) => {
   if (name?.trim()) persistPickerAgent(name)
@@ -255,8 +275,10 @@ watch(() => props.sessionId, (id) => {
   params.id = id ?? undefined
   if (isWelcomeSessionContext(id)) {
     applyWelcomeDefaultAgent()
+    applyWelcomeDefaultModel()
   } else {
     applySessionPickerAgent(id)
+    applySessionPickerModel(id)
   }
 })
 watch(() => props.apiBase, (base) => {
@@ -318,6 +340,8 @@ async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | 
       writePickerAgent(sid, selectedAgent.value)
       persistPickerAgent(selectedAgent.value, sid)
     }
+    writePickerModel(sid, selectedModel.value)
+    persistPickerModel(selectedModel.value, sid)
     if (store.message[sid] === undefined) store.message[sid] = []
     if (props.onSessionCreated) await props.onSessionCreated(sid)
     void syncEmbedRestAuth(sid)
@@ -456,7 +480,7 @@ async function defaultWelcomeSubmit(text: string) {
         return
       }
     }
-    persistPickerModel(selectedModel.value)
+    persistPickerModel(selectedModel.value, sid)
     if (!wasGroupMode) {
       writePickerAgent(sid, selectedAgent.value)
       persistPickerAgent(selectedAgent.value, sid)
@@ -845,7 +869,7 @@ watch(
         clearPreSessionPickerState(dir)
         await loadPersistedSessionMessages(sid, dir)
         applySessionPickerAgent(sid)
-        recoverModelFromMessages(sid)
+        applySessionPickerModel(sid)
       }
     }
     sse.disconnect()
