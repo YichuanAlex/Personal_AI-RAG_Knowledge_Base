@@ -293,6 +293,26 @@ public interface MemoryMapper {
         @Param("types") String types,
         @Param("maxResults") int maxResults);
 
+    /** 跨 scope 纯文本搜索（embedding 不可用时降级） */
+    @Select({
+        "<script>",
+        "SELECT *, similarity(content, #{query}) * confidence AS score",
+        "FROM agentrt_memory",
+        "WHERE user_id = #{userId} AND status = 'ACTIVE'",
+        "  AND content ILIKE '%' || #{query} || '%'",
+        "<if test='types != null and types != \"\"'>",
+        "  AND memory_type IN (${types})",
+        "</if>",
+        "ORDER BY score DESC",
+        "LIMIT #{maxResults}",
+        "</script>"
+    })
+    List<Memory> searchAllByText(
+        @Param("userId") String userId,
+        @Param("query") String query,
+        @Param("types") String types,
+        @Param("maxResults") int maxResults);
+
     // --- 补 embedding --—
 
     @Select("SELECT * FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
