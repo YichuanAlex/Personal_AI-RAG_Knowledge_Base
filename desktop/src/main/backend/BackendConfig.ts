@@ -9,9 +9,6 @@ interface BackendConfigSchema {
   remoteUrl: string;
   localPort: number;
   dgspacePath: string;
-  agentccUrl: string;
-  agentccUserId: string;
-  agentccHospitalSoid: string;
 }
 
 const defaults: BackendConfigSchema = {
@@ -19,9 +16,6 @@ const defaults: BackendConfigSchema = {
   remoteUrl: '',
   localPort: 5700,
   dgspacePath: '',
-  agentccUrl: 'http://127.0.0.1:8087',
-  agentccUserId: '',
-  agentccHospitalSoid: '',
 };
 
 // ── BackendConfig class ───────────────────────────────────────────────────────
@@ -85,30 +79,6 @@ export class BackendConfig {
       return `http://localhost:${this.getLocalPort()}`;
     }
     return this.getRemoteUrl();
-  }
-
-  getAgentccUrl(): string {
-    return this.store.get('agentccUrl');
-  }
-
-  setAgentccUrl(url: string): void {
-    this.store.set('agentccUrl', url);
-  }
-
-  getAgentccUserId(): string {
-    return this.store.get('agentccUserId');
-  }
-
-  setAgentccUserId(userId: string): void {
-    this.store.set('agentccUserId', userId);
-  }
-
-  getAgentccHospitalSoid(): string {
-    return this.store.get('agentccHospitalSoid');
-  }
-
-  setAgentccHospitalSoid(hospitalSoid: string): void {
-    this.store.set('agentccHospitalSoid', hospitalSoid);
   }
 }
 

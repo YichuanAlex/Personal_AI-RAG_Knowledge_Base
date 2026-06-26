@@ -175,19 +175,6 @@ export function registerAllHandlers(win: BrowserWindow): void {
     return backendConfig.getDgspacePathOrDefault();
   });
 
-  handle('config:getAgentccUrl', () => backendConfig.getAgentccUrl());
-  handle('config:setAgentccUrl', (url) => {
-    backendConfig.setAgentccUrl(url);
-  });
-  handle('config:getAgentccUserId', () => backendConfig.getAgentccUserId());
-  handle('config:setAgentccUserId', (userId) => {
-    backendConfig.setAgentccUserId(userId);
-  });
-  handle('config:getAgentccHospitalSoid', () => backendConfig.getAgentccHospitalSoid());
-  handle('config:setAgentccHospitalSoid', (hospitalSoid) => {
-    backendConfig.setAgentccHospitalSoid(hospitalSoid);
-  });
-
   handle('backend:restartForConfig', async () => {
     if (backendConfig.getMode() !== 'local') {
       return backendProcess.getStatus();

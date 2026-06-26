@@ -81,37 +81,6 @@
           {{ restarting ? '正在重启...' : '应用并重启' }}
         </button>
       </div>
-
-      <!-- AgentCC 目录（智能体/分身授权列表） -->
-      <div class="settings-page__section">
-        <label class="settings-page__label">AgentCC 地址</label>
-        <input
-          class="settings-page__input"
-          type="text"
-          v-model="agentccUrl"
-          placeholder="http://127.0.0.1:8087"
-          @change="saveAgentccConfig"
-        />
-        <label class="settings-page__label" style="margin-top: 10px">用户 ID（X-Agentrt-User-Id）</label>
-        <input
-          class="settings-page__input"
-          type="text"
-          v-model="agentccUserId"
-          placeholder="数据库 user_id"
-          @change="saveAgentccConfig"
-        />
-        <label class="settings-page__label" style="margin-top: 10px">租户 SOID（X-Hospital-Soid）</label>
-        <input
-          class="settings-page__input"
-          type="text"
-          v-model="agentccHospitalSoid"
-          placeholder="hospital_soid"
-          @change="saveAgentccConfig"
-        />
-        <div class="settings-page__dgspace-notice" v-if="agentccConfigSaved">
-          已保存，对话页已自动重载
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -132,10 +101,6 @@ const dgspacePath = ref('');
 const defaultDgspacePath = ref('');
 const pendingRestart = ref(false);
 const restarting = ref(false);
-const agentccUrl = ref('http://127.0.0.1:8087');
-const agentccUserId = ref('');
-const agentccHospitalSoid = ref('');
-const agentccConfigSaved = ref(false);
 
 // ── Computed ────────────────────────────────────────────────────────────
 
@@ -264,33 +229,6 @@ async function fetchStatus() {
   }
 }
 
-async function saveAgentccConfig() {
-  try {
-    await window.api.invoke('config:setAgentccUrl', agentccUrl.value.trim());
-    await window.api.invoke('config:setAgentccUserId', agentccUserId.value.trim());
-    await window.api.invoke('config:setAgentccHospitalSoid', agentccHospitalSoid.value.trim());
-    agentccConfigSaved.value = true;
-    try {
-      await window.api.invoke('window:reloadChatmsg');
-    } catch {
-      // chatmsg 尚未加载时忽略
-    }
-    setTimeout(() => { agentccConfigSaved.value = false; }, 3000);
-  } catch (err: any) {
-    alert('保存 AgentCC 配置失败: ' + (err?.message || String(err)));
-  }
-}
-
-async function fetchAgentccConfig() {
-  try {
-    agentccUrl.value = await window.api.invoke('config:getAgentccUrl');
-    agentccUserId.value = await window.api.invoke('config:getAgentccUserId');
-    agentccHospitalSoid.value = await window.api.invoke('config:getAgentccHospitalSoid');
-  } catch {
-    // Keep current values
-  }
-}
-
 async function fetchDgspacePath() {
   try {
     const path = await window.api.invoke('config:getDgspacePath');
@@ -334,7 +272,6 @@ let pollTimer: ReturnType<typeof setInterval> | null = null;
 onMounted(() => {
   fetchStatus();
   fetchDgspacePath();
-  fetchAgentccConfig();
   subscribePushEvents();
   pollTimer = setInterval(fetchStatus, 5000);
 });

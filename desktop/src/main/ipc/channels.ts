@@ -61,12 +61,6 @@ export interface IpcChannels {
   'config:setDgspacePath': { arg: string; return: void };
   'config:selectDgspacePath': { arg: void; return: string | null };
   'config:getDefaultDgspacePath': { arg: void; return: string };
-  'config:getAgentccUrl': { arg: void; return: string };
-  'config:setAgentccUrl': { arg: string; return: void };
-  'config:getAgentccUserId': { arg: void; return: string };
-  'config:setAgentccUserId': { arg: string; return: void };
-  'config:getAgentccHospitalSoid': { arg: void; return: string };
-  'config:setAgentccHospitalSoid': { arg: string; return: void };
   'backend:restartForConfig': { arg: void; return: BackendStatus };
 
   // Update lifecycle
