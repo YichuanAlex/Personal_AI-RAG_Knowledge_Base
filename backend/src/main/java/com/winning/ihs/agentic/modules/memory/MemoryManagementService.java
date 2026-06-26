@@ -35,6 +35,7 @@ public class MemoryManagementService {
         view.setGlobalCount(intVal(raw.get("globalCount")));
         view.setWorkspaceCount(intVal(raw.get("workspaceCount")));
         view.setLongTermCount(intVal(raw.get("longTermCount")));
+        view.setArchiveCount(intVal(raw.get("archiveCount")));
         Object types = raw.get("types");
         if (types instanceof Map<?, ?> map) {
             Map<String, Integer> typed = new LinkedHashMap<>();

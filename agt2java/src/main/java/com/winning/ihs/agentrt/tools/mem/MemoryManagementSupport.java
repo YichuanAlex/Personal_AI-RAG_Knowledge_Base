@@ -59,9 +59,35 @@ public final class MemoryManagementSupport {
         return new ArrayList<>(merged.values());
     }
 
+    public static List<Memory> collectArchivedMemories(String userId, String directory) {
+        MemoryStore store = requireStore();
+        String wsScope = resolveWorkspaceScope(directory);
+
+        List<Memory> global = store.findArchivedByScope(userId, MemoryWorkspaceScope.GLOBAL, COLLECT_LIMIT).stream()
+                .filter(m -> m.getType() != null && m.getType().isUserLevel())
+                .toList();
+
+        List<Memory> workspace = store.findArchivedByScope(userId, wsScope, COLLECT_LIMIT).stream()
+                .filter(m -> m.getType() != null && m.getType().isWorkspaceLevel())
+                .filter(m -> wsScope.equals(normalizeScope(m.getWorkspaceScope())))
+                .toList();
+
+        LinkedHashMap<String, Memory> merged = new LinkedHashMap<>();
+        for (Memory memory : global) {
+            merged.put(memory.getId(), memory);
+        }
+        for (Memory memory : workspace) {
+            merged.put(memory.getId(), memory);
+        }
+        return new ArrayList<>(merged.values());
+    }
+
     public static MemoryListResult listVisible(String userId, String directory, MemoryListQuery query) {
         MemoryListQuery q = query != null ? query : new MemoryListQuery();
-        List<Memory> all = collectVisibleMemories(userId, directory).stream()
+        List<Memory> source = q.getStatus() == MemoryStatus.ARCHIVED
+                ? collectArchivedMemories(userId, directory)
+                : collectVisibleMemories(userId, directory);
+        List<Memory> all = source.stream()
                 .filter(m -> matchesStatus(m, q.getStatus()))
                 .filter(m -> matchesFilters(m, q, resolveWorkspaceScope(directory)))
                 .sorted(Comparator.comparing(Memory::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
@@ -104,6 +130,7 @@ public final class MemoryManagementSupport {
         summary.put("globalCount", globalCount);
         summary.put("workspaceCount", workspaceCount);
         summary.put("longTermCount", longTermCount);
+        summary.put("archiveCount", collectArchivedMemories(userId, directory).size());
         summary.put("types", byType);
         return summary;
     }

@@ -56,6 +56,9 @@ public interface MemoryStore {
     /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
     List<Memory> findActiveByScope(String userId, String workspaceScope, int limit);
 
+    /** 获取某 scope 下所有 ARCHIVED 记忆（管理 UI 归档页签） */
+    List<Memory> findArchivedByScope(String userId, String workspaceScope, int limit);
+
     /** 当日计数 */
     int countTodayByType(String userId, String workspaceScope, MemoryType type);
 

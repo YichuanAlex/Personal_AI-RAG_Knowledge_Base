@@ -6,6 +6,7 @@ export type MemoryTabId =
   | 'portrait'
   | 'journal'
   | 'lesson'
+  | 'archived'
 
 export type MemoryTypeEnum =
   | 'IDENTITY'
@@ -44,6 +45,7 @@ export interface MemorySummaryView {
   globalCount: number
   workspaceCount: number
   longTermCount: number
+  archiveCount?: number
   types?: Record<string, number>
 }
 

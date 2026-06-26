@@ -275,6 +275,18 @@ public interface MemoryMapper {
         @Param("workspaceScope") String workspaceScope,
         @Param("limit") int limit);
 
+    @Select("""
+        SELECT * FROM agentrt_memory
+        WHERE user_id = #{userId} AND workspace_scope = #{workspaceScope}
+          AND status = 'ARCHIVED'
+        ORDER BY memory_type, updated_at DESC
+        LIMIT #{limit}
+        """)
+    List<Memory> findArchivedByScope(
+        @Param("userId") String userId,
+        @Param("workspaceScope") String workspaceScope,
+        @Param("limit") int limit);
+
     // --- 补 embedding --—
 
     @Select("SELECT * FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")

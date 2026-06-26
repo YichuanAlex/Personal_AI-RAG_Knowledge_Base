@@ -14,6 +14,7 @@ export const MEMORY_TABS: MemoryTab[] = [
   { id: 'portrait', label: '画像', type: 'PROJECT_PORTRAIT' },
   { id: 'journal', label: '日志', type: 'PROJECT_JOURNAL' },
   { id: 'lesson', label: '教训', type: 'PROJECT_LESSON' },
+  { id: 'archived', label: '归档' },
 ]
 
 export const PORTRAIT_CHAPTERS = [
@@ -33,15 +34,20 @@ export const MEMORY_TYPE_OPTIONS: { value: MemoryTypeEnum; label: string }[] = [
 ]
 
 export function showSecondaryFilters(tabId: MemoryTabId): boolean {
-  return tabId === 'all'
+  return tabId === 'all' || tabId === 'archived'
 }
 
 export function showDurationMountColumns(tabId: MemoryTabId): boolean {
-  return tabId === 'all'
+  return tabId === 'all' || tabId === 'archived'
 }
 
 export function tabToApiTab(tabId: MemoryTabId): MemoryTabId {
+  if (tabId === 'archived') return 'all'
   return tabId
+}
+
+export function isArchivedTab(tabId: MemoryTabId): boolean {
+  return tabId === 'archived'
 }
 
 export function isUserLevelType(type: MemoryTypeEnum): boolean {

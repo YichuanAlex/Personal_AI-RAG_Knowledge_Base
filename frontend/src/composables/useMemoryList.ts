@@ -3,7 +3,7 @@ import type { DurationFilter, MemorySummaryView, MemoryTabId, MemoryView, MountF
 import { getMemorySummary, listMemories } from '@/api/memoryApi'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useUserStore } from '@/stores/user'
-import { showSecondaryFilters } from '@/components/memory/memoryMeta'
+import { showSecondaryFilters, tabToApiTab, isArchivedTab } from '@/components/memory/memoryMeta'
 
 export function useMemoryList() {
   const items = ref<MemoryView[]>([])
@@ -56,10 +56,10 @@ export function useMemoryList() {
         directory: dir,
         userId: resolveUserId(),
         keyword: keyword.value.trim() || undefined,
-        tab: activeTab.value,
+        tab: tabToApiTab(activeTab.value),
         duration: showSecondaryFilters(activeTab.value) ? durationFilter.value : undefined,
         mount: showSecondaryFilters(activeTab.value) ? mountFilter.value : undefined,
-        status: 'ACTIVE',
+        status: isArchivedTab(activeTab.value) ? 'ARCHIVED' : 'ACTIVE',
         page: 1,
         size: 100,
       })

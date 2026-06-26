@@ -119,6 +119,11 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
+    public List<Memory> findArchivedByScope(String userId, String workspaceScope, int limit) {
+        return mapper.findArchivedByScope(userId, workspaceScope, limit);
+    }
+
+    @Override
     public int countTodayByType(String userId, String workspaceScope, MemoryType type) {
         return mapper.countTodayByType(userId, workspaceScope, type.name());
     }

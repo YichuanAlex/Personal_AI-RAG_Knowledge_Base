@@ -10,6 +10,7 @@ import {
   MEMORY_TABS,
   showDurationMountColumns,
   showSecondaryFilters,
+  isArchivedTab,
   formatRelativeTime,
   typeBadgeStyle,
 } from '@/components/memory/memoryMeta'
@@ -126,17 +127,18 @@ function toggleMenu(id: string) {
           >
             {{ summary?.longTermCount ?? 0 }} 长期
           </span>
+          <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]"
+            :style="{ borderColor: C.border, color: C.textDim }"
+          >
+            {{ summary?.archiveCount ?? 0 }} 归档
+          </span>
         </div>
         <p v-if="error" class="mt-2 text-[12px]" :style="{ color: C.red }">{{ error }}</p>
       </div>
 
       <div class="flex items-center gap-3">
-        <button
-          class="rounded-xl border px-4 py-2 text-[13px] font-medium transition-all hover:bg-black/5"
-          :style="{ borderColor: C.borderStrong, color: C.textDim, background: C.panel }"
-        >
-          清理建议
-        </button>
         <button
           class="rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
           :style="{ background: C.text, color: '#fff' }"
@@ -316,8 +318,12 @@ function toggleMenu(id: string) {
         v-if="!loading && items.length === 0"
         class="py-16 flex flex-col items-center justify-center"
       >
-        <p class="text-sm font-medium" :style="{ color: C.textDim }">暂无匹配记忆</p>
-        <p class="mt-1 text-xs" :style="{ color: C.textMute }">试试切换分类或搜索条件</p>
+        <p class="text-sm font-medium" :style="{ color: C.textDim }">
+          {{ isArchivedTab(activeTab) ? '暂无归档记忆' : '暂无匹配记忆' }}
+        </p>
+        <p class="mt-1 text-xs" :style="{ color: C.textMute }">
+          {{ isArchivedTab(activeTab) ? '归档后的记忆会显示在这里' : '试试切换分类或搜索条件' }}
+        </p>
       </div>
     </div>
 

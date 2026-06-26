@@ -9,5 +9,6 @@ public class MemorySummaryView {
     private int globalCount;
     private int workspaceCount;
     private int longTermCount;
+    private int archiveCount;
     private java.util.Map<String, Integer> types;
 }
