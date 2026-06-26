@@ -1,5 +1,6 @@
 import { ref, reactive } from 'vue'
 import { useWorkspaceStore, type WorkspaceInfo } from '@/stores/workspace'
+import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 
 export interface WorkspaceSessionItem {
   id: string
@@ -21,6 +22,7 @@ export interface WorkspaceGroup {
  */
 export function useWorkspaceList() {
   const workspaceStore = useWorkspaceStore()
+  const runtimeStore = useSessionRuntimeStore()
 
   const defaultDir = import.meta.env.VITE_DEFAULT_WORKSPACE || 'default'
 
@@ -61,7 +63,18 @@ export function useWorkspaceList() {
       if (!res.ok) throw new Error(`GET /session list failed: ${res.status}`)
       if (!opts?.force && loadGeneration.get(dir) !== gen) return
       const rows = parseSessionRows(await res.json())
-      group.sessions = rows.map((r) => ({ id: r.id, title: r.title ?? '未命名会话' }))
+      const nextSessions = rows.map((r) => ({ id: r.id, title: r.title ?? '未命名会话' }))
+      for (const row of nextSessions) {
+        runtimeStore.registerOwner(row.id, dir)
+      }
+      const sameList = group.sessions.length === nextSessions.length
+        && group.sessions.every((s, i) => {
+          const n = nextSessions[i]
+          return n && s.id === n.id && s.title === n.title
+        })
+      if (!sameList) {
+        group.sessions = nextSessions
+      }
     } catch (e) {
       console.error(`Failed to load sessions for ${dir}:`, e)
     } finally {

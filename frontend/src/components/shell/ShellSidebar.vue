@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   Zap,
   SquarePen,
@@ -14,20 +15,23 @@ import {
   ChevronRight,
   Settings,
   Trash2,
-  Loader2,
-  Square,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
 import { deleteSession as apiDeleteSession } from '@/api/sessionApi'
+import { sessionDetailPath, useActiveSessionId } from '@/composables/useActiveSessionId'
+import SessionListStatusIcon from '@/components/shell/SessionListStatusIcon.vue'
 import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
+const router = useRouter()
+const route = useRoute()
+const activeSessionId = useActiveSessionId()
 
 // ===== 删除确认状态 =====
 const showDeleteConfirm = ref(false)
@@ -65,17 +69,24 @@ watch(() => workspaceStore.workspaces, async () => {
   }
 }, { deep: true })
 
-// activeWorkspace 变化时刷新对应空间的会话
-watch(() => workspaceStore.activeWorkspace, (newDir) => {
-  if (newDir) loadSessions(newDir)
+// activeWorkspace 变化时静默刷新对应空间会话（已有列表时不显示 loading）
+watch(() => workspaceStore.activeWorkspace, (newDir, oldDir) => {
+  if (newDir && newDir !== oldDir) loadSessions(newDir)
 })
 
 // 新建会话后刷新当前空间列表
-watch(() => store.activeSessionId, (newId, oldId) => {
+watch(activeSessionId, (newId, oldId) => {
   if (newId && !oldId) {
     loadSessions(workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace)
   }
 })
+
+watch(
+  () => route.fullPath,
+  () => {
+    store.setMoreMenuOpen(false)
+  },
+)
 
 // Resolve icon component from NAV icon name string
 const iconMap: Record<string, ReturnType<typeof Bot>> = {
@@ -89,15 +100,28 @@ function resolveIcon(name: string) {
   return iconMap[name] ?? Bot
 }
 
+const MORE_SUB_ROUTES = {
+  files: '/more/files',
+  connections: '/more/connections',
+  dataSources: '/more/data-sources',
+  memories: '/more/memories',
+} as const
+
 // Active state for nav items
 function isNavActive(id: string): boolean {
-  return store.section === id || (id === 'more' && store.isMoreMenuOpen)
+  if (id === 'more') {
+    return route.path.startsWith('/more') || store.isMoreMenuOpen
+  }
+  return route.path === `/${id}`
+}
+
+function isMoreSubActive(sub: keyof typeof MORE_SUB_ROUTES): boolean {
+  return route.path === MORE_SUB_ROUTES[sub]
 }
 
 // More flyout submenu click handler
-function onMoreSubClick(subPage: 'files' | 'connections' | 'dataSources' | 'memories') {
-  store.setSection('more')
-  store.setMoreSubPage(subPage)
+function onMoreSubClick(sub: keyof typeof MORE_SUB_ROUTES) {
+  void router.push(MORE_SUB_ROUTES[sub])
   store.setMoreMenuOpen(false)
 }
 
@@ -105,22 +129,38 @@ function onMoreSubClick(subPage: 'files' | 'connections' | 'dataSources' | 'memo
 function onNavClick(id: string) {
   if (id === 'more') {
     store.setMoreMenuOpen(!store.isMoreMenuOpen)
-  } else {
-    store.setSection(id as 'agents' | 'skills' | 'automation' | 'more')
-    store.setMoreMenuOpen(false)
+    return
   }
+  store.setMoreMenuOpen(false)
+  void router.push(`/${id}`)
 }
 
-// 会话点击 — 切换空间和会话；停止态点击后清除侧栏状态 icon
+function goNewTask() {
+  void router.push('/session')
+}
+
+// 会话点击 — 统一 SPA 切换；点击时立即锁定执行态，避免树刷新间隙图标消失
 function onSessionClick(sessionId: string, directory: string) {
-  runtimeStore.ensureMounted(directory, sessionId)
   const icon = runtimeStore.listStatusIcon(directory, sessionId)
   if (icon === 'stopped') {
     runtimeStore.acknowledge(directory, sessionId)
+  } else if (icon === 'busy' || runtimeStore.isInExecutionWatch(directory, sessionId)) {
+    runtimeStore.pinBusy(directory, sessionId)
+  } else {
+    runtimeStore.registerOwner(sessionId, directory)
   }
-  workspaceStore.setActiveWorkspace(directory)
-  store.setSection('tasks')
-  store.setActiveSessionId(sessionId)
+
+  const path = sessionDetailPath(sessionId, directory)
+  if (directory !== workspaceStore.activeWorkspace) {
+    workspaceStore.setActiveWorkspace(directory)
+  }
+  void router.push(path)
+  void runtimeStore.refreshSessionStatus(
+    directory,
+    sessionId,
+    directory,
+    sessionId,
+  )
 }
 
 function sessionListIcon(directory: string, sessionId: string) {
@@ -155,8 +195,8 @@ async function confirmDelete() {
       await apiDeleteSession(target.id, target.directory, busy)
       removeSessionFromList(target.directory, target.id)
       runtimeStore.removeMounted(target.directory, target.id)
-      if (store.activeSessionId === target.id) {
-        store.setNewTask()
+      if (activeSessionId.value === target.id) {
+        void router.push('/session')
       }
       await loadSessions(target.directory, { force: true })
     } else if (target.type === 'workspace') {
@@ -180,8 +220,7 @@ async function confirmDelete() {
 
 // 辅助：判断会话是否活跃
 function isSessionActive(sessionId: string, directory: string): boolean {
-  return store.section === 'tasks'
-    && store.activeSessionId === sessionId
+  return activeSessionId.value === sessionId
     && workspaceStore.activeWorkspace === directory
 }
 
@@ -245,7 +284,7 @@ const sidebarStyle = computed(() => ({
       <button
         class="sidebar-btn"
         :style="{ color: C.textMute }"
-        @click="store.setNewTask()"
+        @click="goNewTask()"
       >
         <SquarePen :size="14" class="shrink-0" />
         <span class="sidebar-btn-label">新建任务</span>
@@ -286,7 +325,11 @@ const sidebarStyle = computed(() => ({
               :style="{ background: C.panel, borderColor: C.border }"
             >
               <div class="flyout-group">
-                <button class="flyout-item" @click="onMoreSubClick('files')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('files') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('files')"
+                >
                   <FileText :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">我的文件</span>
                 </button>
@@ -295,15 +338,27 @@ const sidebarStyle = computed(() => ({
               <div class="flyout-divider" :style="{ background: C.border }" />
 
               <div class="flyout-group">
-                <button class="flyout-item" @click="onMoreSubClick('connections')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('connections') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('connections')"
+                >
                   <Link2 :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">连接</span>
                 </button>
-                <button class="flyout-item" @click="onMoreSubClick('dataSources')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('dataSources') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('dataSources')"
+                >
                   <Database :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">数据源</span>
                 </button>
-                <button class="flyout-item" @click="onMoreSubClick('memories')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('memories') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('memories')"
+                >
                   <Sparkles :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">记忆管理</span>
                 </button>
@@ -344,27 +399,13 @@ const sidebarStyle = computed(() => ({
               @click="onSessionClick(session.id, workspaceStore.defaultWorkspace)"
             >
               <span
-                v-if="sessionListIcon(workspaceStore.defaultWorkspace, session.id)"
-                class="hover-row-status"
-                :title="sessionListIcon(workspaceStore.defaultWorkspace, session.id) === 'busy' ? '进行中' : '已停止'"
-              >
-                <Loader2
-                  v-if="sessionListIcon(workspaceStore.defaultWorkspace, session.id) === 'busy'"
-                  :size="12"
-                  class="status-icon--busy"
-                  :style="{ color: C.accentStrong }"
-                />
-                <Square
-                  v-else
-                  :size="10"
-                  fill="currentColor"
-                  :style="{ color: C.textDim }"
-                />
-              </span>
-              <span
                 class="hover-row-title"
                 :style="{ color: isSessionActive(session.id, workspaceStore.defaultWorkspace) ? C.text : C.textMute }"
               >{{ session.title }}</span>
+              <SessionListStatusIcon
+                v-if="sessionListIcon(workspaceStore.defaultWorkspace, session.id)"
+                :kind="sessionListIcon(workspaceStore.defaultWorkspace, session.id)!"
+              />
               <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, workspaceStore.defaultWorkspace, session.title)">
                 <Trash2 :size="13" />
               </span>
@@ -425,27 +466,13 @@ const sidebarStyle = computed(() => ({
                   @click="onSessionClick(session.id, group.directory)"
                 >
                   <span
-                    v-if="sessionListIcon(group.directory, session.id)"
-                    class="hover-row-status"
-                    :title="sessionListIcon(group.directory, session.id) === 'busy' ? '进行中' : '已停止'"
-                  >
-                    <Loader2
-                      v-if="sessionListIcon(group.directory, session.id) === 'busy'"
-                      :size="12"
-                      class="status-icon--busy"
-                      :style="{ color: C.accentStrong }"
-                    />
-                    <Square
-                      v-else
-                      :size="10"
-                      fill="currentColor"
-                      :style="{ color: C.textDim }"
-                    />
-                  </span>
-                  <span
                     class="hover-row-title"
                     :style="{ color: isSessionActive(session.id, group.directory) ? C.text : C.textMute }"
                   >{{ session.title }}</span>
+                  <SessionListStatusIcon
+                    v-if="sessionListIcon(group.directory, session.id)"
+                    :kind="sessionListIcon(group.directory, session.id)!"
+                  />
                   <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, group.directory, session.title)">
                     <Trash2 :size="13" />
                   </span>
@@ -701,24 +728,6 @@ const sidebarStyle = computed(() => ({
 
 .hover-row:hover.hover-row--active {
   background: rgba(24, 33, 22, 0.1);
-}
-
-.hover-row-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-}
-
-.status-icon--busy {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 .hover-row-title {
