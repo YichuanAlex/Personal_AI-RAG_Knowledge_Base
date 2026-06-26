@@ -165,24 +165,15 @@ AI 无需手动判断是否有固定团队，直接调用 `consultation_teams_qu
 表单返回后：
 - 获得 `arrangementId`
 - arrangement 和 participants 已保存
-- **状态可能仍为待排期（399825203），需要 AI 调用 MCP 推进状态**
+- **`mdtStatus` 保持待排期（399825203），不推进状态**
 
-### 步骤 5.2：调用 MCP 推进状态（必须执行）
+### 步骤 5.2：校验保存结果（必须执行）
 
-表单保存 arrangement/participants 后，**AI 必须调用 MCP 推进状态**：
+1. 调用 `consultation_application_get_by_id(applicationId)` 查询当前状态
+2. 确认 `mdtStatus` 仍为 `399825203`（待排期）
+3. 确认 arrangement 和 participants 已保存（可从表单返回或 MCP 查询）
 
-1. 重新调用 `consultation_application_get_by_id(applicationId)` 校验当前状态
-2. 调用 `consultation_application_save` 将申请推进到待准备（399825205）：
-   ```json
-   {
-     “applicationId”: “{applicationId}”,
-     “mdtStatus”: “399825205”,
-     “modifierBy”: “{modifierBy}”
-   }
-   ```
-3. 保持查询结果原值，只修改 `mdtStatus` 和必要审计字段
-
-**重要**：不要依赖表单自动推进状态，AI 必须主动调用 MCP。
+**重要**：排期保存不得调用 `consultation_application_save` 推进 `mdtStatus`；等待用户点击或输入「开始会诊」后由 coordinator 推进到 `399825207`。
 
 ### 步骤 5.3：执行科室覆盖提醒（可选）
 
@@ -209,11 +200,11 @@ AI 无需手动判断是否有固定团队，直接调用 `consultation_teams_qu
 
 ### 步骤 5.5：输出保存摘要并结束
 
-状态推进成功后，输出保存摘要：
+保存成功后，输出保存摘要：
 
 ```
 排期已确认并保存。会诊时间：{日期}，地点：{地点}，首席专家：{专家}。
-状态已推进到待准备，可开始诊前准备工作。
+状态保持待排期，等待用户点击或输入「开始会诊」后继续。
 ```
 
 ---
@@ -222,18 +213,17 @@ AI 无需手动判断是否有固定团队，直接调用 `consultation_teams_qu
 
 | 步骤 | 负责方 | 动作 |
 |---|---|---|
-| 保存 arrangement/participants | A2UI 表单 | 表单执行保存 |
-| 推进状态到待准备 | **AI（必须）** | AI 调用 `consultation_application_save` |
+| 保存 arrangement/participants | A2UI 表单 | 仅保存排期数据，`mdtStatus` 保持 `399825203` |
 | 展示排班确认表单 | **AI（必须）** | AI 调用 `await_surface` 展示表单 |
 
 **排期完整流程**：
 
-1. 调用团队排期选择表单 → 获得 arrangementId
-2. AI 调用 MCP 推进状态到待准备（399825205）
+1. 调用团队排期选择表单 → 获得 arrangementId，`mdtStatus` 保持 `399825203`
+2. AI 校验保存结果（状态仍为 203，arrangement 已存在）
 3. **AI 调用排班确认表单展示排班信息（必须执行）**
-4. 用户看到排班信息 → 流程完成，输出保存摘要
+4. 用户看到排班信息 → 流程完成，输出保存摘要并追加 `【等待会诊】`
 
-**AI 必须主动调用 MCP 推进状态，必须调用排班确认表单展示排班信息。**
+**AI 必须调用排班确认表单展示排班信息，不得自动推进 mdtStatus。**
 
 ---
 

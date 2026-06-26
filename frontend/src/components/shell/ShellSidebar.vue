@@ -66,7 +66,7 @@ watch(() => workspaceStore.activeWorkspace, (newDir) => {
 // 新建会话后刷新当前空间列表
 watch(() => store.activeSessionId, (newId, oldId) => {
   if (newId && !oldId) {
-    loadSessions(workspaceStore.activeWorkspace || 'default')
+    loadSessions(workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace)
   }
 })
 
@@ -152,7 +152,7 @@ async function confirmDelete() {
     await workspaceStore.removeWorkspace(target.id)
     // 若删除的是当前活跃空间，回到 default
     if (workspaceStore.activeWorkspace === target.directory) {
-      workspaceStore.setActiveWorkspace('default')
+      workspaceStore.setActiveWorkspace(workspaceStore.defaultWorkspace)
     }
     syncGroups()
   }
@@ -312,14 +312,14 @@ const sidebarStyle = computed(() => ({
               v-for="session in defaultGroup.sessions"
               :key="session.id"
               class="hover-row"
-              :class="{ 'hover-row--active': isSessionActive(session.id, 'default') }"
-              @click="onSessionClick(session.id, 'default')"
+              :class="{ 'hover-row--active': isSessionActive(session.id, workspaceStore.defaultWorkspace) }"
+              @click="onSessionClick(session.id, workspaceStore.defaultWorkspace)"
             >
               <span
                 class="hover-row-title"
-                :style="{ color: isSessionActive(session.id, 'default') ? C.text : C.textMute }"
+                :style="{ color: isSessionActive(session.id, workspaceStore.defaultWorkspace) ? C.text : C.textMute }"
               >{{ session.title }}</span>
-              <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, 'default', session.title)">
+              <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, workspaceStore.defaultWorkspace, session.title)">
                 <Trash2 :size="13" />
               </span>
             </button>

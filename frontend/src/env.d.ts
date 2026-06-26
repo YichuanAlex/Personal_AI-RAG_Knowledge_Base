@@ -1,5 +1,13 @@
 /// <reference types="vite/client" />
 
+interface ImportMetaEnv {
+  readonly VITE_DEFAULT_WORKSPACE: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+
 // agentrt-chat module declaration
 declare module 'agentrt-chat' {
   export const ZhDictionary: Record<string, string>

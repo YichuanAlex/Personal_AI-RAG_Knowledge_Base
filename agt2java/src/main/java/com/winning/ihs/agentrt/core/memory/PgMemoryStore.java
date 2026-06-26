@@ -119,6 +119,30 @@ public class PgMemoryStore implements MemoryStore {
     }
 
     @Override
+    public List<Memory> findAllActiveByUser(String userId, int limit) {
+        return mapper.findAllActiveByUser(userId, limit);
+    }
+
+    @Override
+    public List<Memory> searchAllByUser(String userId, float[] queryVector, String query,
+                                         List<MemoryType> types, int maxResults) {
+        String typesCsv = types != null && !types.isEmpty()
+            ? types.stream().map(t -> "'" + t.name() + "'").collect(Collectors.joining(","))
+            : null;
+
+        if (queryVector == null || queryVector.length == 0) {
+            return mapper.searchAllByText(userId, query, typesCsv, maxResults);
+        }
+
+        String vectorStr = floatArrayToPgVector(queryVector);
+        List<Memory> results = mapper.searchAllByUser(userId, vectorStr, query, typesCsv, maxResults);
+        if (results.isEmpty()) {
+            return mapper.searchAllByText(userId, query, typesCsv, maxResults);
+        }
+        return results;
+    }
+
+    @Override
     public int countTodayByType(String userId, String workspaceScope, MemoryType type) {
         return mapper.countTodayByType(userId, workspaceScope, type.name());
     }

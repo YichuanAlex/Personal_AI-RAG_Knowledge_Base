@@ -296,6 +296,39 @@ public class DiskMemoryStore implements MemoryStore {
         return sorted.stream().limit(limit).toList();
     }
 
+    @Override
+    public List<Memory> findAllActiveByUser(String userId, int limit) {
+        if (userId == null || userId.isBlank()) return List.of();
+        return scanByUser(userId).stream()
+            .filter(Memory::isActive)
+            .sorted(Comparator.comparing(Memory::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+            .limit(limit > 0 ? limit : 50)
+            .toList();
+    }
+
+    @Override
+    public List<Memory> searchAllByUser(String userId, float[] queryVector, String query,
+                                         List<MemoryType> types, int maxResults) {
+        if (userId == null) return List.of();
+        Set<MemoryType> typeSet = types != null && !types.isEmpty() ? Set.copyOf(types) : null;
+        return scanByUser(userId).stream()
+            .filter(Memory::isActive)
+            .filter(m -> typeSet == null || typeSet.contains(m.getType()))
+            .map(m -> {
+                double cosine = (queryVector != null && m.getEmbeddingVector() != null)
+                    ? cosineSimilarity(m.getEmbeddingVector(), queryVector) : 0;
+                double text = (query != null) ? textScore(m.getContent(), query) : 0;
+                double confidence = (m.getConfidence() != null) ? m.getConfidence() : 1.0;
+                double hybrid = cosine * 0.7 + text * 0.3 * confidence;
+                return new ScoredMemory(m, hybrid);
+            })
+            .filter(sm -> sm.getScore() > 0)
+            .sorted(Comparator.comparing(ScoredMemory::getScore, Comparator.reverseOrder()))
+            .limit(maxResults)
+            .map(ScoredMemory::getMemory)
+            .toList();
+    }
+
     // ── 计数 ──
 
     @Override

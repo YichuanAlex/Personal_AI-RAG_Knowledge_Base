@@ -262,6 +262,57 @@ public interface MemoryMapper {
         @Param("workspaceScope") String workspaceScope,
         @Param("limit") int limit);
 
+    /** 用户全部 ACTIVE 记忆（不限 workspaceScope，不含 embedding 过滤） */
+    @Select("""
+        SELECT * FROM agentrt_memory
+        WHERE user_id = #{userId} AND status = 'ACTIVE'
+        ORDER BY updated_at DESC
+        LIMIT #{limit}
+        """)
+    List<Memory> findAllActiveByUser(@Param("userId") String userId, @Param("limit") int limit);
+
+    /** 跨 scope 混合搜索 */
+    @Select({
+        "<script>",
+        "SELECT *,",
+        "  ((1 - (embedding &lt;=&gt; #{queryVector}::vector)) * 0.7",
+        "   + similarity(content, #{query}) * 0.3) * confidence AS score",
+        "FROM agentrt_memory",
+        "WHERE user_id = #{userId} AND status = 'ACTIVE' AND embedding IS NOT NULL",
+        "<if test='types != null and types != \"\"'>",
+        "  AND memory_type IN (${types})",
+        "</if>",
+        "ORDER BY score DESC",
+        "LIMIT #{maxResults}",
+        "</script>"
+    })
+    List<Memory> searchAllByUser(
+        @Param("userId") String userId,
+        @Param("queryVector") String queryVector,
+        @Param("query") String query,
+        @Param("types") String types,
+        @Param("maxResults") int maxResults);
+
+    /** 跨 scope 纯文本搜索（embedding 不可用时降级） */
+    @Select({
+        "<script>",
+        "SELECT *, similarity(content, #{query}) * confidence AS score",
+        "FROM agentrt_memory",
+        "WHERE user_id = #{userId} AND status = 'ACTIVE'",
+        "  AND content ILIKE '%' || #{query} || '%'",
+        "<if test='types != null and types != \"\"'>",
+        "  AND memory_type IN (${types})",
+        "</if>",
+        "ORDER BY score DESC",
+        "LIMIT #{maxResults}",
+        "</script>"
+    })
+    List<Memory> searchAllByText(
+        @Param("userId") String userId,
+        @Param("query") String query,
+        @Param("types") String types,
+        @Param("maxResults") int maxResults);
+
     // --- 补 embedding --—
 
     @Select("SELECT * FROM agentrt_memory WHERE embedding IS NULL LIMIT #{limit}")
