@@ -66,7 +66,7 @@ public class ReadTool extends FileTool {
             return Map.of("error", "Path is required");
         }
         try {
-            Path target = DgSpaceFsPathHelper.resolveExistingReadFile(path);
+            Path target = FsPathHelper.resolveExistingReadFile(path);
             if (!Files.isRegularFile(target)) {
                 return Map.of("error", "Not a file: " + path, "path", path);
             }
@@ -85,7 +85,7 @@ public class ReadTool extends FileTool {
             String result = truncated ? content.substring(0, max) + "\n...(truncated)" : content;
             return Map.of("content", result, "path", target.toString(), "chars_read", result.length(), "truncated", truncated);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
-            return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
+            return Map.of("error", FsPathHelper.readPathError(e));
         } catch (IOException e) {
             log.error("read error: {}", e.getMessage());
             return Map.of("error", "Failed to read file: " + e.getMessage(), "path", path);

@@ -12,11 +12,11 @@ import java.util.regex.Pattern;
 /**
  * 当 LLM 传入的路径与磁盘文件名存在引号/标点变体时，尝试在同目录内解析到唯一真实文件。
  */
-final class FsPathFuzzyResolver {
+final class FuzzyResolver {
 
     private static final Pattern NUMERIC_PREFIX = Pattern.compile("^(\\d+_)");
 
-    private FsPathFuzzyResolver() {}
+    private FuzzyResolver() {}
 
     static Path resolveExistingFile(Path resolved) throws IOException {
         if (Files.isRegularFile(resolved)) {

@@ -313,7 +313,7 @@ public class ToolInvoker {
             }
         }
         if ("write_content".equals(toolName) && ctx != null) {
-            return IncrementalWriteFlusher.enrichContentInput(ctx.getSessionID(), input);
+            return DetalWriteFlusher.enrichContentInput(ctx.getSessionID(), input);
         }
         if ("write_begin".equals(toolName)) {
             return normalizeWriteBeginInput(input);

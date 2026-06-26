@@ -93,9 +93,9 @@ public class GrepTool extends FileTool {
         try {
             Path searchPath;
             try {
-                searchPath = DgSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
+                searchPath = FsPathHelper.resolveReadRoot(path).toAbsolutePath();
             } catch (DgSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
+                return Map.of("error", FsPathHelper.readPathError(e));
             }
 
             List<Match> allMatches = new ArrayList<>();

@@ -20,7 +20,7 @@ public final class WriteFileSupport {
             return Map.of("error", "Content is required", "path", path);
         }
         try {
-            Path target = DgSpaceFsPathHelper.resolveWritePath(path);
+            Path target = FsPathHelper.resolveWritePath(path);
             Path parent = target.getParent();
             if (parent != null && !Files.isDirectory(parent)) {
                 Files.createDirectories(parent);
@@ -28,7 +28,7 @@ public final class WriteFileSupport {
             Files.writeString(target, content);
             return Map.of("path", target.toString(), "chars_written", content.length());
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
-            return Map.of("error", DgSpaceFsPathHelper.readPathError(e), "path", path);
+            return Map.of("error", FsPathHelper.readPathError(e), "path", path);
         } catch (IOException e) {
             return Map.of("error", "Failed to write file: " + e.getMessage(), "path", path);
         }
@@ -39,6 +39,6 @@ public final class WriteFileSupport {
     }
 
     public static Path resolveTarget(String path) {
-        return DgSpaceFsPathHelper.resolveWritePath(path);
+        return FsPathHelper.resolveWritePath(path);
     }
 }

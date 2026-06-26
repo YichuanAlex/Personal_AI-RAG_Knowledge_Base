@@ -68,9 +68,9 @@ public class EditTool extends FileTool {
         try {
             Path target;
             try {
-                target = DgSpaceFsPathHelper.resolveWritePath(path);
+                target = FsPathHelper.resolveWritePath(path);
             } catch (DgSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DgSpaceFsPathHelper.readPathError(e), "path", path);
+                return Map.of("error", FsPathHelper.readPathError(e), "path", path);
             }
             String content = Files.readString(target);
 

@@ -97,9 +97,9 @@ public class ListTool extends FileTool {
         try {
             Path dir;
             try {
-                dir = DgSpaceFsPathHelper.resolveReadRoot(path);
+                dir = FsPathHelper.resolveReadRoot(path);
             } catch (DgSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
+                return Map.of("error", FsPathHelper.readPathError(e));
             }
             if (!Files.isDirectory(dir)) {
                 return Map.of("error", "Not a directory: " + (path != null ? path : "."));

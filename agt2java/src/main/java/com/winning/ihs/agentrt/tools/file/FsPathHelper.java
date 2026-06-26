@@ -10,15 +10,14 @@ import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /** fs 工具路径解析 — 数字空间 materialsRoot + system/skills 等只读根。 */
-public final class DgSpaceFsPathHelper {
+public final class FsPathHelper {
 
-    private DgSpaceFsPathHelper() {}
+    private FsPathHelper() {}
 
     public static Path resolveReadRoot(String userPath) {
         Path toolOutputCandidate = resolveToolOutputReadPath(userPath);
@@ -38,7 +37,7 @@ public final class DgSpaceFsPathHelper {
     /** 解析只读路径；若精确文件名不存在，尝试同目录模糊匹配（引号/标点变体、序号前缀）。 */
     public static Path resolveExistingReadFile(String userPath) throws IOException {
         Path resolved = resolveReadRoot(userPath);
-        return FsPathFuzzyResolver.resolveExistingFile(resolved);
+        return FuzzyResolver.resolveExistingFile(resolved);
     }
 
     public static Path resolveWritePath(String userPath) {

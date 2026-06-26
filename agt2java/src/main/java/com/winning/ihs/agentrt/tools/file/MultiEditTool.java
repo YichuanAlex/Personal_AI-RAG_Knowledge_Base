@@ -110,9 +110,9 @@ public class MultiEditTool extends FileTool {
     private Map<String, Object> applyEdit(EditInputParser.EditEntry edit) throws IOException {
         Path target;
         try {
-            target = DgSpaceFsPathHelper.resolveWritePath(edit.filePath);
+            target = FsPathHelper.resolveWritePath(edit.filePath);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
-            return Map.of("error", DgSpaceFsPathHelper.readPathError(e), "filePath", edit.filePath);
+            return Map.of("error", FsPathHelper.readPathError(e), "filePath", edit.filePath);
         }
         String content = Files.readString(target);
         int occurrences;

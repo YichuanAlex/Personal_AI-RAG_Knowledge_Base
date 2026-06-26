@@ -72,9 +72,9 @@ public class GlobTool extends FileTool {
         try {
             Path baseDir;
             try {
-                baseDir = DgSpaceFsPathHelper.resolveReadRoot(path).toAbsolutePath();
+                baseDir = FsPathHelper.resolveReadRoot(path).toAbsolutePath();
             } catch (DgSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", DgSpaceFsPathHelper.readPathError(e));
+                return Map.of("error", FsPathHelper.readPathError(e));
             }
             if (!Files.isDirectory(baseDir)) {
                 return Map.of("error", "glob path must be a directory: " + baseDir);

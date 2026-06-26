@@ -30,7 +30,7 @@ class IncrementalWriteFlusherTest {
 
     @AfterEach
     void tearDown() {
-        IncrementalWriteFlusher.clearSession("ses_flush");
+        DetalWriteFlusher.clearSession("ses_flush");
         WriteSessionState.clear("ses_flush");
     }
 
@@ -47,7 +47,7 @@ class IncrementalWriteFlusherTest {
                         "filePath", "out/stream.md",
                         "content", content
                 );
-                IncrementalWriteFlusher.maybeFlush(callId, "write", input, "{}", ctx);
+                DetalWriteFlusher.maybeFlush(callId, "write", input, "{}", ctx);
 
                 Path target = tempDir.resolve("out/stream.md");
                 assertThat(Files.exists(target)).isTrue();
@@ -69,7 +69,7 @@ class IncrementalWriteFlusherTest {
                         "filePath", "out/skip.md",
                         "content", "y".repeat(100)
                 );
-                IncrementalWriteFlusher.maybeFlush(callId, "write", input, "{}", ctx);
+                DetalWriteFlusher.maybeFlush(callId, "write", input, "{}", ctx);
                 assertThat(Files.exists(tempDir.resolve("out/skip.md"))).isFalse();
             } catch (Exception e) {
                 throw new RuntimeException(e);
@@ -87,11 +87,11 @@ class IncrementalWriteFlusherTest {
                 String path = "out/grow.md";
 
                 String first = "a".repeat(300);
-                IncrementalWriteFlusher.maybeFlush(callId, "write",
+                DetalWriteFlusher.maybeFlush(callId, "write",
                         Map.of("filePath", path, "content", first), "{}", ctx);
 
                 String second = first + "b".repeat(300);
-                IncrementalWriteFlusher.maybeFlush(callId, "write",
+                DetalWriteFlusher.maybeFlush(callId, "write",
                         Map.of("filePath", path, "content", second), "{}", ctx);
 
                 Path target = tempDir.resolve(path);
@@ -109,7 +109,7 @@ class IncrementalWriteFlusherTest {
                 ProcessorContext ctx = newCtx();
                 String callId = "call_w4";
                 ctx.getOrCreateToolCall(callId, "write");
-                IncrementalWriteFlusher.maybeFlush(callId, "write",
+                DetalWriteFlusher.maybeFlush(callId, "write",
                         Map.of("content", "z".repeat(300)), "{}", ctx);
                 assertThat(Files.list(tempDir).findAny()).isEmpty();
             } catch (Exception e) {
@@ -126,7 +126,7 @@ class IncrementalWriteFlusherTest {
                 String callId = "call_wb1";
                 ctx.getOrCreateToolCall(callId, "write_begin");
                 Map<String, Object> input = Map.of("path", "out/early.md");
-                IncrementalWriteFlusher.maybeFlushBegin(callId, input, "{\"path\":\"out/early.md\"}", ctx);
+                DetalWriteFlusher.maybeFlushBegin(callId, input, "{\"path\":\"out/early.md\"}", ctx);
 
                 Path target = tempDir.resolve("out/early.md");
                 assertThat(Files.exists(target)).isTrue();
@@ -149,7 +149,7 @@ class IncrementalWriteFlusherTest {
 
                 String content = "z".repeat(300);
                 Map<String, Object> input = Map.of("content", content);
-                IncrementalWriteFlusher.maybeFlush(callId, "write_content", input, "{}", ctx);
+                DetalWriteFlusher.maybeFlush(callId, "write_content", input, "{}", ctx);
 
                 Path target = tempDir.resolve("out/session.md");
                 assertThat(Files.exists(target)).isTrue();
@@ -163,7 +163,7 @@ class IncrementalWriteFlusherTest {
     @Test
     void clearSession_preservesWriteSessionStateAcrossSimulatedTurns() {
         WriteSessionState.set("ses_flush", "out/cross.md", "out/cross.md");
-        IncrementalWriteFlusher.clearSession("ses_flush");
+        DetalWriteFlusher.clearSession("ses_flush");
         assertThat(WriteSessionState.pathFor("ses_flush")).isEqualTo("out/cross.md");
         WriteSessionState.clear("ses_flush");
     }

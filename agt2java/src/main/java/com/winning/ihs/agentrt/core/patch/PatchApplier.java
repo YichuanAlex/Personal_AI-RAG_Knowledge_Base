@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.core.patch.PatchHunks.*;
-import com.winning.ihs.agentrt.tools.file.DgSpaceFsPathHelper;
+import com.winning.ihs.agentrt.tools.file.FsPathHelper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -101,7 +101,7 @@ class PatchApplier {
 
     private static Path resolveWritablePatchPath(String path) {
         try {
-            return DgSpaceFsPathHelper.resolveWritePath(path);
+            return FsPathHelper.resolveWritePath(path);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
             throw new IllegalArgumentException(e.getMessage());
         }

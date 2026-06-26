@@ -70,10 +70,10 @@ final class ToolChunkHandler {
             );
 
             if ("write_begin".equals(frontendToolName) && shouldEmitPending) {
-                IncrementalWriteFlusher.maybeFlushBegin(callId, pendingInput, newRaw, ctx);
+                DetalWriteFlusher.maybeFlushBegin(callId, pendingInput, newRaw, ctx);
             }
-            if (IncrementalWriteFlusher.isContentFlushTool(frontendToolName) && shouldEmitPending) {
-                IncrementalWriteFlusher.maybeFlush(
+            if (DetalWriteFlusher.isContentFlushTool(frontendToolName) && shouldEmitPending) {
+                DetalWriteFlusher.maybeFlush(
                         callId, frontendToolName, pendingInput, newRaw, ctx);
             }
 
@@ -81,7 +81,7 @@ final class ToolChunkHandler {
             if (looksLikeCompleteArgs(newRaw)) {
                 Map<String, Object> parsed = parseArgsToMap(newRaw);
                 if ("write_content".equals(frontendToolName)) {
-                    parsed = IncrementalWriteFlusher.enrichContentInput(sessionID, parsed);
+                    parsed = DetalWriteFlusher.enrichContentInput(sessionID, parsed);
                 }
                 ToolPhaseHandler.handle(
                         ToolPhaseEvent.of(

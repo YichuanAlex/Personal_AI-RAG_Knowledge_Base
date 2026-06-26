@@ -31,16 +31,16 @@ class FsPathFuzzyResolverTest {
         void treatsAsciiAndCurlyQuotesAsEquivalent() {
             String ascii = "153_【病历质控】设想一下\"主观病例记录\"书写的质控工作如何来做.md";
             String curly = "153_【病历质控】设想一下\u201c主观病例记录\u201d书写的质控工作如何来做.md";
-            assertThat(FsPathFuzzyResolver.normalizeForComparison(ascii))
-                    .isEqualTo(FsPathFuzzyResolver.normalizeForComparison(curly));
+            assertThat(FuzzyResolver.normalizeForComparison(ascii))
+                    .isEqualTo(FuzzyResolver.normalizeForComparison(curly));
         }
 
         @Test
         void treatsMissingFullwidthQuestionMarkAsEquivalent() {
             String without = "086_病案书写中的单项否决项目你了解吗.md";
             String withQ = "086_病案书写中的单项否决项目你了解吗\uFF1F.md";
-            assertThat(FsPathFuzzyResolver.normalizeForComparison(without))
-                    .isEqualTo(FsPathFuzzyResolver.normalizeForComparison(withQ));
+            assertThat(FuzzyResolver.normalizeForComparison(without))
+                    .isEqualTo(FuzzyResolver.normalizeForComparison(withQ));
         }
     }
 

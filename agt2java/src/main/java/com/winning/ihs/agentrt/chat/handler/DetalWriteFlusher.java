@@ -5,7 +5,7 @@ import com.winning.ihs.agentrt.base.service.PermissionService;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.msg.part.ToolState;
-import com.winning.ihs.agentrt.tools.file.DgSpaceFsPathHelper;
+import com.winning.ihs.agentrt.tools.file.FsPathHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,16 +19,16 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * write / write_content 流式增量落盘；write_begin 流式 path 到达时创建空文件并登记会话路径。
  */
-final class IncrementalWriteFlusher {
+final class DetalWriteFlusher {
 
-    private static final Logger log = LoggerFactory.getLogger(IncrementalWriteFlusher.class);
+    private static final Logger log = LoggerFactory.getLogger(DetalWriteFlusher.class);
     private static final int MIN_CHARS = 256;
     private static final int DEBOUNCE_MS = 500;
 
     private static final ConcurrentHashMap<String, FlushState> STATES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, BeginState> BEGIN_STATES = new ConcurrentHashMap<>();
 
-    private IncrementalWriteFlusher() {}
+    private DetalWriteFlusher() {}
 
     static boolean isContentFlushTool(String toolName) {
         return "write".equals(toolName) || "write_content".equals(toolName);
@@ -68,7 +68,7 @@ final class IncrementalWriteFlusher {
 
         Path target;
         try {
-            target = DgSpaceFsPathHelper.resolveWritePath(path);
+            target = FsPathHelper.resolveWritePath(path);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
             state.permissionDenied = true;
             log.warn("Incremental write_begin forbidden: path={}, reason={}", path, e.getMessage());
@@ -130,7 +130,7 @@ final class IncrementalWriteFlusher {
 
         Path target;
         try {
-            target = DgSpaceFsPathHelper.resolveWritePath(path);
+            target = FsPathHelper.resolveWritePath(path);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
             state.permissionDenied = true;
             log.warn("Incremental write flush forbidden: path={}, reason={}", path, e.getMessage());
