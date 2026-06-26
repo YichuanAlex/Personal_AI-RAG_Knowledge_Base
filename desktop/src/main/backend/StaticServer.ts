@@ -4,6 +4,7 @@ import path from 'path';
 import { app } from 'electron';
 import url from 'url';
 import { logger } from '../utils/logger';
+import { backendConfig } from './BackendConfig';
 
 /**
  * Lightweight static file server that serves the chatmsg SPA
@@ -11,6 +12,7 @@ import { logger } from '../utils/logger';
  * This mirrors the Vite dev server behavior in production:
  *   - chatmsg files served from local resources
  *   - /agentrt/* proxied to localhost:{backendPort}
+ *   - /api/client/* proxied to AgentCC (catalog API, avoids CORS)
  *
  * Usage: BrowserView loads http://localhost:{staticPort}/
  */
@@ -113,26 +115,39 @@ export class StaticServer {
     const parsedUrl = url.parse(req.url || '/', true);
     const pathname = parsedUrl.pathname || '/';
 
-    // Proxy /agentrt/* requests to the backend
     if (pathname.startsWith('/agentrt')) {
-      this.proxyToBackend(req, res);
+      this.proxyToHost(req, res, '127.0.0.1', this.backendPort);
       return;
     }
 
-    // Serve static files from chatmsg directory
+    if (pathname.startsWith('/api/client')) {
+      const agentcc = this.resolveAgentccTarget();
+      this.proxyToHost(req, res, agentcc.hostname, agentcc.port);
+      return;
+    }
+
     this.serveStaticFile(pathname, res);
+  }
+
+  private resolveAgentccTarget(): { hostname: string; port: number } {
+    const raw = backendConfig.getAgentccUrl()?.trim() || 'http://127.0.0.1:8087';
+    try {
+      const parsed = new URL(raw);
+      const port = parsed.port
+        ? Number(parsed.port)
+        : parsed.protocol === 'https:' ? 443 : 80;
+      return { hostname: parsed.hostname, port };
+    } catch {
+      return { hostname: '127.0.0.1', port: 8087 };
+    }
   }
 
   /** Serve a static file from the chatmsg SPA directory. */
   private serveStaticFile(pathname: string, res: http.ServerResponse): void {
-    // Decode URL-encoded pathname (e.g. %E6%9C%BA%E5%99%A8%E4%BA%BA → 机器人)
-    // so that assets with non-ASCII filenames can be resolved on the filesystem.
     const decodedPathname = decodeURIComponent(pathname);
 
-    // Default to index.html for SPA routes (Vue Router hash mode)
     let filePath = path.join(this.chatmsgDir, decodedPathname === '/' ? 'index.html' : decodedPathname);
 
-    // If file doesn't exist, serve index.html (SPA fallback)
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
       filePath = path.join(this.chatmsgDir, 'index.html');
     }
@@ -166,33 +181,33 @@ export class StaticServer {
     });
   }
 
-  /** Proxy /agentrt/* requests to the backend server. */
-  private proxyToBackend(req: http.IncomingMessage, res: http.ServerResponse): void {
-    const backendUrl = `http://127.0.0.1:${this.backendPort}${req.url}`;
-
-    // Collect request body
+  /** Proxy HTTP request to a target host:port (path + query from req.url). */
+  private proxyToHost(
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    hostname: string,
+    port: number,
+  ): void {
     const chunks: Buffer[] = [];
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', () => {
       const body = Buffer.concat(chunks);
 
       const options = {
-        hostname: '127.0.0.1',
-        port: this.backendPort,
+        hostname,
+        port,
         path: req.url,
         method: req.method,
-        headers: { ...req.headers, host: `127.0.0.1:${this.backendPort}` },
+        headers: { ...req.headers, host: `${hostname}:${port}` },
       };
 
       const proxyReq = http.request(options, (proxyRes) => {
-        // SSE needs special handling: don't buffer, stream directly
         const isSSE = proxyRes.headers['content-type']?.includes('text/event-stream');
 
         if (isSSE) {
           res.writeHead(proxyRes.statusCode || 200, proxyRes.headers);
-          proxyRes.pipe(res); // Stream SSE events directly
+          proxyRes.pipe(res);
         } else {
-          // Regular response: collect and forward
           const resChunks: Buffer[] = [];
           proxyRes.on('data', (chunk) => resChunks.push(chunk));
           proxyRes.on('end', () => {
@@ -204,9 +219,9 @@ export class StaticServer {
       });
 
       proxyReq.on('error', (err) => {
-        console.error('[StaticServer] proxy error:', err.message);
+        console.error(`[StaticServer] proxy error (${hostname}:${port}):`, err.message);
         res.writeHead(502);
-        res.end('Backend unavailable');
+        res.end('Upstream unavailable');
       });
 
       if (body.length > 0) {

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, WebContentsView } from 'electron';
 import path from 'path';
+import { backendConfig } from '../backend/BackendConfig';
 
 // ── Layout constants ──────────────────────────────────────────────────────
 
@@ -90,8 +91,22 @@ export class MainWindow {
     });
 
     this.win.contentView.addChildView(this.chatmsgView);
+    this.chatmsgView.webContents.on('did-finish-load', () => {
+      this.injectAgentccCatalogConfig();
+    });
     this.chatmsgView.webContents.loadURL(targetUrl);
     this.layoutChatmsgView();
+  }
+
+  private injectAgentccCatalogConfig(): void {
+    if (!this.chatmsgView) return;
+    const cfg = {
+      baseUrl: backendConfig.getAgentccUrl(),
+      userId: backendConfig.getAgentccUserId(),
+      hospitalSoid: backendConfig.getAgentccHospitalSoid(),
+    };
+    const script = `window.__applyAgentccCatalogConfig?.(${JSON.stringify(cfg)})`;
+    void this.chatmsgView.webContents.executeJavaScript(script).catch(() => undefined);
   }
 
   /** Position WebContentsView below titlebar and above statusbar. */

@@ -35,8 +35,32 @@ watch(() => workspaceStore.activeWorkspace, (val) => {
   directory.value = val || workspaceStore.defaultWorkspace
 })
 
+/** 联调 AgentCC GET /api/client/catalog，仅 console 输出，不改 UI */
+async function logAgentccClientCatalog() {
+  const userId = import.meta.env.VITE_AGENTCC_USER_ID?.trim() || '1776648119377593'
+  const hospitalSoid = import.meta.env.VITE_AGENTCC_HOSPITAL_SOID?.trim()
+  if (!hospitalSoid) {
+    console.warn('[agentcc catalog] 请在 .env 配置 VITE_AGENTCC_HOSPITAL_SOID 后重启 dev')
+    return
+  }
+  try {
+    const res = await fetch('/api/client/catalog', {
+      method: 'GET',
+      headers: {
+        'X-Agentrt-User-Id': userId,
+        'X-Hospital-Soid': hospitalSoid,
+      },
+    })
+    const body = await res.json()
+    console.log('[agentcc catalog]', { status: res.status, ok: res.ok, body })
+  } catch (error) {
+    console.error('[agentcc catalog] 请求失败', error)
+  }
+}
+
 onMounted(() => {
   sessionPageReady.value = true
+  void logAgentccClientCatalog()
 })
 
 // SPA 导航：SessionPageView 的 defaultWelcomeSubmit 会调用 navigate(`/session/${sid}`)
