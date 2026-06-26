@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>灵犀智能体平台 · 架构全景</title>
+<title>IHS 智能体框架 · 架构全景</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -89,8 +89,8 @@
 </head>
 <body>
 
-<h1>灵犀智能体平台 · 架构全景</h1>
-<p class="subtitle">核心引擎 → 核心能力 → 交互接入 → 外部集成 — 点击卡片进入架构图</p>
+<h1>IHS 智能体框架 · 架构全景</h1>
+<p class="subtitle">核心引擎 → 核心能力 → 外部集成 — 点击卡片进入架构图</p>
 
 <!-- ===== 架构全景 ===== -->
 <div class="section-header">◆ 架构全景</div>
@@ -242,6 +242,16 @@
     </div>
   </a>
 
+  <a href="医疗安全.html" class="card">
+    <div class="card-bar cb-red"></div>
+    <div class="card-body">
+      <div class="card-num">11b</div>
+      <div class="card-title">医疗安全闭环</div>
+      <span class="card-tag tag-red">Clinical Trust</span>
+      <div class="card-desc">责助签证化五环 ↔ 生命周期双轨互证 · 数据脱敏六关 · Clinical Trust OS</div>
+    </div>
+  </a>
+
 </div>
 
 <!-- ===== 核心能力 ===== -->
@@ -278,10 +288,30 @@
     </div>
   </a>
 
-  <a href="本体RAG.html" class="card">
+  <a href="数据库.html" class="card">
     <div class="card-bar cb-teal"></div>
     <div class="card-body">
       <div class="card-num">15</div>
+      <div class="card-title">数据库资源</div>
+      <span class="card-tag tag-teal">DBS</span>
+      <div class="card-desc">dgspace/dbs · primary 20 域 4180 表 · db_status→schema→help→query 四步桥接</div>
+    </div>
+  </a>
+
+  <a href="Rest.html" class="card">
+    <div class="card-bar cb-blue"></div>
+    <div class="card-body">
+      <div class="card-num">16</div>
+      <div class="card-title">REST 资源</div>
+      <span class="card-tag tag-blue">Winex API</span>
+      <div class="card-desc">31 分区 89 catalog · ~10 万 operation · tool_search→rest_help→rest_call</div>
+    </div>
+  </a>
+
+  <a href="本体RAG.html" class="card">
+    <div class="card-bar cb-teal"></div>
+    <div class="card-body">
+      <div class="card-num">17</div>
       <div class="card-title">本体 RAG</div>
       <span class="card-tag tag-teal">图知识</span>
       <div class="card-desc">本体驱动检索与图谱推理，实体链接、语义索引、多跳推理</div>
@@ -291,7 +321,7 @@
   <a href="技能架构.html" class="card">
     <div class="card-bar cb-orange"></div>
     <div class="card-body">
-      <div class="card-num">16</div>
+      <div class="card-num">18</div>
       <div class="card-title">技能体现</div>
       <span class="card-tag tag-orange">技能</span>
       <div class="card-desc">SKILL.md 标准、skill_search→skill、多来源发现与 Agent 可见性</div>
@@ -301,23 +331,17 @@
   <a href="调度引擎.html" class="card">
     <div class="card-bar cb-teal"></div>
     <div class="card-body">
-      <div class="card-num">17</div>
+      <div class="card-num">19</div>
       <div class="card-title">调度引擎</div>
       <span class="card-tag tag-teal">定时任务</span>
       <div class="card-desc">agentcc 调度中心 + agentrt 执行器，定时触发、路由策略、故障转移</div>
     </div>
   </a>
 
-</div>
-
-<!-- ===== 交互接入 ===== -->
-<div class="section-header">交互接入</div>
-<div class="card-grid">
-
   <a href="通道对接.html" class="card">
     <div class="card-bar cb-slate"></div>
     <div class="card-body">
-      <div class="card-num">18</div>
+      <div class="card-num">20</div>
       <div class="card-title">通道对接</div>
       <span class="card-tag tag-slate">通道</span>
       <div class="card-desc">InteractRouter 多入口、MsgContext 标准化、ChannelAdapter 降级</div>
@@ -333,7 +357,7 @@
   <a href="集成方案.html" class="card">
     <div class="card-bar cb-blue"></div>
     <div class="card-body">
-      <div class="card-num">19</div>
+      <div class="card-num">21</div>
       <div class="card-title">集成方案</div>
       <span class="card-tag tag-blue">后端集成</span>
       <div class="card-desc">REST 会话 API、生命周期、interact/permiss，SSE/WS 协议附录</div>
@@ -343,7 +367,7 @@
   <a href="对接标准.html" class="card">
     <div class="card-bar cb-blue"></div>
     <div class="card-body">
-      <div class="card-num">20</div>
+      <div class="card-num">22</div>
       <div class="card-title">对接标准</div>
       <span class="card-tag tag-blue">嵌入集成</span>
       <div class="card-desc">Bundle 资源包规范 v1，参考 mdt-agt：agent/skills/mcp/a2ui/本体/分身</div>
@@ -353,7 +377,7 @@
   <a href="数字分身.html" class="card">
     <div class="card-bar cb-amber"></div>
     <div class="card-body">
-      <div class="card-num">21</div>
+      <div class="card-num">23</div>
       <div class="card-title">数字分身</div>
       <span class="card-tag tag-amber">数字空间</span>
       <div class="card-desc">应用智能体与个人分身双形态，user-repo Git 与 manifest 策略</div>
@@ -363,7 +387,7 @@
 </div>
 
 <p class="footer-note">
-  共 23 张可浏览架构图（含六层分层架构全景）<br>
+  共 26 张可浏览架构图（含六层分层架构全景）<br>
   设计方案见 agt2java/docs/设计方案/
 </p>
 

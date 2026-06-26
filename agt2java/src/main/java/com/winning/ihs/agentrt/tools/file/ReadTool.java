@@ -66,7 +66,7 @@ public class ReadTool extends FielTool {
             return Map.of("error", "Path is required");
         }
         try {
-            Path target = DgSpaceFsPathHelper.resolveReadRoot(path);
+            Path target = DgSpaceFsPathHelper.resolveExistingReadFile(path);
             if (!Files.isRegularFile(target)) {
                 return Map.of("error", "Not a file: " + path, "path", path);
             }

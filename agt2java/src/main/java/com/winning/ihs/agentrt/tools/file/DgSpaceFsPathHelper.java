@@ -7,6 +7,7 @@ import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,6 +33,12 @@ public final class DgSpaceFsPathHelper {
             return Path.of(Instance.directory());
         }
         return Path.of(userPath);
+    }
+
+    /** 解析只读路径；若精确文件名不存在，尝试同目录模糊匹配（引号/标点变体、序号前缀）。 */
+    public static Path resolveExistingReadFile(String userPath) throws IOException {
+        Path resolved = resolveReadRoot(userPath);
+        return FsPathFuzzyResolver.resolveExistingFile(resolved);
     }
 
     public static Path resolveWritePath(String userPath) {

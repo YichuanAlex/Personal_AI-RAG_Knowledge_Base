@@ -44,4 +44,36 @@ class GroupSessionStateTest {
         gdc.replaceRelaySeats(List.of(new RelaySeat("emolin")));
         assertThat(gdc.isAwaitingUser()).isFalse();
     }
+
+    @Test
+    void replaceRelaySeatsResumesDiscussAfterExecute() {
+        GroupSessionState gdc = GroupSessionState.forSession("ses_test_gdc");
+        gdc.start("stock-team");
+        assertThat(gdc.getRound()).isEqualTo(1);
+
+        gdc.toExecute();
+        assertThat(gdc.getPhase()).isEqualTo(GroupSessionState.Phase.EXECUTE);
+        assertThat(gdc.relayQueueSize()).isZero();
+
+        gdc.replaceRelaySeats(List.of(
+                new RelaySeat("riskct", "估值", null),
+                new RelaySeat("ldrone", "龙一", null)));
+
+        assertThat(gdc.getPhase()).isEqualTo(GroupSessionState.Phase.DISCUSS);
+        assertThat(gdc.getRound()).isEqualTo(2);
+        assertThat(gdc.relayQueueSize()).isEqualTo(2);
+        assertThat(gdc.getControlMode()).isEqualTo(GroupSessionState.ControlMode.RelayDrive);
+    }
+
+    @Test
+    void appendRelaySeatsResumesDiscussAfterExecute() {
+        GroupSessionState gdc = GroupSessionState.forSession("ses_test_gdc");
+        gdc.start("stock-team");
+        gdc.toExecute();
+
+        gdc.appendRelaySeats(List.of(new RelaySeat("emolin")));
+
+        assertThat(gdc.getPhase()).isEqualTo(GroupSessionState.Phase.DISCUSS);
+        assertThat(gdc.relayQueueSize()).isEqualTo(1);
+    }
 }

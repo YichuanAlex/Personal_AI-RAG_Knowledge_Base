@@ -89,7 +89,7 @@ public class LoopIterExecutor {
                 lastFinished = info;
             if (lastUser != null && lastFinished != null) break;
             for (MessagePart part : msg.getParts()) {
-                if (part.getType() == MsgPartType.COMPACT || part.getType() == MsgPartType.SUBTASK) {
+                if (part.getType() == MsgPartType.SUBTASK) {
                     tasks.add(part);
                 }
             }

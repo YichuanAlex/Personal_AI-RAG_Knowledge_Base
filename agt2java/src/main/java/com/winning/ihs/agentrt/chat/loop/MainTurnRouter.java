@@ -8,8 +8,6 @@ import com.winning.ihs.agentrt.base.utils.GlobalBus;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
-import com.winning.ihs.agentrt.chat.compact.CompactService;
-import com.winning.ihs.agentrt.chat.compact.EntryPoint;
 import com.winning.ihs.agentrt.chat.compact.PipelineResult;
 import com.winning.ihs.agentrt.chat.input.RunMainTurnInput;
 import com.winning.ihs.agentrt.chat.input.RunSubtaskInput;
@@ -21,7 +19,7 @@ import java.util.Map;
 
 /**
  * 轮次路由器 — 根据任务类型路由到对应分支执行。
- * 负责子任务、上下文压缩、溢出处理、正常轮次四条路径。
+ * 负责子任务、正常轮次两条路径；压缩由 LLMLoopTurn（PRE_CHECK）与 Turn 结束（POST_CHECK）触发。
  */
 public class MainTurnRouter {
     private static final Logger log = LoggerFactory.getLogger(MainTurnRouter.class);
@@ -48,35 +46,12 @@ public class MainTurnRouter {
             LoopSubtask.runSubtask(subtaskInput);
             return false;
         }
-        // 分支 B：上下文压缩（统一管道 POST_CHECK）
-        if (task != null && task.getType() == MsgPartType.COMPACT) {
-            return runCompactionBranch(sessionId, modelId);
-        }
-        // 分支 C：溢出处理（统一 OverflowDetector + CompactBridge PRE_CHECK）
-        if (task == null && lastFinished != null && !Boolean.TRUE.equals(lastFinished.getSummary())) {
-            List<ChatMessage> llmMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
-            if (CompactBridge.INSTANCE.isOverflow(sessionId, llmMsgs, modelId, lastFinished, EntryPoint.PRE_CHECK)) {
-                log.info("Overflow detected for session {} (pipeline PRE_CHECK)", sessionId);
-                PipelineResult pr = CompactBridge.INSTANCE.runPreCheckIfNeeded(sessionId, modelId);
-                if (pr != null && pr.isFatal()) return true;
-                return false;
-            }
-        }
-        // 分支 D：正常轮次执行
+        // 正常轮次执行（溢出 PRE_CHECK 在 LLMLoopTurn.runMainTurn 入口处理）
         return runNormalTurn(sessionId, extraSystemPrompt, step, agentName,
                 lastUser, lastFinished, msgs, modelId, providerId);
     }
 
-    /** 分支 B：上下文压缩 */
-    private boolean runCompactionBranch(String sessionId, String modelId) {
-        log.info("Processing compaction via pipeline for session {}", sessionId);
-        List<ChatMessage> llmMsgs = CompactService.INSTANCE.getLLMMessages(sessionId);
-        PipelineResult pr = CompactBridge.INSTANCE.runPipeline(
-                sessionId, llmMsgs, modelId, EntryPoint.POST_CHECK);
-        return pr != null && pr.isFatal();
-    }
-
-    /** 分支 D 实现：正常 LLM 轮次执行与结果处理 */
+    /** 正常 LLM 轮次执行与结果处理 */
     private boolean runNormalTurn(String sessionId, String extraSystemPrompt, int step,
                                    String agentName, MessageInfo lastUser, MessageInfo lastFinished,
                                    List<ChatMessage> msgs, String modelId, String providerId) {

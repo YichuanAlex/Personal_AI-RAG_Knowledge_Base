@@ -119,11 +119,14 @@ final class GroupBoundPromptRouter {
     }
 
     private static void resumeFromAwaitingUser(GroupSessionState gdc, String sessionId) {
-        if (!gdc.isAwaitingUser()) {
-            return;
+        if (gdc.isAwaitingUser()) {
+            gdc.setAwaitingUser(false);
+            log.info("Group session {} resumed from awaiting_user by user message", sessionId);
         }
-        gdc.setAwaitingUser(false);
-        log.info("Group session {} resumed from awaiting_user by user message", sessionId);
+        if (gdc.getPhase() == GroupSessionState.Phase.EXECUTE) {
+            gdc.resumeDiscussPhase();
+            log.info("Group session {} resumed DISCUSS phase by user message", sessionId);
+        }
     }
 
     /** 显式 {@code mode=direct + seatIds} → GroupOrch，不再走总管 MainLoop。 */

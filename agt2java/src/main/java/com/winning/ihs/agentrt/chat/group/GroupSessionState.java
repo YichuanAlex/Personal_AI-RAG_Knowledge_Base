@@ -96,6 +96,18 @@ public final class GroupSessionState {
         broadcastStatus("execute");
     }
 
+    /** 会商已结束（EXECUTE）后，用户新议题或 seat_queue 新 relay 段时回到 DISCUSS。 */
+    public synchronized void resumeDiscussPhase() {
+        if (phase != Phase.EXECUTE) {
+            return;
+        }
+        this.phase = Phase.DISCUSS;
+        this.round++;
+        this.interrupted = false;
+        broadcastStatus("resume_discuss");
+        log.info("GSS[{}] resumed DISCUSS phase round={}", sessionId, round);
+    }
+
     public synchronized void complete() {
         this.phase = Phase.COMPLETED;
         this.controlMode = ControlMode.HostDrive;
@@ -175,6 +187,7 @@ public final class GroupSessionState {
             controlMode = ControlMode.RelayDrive;
             awaitingUser = false;
             relaySegmentSize = relayQueue.size();
+            resumeDiscussPhase();
         } else {
             controlMode = ControlMode.HostDrive;
             relaySegmentSize = 0;
@@ -202,6 +215,7 @@ public final class GroupSessionState {
             controlMode = ControlMode.RelayDrive;
             awaitingUser = false;
             relaySegmentSize = relayQueue.size();
+            resumeDiscussPhase();
         }
         broadcastStatus("relay_queue_append");
         return listRelayQueue();
