@@ -839,21 +839,17 @@
             <div class="em-body mem-panel-compact">
               <div class="mem-block">
                 <strong>长期 λ=0.001</strong>
-                身份 · 偏好
-              </div>
-              <div class="mem-block" style="background:#e8f6f3;border-left-color:#16a085;">
-                <strong>中期 λ=0.005</strong>
-                事实 · 程序 · 全景 · 引用
+                身份 · 偏好 · 惯例 · 项目画像
               </div>
               <div class="mem-block mem-short">
                 <strong>短期 λ=0.01</strong>
-                反馈 · 情感 · 反馈明细
+                流水 · 教训 · ExtractJob 抽取
               </div>
-              <div class="mem-line"><strong>写 Write（写入）</strong> ACTIVE（主动）· PASSIVE（被动）· FLUSH（压缩联动）</div>
-              <div class="mem-line"><strong>读 Read（召回）</strong> SmartPreload（预加载）· search/get · recovery（回弹）</div>
+              <div class="mem-line"><strong>写 Write</strong> memory_write · memory.extract · 无 Flush / 会话结束写入</div>
+              <div class="mem-line"><strong>读 Read</strong> SmartPreload（偏长期）· memory_search/get · touch 回弹</div>
               <div class="mem-formula-compact">
-                <span class="mf-hi">衰减 Decay</span> conf=init×e<sup>(−λ×days)</sup> · ACTIVE/FLUSH λ×0.5<br>
-                <span class="mf-hi">回弹 Reinforce</span> 命中→init×0.8 · persistDecay（持久化衰减）
+                <span class="mf-hi">衰减 Decay</span> batchDecay 线性 · 长期 λ=0.001 / 短期 λ=0.01<br>
+                <span class="mf-hi">回弹 Reinforce</span> 检索命中 touchAccessed · 权重 +0.01
               </div>
             </div>
           </div>

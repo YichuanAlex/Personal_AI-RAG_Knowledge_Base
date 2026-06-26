@@ -208,7 +208,7 @@
 <body>
 
 <h1>灵犀智能体平台 · 多智能体协调架构</h1>
-<p class="page-meta">Primary-Subagent 主-子模式 · v0.2 · Phase 1 已落地</p>
+<p class="page-meta">Primary-Subagent 主-子模式 · v0.4 · TaskTool + 子会话隔离</p>
 
 <div class="main-layout">
 
@@ -254,7 +254,7 @@
 <div class="layer delegate">
   <div class="layer-header">委派层 — TaskTool.task()</div>
   <div class="group">
-    <div class="group-title">tools/agent/TaskTool.java</div>
+    <div class="group-title">tools/base/TaskTool.java</div>
     <div class="phase-row">
       <div class="phase-card">
         <div class="ph-num">①</div>
@@ -331,7 +331,7 @@
 
 <div class="flow-arrow">
   <div class="flow-arrow-inner">
-    <span><span class="arrow-down">▼</span> <span class="write-flow">PromptService.prompt(childSessionId, …)</span></span>
+    <span><span class="arrow-down">▼</span> <span class="write-flow">ChatService.prompt(childSessionId, …)</span></span>
     <span><span class="arrow-up">▲</span> <span class="read-flow">子会话 assistant 文本结论</span></span>
   </div>
 </div>
@@ -340,15 +340,15 @@
 <div class="layer child">
   <div class="layer-header">子会话层 — 独立 LLM 循环 + Subagent</div>
   <div class="group">
-    <div class="group-title">PromptService → MainLoopRunner（子会话）</div>
+    <div class="group-title">ChatService.prompt → MainLoopRunner（子会话）</div>
     <div class="agent-grid">
       <div class="agent-card ac-general">
         <div class="ac-name">general <span class="ac-mode mode-sub">subagent</span></div>
-        <div class="ac-desc">通用子智能体 · allow=["*"] · deny todo_* · maxDepth=0</div>
+        <div class="ac-desc">通用子智能体 · allow=["*"] · deny todo_get/todo_add/todo_del · maxDepth=0</div>
       </div>
       <div class="agent-card ac-explore">
         <div class="ac-name">explore <span class="ac-mode mode-sub">subagent</span></div>
-        <div class="ac-desc">探索子智能体 · allow grep/glob/read/bash/webfetch… · deny=["*"] · maxDepth=0</div>
+        <div class="ac-desc">探索子智能体 · 白名单 allow grep/glob/list/read/bash/webfetch/websearch/code_search · deny=["*"] · maxDepth=0</div>
       </div>
       <div class="agent-card ac-bash">
         <div class="ac-name">bash <span class="ac-mode mode-sub">快速路径</span></div>
@@ -384,7 +384,7 @@
       </div>
       <div class="item">
         <div class="item-title">AgentResourceAllow</div>
-        <div class="item-body">tools / mcp / skills / a2ui · deny→allow→ask 语义</div>
+        <div class="item-body">asset/policy/AgentResourceAllow · tools/mcp/skills/a2ui · deny→allow→ask 语义</div>
       </div>
       <div class="item">
         <div class="item-title">maxDepth 嵌套控制</div>
@@ -404,49 +404,6 @@
       </div>
     </div>
   </div>
-</div>
-
-<!-- 智能体矩阵 -->
-<div class="layer agents">
-  <div class="layer-header">内置智能体矩阵 — AgentDefaults.buildMap() · 8 个</div>
-  <div class="group">
-    <div class="group-title">Primary（用户可切换）</div>
-    <div class="agent-grid" style="grid-template-columns:repeat(3,1fr);">
-      <div class="agent-card ac-build">
-        <div class="ac-name">build <span class="ac-mode mode-primary">primary</span></div>
-        <div class="ac-desc">默认构建 · 全权限 · 可 task 委派</div>
-      </div>
-      <div class="agent-card ac-plan">
-        <div class="ac-name">plan <span class="ac-mode mode-primary">primary</span></div>
-        <div class="ac-desc">规划模式 · deny task/bash/edit</div>
-      </div>
-      <div class="agent-card ac-ask">
-        <div class="ac-name">ask <span class="ac-mode mode-primary">primary</span></div>
-        <div class="ac-desc">只读问答 · deny *（含 task）</div>
-      </div>
-    </div>
-    <div class="group-title" style="margin-top:10px;">Subagent（委派调用 · 内部隐藏）</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
-      <span class="principle-tag">general · explore</span>
-      <span class="principle-tag">compaction · title · summary</span>
-    </div>
-  </div>
-</div>
-
-<!-- 核心调用链代码树 -->
-<div class="group" style="background:#fff;border:1px solid #bdc3c7;border-radius:6px;padding:12px 16px;margin-top:8px;">
-  <div class="group-title" style="color:#2c3e50;">核心调用链</div>
-  <div class="code-tree"><span class="comment"># Primary-Subagent 调度链路</span>
-<span class="dir">Build Agent (Primary)</span>
-<span class="file">  └─ TaskTool.task()</span>              <span class="comment">← 主智能体发起子任务</span>
-<span class="file">      └─ LoopSubtask.runSubtask()</span>     <span class="comment">← 深度检查 · 超时 · 父子注册</span>
-<span class="file">          └─ PromptService.prompt()</span>   <span class="highlight">← childSessionId 独立会话</span>
-<span class="file">              └─ MainLoopRunner.mainLoop()</span>
-<span class="file">                  └─ GeneralAgent / ExploreAgent</span>
-
-<span class="comment"># 返回路径</span>
-<span class="file">LoopSubtask</span> → ToolPart completed → <span class="highlight">合成用户消息</span> → 主循环继续
-<span class="file">TaskTool</span>    → metadata { sessionId, summary, finalText }</div>
 </div>
 
 <!-- 底部总结条 -->
@@ -477,11 +434,11 @@
     <div class="flow-section-body">
       build 智能体在 MainLoop 中调用 task 工具
       <div class="step">
-        1. TaskTool 读取 ContextHolder.parentSessionId<br>
+        1. TaskTool 读取 ContextHolder.getSessionID() 作为 parent<br>
         2. SessionHierarchy.getDepth() → 传入 RunSubtaskInput<br>
-        3. 预生成 childSessionId（前后端一致）<br>
-        4. LoopSubtask 注册父子关系 + 创建 running ToolPart<br>
-        5. 子会话 PromptService.prompt → 独立 MainLoop<br>
+        3. 预生成 childSessionId = task_{nano}_child（与 taskId 区分）<br>
+        4. LoopSubtask 注册父子关系 · managedByToolCall 时父 ToolPart 由 TaskTool 托管<br>
+        5. 子会话 ChatService.prompt → 独立 MainLoop<br>
         6. 子智能体执行工具（grep/read/…）<br>
         7. 提取 finalText + tool summary<br>
         8. 父会话 ToolPart → completed<br>
@@ -554,11 +511,11 @@
       <span class="badge badge-red">P0</span>
     </div>
     <div class="flow-section-body">
-      用户点击停止 / ChatController.requestAbort
+      用户点击停止 / ChatController → ChatService.requestAbort
       <div class="step">
-        MainLoopRunner.requestAbort(parentSessionId)<br>
+        MainLoopRunner.requestAbort → AbortControl<br>
         → abortRequested[parent] = true<br>
-        → getAllDescendants(parent)<br>
+        → SessionHierarchy.getAllDescendants(parent)<br>
         → 递归设置所有子/孙会话 abort 标记<br>
         → 唤醒排队线程
       </div>
@@ -587,7 +544,7 @@
   <div class="flow-section">
     <div class="flow-section-title">
       实现状态
-      <span class="badge badge-gray">v0.2</span>
+      <span class="badge badge-gray">v0.4</span>
     </div>
     <div class="flow-section-body">
       <div class="status-grid">
@@ -601,24 +558,6 @@
         <div class="status-item status-todo"><strong>❌ 活动心跳</strong>progress 事件</div>
         <div class="status-item status-todo"><strong>❌ 错误分类</strong>retryable 标记</div>
         <div class="status-item status-todo"><strong>❌ SubtaskResult</strong>独立模型类</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 关键文件 -->
-  <div class="flow-section">
-    <div class="flow-section-title">
-      关键源码文件
-      <span class="badge badge-gray">Java</span>
-    </div>
-    <div class="flow-section-body">
-      <div class="step">
-        tools/agent/TaskTool.java<br>
-        chat/loop/LoopSubtask.java<br>
-        chat/loop/SessionHierarchy.java<br>
-        chat/loop/MainLoopRunner.java<br>
-        core/agents/AgentResourceAllow.java<br>
-        core/agents/GeneralAgent.java · ExploreAgent.java
       </div>
     </div>
   </div>

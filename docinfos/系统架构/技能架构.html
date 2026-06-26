@@ -187,6 +187,19 @@
     background: #fdebd0; color: #d35400; font-weight: 500;
   }
 
+  .field-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .field-chip {
+    font-size: 11px; padding: 2px 7px; border-radius: 3px;
+    background: #fff; border: 1px solid #d5dbdb; line-height: 1.45;
+  }
+  .field-chip .fc-cn { color: #2c3e50; font-weight: 500; }
+  .field-chip .fc-key {
+    font-family: "SF Mono", "Monaco", "Menlo", monospace;
+    font-size: 10px; color: #7f8c8d; margin-left: 3px;
+  }
+  .field-chip.req { border-color: #16a085; background: #f0faf8; }
+  .field-chip.req .fc-cn::after { content: " *"; color: #16a085; font-weight: 700; }
+
   .perm-layers { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
   .perm-layer {
     font-size: 11px; padding: 4px 8px; border-radius: 4px;
@@ -226,11 +239,33 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div class="item">
         <div class="item-title">官方顶层（必填/可选）</div>
-        <div class="item-body">name · description · license · compatibility · allowed-tools</div>
+        <div class="item-body" style="margin-top:4px;">YAML frontmatter 顶层键名，兼容 agentskills.io 标准</div>
+        <div class="field-list">
+          <span class="field-chip req"><span class="fc-cn">名称</span><span class="fc-key">name</span></span>
+          <span class="field-chip req"><span class="fc-cn">描述</span><span class="fc-key">description</span></span>
+          <span class="field-chip"><span class="fc-cn">许可证</span><span class="fc-key">license</span></span>
+          <span class="field-chip"><span class="fc-cn">模型兼容</span><span class="fc-key">compatibility</span></span>
+          <span class="field-chip"><span class="fc-cn">工具白名单</span><span class="fc-key">allowed-tools</span></span>
+        </div>
       </div>
       <div class="item">
         <div class="item-title">灵犀 metadata 扩展</div>
-        <div class="item-body">category · trigger · agents · hidden · tags · model · requires_mcp · system_prompt …</div>
+        <div class="item-body" style="margin-top:4px;">统一放在 <code style="font-size:11px;">metadata:</code> 内，与官方字段隔离</div>
+        <div class="field-list">
+          <span class="field-chip"><span class="fc-cn">分类</span><span class="fc-key">category</span></span>
+          <span class="field-chip"><span class="fc-cn">斜杠触发</span><span class="fc-key">trigger</span></span>
+          <span class="field-chip"><span class="fc-cn">代理白名单</span><span class="fc-key">agents</span></span>
+          <span class="field-chip"><span class="fc-cn">隐藏</span><span class="fc-key">hidden</span></span>
+          <span class="field-chip"><span class="fc-cn">标签</span><span class="fc-key">tags</span></span>
+          <span class="field-chip"><span class="fc-cn">优先级</span><span class="fc-key">priority</span></span>
+          <span class="field-chip"><span class="fc-cn">推荐模型</span><span class="fc-key">model</span></span>
+          <span class="field-chip"><span class="fc-cn">备选模型</span><span class="fc-key">model_fallback</span></span>
+          <span class="field-chip"><span class="fc-cn">模型能力</span><span class="fc-key">model_capability</span></span>
+          <span class="field-chip"><span class="fc-cn">MCP 依赖</span><span class="fc-key">requires_mcp</span></span>
+          <span class="field-chip"><span class="fc-cn">前置技能</span><span class="fc-key">requires_skill</span></span>
+          <span class="field-chip"><span class="fc-cn">版本</span><span class="fc-key">version</span></span>
+          <span class="field-chip"><span class="fc-cn">始终注入提示</span><span class="fc-key">system_prompt</span></span>
+        </div>
       </div>
     </div>
     <div class="dir-tree" style="margin-top:8px;"><span class="dir">skills/&lt;skill-name&gt;/</span>
