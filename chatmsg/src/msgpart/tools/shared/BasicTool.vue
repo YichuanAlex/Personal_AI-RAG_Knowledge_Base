@@ -168,6 +168,8 @@ const props = withDefaults(
     collapsible?: boolean
     /** 工具耗时（秒），展示在标题行右侧 */
     durationSeconds?: number
+    /** loading 从 true→false 时自动收起详情（如 write 流式完成后折叠） */
+    autoCollapseWhenLoadingEnds?: boolean
   }>(),
   {
     hideDetails: false,
@@ -178,6 +180,7 @@ const props = withDefaults(
     loading: false,
     triggerShimmer: false,
     collapsible: false,
+    autoCollapseWhenLoadingEnds: false,
   },
 )
 
@@ -238,6 +241,15 @@ watch(
     if (v) open.value = true
   },
   { immediate: true },
+)
+
+watch(
+  () => props.loading,
+  (loading, prevLoading) => {
+    if (props.autoCollapseWhenLoadingEnds && prevLoading && !loading) {
+      open.value = false
+    }
+  },
 )
 
 function toggle() {

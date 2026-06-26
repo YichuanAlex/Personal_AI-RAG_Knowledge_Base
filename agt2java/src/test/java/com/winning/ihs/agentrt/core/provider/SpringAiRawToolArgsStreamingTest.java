@@ -116,6 +116,71 @@ class SpringAiRawToolArgsStreamingTest {
                 """;
         Prompt prompt = new Prompt(List.of(new UserMessage(ask)), options);
 
+        observeWriteToolArgsStreaming(chatModel, modelName, options, prompt, false);
+    }
+
+    /**
+     * 使用 {@link IncrementalToolArgsChatModel} 包装后，应能收到多 chunk 递增 arguments。
+     */
+    @Test
+    void shouldObserveIncrementalWriteToolArgsWithWrapper() {
+        String apiKey = firstNonBlank(
+                System.getenv("DASHSCOPE_API_KEY"),
+                System.getenv("OPENAI_API_KEY"),
+                loadApiKeyFromApplicationYaml(),
+                loadApiKeyFromAgentrtDefaults()
+        );
+        assumeTrue(apiKey != null && !apiKey.isBlank(),
+                "缺少 DASHSCOPE_API_KEY/OPENAI_API_KEY，跳过增量包装实证测试");
+
+        String rawBaseUrl = firstNonBlank(
+                System.getenv("SPRING_AI_EVIDENCE_BASE_URL"),
+                "https://wincode.winning.com.cn/ai/v1"
+        );
+        String modelName = firstNonBlank(
+                System.getenv("SPRING_AI_EVIDENCE_MODEL"),
+                "glm-5.1"
+        );
+
+        BaseUrlParts urlParts = splitBaseUrl(rawBaseUrl);
+        OpenAiApi api = OpenAiApi.builder()
+                .apiKey(apiKey)
+                .baseUrl(urlParts.baseUrl())
+                .completionsPath(urlParts.completionsPath())
+                .build();
+        OpenAiChatModel delegate = OpenAiChatModel.builder()
+                .openAiApi(api)
+                .defaultOptions(OpenAiChatOptions.builder().model(modelName).build())
+                .build();
+        ChatModel chatModel = new IncrementalToolArgsChatModel(delegate);
+
+        ToolCallback[] callbacks = ToolCallbacks.from(new ProbeWriteTool());
+        List<ToolCallback> callbackList = new ArrayList<>();
+        for (ToolCallback callback : callbacks) {
+            if (callback != null) {
+                callbackList.add(callback);
+            }
+        }
+        ToolCallingChatOptions options = ToolCallingChatOptions.builder()
+                .model(modelName)
+                .toolCallbacks(callbackList)
+                .internalToolExecutionEnabled(false)
+                .build();
+
+        String ask = """
+                请调用 write 工具创建文件 /tmp/stream-check.md，
+                写入一篇约 10000 字的中文 Markdown 长文。
+                主题不限，可以是技术文章、小说章节、行业分析等。
+                只调用工具，不要输出工具之外的任何文本。
+                """;
+        Prompt prompt = new Prompt(List.of(new UserMessage(ask)), options);
+
+        observeWriteToolArgsStreaming(chatModel, modelName, options, prompt, true);
+    }
+
+    private void observeWriteToolArgsStreaming(ChatModel chatModel, String modelName,
+                                               ToolCallingChatOptions options, Prompt prompt,
+                                               boolean expectIncremental) {
         System.out.println();
         System.out.println("╔══════════════════════════════════════════════════════════════╗");
         System.out.println("║  实时观察 tool-call 参数增量流式过程                       ║");
@@ -210,11 +275,23 @@ class SpringAiRawToolArgsStreamingTest {
             System.out.println("[RAW-EVIDENCE]     argumentsLens=" + argLens
                     + " contentLens=" + contentLens);
 
-            assertThat(chunks.get(0).argumentsLength())
-                    .as("tool-call 参数不能为空")
+            int maxArgsLen = chunks.stream().mapToInt(ToolChunk::argumentsLength).max().orElse(0);
+            assertThat(maxArgsLen)
+                    .as("tool-call 参数最终不能为空")
                     .isGreaterThan(0);
 
             printGrowthCurve(chunks, maxContentLen);
+        }
+
+        if (expectIncremental) {
+            assertThat(toolChunks.size())
+                    .as("IncrementalToolArgsChatModel 应下发多 chunk tool arguments")
+                    .isGreaterThan(1);
+            boolean anyIncremental = byCallId.values().stream()
+                    .anyMatch(chunks -> chunks.stream().map(ToolChunk::argumentsLength).distinct().count() > 1);
+            assertThat(anyIncremental)
+                    .as("arguments 长度应随流式递增")
+                    .isTrue();
         }
     }
 
@@ -334,6 +411,41 @@ class SpringAiRawToolArgsStreamingTest {
             current = current.getCause();
         }
         return false;
+    }
+
+    private static String loadApiKeyFromAgentrtDefaults() {
+        try {
+            Path[] candidates = {
+                    Path.of(System.getProperty("user.dir"), "src", "main", "resources", "agentrt",
+                            "agentrt-default.properties"),
+                    Path.of(System.getProperty("user.dir"), "agt2java", "src", "main", "resources", "agentrt",
+                            "agentrt-default.properties"),
+            };
+            for (Path path : candidates) {
+                if (!Files.exists(path)) {
+                    continue;
+                }
+                for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
+                    String trimmed = line.trim();
+                    if (!trimmed.contains("apiKey=")) {
+                        continue;
+                    }
+                    int eq = trimmed.indexOf('=');
+                    String value = trimmed.substring(eq + 1).trim();
+                    if (value.startsWith("sk-") && !value.contains("${")) {
+                        return value;
+                    }
+                    int sk = value.indexOf("sk-");
+                    if (sk >= 0) {
+                        int end = value.indexOf('}', sk);
+                        return end > sk ? value.substring(sk, end) : value.substring(sk);
+                    }
+                }
+            }
+            return null;
+        } catch (InvalidPathException | SecurityException | java.io.IOException ignore) {
+            return null;
+        }
     }
 
     private static String loadApiKeyFromApplicationYaml() {

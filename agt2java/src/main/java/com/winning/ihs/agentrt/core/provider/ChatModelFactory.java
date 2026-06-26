@@ -114,11 +114,14 @@ public class ChatModelFactory {
                 .defaultOptions(options)
                 .build();
 
-        log.info("ChatModel created for {}: baseURL={}, apiKey={}, model={}, thinking={}", providerId, baseURL,
+        log.info("ChatModel created for {}: baseURL={}, apiKey={}, model={}, thinking={}, incrementalToolArgs={}",
+            providerId, baseURL,
             apiKey != null ? apiKey.substring(0, Math.min(8, apiKey.length())) + "..." : "null", defaultModelId,
-            hasThinkingModel);
+            hasThinkingModel, AgentRTProp.INSTANCE.getStability().isIncrementalToolArgs());
 
-        return chatModel;
+        return AgentRTProp.INSTANCE.getStability().isIncrementalToolArgs()
+                ? new IncrementalToolArgsChatModel(chatModel)
+                : chatModel;
     }
 
     private String resolveApiKey(String apiKey, String providerId) {

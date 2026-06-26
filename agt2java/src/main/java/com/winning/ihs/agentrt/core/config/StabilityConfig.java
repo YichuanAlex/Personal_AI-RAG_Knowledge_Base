@@ -16,6 +16,11 @@ public class StabilityConfig {
     private int webFetchConnectTimeout = 10_000;
     /** webfetch/websearch HTTP 读取超时（毫秒，默认 30000） */
     private int webFetchReadTimeout = 30_000;
+    /**
+     * 流式 tool-call 是否在 SSE 层递增下发 arguments（供 write 等工具 pending UI）。
+     * Spring AI 2.0 需 Spring Boot 4；当前在 1.1.x 通过 IncrementalToolArgsChatModel 实现。
+     */
+    private boolean incrementalToolArgs = true;
 
     public int getFetchTimeout() { return fetchTimeout; }
     public void setFetchTimeout(int fetchTimeout) { this.fetchTimeout = fetchTimeout; }
@@ -31,4 +36,6 @@ public class StabilityConfig {
     public void setWebFetchConnectTimeout(int webFetchConnectTimeout) { this.webFetchConnectTimeout = webFetchConnectTimeout; }
     public int getWebFetchReadTimeout() { return webFetchReadTimeout; }
     public void setWebFetchReadTimeout(int webFetchReadTimeout) { this.webFetchReadTimeout = webFetchReadTimeout; }
+    public boolean isIncrementalToolArgs() { return incrementalToolArgs; }
+    public void setIncrementalToolArgs(boolean incrementalToolArgs) { this.incrementalToolArgs = incrementalToolArgs; }
 }

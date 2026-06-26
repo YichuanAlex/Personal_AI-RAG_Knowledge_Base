@@ -1201,9 +1201,44 @@
     animation: reasoning-card-breathe 2s ease-in-out infinite;
   }
 
-  [data-component="write-file-activity-card"][data-state="completed"] {
+  [data-component="write-file-activity-card"][data-state="completed"],
+  [data-component="write-file-activity-card"][data-state="completed-expanded"] {
     border: 1px solid var(--border-weaker-base);
     background: #fff;
+  }
+
+  [data-component="write-file-activity-card"][data-state="completed"] [data-slot="write-file-activity-header"] {
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+
+    &:hover {
+      color: var(--text-base);
+      background-color: var(--surface-base-hover);
+    }
+  }
+
+  [data-slot="write-file-activity-chevron"] {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.45;
+    transform: rotate(-90deg);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  [data-component="write-file-activity-card"][data-expanded] [data-slot="write-file-activity-chevron"] {
+    transform: rotate(0deg);
+    opacity: 0.6;
+  }
+
+  [data-component="write-file-activity-card"][data-state="completed"] [data-slot="write-file-activity-header"]:hover [data-slot="write-file-activity-chevron"] {
+    opacity: 0.8;
   }
 
   [data-slot="write-file-activity-header"] {

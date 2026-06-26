@@ -4,8 +4,37 @@
     data-component="write-file-activity-card"
     :data-state="visualState"
     :data-mode="model.mode"
+    :data-expanded="isFlyfish && expanded ? '' : undefined"
   >
-    <div data-slot="write-file-activity-header" class="write-file-activity-header">
+    <button
+      v-if="isFlyfish"
+      type="button"
+      data-slot="write-file-activity-header"
+      class="write-file-activity-header"
+      :aria-expanded="expanded"
+      :aria-label="expanded ? collapseLabel : expandLabel"
+      @click.stop="expanded = !expanded"
+    >
+      <span data-slot="write-file-activity-icon" aria-hidden="true">
+        <Icon name="code-lines" size="small" />
+      </span>
+      <span data-slot="write-file-activity-title" class="write-file-activity-title">{{ titleText }}</span>
+      <FilePreviewToolbar
+        v-if="expanded"
+        class="write-file-activity-toolbar"
+        @click.stop
+        @enlarge="previewRef?.openFullscreen()"
+        @export="previewRef?.exportFile()"
+      />
+      <span data-slot="write-file-activity-chevron" aria-hidden="true">
+        <Icon name="chevron-down" size="small" />
+      </span>
+    </button>
+    <div
+      v-else
+      data-slot="write-file-activity-header"
+      class="write-file-activity-header"
+    >
       <span data-slot="write-file-activity-icon" aria-hidden="true">
         <Icon name="code-lines" size="small" />
       </span>
@@ -14,12 +43,6 @@
         class="write-file-activity-title"
         :data-shimmer="model.mode === 'waiting' && props.working ? '' : undefined"
       >{{ titleText }}</span>
-      <FilePreviewToolbar
-        v-if="model.mode === 'flyfish'"
-        class="write-file-activity-toolbar"
-        @enlarge="previewRef?.openFullscreen()"
-        @export="previewRef?.exportFile()"
-      />
     </div>
 
     <FileToolStreamingPreview
@@ -27,7 +50,7 @@
       :text="model.content"
     />
 
-    <div v-if="model.mode === 'flyfish'" data-slot="write-file-activity-body">
+    <div v-if="isFlyfish && expanded" data-slot="write-file-activity-body">
       <ReportFilePreview
         ref="previewRef"
         :file-path="model.filePath"
@@ -58,11 +81,16 @@ const lang = useLanguage()
 const t = lang.t
 
 const previewRef = ref<InstanceType<typeof ReportFilePreview> | null>(null)
+const expanded = ref(false)
 
 const resolvedModel = computed(() => resolveFileWriteActivity(props.part))
 const model = ref<FileWriteActivityModel | null>(null)
 const STREAMING_HOLD_MS = 1200
 let holdTimer: ReturnType<typeof setTimeout> | undefined
+
+const isFlyfish = computed(() => model.value?.mode === "flyfish")
+const expandLabel = computed(() => t("ui.tool.detailExpand"))
+const collapseLabel = computed(() => t("ui.tool.detailCollapse"))
 
 function clearHoldTimer() {
   if (holdTimer) {
@@ -117,6 +145,15 @@ watch(
   },
 )
 
+watch(
+  () => model.value?.mode,
+  (mode, prev) => {
+    if (mode === "flyfish" && prev !== "flyfish") {
+      expanded.value = false
+    }
+  },
+)
+
 onUnmounted(() => {
   clearHoldTimer()
 })
@@ -126,7 +163,7 @@ const visualState = computed(() => {
   if (!props.working && model.value.mode !== "flyfish") {
     return model.value.content.trim() ? "completed" : "waiting"
   }
-  if (model.value.mode === "flyfish") return "completed"
+  if (model.value.mode === "flyfish") return expanded.value ? "completed-expanded" : "completed"
   if (model.value.mode === "streaming") return "streaming"
   return "waiting"
 })
