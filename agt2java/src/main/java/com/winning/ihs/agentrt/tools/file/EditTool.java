@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * Edit file tool — replaces old_string with new_string using String.replace.
  */
-public class EditTool extends FielTool {
+public class EditTool extends FileTool {
 
     private static final String PROMPT_EN =
             "Performs exact string replacements in files.\n\n" +

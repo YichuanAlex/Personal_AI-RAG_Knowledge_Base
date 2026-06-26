@@ -66,6 +66,7 @@ export class SessionPageEffects {
       this.registerActiveTabFallback()
       this.registerSessionDiff()
       this.registerTreeDir()
+      this.registerWriteFileTreeRefresh()
       this.registerUserScrolledClear()
       this.registerScrollSpyCleanup()
       this.registerResizePrompt()
@@ -500,6 +501,23 @@ export class SessionPageEffects {
       treeDir = dir
       void (refresh ? this.deps.file.tree.refresh("") : this.deps.file.tree.list(""))
     })
+  }
+
+  /** write 增量落盘或流式 part 更新时刷新文件树 */
+  private registerWriteFileTreeRefresh(): void {
+    watch(
+      () => {
+        const id = this.state.persistedSessionId()
+        if (!id) return 0
+        return this.deps.sync.data.workspace_file_tick?.[id] ?? 0
+      },
+      (tick, prev) => {
+        if (!this.deps.layout.fileTree.opened()) return
+        if (this.deps.sync.status === "loading") return
+        if (tick <= 0 || tick === prev) return
+        void this.deps.file.tree.refresh("")
+      },
+    )
   }
 
   /** 用户未手动滚动时清空 messageId 与 hash */

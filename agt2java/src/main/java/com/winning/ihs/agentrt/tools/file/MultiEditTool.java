@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * Multi-edit tool — mirrors TS agent/tools/fs/MultiEditTool.ts 1:1.
  */
-public class MultiEditTool extends FielTool {
+public class MultiEditTool extends FileTool {
 
     private static final String PROMPT_EN =
             "This is a tool for making multiple edits to a single file in one operation. It is built on top of the Edit tool and allows you to perform multiple find-and-replace operations efficiently. " +

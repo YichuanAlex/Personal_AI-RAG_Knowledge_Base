@@ -358,6 +358,7 @@ const toolBind = computed(() => ({
   metadata: metadata(),
   output: (getPart().state as { output?: string }).output,
   status: getPart().state.status,
+  raw: (getPart().state as { raw?: string }).raw,
   errorMessage: isProcessCompactError.value ? undefined : errorCard.value?.body,
   hideDetails: props.hideDetails,
   forceOpen: forceOpen.value,

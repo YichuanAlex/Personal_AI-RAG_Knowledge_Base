@@ -19,7 +19,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 /**
  * Read file content tool — reads file with Files.readString.
  */
-public class ReadTool extends FielTool {
+public class ReadTool extends FileTool {
 
     private static final String PROMPT_EN =
             "Reads a file from the local filesystem within the current session's allowed roots.\n\n" +

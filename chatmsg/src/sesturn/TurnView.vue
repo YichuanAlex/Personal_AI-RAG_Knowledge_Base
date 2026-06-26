@@ -174,7 +174,7 @@ const timelineDerived = computed(() => {
   for (const m of msg.assistantMessages.value) {
     const parts = data.store.part[m.id] ?? msg.emptyParts
     for (const p of parts) {
-      if (!PartUtils.isVisibleAssistantPart(p)) continue
+      if (!PartUtils.isVisibleAssistantPart(p, parts)) continue
       if (p?.type === "tool" && p.tool === "todo_add") {
         if (!shouldShowTodosToolInTimeline(data.store, props.sessionID, m.id, p.id, p)) continue
       }
@@ -307,7 +307,10 @@ const todoTransitionText = computed(() => {
         if (p?.type !== "tool") continue
         const tool = (p as { tool?: string }).tool
         const status = (p as { state?: { status?: string } }).state?.status
-        if (tool === "write" && (status === "pending" || status === "running")) {
+        if (
+          (tool === "write" || tool === "write_begin" || tool === "write_content") &&
+          (status === "pending" || status === "running")
+        ) {
           const input = (p as { state?: { input?: { path?: string; filePath?: string } } }).state?.input
           const path = input?.path ?? input?.filePath ?? ""
           const name = path.split(/[/\\]/).pop()

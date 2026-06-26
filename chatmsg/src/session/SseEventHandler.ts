@@ -52,6 +52,8 @@ function extractSessionId(payload: { type: string; properties: any }): string | 
       return payload.properties.info?.sessionID
     case "message.part.updated":
       return payload.properties.part?.sessionID
+    case "workspace.file.updated":
+      return payload.properties.sessionID
     case "interact.asked":
       return payload.properties.sessionID
     case "interact.replied":
@@ -63,6 +65,13 @@ function extractSessionId(payload: { type: string; properties: any }): string | 
     default:
       return undefined
   }
+}
+
+function bumpWorkspaceFileTick(store: SessionDataStore, sessionID: string): void {
+  if (!sessionID) return
+  const bucket = store.workspace_file_tick ?? {}
+  bucket[sessionID] = (bucket[sessionID] ?? 0) + 1
+  store.workspace_file_tick = { ...bucket }
 }
 
 /**
@@ -115,6 +124,18 @@ export function handleSSEEvent(
       const part = payload.properties.part as Part
       writePartToStore(store, part.messageID, part)
       logSessionSyncPartUpdated(part)
+      if (part.type === "tool") {
+        const tool = (part as { tool?: string }).tool
+        if (tool === "write" || tool === "write_begin" || tool === "write_content") {
+          bumpWorkspaceFileTick(store, part.sessionID)
+        }
+      }
+      break
+    }
+
+    case "workspace.file.updated": {
+      const sessionID = payload.properties.sessionID as string | undefined
+      if (sessionID) bumpWorkspaceFileTick(store, sessionID)
       break
     }
 

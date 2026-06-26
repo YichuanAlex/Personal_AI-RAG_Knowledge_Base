@@ -43,6 +43,48 @@ describe("fileWriteActivity", () => {
     expect(model?.content.length).toBeGreaterThan(10)
   })
 
+  it("maps write_begin with path to waiting", () => {
+    const part: ToolPart = {
+      ...createToolPart({ status: "pending", input: {}, raw: '{"path":"out/report.md"}' }),
+      tool: "write_begin",
+    }
+    const model = resolveFileWriteActivity(part)
+    expect(model).toBeNull()
+  })
+
+  it("resolves completed content from raw when input.content is empty", () => {
+    const part: ToolPart = {
+      ...createToolPart({
+        status: "pending",
+        input: { filePath: "out/report.md" },
+        raw: '{"content":"# 标题\\n正文"}',
+      }),
+      tool: "write_content",
+    }
+    const model = resolveFileWriteActivity(part)
+    expect(model?.mode).toBe("streaming")
+    expect(model?.content).toContain("# 标题")
+  })
+
+  it("resolves completed write_content from raw when input.content is empty", () => {
+    const part: ToolPart = {
+      id: "p_wc",
+      sessionID: "ses",
+      messageID: "msg",
+      callID: "c3",
+      type: "tool",
+      tool: "write_content",
+      state: {
+        status: "completed",
+        input: { path: "report.md" },
+        raw: '{"content":"# Title\\nBody"}',
+      },
+    }
+    const model = resolveFileWriteActivity(part)
+    expect(model?.mode).toBe("flyfish")
+    expect(model?.content).toContain("# Title")
+  })
+
   it("maps completed md to flyfish", () => {
     const part = createToolPart({
         status: "completed",

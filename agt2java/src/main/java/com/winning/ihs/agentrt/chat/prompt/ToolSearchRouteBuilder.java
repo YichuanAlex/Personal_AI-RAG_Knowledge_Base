@@ -61,7 +61,7 @@ final class ToolSearchRouteBuilder {
             appendRoutingLine(sb, cliAvailable && unifiedSearch,
                     "数字空间 CLI 包（邮件、TFS 等）→ tool_search(query, family=cli) + cli_tool");
             appendRoutingLine(sb, true,
-                    "本地文件与代码 → read/grep/glob/list（必要时 write/edit），勿用 bash 扫目录");
+                    "本地文件与代码 → read/grep/glob/list；写入 write_begin + write_content，修改 edit");
             if (!compact) {
                 sb.append("用户明确要求 REST/MCP/CLI 时，必须按指定路径执行。");
             }
@@ -82,7 +82,7 @@ final class ToolSearchRouteBuilder {
             appendRoutingLine(sb, cliAvailable && unifiedSearch,
                     "DgSpace CLI packages → tool_search(query, family=cli) + cli_tool");
             appendRoutingLine(sb, true,
-                    "Local files/code → read/grep/glob/list; avoid bash directory scans");
+                    "Local files/code → read/grep/glob/list; writes write_begin + write_content, edits edit");
             if (!compact) {
                 sb.append("When the user explicitly requests REST, MCP, or CLI, follow that path only.");
             }

@@ -63,6 +63,8 @@ const TOOL_TITLE_I18N_KEY: Record<string, string> = {
   bash: "ui.tool.shell",
   edit: "ui.tool.edit",
   write: "ui.tool.write",
+  write_begin: "ui.tool.writeBegin",
+  write_content: "ui.tool.writeContent",
   multiedit: "ui.tool.multiedit",
   apply_patch: "ui.tool.patch",
   patch: "ui.tool.patch",

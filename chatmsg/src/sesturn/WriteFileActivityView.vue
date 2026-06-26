@@ -178,15 +178,20 @@ function settleFileWriteModelOnStop(next: FileWriteActivityModel): FileWriteActi
 const titleText = computed(() => {
   const m = model.value
   if (!m) return ""
-  const file = m.fileName || m.filePath || "文件"
+  const file = m.fileName || m.filePath
   if (m.mode === "flyfish") {
-    return m.tool === "write"
-      ? t("ui.messagePart.write.completed", { file })
-      : t("ui.messagePart.edit.completed", { file })
+    if (!file) return t("ui.messagePart.title.write")
+    if (m.tool === "write" || m.tool === "write_content") {
+      return t("ui.messagePart.write.completed", { file })
+    }
+    return t("ui.messagePart.edit.completed", { file })
   }
-  if (m.tool === "write") {
-    return t("ui.messagePart.write.running", { file })
+  if (m.tool === "write_begin") {
+    return file ? t("ui.messagePart.writeBegin.running", { file }) : t("ui.tool.writeBegin")
   }
-  return t("ui.messagePart.edit.running", { file })
+  if (m.tool === "write" || m.tool === "write_content") {
+    return file ? t("ui.messagePart.write.running", { file }) : t("ui.messagePart.title.write")
+  }
+  return file ? t("ui.messagePart.edit.running", { file }) : t("ui.messagePart.title.edit")
 })
 </script>

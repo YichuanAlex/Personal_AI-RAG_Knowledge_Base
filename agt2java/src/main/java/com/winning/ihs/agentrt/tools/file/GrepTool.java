@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 /**
  * Text search in files tool — mirrors TS grep.ts behavior.
  */
-public class GrepTool extends FielTool {
+public class GrepTool extends FileTool {
 
     private static final String PROMPT_EN =
             "- Fast content search tool that works with any codebase size\n" +

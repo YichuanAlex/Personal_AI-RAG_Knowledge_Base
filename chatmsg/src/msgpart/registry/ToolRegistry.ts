@@ -5,6 +5,7 @@ export interface ToolProps {
   metadata: Record<string, any>
   tool: string
   output?: string
+  raw?: string
   status?: string
   hideDetails?: boolean
   defaultOpen?: boolean

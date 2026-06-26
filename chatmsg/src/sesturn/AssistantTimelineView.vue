@@ -371,8 +371,15 @@ const flatItems = computed(() => {
 })
 
 const visibleItems = computed(() => {
+  const partsByMessage = new Map<string, PartType[]>()
+  for (const x of flatItems.value) {
+    const bucket = partsByMessage.get(x.messageID) ?? []
+    bucket.push(x.part)
+    partsByMessage.set(x.messageID, bucket)
+  }
   return flatItems.value.filter((x) => {
-    if (!PartUtils.isVisibleAssistantPart(x.part)) return false
+    const messageParts = partsByMessage.get(x.messageID) ?? []
+    if (!PartUtils.isVisibleAssistantPart(x.part, messageParts)) return false
     if (x.part.type === "tool") {
       const tp = x.part as ToolPart
       const sid = x.message.sessionID

@@ -50,7 +50,8 @@ final class ToolChunkHandler {
             Map<String, Object> pendingInput = extractPendingInput(
                     frontendToolName,
                     existing.getState() != null ? existing.getState().getInput() : Map.of(),
-                    newRaw
+                    newRaw,
+                    sessionID
             );
             boolean shouldEmitPending = firstSeen || !delta.isEmpty();
             StreamPhase pendingPhase = firstSeen ? StreamPhase.START : StreamPhase.DELTA;
@@ -68,9 +69,20 @@ final class ToolChunkHandler {
                     ctx
             );
 
+            if ("write_begin".equals(frontendToolName) && shouldEmitPending) {
+                IncrementalWriteFlusher.maybeFlushBegin(callId, pendingInput, newRaw, ctx);
+            }
+            if (IncrementalWriteFlusher.isContentFlushTool(frontendToolName) && shouldEmitPending) {
+                IncrementalWriteFlusher.maybeFlush(
+                        callId, frontendToolName, pendingInput, newRaw, ctx);
+            }
+
             // input_end: 参数完整后再转 running
             if (looksLikeCompleteArgs(newRaw)) {
                 Map<String, Object> parsed = parseArgsToMap(newRaw);
+                if ("write_content".equals(frontendToolName)) {
+                    parsed = IncrementalWriteFlusher.enrichContentInput(sessionID, parsed);
+                }
                 ToolPhaseHandler.handle(
                         ToolPhaseEvent.of(
                                 StreamPhase.END,
@@ -125,15 +137,36 @@ final class ToolChunkHandler {
 
     private static Map<String, Object> extractPendingInput(String toolName,
                                                            Map<String, Object> currentInput,
-                                                           String raw) {
+                                                           String raw,
+                                                           String sessionId) {
         Map<String, Object> merged = new LinkedHashMap<>(currentInput != null ? currentInput : Map.of());
         if (raw == null || raw.isEmpty()) {
+            return merged;
+        }
+        if ("write_begin".equals(toolName)) {
+            String path = pickString(
+                    extractPartialJsonStringField(raw, "filePath"),
+                    extractPartialJsonStringField(raw, "path")
+            );
+            putIfPresent(merged, "filePath", path);
+            putIfPresent(merged, "path", path);
+            return merged;
+        }
+        if ("write_content".equals(toolName)) {
+            putIfPresent(merged, "content", extractPartialJsonStringField(raw, "content"));
+            String path = WriteSessionState.pathFor(sessionId);
+            putIfPresent(merged, "filePath", path);
+            putIfPresent(merged, "path", path);
             return merged;
         }
         if ("write".equals(toolName)) {
             putIfPresent(merged, "filePath", pickString(
                     extractPartialJsonStringField(raw, "filePath"),
                     extractPartialJsonStringField(raw, "path")
+            ));
+            putIfPresent(merged, "path", pickString(
+                    extractPartialJsonStringField(raw, "path"),
+                    extractPartialJsonStringField(raw, "filePath")
             ));
             putIfPresent(merged, "content", extractPartialJsonStringField(raw, "content"));
             return merged;

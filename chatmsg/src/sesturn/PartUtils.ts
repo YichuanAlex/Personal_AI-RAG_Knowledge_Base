@@ -1,11 +1,4 @@
-import type {
-  FilePart,
-  Part as PartType,
-  ReasoningPart,
-  TextPart,
-  ToolPart,
-} from "../shared/sdk/client"
-import type { UiI18nKey, UiI18nParams } from "../shared/types/i18n"
+import type { FilePart, Part as PartType, ReasoningPart, TextPart, ToolPart } from "../shared/sdk/client"
 
 /** i18n 翻译函数类型（与 useI18n 的 t 一致） */
 export type TurnTranslator = (key: UiI18nKey, params?: UiI18nParams) => string
@@ -35,7 +28,7 @@ export const HIDDEN_TOOLS: ReadonlySet<string> = new Set(["todo_get"])
  */
 export const BUILTIN_TOOLS: ReadonlySet<string> = new Set([
   // fs
-  "read", "list", "glob", "grep", "edit", "write", "apply_patch", "patch", "multiedit", "code_search",
+  "read", "list", "glob", "grep", "edit", "write", "write_begin", "write_content", "apply_patch", "patch", "multiedit", "code_search",
   // shell
   "bash",
   // agent
@@ -87,6 +80,8 @@ export class PartUtils {
           return t("ui.sessionTurn.status.searchingWeb")
         case "edit":
         case "write":
+        case "write_begin":
+        case "write_content":
           return t("ui.sessionTurn.status.makingEdits")
         case "bash":
           return t("ui.sessionTurn.status.runningCommands")
@@ -184,7 +179,7 @@ export class PartUtils {
    * AssistantTimelineView 渲染过滤、ThinkingShimmer
    * 的「visibleCount」都依赖此判定，保证渲染与可见数推断口径一致。
    */
-  static isVisibleAssistantPart(part: PartType | undefined): boolean {
+  static isVisibleAssistantPart(part: PartType | undefined, _messageParts?: PartType[]): boolean {
     if (!part) return false
     if (part.type === "tool") {
       const tool = (part as ToolPart).tool

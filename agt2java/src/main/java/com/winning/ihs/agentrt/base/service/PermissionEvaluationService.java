@@ -109,7 +109,7 @@ public class PermissionEvaluationService {
      */
     public static String mapToolToPermission(String toolName) {
         if (toolName.equals("bash") || toolName.equals("shell")) return "bash";
-        if (List.of("edit", "write", "patch", "multiedit", "apply_patch").contains(toolName)) return "edit";
+        if (List.of("edit", "write", "write_begin", "write_content", "patch", "multiedit", "apply_patch").contains(toolName)) return "edit";
         if (toolName.equals("ext_dir") || toolName.equals("external_directory")) return "ext_dir";
         if (List.of("webfetch", "websearch", "code_search").contains(toolName)) return "web";
         if ("task".equals(toolName)) return "task";

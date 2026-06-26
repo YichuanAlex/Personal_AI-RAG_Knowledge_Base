@@ -35,6 +35,7 @@ export interface GlobalSyncChildState {
   todo: Record<string, unknown[] | undefined>
     permission: Record<string, PermissionRequestRow[] | undefined>
   session_status: Record<string, { type: string } | undefined>
+  workspace_file_tick?: Record<string, number>
   config?: { share?: string }
   limit: number
   provider: {

@@ -26,7 +26,7 @@ import java.util.Map;
 /**
  * Glob pattern file search tool — mirrors TS glob.ts behavior.
  */
-public class GlobTool extends FielTool {
+public class GlobTool extends FileTool {
 
     private static final String PROMPT_EN =
             "- Fast file pattern matching tool that works with any codebase size\n" +

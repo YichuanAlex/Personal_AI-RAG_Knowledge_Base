@@ -38,6 +38,8 @@ function fileToolKind(toolName: string, detail: string): FileToolErrorKind | nul
   }
   if (
     toolName === "write" ||
+    toolName === "write_begin" ||
+    toolName === "write_content" ||
     toolName === "edit" ||
     toolName === "multiedit" ||
     lower.includes("write file") ||
@@ -72,7 +74,13 @@ export function resolveProcessErrorSummary(
     return t("ui.error.writeFileFailed")
   }
   if (toolName === "read") return t("ui.error.readFileFailed")
-  if (toolName === "write" || toolName === "edit" || toolName === "multiedit") {
+  if (
+    toolName === "write" ||
+    toolName === "write_begin" ||
+    toolName === "write_content" ||
+    toolName === "edit" ||
+    toolName === "multiedit"
+  ) {
     return t("ui.error.writeFileFailed")
   }
   return t("ui.error.operationFailed")

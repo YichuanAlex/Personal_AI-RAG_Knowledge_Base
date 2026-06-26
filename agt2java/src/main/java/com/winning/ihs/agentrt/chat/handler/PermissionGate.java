@@ -59,9 +59,7 @@ public class PermissionGate {
             }
             permResult = PermissionService.INSTANCE.evaluateBash(command);
         } else {
-            String action = currentState != null && currentState.getInput() != null
-                    ? (String) currentState.getInput().getOrDefault("path", "")
-                    : "";
+            String action = pathFromInput(currentState);
             if (action.isEmpty()) action = "*";
             permResult = PermissionService.INSTANCE.evaluate(toolName, action);
         }
@@ -104,10 +102,24 @@ public class PermissionGate {
     }
 
     private static String actionForPermissionEval(ToolState currentState) {
-        String action = currentState != null && currentState.getInput() != null
-                ? (String) currentState.getInput().getOrDefault("path", "")
-                : "";
+        String action = pathFromInput(currentState);
         return action.isEmpty() ? "*" : action;
+    }
+
+    private static String pathFromInput(ToolState currentState) {
+        if (currentState == null || currentState.getInput() == null) {
+            return "";
+        }
+        Map<String, Object> input = currentState.getInput();
+        Object path = input.get("path");
+        if (path instanceof String s && !s.isBlank()) {
+            return s.trim();
+        }
+        Object filePath = input.get("filePath");
+        if (filePath instanceof String s && !s.isBlank()) {
+            return s.trim();
+        }
+        return "";
     }
 
     private static boolean isAgentToolExplicitlyAllowed(String toolName) {

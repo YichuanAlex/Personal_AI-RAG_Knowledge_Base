@@ -28,7 +28,8 @@ import com.winning.ihs.agentrt.tools.file.GrepTool;
 import com.winning.ihs.agentrt.tools.file.ListTool;
 import com.winning.ihs.agentrt.tools.file.MultiEditTool;
 import com.winning.ihs.agentrt.tools.file.ReadTool;
-import com.winning.ihs.agentrt.tools.file.WriteTool;
+import com.winning.ihs.agentrt.tools.file.WriteBeginTool;
+import com.winning.ihs.agentrt.tools.file.WriteContentTool;
 import com.winning.ihs.agentrt.tools.group.SeatQueueTool;
 import com.winning.ihs.agentrt.tools.job.JobCancelTool;
 import com.winning.ihs.agentrt.tools.job.JobListTool;
@@ -99,7 +100,9 @@ public class ToolRegistry {
     private static void registerFsTools(List<AgentTool> tools) {
         tools.add(new BashTool());
         tools.add(new ReadTool());
-        tools.add(new WriteTool());
+        tools.add(new WriteBeginTool());
+        tools.add(new WriteContentTool());
+        // WriteTool 保留实现供单测/历史兼容，不再注册到内置工具中心（统一 write_begin + write_content）
         tools.add(new EditTool());
         tools.add(new GlobTool());
         tools.add(new GrepTool());

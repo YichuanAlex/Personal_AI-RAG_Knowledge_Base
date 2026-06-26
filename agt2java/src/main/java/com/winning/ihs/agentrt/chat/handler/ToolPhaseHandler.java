@@ -62,7 +62,14 @@ final class ToolPhaseHandler {
     }
 
     private static void handleRunning(ToolPhaseEvent event, MessagePart existing, ProcessorContext ctx) {
+        Map<String, Object> existingInput = existing.getState() != null && existing.getState().getInput() != null
+                ? existing.getState().getInput()
+                : Map.of();
         Map<String, Object> parsed = event.getParsedInput() != null ? event.getParsedInput() : Map.of();
+        Map<String, Object> mergedInput = new LinkedHashMap<>(existingInput);
+        if (!parsed.isEmpty()) {
+            mergedInput.putAll(parsed);
+        }
         Long startTime = existing.getState() != null ? existing.getState().getStartTime() : null;
         if (startTime == null) {
             startTime = System.currentTimeMillis();
@@ -77,7 +84,7 @@ final class ToolPhaseHandler {
                 .metadata(existing.getMetadata())
                 .state(ToolState.builder()
                         .status(ToolState.ToolStatus.RUNNING)
-                        .input(parsed)
+                        .input(mergedInput)
                         .raw(raw)
                         .startTime(startTime)
                         .build())

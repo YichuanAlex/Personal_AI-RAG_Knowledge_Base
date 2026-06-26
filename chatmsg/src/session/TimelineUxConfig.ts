@@ -40,7 +40,7 @@ export function timelineUxFromConfig(config: unknown): TimelineUx {
 export function timelineToolDefaultOpen(part: PartType, ux: TimelineUx): boolean | undefined {
   if (part.type !== "tool") return undefined
   const tool = (part as ToolPart).tool
-  if (tool === "write") return false
+  if (tool === "write" || tool === "write_begin" || tool === "write_content") return false
   if (shellTimelineTools.has(tool)) return ux.expand_shell_tools
   if (editTimelineTools.has(tool)) return ux.expand_edit_tools
   return undefined

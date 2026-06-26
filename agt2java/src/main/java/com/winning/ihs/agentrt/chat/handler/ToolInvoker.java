@@ -5,6 +5,8 @@ import com.winning.ihs.agentrt.tools.batch.BatchTool;
 import com.winning.ihs.agentrt.tools.todo.TodoAddTool;
 import com.winning.ihs.agentrt.tools.todo.TodoDelTool;
 import com.winning.ihs.agentrt.tools.todo.TodoGetTool;
+import com.winning.ihs.agentrt.tools.file.WriteBeginTool;
+import com.winning.ihs.agentrt.tools.file.WriteContentTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -86,7 +88,7 @@ public class ToolInvoker {
         String result;
         if (matchingCallback != null) {
             try {
-                Map<String, Object> normalizedInput = normalizeInputForTool(toolName, input);
+                Map<String, Object> normalizedInput = normalizeInputForTool(toolName, input, ctx);
                 emitFileToolRunningProgress(callId, toolName, normalizedInput, ctx);
                 if ("multiedit".equals(toolName) && com.winning.ihs.agentrt.tools.file.MultiEditTool.INSTANCE != null) {
                     Object toolArg = normalizedInput.containsKey("edits")
@@ -115,6 +117,17 @@ public class ToolInvoker {
                     log.info("todo_del manual call: idsArg type={}, keys={}",
                             idsArg != null ? idsArg.getClass().getSimpleName() : "null", normalizedInput.keySet());
                     result = toJsonString(TodoDelTool.INSTANCE.todoDel(idsArg));
+                } else if ("write_begin".equals(toolName) && WriteBeginTool.INSTANCE != null) {
+                    String path = resolveWritePath(normalizedInput, currentState);
+                    result = toJsonString(WriteBeginTool.INSTANCE.writeBegin(path));
+                } else if ("write_content".equals(toolName) && WriteContentTool.INSTANCE != null) {
+                    String content = asString(normalizedInput.get("content"));
+                    String path = pickPathFromInput(normalizedInput);
+                    if (path.isBlank()) {
+                        path = WriteSessionState.pathFor(ctx.getSessionID());
+                    }
+                    result = toJsonString(WriteContentTool.INSTANCE.writeContentAt(
+                            ctx.getSessionID(), content, path));
                 } else {
                     String callbackArgsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
                             ? currentState.getRaw()
@@ -190,7 +203,7 @@ public class ToolInvoker {
     private static void emitFileToolRunningProgress(String callId, String toolName,
                                                     Map<String, Object> normalizedInput,
                                                     ProcessorContext ctx) {
-        if (!"write".equals(toolName) && !"edit".equals(toolName) && !"multiedit".equals(toolName)) {
+        if (!"write".equals(toolName) && !"write_content".equals(toolName) && !"edit".equals(toolName) && !"multiedit".equals(toolName)) {
             return;
         }
         MessagePart runningPart = ctx.getToolcalls().get(callId);
@@ -203,7 +216,7 @@ public class ToolInvoker {
         }
         String contentField;
         String fullContent;
-        if ("write".equals(toolName)) {
+        if ("write".equals(toolName) || "write_content".equals(toolName)) {
             contentField = "content";
             fullContent = asString(normalizedInput.get("content"));
         } else if ("edit".equals(toolName)) {
@@ -258,6 +271,17 @@ public class ToolInvoker {
         return value instanceof String s ? s : "";
     }
 
+    private static String pickPathFromInput(Map<String, Object> input) {
+        if (input == null || input.isEmpty()) {
+            return "";
+        }
+        String filePath = asString(input.get("filePath"));
+        if (!filePath.isBlank()) {
+            return filePath;
+        }
+        return asString(input.get("path"));
+    }
+
     private static void persistPart(MessagePart part) {
         if (part == null || MessageService.INSTANCE == null) {
             return;
@@ -266,6 +290,10 @@ public class ToolInvoker {
     }
 
     static Map<String, Object> normalizeInputForTool(String toolName, Map<String, Object> input) {
+        return normalizeInputForTool(toolName, input, null);
+    }
+
+    static Map<String, Object> normalizeInputForTool(String toolName, Map<String, Object> input, ProcessorContext ctx) {
         if (input == null) return Map.of();
         if ("multiedit".equals(toolName)) {
             Object edits = input.get("edits");
@@ -284,7 +312,102 @@ public class ToolInvoker {
                 return normalized;
             }
         }
+        if ("write_content".equals(toolName) && ctx != null) {
+            return IncrementalWriteFlusher.enrichContentInput(ctx.getSessionID(), input);
+        }
+        if ("write_begin".equals(toolName)) {
+            return normalizeWriteBeginInput(input);
+        }
         return input;
+    }
+
+    static Map<String, Object> normalizeWriteBeginInput(Map<String, Object> input) {
+        if (input == null || input.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, Object> normalized = new LinkedHashMap<>(input);
+        String path = pickPathFromInput(normalized);
+        if (!path.isBlank()) {
+            normalized.put("path", path);
+            normalized.put("filePath", path);
+        }
+        return normalized;
+    }
+
+    static String resolveWritePath(Map<String, Object> normalizedInput, ToolState currentState) {
+        String path = pickPathFromInput(normalizedInput);
+        if (!path.isBlank()) {
+            return path;
+        }
+        if (currentState != null && currentState.getRaw() != null && !currentState.getRaw().isBlank()) {
+            path = pickPathFromRaw(currentState.getRaw());
+        }
+        return path;
+    }
+
+    static String pickPathFromRaw(String raw) {
+        String fromFilePath = extractPartialJsonStringField(raw, "filePath");
+        if (!fromFilePath.isBlank()) {
+            return fromFilePath;
+        }
+        return extractPartialJsonStringField(raw, "path");
+    }
+
+    static String extractPartialJsonStringField(String raw, String field) {
+        if (raw == null || raw.isEmpty() || field == null || field.isEmpty()) {
+            return "";
+        }
+        String key = "\"" + field + "\"";
+        int idx = raw.indexOf(key);
+        if (idx < 0) {
+            return "";
+        }
+        int i = idx + key.length();
+        while (i < raw.length()) {
+            char c = raw.charAt(i);
+            if (c == ' ' || c == ':' || c == '\n' || c == '\r' || c == '\t') {
+                i++;
+                continue;
+            }
+            break;
+        }
+        if (i >= raw.length() || raw.charAt(i) != '"') {
+            return "";
+        }
+        i++;
+        StringBuilder sb = new StringBuilder();
+        while (i < raw.length()) {
+            char c = raw.charAt(i);
+            if (c == '\\' && i + 1 < raw.length()) {
+                char next = raw.charAt(i + 1);
+                switch (next) {
+                    case 'n' -> sb.append('\n');
+                    case 't' -> sb.append('\t');
+                    case 'r' -> sb.append('\r');
+                    case '"', '\\', '/' -> sb.append(next);
+                    case 'u' -> {
+                        if (i + 5 < raw.length()) {
+                            String hex = raw.substring(i + 2, i + 6);
+                            if (hex.matches("[0-9a-fA-F]{4}")) {
+                                sb.append((char) Integer.parseInt(hex, 16));
+                                i += 6;
+                                continue;
+                            }
+                        }
+                        sb.append(next);
+                    }
+                    default -> sb.append(next);
+                }
+                i += 2;
+                continue;
+            }
+            if (c == '"') {
+                break;
+            }
+            sb.append(c);
+            i++;
+        }
+        return sb.toString();
     }
 
     private static String toJsonString(Map<String, Object> map) {

@@ -98,6 +98,10 @@ export type SessionDataStore = {
   part: {
     [messageID: string]: Part[]
   }
+  /** write 增量落盘后递增，供文件树刷新 */
+  workspace_file_tick?: {
+    [sessionID: string]: number
+  }
 }
 
 export type PermissionRespondFn = (input: {

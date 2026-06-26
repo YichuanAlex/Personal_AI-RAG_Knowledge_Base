@@ -9,7 +9,7 @@ import type {
 
 export type TurnTranslator = (key: UiI18nKey, params?: UiI18nParams) => string
 
-const FILE_EDIT_TOOLS = new Set(["edit", "write", "apply_patch", "patch", "multiedit"])
+const FILE_EDIT_TOOLS = new Set(["edit", "write", "write_begin", "write_content", "apply_patch", "patch", "multiedit"])
 const STANDALONE_BAND_TOOLS = new Set([
   "bash",
   "skill",

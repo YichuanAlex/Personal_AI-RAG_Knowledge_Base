@@ -41,6 +41,10 @@ export class PartToolInfo {
         return { icon: "code-lines", title: t("ui.tool.edit"), subtitle: fileSubtitle(input) }
       case "write":
         return { icon: "code-lines", title: t("ui.tool.write"), subtitle: fileSubtitle(input) }
+      case "write_begin":
+        return { icon: "code-lines", title: t("ui.tool.writeBegin"), subtitle: fileSubtitle(input) }
+      case "write_content":
+        return { icon: "code-lines", title: t("ui.tool.writeContent"), subtitle: fileSubtitle(input) }
       case "multiedit":
         return { icon: "code-lines", title: t("ui.tool.multiedit"), subtitle: fileSubtitle(input) }
       case "apply_patch":

@@ -13,16 +13,70 @@ export interface FileWriteActivityModel {
 
 const PREVIEWABLE_EXT = [".md", ".markdown", ".pdf"]
 
+export const FILE_WRITE_ACTIVITY_TOOLS = new Set([
+  "write",
+  "write_begin",
+  "write_content",
+  "edit",
+  "multiedit",
+])
+
+const STREAM_WRITE_TOOLS = new Set(["write", "write_content"])
+
+const CONTENT_STEP_TOOLS = new Set(["write", "write_content"])
+
 export function isPreviewableFilePath(filePath: string): boolean {
   const lower = filePath.trim().toLowerCase()
   return PREVIEWABLE_EXT.some((ext) => lower.endsWith(ext))
 }
 
-/** 时间线写文件活动区：write / edit / multiedit 且目标为 md/pdf */
+export type WriteStreamFields = {
+  filePath: string
+  content: string
+}
+
+/** 从 input + 增量 raw 合并解析 path/content（completed 后 input 可能被裁剪时 raw 仍保留全文） */
+export function resolveWriteStreamFields(state: {
+  input?: Record<string, unknown>
+  raw?: string
+  metadata?: { filediff?: { file?: string; after?: string } }
+} | undefined, tool: string): WriteStreamFields {
+  if (!state) return { filePath: "", content: "" }
+  const input = state.input ?? {}
+  const raw = typeof state.raw === "string" ? state.raw : ""
+  const metadata = state.metadata
+
+  if (STREAM_WRITE_TOOLS.has(tool)) {
+    return {
+      filePath: pickString(
+        input.filePath,
+        input.path,
+        extractPartialJsonStringField(raw, "filePath"),
+        extractPartialJsonStringField(raw, "path"),
+      ),
+      content: pickString(input.content, extractPartialJsonStringField(raw, "content")),
+    }
+  }
+
+  const filediff = metadata?.filediff
+  return {
+    filePath: pickString(
+      filediff?.file,
+      input.filePath,
+      input.path,
+      extractPartialJsonStringField(raw, "filePath"),
+      extractPartialJsonStringField(raw, "path"),
+    ),
+    content: pickString(filediff?.after, input.newString, extractPartialJsonStringField(raw, "newString")),
+  }
+}
+
+/** 时间线写文件活动区：write_content / write / edit / multiedit 且目标为 md/pdf（write_begin 走专用 chip） */
 export function isFileWriteActivityTool(part: { type?: string; tool?: string; state?: unknown }): boolean {
   if (part.type !== "tool") return false
   const tool = part.tool
-  if (tool !== "write" && tool !== "edit" && tool !== "multiedit") return false
+  if (tool === "write_begin") return false
+  if (!tool || !FILE_WRITE_ACTIVITY_TOOLS.has(tool)) return false
   const model = resolveFileWriteActivity(part as ToolPart)
   return model !== null
 }
@@ -36,7 +90,7 @@ export function isFileWriteActivityTool(part: { type?: string; tool?: string; st
  */
 export function resolveFileWriteActivity(part: ToolPart): FileWriteActivityModel | null {
   const tool = part.tool
-  if (tool !== "write" && tool !== "edit" && tool !== "multiedit") return null
+  if (!tool || tool === "write_begin" || !FILE_WRITE_ACTIVITY_TOOLS.has(tool)) return null
 
   const state = part.state as {
     status?: string
@@ -50,41 +104,29 @@ export function resolveFileWriteActivity(part: ToolPart): FileWriteActivityModel
   const status = state.status ?? "pending"
   if (status === "error") return null
 
-  const input = state.input ?? {}
-  const raw = typeof state.raw === "string" ? state.raw : ""
-  const metadata = state.metadata
-
   let filePath = ""
   let content = ""
 
-  if (tool === "write") {
-    filePath = pickString(input.filePath, input.path, extractPartialJsonStringField(raw, "filePath"), extractPartialJsonStringField(raw, "path"))
-    content = pickString(input.content, extractPartialJsonStringField(raw, "content"))
+  if (CONTENT_STEP_TOOLS.has(tool)) {
+    const fields = resolveWriteStreamFields(state, tool)
+    filePath = fields.filePath
+    content = fields.content
   } else {
-    const filediff = metadata?.filediff
-    filePath = pickString(filediff?.file, input.filePath, input.path, extractPartialJsonStringField(raw, "filePath"), extractPartialJsonStringField(raw, "path"))
-    content = pickString(filediff?.after, input.newString, extractPartialJsonStringField(raw, "newString"))
+    const fields = resolveWriteStreamFields(state, tool)
+    filePath = fields.filePath
+    content = fields.content
   }
 
   if (filePath && !isPreviewableFilePath(filePath)) return null
 
-  const fileName = filePath ? filePath.split(/[/\\]/).pop() ?? filePath : ""
+  const fileName = filePath ? (filePath.split(/[/\\]/).pop() ?? filePath) : ""
 
   if (status === "completed") {
     if (!content.trim()) return null
-    if (filePath && !isPreviewableFilePath(filePath)) return null
     return { tool, filePath, fileName, content, mode: "flyfish", status }
   }
 
-  if (status === "running") {
-    const partial = content.trim()
-    if (partial) {
-      return { tool, filePath, fileName, content: partial, mode: "streaming", status }
-    }
-    return { tool, filePath, fileName, content: "", mode: "waiting", status }
-  }
-
-  if (status === "pending") {
+  if (status === "running" || status === "pending") {
     const partial = content.trim()
     if (partial) {
       return { tool, filePath, fileName, content: partial, mode: "streaming", status }

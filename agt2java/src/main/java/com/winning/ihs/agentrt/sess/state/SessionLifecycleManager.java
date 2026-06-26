@@ -96,6 +96,9 @@ public class SessionLifecycleManager {
         clearSafely("McpHelpGate", () ->
                 com.winning.ihs.agentrt.tools.mcp.McpHelpGate.clearSession(sessionId));
 
+        clearSafely("WriteSessionState", () ->
+                com.winning.ihs.agentrt.chat.handler.WriteSessionState.clear(sessionId));
+
         // MainLoopRunner promptStates — 主循环状态入口
         // 注意：promptStates 清理在 releaseMutex 中处理，此处不重复
 

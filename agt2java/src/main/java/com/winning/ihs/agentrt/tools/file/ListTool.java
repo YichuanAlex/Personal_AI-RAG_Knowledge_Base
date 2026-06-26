@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 /**
  * List directory contents tool — uses Files.list.
  */
-public class ListTool extends FielTool {
+public class ListTool extends FileTool {
 
     private static final String PROMPT_EN =
             "Lists files and directories in a given path. Omit `path` to list the current workspace directory. " +

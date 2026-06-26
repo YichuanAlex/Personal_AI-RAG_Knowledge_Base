@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Apply patch tool — mirrors TS agent/tools/fs/ApplyPatchTool.ts 1:1.
  */
-public class ApplyPatchTool extends FielTool {
+public class ApplyPatchTool extends FileTool {
 
     private static final String PROMPT_EN =
             "Use the `apply_patch` tool to edit files. Your patch language is a stripped-down, file-oriented diff format designed to be easy to parse and safe to apply.\n\n" +

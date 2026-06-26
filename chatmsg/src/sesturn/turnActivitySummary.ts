@@ -32,7 +32,7 @@ type FlatItem = { messageID: string; message: AssistantMessage; part: PartType }
 type StatTranslate = (key: UiI18nKey, params?: UiI18nParams) => string
 
 const READ_TOOLS = new Set(["read"])
-const CREATE_TOOLS = new Set(["write", "apply_patch", "patch"])
+const CREATE_TOOLS = new Set(["write", "write_begin", "write_content", "apply_patch", "patch"])
 const EDIT_TOOLS = new Set(["edit", "multiedit"])
 const COMMAND_TOOLS = new Set(["bash"])
 const QUESTION_TOOLS = new Set(["ask_question"])

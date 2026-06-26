@@ -2,6 +2,8 @@ package com.winning.ihs.agentrt.chat.handler;
 
 import org.junit.jupiter.api.Test;
 
+import com.winning.ihs.agentrt.msg.part.ToolState;
+
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,5 +45,22 @@ class ToolInvokerTest {
         Map<String, Object> parsed = ToolInvoker.parseResultMap("{\"output\":\"skill content text\",\"stdout\":\"ignored\"}");
         String output = ToolInvoker.extractResultOutput(parsed, "fallback");
         assertThat(output).isEqualTo("skill content text");
+    }
+
+    @Test
+    void normalizeWriteBeginCopiesFilePathToPath() {
+        Map<String, Object> out = ToolInvoker.normalizeInputForTool(
+                "write_begin", Map.of("filePath", "长电科技.md"));
+        assertThat(out.get("path")).isEqualTo("长电科技.md");
+        assertThat(out.get("filePath")).isEqualTo("长电科技.md");
+    }
+
+    @Test
+    void resolveWritePathFallsBackToRawFilePath() {
+        ToolState state = ToolState.builder()
+                .raw("{\"filePath\":\"out/report.md\"}")
+                .build();
+        String path = ToolInvoker.resolveWritePath(Map.of(), state);
+        assertThat(path).isEqualTo("out/report.md");
     }
 }

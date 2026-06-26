@@ -17,9 +17,8 @@
               data-slot="message-part-title-text"
               :data-shimmer="isRunning ? '' : undefined"
             >{{ titleText }}</span>
-            <span v-if="!isRunning" data-slot="message-part-title-filename">{{ fileName }}</span>
           </div>
-          <div v-if="filePathHasSlash && !isRunning" data-slot="message-part-path" class="text-xs text-zinc-500">
+          <div v-if="showPathLine" data-slot="message-part-path" class="text-xs text-zinc-500">
             <span data-slot="message-part-directory">{{ subdir }}</span>
           </div>
         </div>
@@ -65,6 +64,7 @@ import type { ToolProps } from "../../registry/ToolRegistry"
 import ReportFilePreview from "./ReportFilePreview.vue"
 import FilePreviewToolbar from "./FilePreviewToolbar.vue"
 import FileToolStreamingPreview from "./FileToolStreamingPreview.vue"
+import { resolveWriteStreamFields } from "../../../sesturn/fileWriteActivity"
 
 const props = defineProps<ToolProps>()
 const previewRef = ref<InstanceType<typeof ReportFilePreview> | null>(null)
@@ -75,10 +75,19 @@ const { t } = useI18n()
 const CodeC = inject<Component | undefined>(CodeComponentKey, undefined)
 
 const inp = computed(() => {
-  const raw = props.input as { filePath?: string; path?: string; content?: string }
-  return { ...raw, filePath: raw.filePath ?? raw.path }
+  const fields = resolveWriteStreamFields(
+    { input: props.input, raw: props.raw },
+    props.tool ?? "write_content",
+  )
+  return {
+    filePath: fields.filePath,
+    content: fields.content,
+  }
 })
 const fileName = computed(() => PathUtil.getFilename(inp.value.filePath ?? ""))
+const showPathLine = computed(
+  () => filePathHasSlash.value && !isRunning.value && Boolean(inp.value.filePath),
+)
 const filePathHasSlash = computed(() => (inp.value.filePath ?? "").includes("/"))
 const subdir = computed(() =>
   PartText.getDirectory(inp.value.filePath || "", (data as { directory?: string }).directory || ""),
@@ -88,7 +97,6 @@ const hasContent = computed(() => Boolean(contentText.value.trim()))
 const isRunning = computed(() => props.status === "running" || props.status === "pending")
 const isCompleted = computed(() => props.status === "completed")
 
-/** 尚无内容：整卡 shimmer；有内容流式写入：下方 3 行预览 */
 const waitingForContent = computed(() => isRunning.value && !hasContent.value)
 const showStreamingPreview = computed(() => isRunning.value && hasContent.value)
 
@@ -98,12 +106,22 @@ const showFlyfishPreview = computed(() => {
   return lower.endsWith(".md") || lower.endsWith(".markdown") || lower.endsWith(".pdf")
 })
 const showRawFallback = computed(() => isCompleted.value && hasContent.value && !showFlyfishPreview.value)
-/** 完成后可展开查看的详情区（Flyfish 或源码）；默认折叠，点右侧 chevron 展开 */
 const showCompletedBody = computed(() => showFlyfishPreview.value || showRawFallback.value)
 
 const titleText = computed(() => {
-  if (isRunning.value && fileName.value) {
-    return t("ui.messagePart.write.running", { file: fileName.value })
+  if (fileName.value) {
+    if (isRunning.value) {
+      return t("ui.messagePart.write.running", { file: fileName.value })
+    }
+    if (isCompleted.value) {
+      return t("ui.messagePart.write.completed", { file: fileName.value })
+    }
+    if (props.status === "error") {
+      return t("ui.messagePart.write.running", { file: fileName.value })
+    }
+  }
+  if (isRunning.value) {
+    return t("ui.messagePart.title.write")
   }
   if (isCompleted.value && fileName.value) {
     return t("ui.messagePart.write.completed", { file: fileName.value })

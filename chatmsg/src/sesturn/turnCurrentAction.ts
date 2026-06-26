@@ -93,7 +93,15 @@ export function buildTurnCurrentAction(
     }
   }
 
-  if (tool === "write" || tool === "edit" || tool === "apply_patch" || tool === "patch" || tool === "multiedit") {
+  if (
+    tool === "write" ||
+    tool === "write_begin" ||
+    tool === "write_content" ||
+    tool === "edit" ||
+    tool === "apply_patch" ||
+    tool === "patch" ||
+    tool === "multiedit"
+  ) {
     const name = pathBasename(input) ?? t("ui.sessionTurn.currentAction.fileFallback")
     return {
       partId: part.id,
