@@ -35,26 +35,41 @@ watch(() => workspaceStore.activeWorkspace, (val) => {
   directory.value = val || workspaceStore.defaultWorkspace
 })
 
-/** 联调 AgentCC GET /api/client/catalog，仅 console 输出，不改 UI */
+/** 联调 AgentCC GET /api/client/*，仅 console 输出，不改 UI */
 async function logAgentccClientCatalog() {
   const userId = import.meta.env.VITE_AGENTCC_USER_ID?.trim() || '1776648119377593'
   const hospitalSoid = import.meta.env.VITE_AGENTCC_HOSPITAL_SOID?.trim()
   if (!hospitalSoid) {
-    console.warn('[agentcc catalog] 请在 .env 配置 VITE_AGENTCC_HOSPITAL_SOID 后重启 dev')
+    console.warn('[agentcc client] 请在 .env 配置 VITE_AGENTCC_HOSPITAL_SOID 后重启 dev')
     return
   }
+  const headers = {
+    'X-Agentrt-User-Id': userId,
+    'X-Hospital-Soid': hospitalSoid,
+  }
+
   try {
-    const res = await fetch('/api/client/catalog', {
-      method: 'GET',
-      headers: {
-        'X-Agentrt-User-Id': userId,
-        'X-Hospital-Soid': hospitalSoid,
-      },
-    })
-    const body = await res.json()
-    console.log('[agentcc catalog]', { status: res.status, ok: res.ok, body })
+    const catalogRes = await fetch('/api/client/catalog', { method: 'GET', headers })
+    const catalogBody = await catalogRes.json()
+    console.log('[agentcc catalog]', { status: catalogRes.status, ok: catalogRes.ok, body: catalogBody })
   } catch (error) {
     console.error('[agentcc catalog] 请求失败', error)
+  }
+
+  try {
+    const agentsRes = await fetch('/api/client/agents', { method: 'GET', headers })
+    const agentsBody = await agentsRes.json()
+    console.log('[agentcc agents]', { status: agentsRes.status, ok: agentsRes.ok, body: agentsBody })
+  } catch (error) {
+    console.error('[agentcc agents] 请求失败', error)
+  }
+
+  try {
+    const avatarsRes = await fetch('/api/client/avatars', { method: 'GET', headers })
+    const avatarsBody = await avatarsRes.json()
+    console.log('[agentcc avatars]', { status: avatarsRes.status, ok: avatarsRes.ok, body: avatarsBody })
+  } catch (error) {
+    console.error('[agentcc avatars] 请求失败', error)
   }
 }
 
