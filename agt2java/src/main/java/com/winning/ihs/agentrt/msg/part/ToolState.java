@@ -95,6 +95,7 @@ public class ToolState {
                 .status(ToolStatus.PENDING)
                 .input(input != null ? input : Map.of())
                 .raw(raw != null ? raw : "")
+                .startTime(System.currentTimeMillis())
                 .build();
     }
 

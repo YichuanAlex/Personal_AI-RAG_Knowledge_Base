@@ -37,7 +37,10 @@ public class PermissionGate {
     public static PermissionResult check(String toolName, ToolState currentState,
                                           ProcessorContext ctx) {
         Map<String, Object> input = currentState != null ? currentState.getInput() : Map.of();
-        Long startTime = currentState != null ? currentState.getStartTime() : System.currentTimeMillis();
+        Long startTime = currentState != null ? currentState.getStartTime() : null;
+        if (startTime == null) {
+            startTime = System.currentTimeMillis();
+        }
         PermissionResult agentPolicyResult = checkAgentToolPolicy(toolName, input, startTime);
         if (agentPolicyResult != null) {
             return agentPolicyResult;

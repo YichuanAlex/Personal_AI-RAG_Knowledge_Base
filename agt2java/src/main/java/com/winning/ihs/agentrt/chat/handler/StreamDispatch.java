@@ -59,6 +59,7 @@ public class StreamDispatch {
         });
         // 流结束后，如果推理仍在进行，强制结束
         ReasonChunkHandler.finalizeIfOpen(state, ctx);
+        ToolChunkHandler.finalizeOpenToolCalls(ctx, sessionID, messageID);
         // 最终汇总流结果
         return finalizeStream(ctx, textAccumulator, currentTextPartRef, lastTokenUsageRef);
     }

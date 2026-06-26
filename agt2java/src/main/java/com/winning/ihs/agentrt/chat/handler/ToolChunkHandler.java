@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.chat.state.ProcessorContext;
+import com.winning.ihs.agentrt.msg.part.ToolState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -45,7 +46,7 @@ final class ToolChunkHandler {
             String currentRaw = existing.getState() != null && existing.getState().getRaw() != null
                     ? existing.getState().getRaw() : "";
             String delta = args != null ? args : "";
-            String newRaw = currentRaw + delta;
+            String newRaw = mergeToolArgsRaw(currentRaw, delta);
             Map<String, Object> pendingInput = extractPendingInput(
                     frontendToolName,
                     existing.getState() != null ? existing.getState().getInput() : Map.of(),
@@ -85,6 +86,24 @@ final class ToolChunkHandler {
                 );
             }
         }
+    }
+
+    private static String mergeToolArgsRaw(String currentRaw, String chunkArgs) {
+        String prev = currentRaw != null ? currentRaw : "";
+        if (chunkArgs == null || chunkArgs.isEmpty()) {
+            return prev;
+        }
+        if (prev.isEmpty()) {
+            return chunkArgs;
+        }
+        // Spring AI 合并后可能下发累计 arguments；OpenAI SSE 原生为 delta 片段
+        if (chunkArgs.startsWith(prev)) {
+            return chunkArgs;
+        }
+        if (prev.startsWith(chunkArgs)) {
+            return prev;
+        }
+        return prev + chunkArgs;
     }
 
     private static boolean looksLikeCompleteArgs(String args) {
@@ -200,6 +219,37 @@ final class ToolChunkHandler {
             i++;
         }
         return sb.toString();
+    }
+
+    /** 流结束时将仍为 pending 的工具提升到 running，避免执行阶段 startTime 为空。 */
+    static void finalizeOpenToolCalls(ProcessorContext ctx, String sessionID, String messageID) {
+        for (MessagePart part : ctx.getToolcalls().values()) {
+            if (part.getState() == null) {
+                continue;
+            }
+            ToolState.ToolStatus status = part.getState().getStatus();
+            if (status != ToolState.ToolStatus.PENDING) {
+                continue;
+            }
+            String raw = part.getState().getRaw();
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            Map<String, Object> parsed = parseArgsToMap(raw);
+            ToolPhaseHandler.handle(
+                    ToolPhaseEvent.of(
+                            StreamPhase.END,
+                            part.getCallID(),
+                            part.getTool(),
+                            raw,
+                            parsed,
+                            sessionID,
+                            messageID,
+                            true
+                    ),
+                    ctx
+            );
+        }
     }
 
 }

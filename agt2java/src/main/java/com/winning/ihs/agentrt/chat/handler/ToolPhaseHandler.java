@@ -33,11 +33,26 @@ final class ToolPhaseHandler {
         if (event.getParsedInput() != null && !event.getParsedInput().isEmpty()) {
             mergedInput.putAll(event.getParsedInput());
         }
+        Long startTime = existing.getState() != null ? existing.getState().getStartTime() : null;
+        if (startTime == null) {
+            startTime = System.currentTimeMillis();
+        }
+        String raw = event.getRawInput() != null ? event.getRawInput() : "";
+        ToolState.ToolStatus status = ToolState.ToolStatus.PENDING;
+        if (existing.getState() != null && existing.getState().getStatus() == ToolState.ToolStatus.RUNNING) {
+            // 参数已 input_end，后续增量只更新 input/raw，勿降回 pending
+            status = ToolState.ToolStatus.RUNNING;
+        }
         MessagePart pending = MessagePart.builder().type(MsgPartType.TOOL)
                 .id(existing.getId()).sessionID(event.getSessionId()).messageID(event.getMessageId())
                 .callID(event.getCallId()).tool(event.getToolName())
                 .metadata(existing.getMetadata())
-                .state(ToolState.pending(mergedInput, event.getRawInput() != null ? event.getRawInput() : ""))
+                .state(ToolState.builder()
+                        .status(status)
+                        .input(mergedInput)
+                        .raw(raw)
+                        .startTime(startTime)
+                        .build())
                 .build();
         ctx.updateToolCall(event.getCallId(), pending);
         persistPart(pending);
@@ -48,11 +63,25 @@ final class ToolPhaseHandler {
 
     private static void handleRunning(ToolPhaseEvent event, MessagePart existing, ProcessorContext ctx) {
         Map<String, Object> parsed = event.getParsedInput() != null ? event.getParsedInput() : Map.of();
+        Long startTime = existing.getState() != null ? existing.getState().getStartTime() : null;
+        if (startTime == null) {
+            startTime = System.currentTimeMillis();
+        }
+        String raw = event.getRawInput() != null ? event.getRawInput() : "";
+        if (raw.isEmpty() && existing.getState() != null && existing.getState().getRaw() != null) {
+            raw = existing.getState().getRaw();
+        }
         MessagePart running = MessagePart.builder().type(MsgPartType.TOOL)
                 .id(existing.getId()).sessionID(event.getSessionId()).messageID(event.getMessageId())
                 .callID(event.getCallId()).tool(event.getToolName())
                 .metadata(existing.getMetadata())
-                .state(ToolState.running(parsed)).build();
+                .state(ToolState.builder()
+                        .status(ToolState.ToolStatus.RUNNING)
+                        .input(parsed)
+                        .raw(raw)
+                        .startTime(startTime)
+                        .build())
+                .build();
         ctx.updateToolCall(event.getCallId(), running);
         persistPart(running);
         if (event.shouldEmit()) {

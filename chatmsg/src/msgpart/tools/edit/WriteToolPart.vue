@@ -2,11 +2,12 @@
   <BasicTool
     icon="code-lines"
     :hide-details="props.hideDetails"
-    :default-open="props.defaultOpen"
+    :default-open="false"
     :force-open="props.forceOpen"
-    :locked="showFlyfishPreview"
-    :hide-collapse-icon="showCompletedBody"
+    :loading="isRunning"
     :trigger-shimmer="waitingForContent"
+    :collapsible="showCompletedBody"
+    :auto-collapse-when-loading-ends="true"
   >
     <template #trigger>
       <div data-component="write-trigger" class="min-w-0 text-left text-sm">
@@ -33,7 +34,7 @@
     <template v-if="showStreamingPreview" #streaming-preview>
       <FileToolStreamingPreview :text="contentText" />
     </template>
-    <template v-if="showCompletedBody" #persistent>
+    <template v-if="showCompletedBody">
       <ReportFilePreview
         v-if="showFlyfishPreview"
         ref="previewRef"
@@ -97,7 +98,7 @@ const showFlyfishPreview = computed(() => {
   return lower.endsWith(".md") || lower.endsWith(".markdown") || lower.endsWith(".pdf")
 })
 const showRawFallback = computed(() => isCompleted.value && hasContent.value && !showFlyfishPreview.value)
-/** 完成后常驻展示区（Flyfish 或源码），与思考区「完成后自动折叠」不同 */
+/** 完成后可展开查看的详情区（Flyfish 或源码）；默认折叠，点右侧 chevron 展开 */
 const showCompletedBody = computed(() => showFlyfishPreview.value || showRawFallback.value)
 
 const titleText = computed(() => {

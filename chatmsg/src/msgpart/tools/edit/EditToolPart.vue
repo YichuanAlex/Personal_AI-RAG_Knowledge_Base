@@ -5,6 +5,7 @@
     :default-open="props.defaultOpen"
     :force-open="props.forceOpen"
     :locked="props.locked"
+    :loading="isRunning"
     :trigger-shimmer="waitingForContent"
   >
     <template #trigger>

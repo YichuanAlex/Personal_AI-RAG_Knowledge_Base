@@ -11,8 +11,8 @@ export type TimelineUx = {
 /** Shell 类工具：时间线内默认展开由 expand_shell_tools 控制 */
 const shellTimelineTools = new Set<string>(["bash"])
 
-/** 编辑类工具：时间线内默认展开由 expand_edit_tools 控制 */
-const editTimelineTools = new Set<string>(["edit", "write", "apply_patch", "patch", "multiedit"])
+/** 编辑类工具：时间线内默认展开由 expand_edit_tools 控制（write 始终默认折叠） */
+const editTimelineTools = new Set<string>(["edit", "apply_patch", "patch", "multiedit"])
 
 /**
  * 从 GET /config 返回体解析时间线 UI 偏好
@@ -40,6 +40,7 @@ export function timelineUxFromConfig(config: unknown): TimelineUx {
 export function timelineToolDefaultOpen(part: PartType, ux: TimelineUx): boolean | undefined {
   if (part.type !== "tool") return undefined
   const tool = (part as ToolPart).tool
+  if (tool === "write") return false
   if (shellTimelineTools.has(tool)) return ux.expand_shell_tools
   if (editTimelineTools.has(tool)) return ux.expand_edit_tools
   return undefined
