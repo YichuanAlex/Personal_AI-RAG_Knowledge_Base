@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.job.definition.JobDefRecord;
 import com.winning.ihs.agentrt.job.definition.JobKey;
+import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 
 import java.nio.file.Path;
@@ -32,6 +33,11 @@ public final class JobDialogOperations {
     public static final String PARAM_LAST_RUN = "_lastRun";
     /** 累计完成次数 — 与 countFinishedTodos 取较大值 */
     public static final String PARAM_RUN_COUNT = "_runCount";
+    /** UI 调度表单快照 — 编辑时无损回显 */
+    public static final String PARAM_SCHEDULE_UI = "_scheduleUi";
+    /** 执行历史 — standalone 删除 Todo 后仍可在 UI 展示 */
+    public static final String PARAM_RUN_HISTORY = "_runHistory";
+    private static final int RUN_HISTORY_MAX = 50;
 
     private JobDialogOperations() {}
 
@@ -78,7 +84,7 @@ public final class JobDialogOperations {
         def.setRunMode("GLUE_PROMPT");
         def.setAgentCode(agent);
         Long onceAtMs = resolveOnceAtMs(spec);
-        def.setParamsJson(buildParamsJson(agent, spec.getPrompt(), spec.getOrigin(), onceAtMs));
+        def.setParamsJson(buildParamsJson(agent, spec.getPrompt(), spec.getOrigin(), onceAtMs, spec.getScheduleUi()));
         applySchedule(def, spec, onceAtMs);
         def.setTriggerTz("Asia/Shanghai");
         def.setRouteStrategy("any");
@@ -139,7 +145,8 @@ public final class JobDialogOperations {
         return "fixed_delay:" + trimmed;
     }
 
-    private static String buildParamsJson(String agent, String prompt, String origin, Long onceAtMs) {
+    private static String buildParamsJson(String agent, String prompt, String origin, Long onceAtMs,
+            Map<String, Object> scheduleUi) {
         try {
             LinkedHashMap<String, Object> params = new LinkedHashMap<>();
             params.put("agent", agent);
@@ -149,6 +156,9 @@ public final class JobDialogOperations {
             }
             if (onceAtMs != null && onceAtMs > 0) {
                 params.put(PARAM_ONCE_AT_MS, onceAtMs);
+            }
+            if (scheduleUi != null && !scheduleUi.isEmpty()) {
+                params.put(PARAM_SCHEDULE_UI, scheduleUi);
             }
             return JSON.writeValueAsString(params);
         } catch (Exception e) {
@@ -169,11 +179,34 @@ public final class JobDialogOperations {
         if (existingParams.containsKey(PARAM_RUN_COUNT)) {
             nextParams.put(PARAM_RUN_COUNT, existingParams.get(PARAM_RUN_COUNT));
         }
+        if (existingParams.containsKey(PARAM_RUN_HISTORY)) {
+            nextParams.put(PARAM_RUN_HISTORY, existingParams.get(PARAM_RUN_HISTORY));
+        }
         next.setParamsJson(writeParams(nextParams));
     }
 
-    /** standalone 终态 Todo 删除前写入 JobDef，供 UI 展示 lastRun / runCount */
+    /** standalone 终态 Todo 删除前写入 JobDef，供 UI 展示 lastRun / runCount / runHistory */
     public static void recordExecution(JobDef def, String status, long finishedAt, String summary) {
+        recordExecution(def, null, status, finishedAt, summary);
+    }
+
+    /** claim 后立即写入 running，供自动化执行记录展示进行中状态。 */
+    public static void beginExecution(JobDef def, JobTodo todo) {
+        if (def == null || todo == null || todo.getId() == null) {
+            return;
+        }
+        Map<String, Object> params = parseParams(def.getParamsJson());
+        long now = System.currentTimeMillis();
+        upsertRunHistoryEntry(params, todo, "running", null, null, null);
+        LinkedHashMap<String, Object> lastRun = new LinkedHashMap<>();
+        lastRun.put("status", "running");
+        Long startedAt = todo.getStartedAt() != null ? todo.getStartedAt() : now;
+        lastRun.put("startedAt", startedAt);
+        params.put(PARAM_LAST_RUN, lastRun);
+        def.setParamsJson(writeParams(params));
+    }
+
+    public static void recordExecution(JobDef def, JobTodo todo, String status, long finishedAt, String summary) {
         if (def == null) {
             return;
         }
@@ -185,8 +218,81 @@ public final class JobDialogOperations {
             lastRun.put("summary", summary);
         }
         params.put(PARAM_LAST_RUN, lastRun);
-        params.put(PARAM_RUN_COUNT, intParam(params, PARAM_RUN_COUNT, 0) + 1);
+        if (isTerminalRunStatus(status)) {
+            params.put(PARAM_RUN_COUNT, intParam(params, PARAM_RUN_COUNT, 0) + 1);
+        }
+        if (todo != null && todo.getId() != null) {
+            upsertRunHistoryEntry(params, todo, status, finishedAt, summary, todo.getErrorMessage());
+        }
         def.setParamsJson(writeParams(params));
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<Map<String, Object>> runHistoryFromParams(Map<String, Object> params) {
+        if (params == null || params.isEmpty()) {
+            return List.of();
+        }
+        Object value = params.get(PARAM_RUN_HISTORY);
+        if (!(value instanceof List<?> list) || list.isEmpty()) {
+            return List.of();
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Object item : list) {
+            if (item instanceof Map<?, ?> map && !map.isEmpty()) {
+                out.add((Map<String, Object>) map);
+            }
+        }
+        return out;
+    }
+
+    private static void upsertRunHistoryEntry(Map<String, Object> params, JobTodo todo, String status,
+            Long finishedAt, String summary, String errorMessage) {
+        List<Map<String, Object>> history = new ArrayList<>(runHistoryFromParams(params));
+        history.removeIf(entry -> todo.getId().equals(entry.get("todoId")));
+        LinkedHashMap<String, Object> entry = new LinkedHashMap<>();
+        entry.put("todoId", todo.getId());
+        entry.put("sessionId", HeadlessPromptRunner.jobSessionId(todo.getId()));
+        entry.put("status", status);
+        if (todo.getTriggerMode() != null) {
+            entry.put("triggerMode", todo.getTriggerMode());
+        }
+        if (todo.getFireAt() > 0) {
+            entry.put("fireAt", todo.getFireAt());
+        }
+        if (todo.getStartedAt() != null) {
+            entry.put("startedAt", todo.getStartedAt());
+        }
+        if (finishedAt != null && finishedAt > 0) {
+            entry.put("finishedAt", finishedAt);
+        }
+        if (summary != null && !summary.isBlank()) {
+            entry.put("summary", summary);
+        }
+        if (errorMessage != null && !errorMessage.isBlank()) {
+            entry.put("errorMessage", errorMessage);
+        }
+        history.add(0, entry);
+        if (history.size() > RUN_HISTORY_MAX) {
+            history = new ArrayList<>(history.subList(0, RUN_HISTORY_MAX));
+        }
+        params.put(PARAM_RUN_HISTORY, history);
+    }
+
+    private static boolean isTerminalRunStatus(String status) {
+        return "completed".equals(status) || "failed".equals(status)
+                || "killed".equals(status) || "timeout".equals(status);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> scheduleUiFromParams(Map<String, Object> params) {
+        if (params == null || params.isEmpty()) {
+            return null;
+        }
+        Object value = params.get(PARAM_SCHEDULE_UI);
+        if (value instanceof Map<?, ?> map && !map.isEmpty()) {
+            return (Map<String, Object>) value;
+        }
+        return null;
     }
 
     public static Long onceAtMsFromParams(Map<String, Object> params) {

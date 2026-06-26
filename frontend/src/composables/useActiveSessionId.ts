@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -37,13 +37,37 @@ export function useSessionViewDirectory() {
   })
 }
 
-export function sessionDetailPath(sessionId: string, directory?: string): string {
+/** 构建会话详情路径 */
+export function sessionDetailPath(
+  sessionId: string,
+  directory?: string,
+  extraQuery?: Record<string, string | undefined>,
+): string {
   const base = `/session/${encodeURIComponent(sessionId)}`
-  if (!directory) return base
-  return `${base}?dir=${encodeURIComponent(directory)}`
+  const params = new URLSearchParams()
+  if (directory) params.set('dir', directory)
+  if (extraQuery) {
+    for (const [key, value] of Object.entries(extraQuery)) {
+      if (value) params.set(key, value)
+    }
+  }
+  const qs = params.toString()
+  return qs ? `${base}?${qs}` : base
 }
 
-/** 与 chatmsg demo 一致：SessionPageView navigate 回调走整页跳转 */
-export function navigateToSessionPath(path: string) {
-  window.location.href = path
+export function useAutomationSessionReturn() {
+  const route = useRoute()
+  const router = useRouter()
+
+  const fromAutomation = computed(() => route.query.from === 'automation')
+  const automationTitle = computed(() => {
+    const raw = route.query.automationTitle
+    return typeof raw === 'string' && raw.trim() ? raw.trim() : '自动化任务'
+  })
+
+  function backToAutomation() {
+    router.push('/automation')
+  }
+
+  return { fromAutomation, automationTitle, backToAutomation }
 }

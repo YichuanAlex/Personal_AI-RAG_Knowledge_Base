@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.chat.loop;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.chat.handler.ToolResultHandler;
 import com.winning.ihs.agentrt.msg.part.ToolState;
 
@@ -228,6 +229,9 @@ public class ToolCallExecutor {
      * 失败时退化到文本匹配（兼容 Map.toString 的 "__suspend=true"）。
      */
     public static boolean isSuspendResult(String result, String toolName) {
+        if (!RequestCtx.isAllowSuspend()) {
+            return false;
+        }
         if (toolName == null || toolName.isBlank()) {
             return false;
         }

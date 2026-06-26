@@ -16,17 +16,14 @@ import {
   useAutomationFormOptions,
 } from '@/composables/useAutomationFormOptions'
 import type { AutomationView } from '@/types/automation'
+import AutomationScheduleFields from './AutomationScheduleFields.vue'
 import {
   defaultScheduleForm,
-  defaultOnceAtMs,
   scheduleFormFromView,
   slugifyName,
-  toDatetimeLocalValue,
   toUpsertSchedule,
-  validateOnceAtMs,
-  parseDatetimeLocalValue,
+  validateScheduleForm,
   type ScheduleForm,
-  type ScheduleMode,
 } from './automationSchedule'
 
 const workspaceStore = useWorkspaceStore()
@@ -82,15 +79,6 @@ const prompt = ref('')
 const enabled = ref(true)
 const selectedDirectory = ref('')
 const schedule = ref<ScheduleForm>(defaultScheduleForm())
-
-const onceDatetimeMin = computed(() => toDatetimeLocalValue(Date.now()))
-
-const onceAtLocal = computed({
-  get: () => toDatetimeLocalValue(schedule.value.onceAtMs),
-  set: (value: string) => {
-    schedule.value.onceAtMs = parseDatetimeLocalValue(value)
-  },
-})
 
 const title = computed(() => (props.mode === 'create' ? '新建自动化' : '编辑自动化'))
 const nameLocked = computed(() => props.mode === 'edit')
@@ -156,15 +144,6 @@ watch(displayName, (val) => {
   }
 })
 
-/** 仅用户点击频率 Tab 时补默认值；勿在 resetForm 加载编辑数据时触发 */
-function setScheduleMode(mode: ScheduleMode) {
-  if (schedule.value.mode === mode) return
-  schedule.value.mode = mode
-  if (mode === 'once' && (schedule.value.onceAtMs == null || !Number.isFinite(schedule.value.onceAtMs))) {
-    schedule.value.onceAtMs = defaultOnceAtMs()
-  }
-}
-
 function handleClose() {
   emit('close')
 }
@@ -182,13 +161,11 @@ async function handleSave() {
     actionError.value = '请选择执行智能体'
     return
   }
-  const onceError = schedule.value.mode === 'once'
-    ? validateOnceAtMs(schedule.value.onceAtMs, {
-        allowPast: props.mode === 'edit',
-      })
-    : null
-  if (onceError) {
-    actionError.value = onceError
+  const scheduleError = validateScheduleForm(schedule.value, {
+    allowPastOnce: props.mode === 'edit',
+  })
+  if (scheduleError) {
+    actionError.value = scheduleError
     return
   }
   const jobName = nameLocked.value ? name.value : slugifyName(displayName.value)
@@ -334,25 +311,19 @@ function formatDate(ms: number): string {
 
             <div>
               <label class="mb-1 block text-xs font-medium" :style="{ color: C.textDim }">工作空间</label>
-              <select
+              <ElSelect
                 v-model="selectedDirectory"
-                class="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                class="ep-field"
+                popper-class="ep-popper"
                 :disabled="workspaceLocked"
-                :style="{
-                  borderColor: C.border,
-                  background: workspaceLocked ? C.panelAlt : C.panel,
-                  color: workspaceLocked ? C.textMute : C.text,
-                  opacity: workspaceLocked ? 0.85 : 1,
-                }"
               >
-                <option
+                <ElOption
                   v-for="opt in workspaceOptions"
                   :key="opt.directory"
+                  :label="opt.label"
                   :value="opt.directory"
-                >
-                  {{ opt.label }}
-                </option>
-              </select>
+                />
+              </ElSelect>
               <p v-if="workspaceLocked" class="mt-1 text-[11px]" :style="{ color: C.textMute }">
                 编辑时不可更改所属工作空间（{{ labelForDirectory(selectedDirectory) }}）
               </p>
@@ -360,27 +331,26 @@ function formatDate(ms: number): string {
 
             <div>
               <label class="mb-1 block text-xs font-medium" :style="{ color: C.textDim }">执行智能体</label>
-              <select
+              <ElSelect
                 v-model="agent"
-                class="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                class="ep-field"
+                popper-class="ep-popper"
+                :loading="agentsLoading"
                 :disabled="agentsLoading"
-                :style="{ borderColor: C.border, background: C.panelAlt, color: C.text }"
+                placeholder="选择智能体"
               >
-                <option v-if="agentsLoading" value="">加载中…</option>
-                <option
+                <ElOption
                   v-for="opt in agents"
                   :key="opt.name"
+                  :label="opt.label"
                   :value="opt.name"
-                >
-                  {{ opt.label }}
-                </option>
-                <option
+                />
+                <ElOption
                   v-if="!agentsLoading && agent && !agents.some(a => a.name === agent)"
+                  :label="agent"
                   :value="agent"
-                >
-                  {{ agent }}
-                </option>
-              </select>
+                />
+              </ElSelect>
             </div>
 
             <div>
@@ -396,71 +366,7 @@ function formatDate(ms: number): string {
 
             <div>
               <label class="mb-2 block text-xs font-medium" :style="{ color: C.textDim }">执行频率</label>
-              <div class="mb-3 flex gap-2">
-                <button
-                  v-for="opt in ([
-                    { id: 'cron', label: '每天' },
-                    { id: 'interval', label: '按间隔' },
-                    { id: 'once', label: '单次' },
-                  ] as const)"
-                  :key="opt.id"
-                  class="rounded-xl px-3 py-1.5 text-xs border transition-all"
-                  :style="{
-                    borderColor: schedule.mode === opt.id ? C.accent : C.border,
-                    background: schedule.mode === opt.id ? C.accentSoft : C.panelAlt,
-                    color: schedule.mode === opt.id ? C.accentStrong : C.textDim,
-                  }"
-                  @click="setScheduleMode(opt.id)"
-                >
-                  {{ opt.label }}
-                </button>
-              </div>
-
-              <div v-if="schedule.mode === 'cron'" class="flex items-center gap-2">
-                <input
-                  v-model.number="schedule.hour"
-                  type="number"
-                  min="0"
-                  max="23"
-                  class="w-20 rounded-xl border px-3 py-2 text-sm"
-                  :style="{ borderColor: C.border, background: C.panelAlt, color: C.text }"
-                >
-                <span class="text-sm" :style="{ color: C.textMute }">:</span>
-                <input
-                  v-model.number="schedule.minute"
-                  type="number"
-                  min="0"
-                  max="59"
-                  class="w-20 rounded-xl border px-3 py-2 text-sm"
-                  :style="{ borderColor: C.border, background: C.panelAlt, color: C.text }"
-                >
-                <span class="text-sm" :style="{ color: C.textMute }">每天执行</span>
-              </div>
-
-              <div v-else-if="schedule.mode === 'interval'" class="flex items-center gap-2">
-                <span class="text-sm" :style="{ color: C.textMute }">每</span>
-                <input
-                  v-model.number="schedule.intervalMinutes"
-                  type="number"
-                  min="1"
-                  class="w-24 rounded-xl border px-3 py-2 text-sm"
-                  :style="{ borderColor: C.border, background: C.panelAlt, color: C.text }"
-                >
-                <span class="text-sm" :style="{ color: C.textMute }">分钟</span>
-              </div>
-
-              <div v-else class="flex flex-col gap-1">
-                <input
-                  v-model="onceAtLocal"
-                  type="datetime-local"
-                  class="rounded-xl border px-3 py-2 text-sm"
-                  :min="onceDatetimeMin"
-                  :style="{ borderColor: C.border, background: C.panelAlt, color: C.text }"
-                >
-                <p class="text-[11px]" :style="{ color: C.textMute }">
-                  执行时间须不早于当前时间
-                </p>
-              </div>
+              <AutomationScheduleFields v-model="schedule" />
             </div>
 
             <p v-if="actionInfo" class="rounded-xl px-3 py-2 text-xs" :style="{ background: C.accentSoft, color: C.accentStrong }">

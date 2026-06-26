@@ -52,4 +52,9 @@ public class AgenticAutomationController {
     public ApiResponse<List<Map<String, Object>>> todos(@RequestBody AutomationTodosRequest req) {
         return ApiResponse.ok(automationService.todos(req.getJobKey(), req.getLimit()));
     }
+
+    @PostMapping("/runs")
+    public ApiResponse<List<AutomationRunView>> runs(@RequestBody AutomationRunsRequest req) {
+        return ApiResponse.ok(automationService.listRuns(req.getJobKey(), req.getLimit()));
+    }
 }

@@ -123,6 +123,24 @@ class AutomationServiceTest {
     }
 
     @Test
+    void listRunsBackfillsFromLastRunWhenHistoryEmpty() {
+        JobDef def = dialogDef("dialog:workspace:/tmp/ws:legacy", "legacy");
+        def.setParamsJson("""
+                {"agent":"coordinator","prompt":"hello",
+                "_lastRun":{"status":"completed","finishedAt":1700001000000,"summary":"done"},"_runCount":1}
+                """);
+        when(jobApi.getByKey(def.getJobKey())).thenReturn(def);
+        when(jobApi.listAllTodosByJobKey(def.getJobKey())).thenReturn(List.of());
+
+        var runs = service.listRuns(def.getJobKey(), 10);
+
+        assertThat(runs).hasSize(1);
+        assertThat(runs.get(0).getTodoId()).isEqualTo("legacy");
+        assertThat(runs.get(0).getStatus()).isEqualTo("completed");
+        assertThat(runs.get(0).getSummary()).isEqualTo("done");
+    }
+
+    @Test
     void throws503WhenJobApiUnavailable() {
         JobApiHolder.INSTANCE = null;
 

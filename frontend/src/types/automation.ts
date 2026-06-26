@@ -4,6 +4,17 @@ export interface LastRunView {
   summary?: string
 }
 
+export interface ScheduleUiMeta {
+  mode: 'cycle' | 'interval' | 'once'
+  cycleKind?: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly'
+  hour?: number
+  minute?: number
+  intervalHours?: number
+  weekdays?: number[]
+  onceDate?: string
+  onceTime?: string
+}
+
 export interface AutomationView {
   jobKey: string
   name: string
@@ -12,6 +23,9 @@ export interface AutomationView {
   prompt: string
   scope: string
   scheduleLabel: string
+  triggerType?: string
+  triggerExpr?: string
+  scheduleUi?: ScheduleUiMeta
   enabled: boolean
   createdAt: number
   updatedAt: number
@@ -21,6 +35,18 @@ export interface AutomationView {
   onceAtMs?: number
   lastRun?: LastRunView
   origin?: 'ui' | 'conversation'
+}
+
+export interface AutomationRunView {
+  todoId: string
+  sessionId: string
+  status: string
+  triggerMode?: string
+  fireAt?: number
+  startedAt?: number
+  finishedAt?: number
+  summary?: string
+  errorMessage?: string
 }
 
 export interface AutomationUpsertPayload {
@@ -33,5 +59,6 @@ export interface AutomationUpsertPayload {
   cronExpr?: string
   intervalExpr?: string
   onceAtMs?: number
+  scheduleUi?: ScheduleUiMeta
   enabled: boolean
 }

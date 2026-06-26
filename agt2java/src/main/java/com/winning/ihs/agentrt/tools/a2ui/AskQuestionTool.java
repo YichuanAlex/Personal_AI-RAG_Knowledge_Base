@@ -60,6 +60,11 @@ public class AskQuestionTool extends UiTool {
             @ToolParam(description = "Ordered list of questions (1-5). Each question has type, question text, options, and constraints") List<QuestionInfo> questions,
             @ToolParam(description = "Short top-level label (max 30 chars), shown above the form") String header) {
 
+        Map<String, Object> blocked = blockInteractIfAutomation();
+        if (blocked != null) {
+            return blocked;
+        }
+
         InteractRequest.ToolContext toolCtx = ContextHolder.get();
         String sessionID = ContextHolder.getSessionID();
         if (sessionID == null) sessionID = "unknown";

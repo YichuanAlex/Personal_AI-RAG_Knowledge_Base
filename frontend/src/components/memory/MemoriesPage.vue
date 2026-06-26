@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import {
-  Search, Brain, MoreHorizontal, ChevronDown, Trash2, Power,
+  Search, Brain, MoreHorizontal, Trash2, Power,
 } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 import type { DurationFilter, MemoryTabId, MemoryView, MountFilter } from '@/types/memory'
@@ -185,32 +185,32 @@ function toggleMenu(id: string) {
       </div>
 
       <template v-if="showSecondaryFilters(activeTab)">
-        <div class="relative">
-          <select
-            class="flex h-8 appearance-none items-center rounded-md border py-0 pl-3 pr-7 text-[13px] outline-none"
-            :style="{ borderColor: C.border, color: C.textDim, background: C.panel }"
-            :value="durationFilter"
-            @change="setDurationFilter(($event.target as HTMLSelectElement).value as DurationFilter)"
-          >
-            <option v-for="opt in durationOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
-          <ChevronDown :size="10" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" :color="C.textMute" />
-        </div>
-        <div class="relative">
-          <select
-            class="flex h-8 appearance-none items-center rounded-md border py-0 pl-3 pr-7 text-[13px] outline-none"
-            :style="{ borderColor: C.border, color: C.textDim, background: C.panel }"
-            :value="mountFilter"
-            @change="setMountFilter(($event.target as HTMLSelectElement).value as MountFilter)"
-          >
-            <option v-for="opt in mountOptions" :key="opt.value" :value="opt.value">
-              {{ opt.label }}
-            </option>
-          </select>
-          <ChevronDown :size="10" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" :color="C.textMute" />
-        </div>
+        <ElSelect
+          :model-value="durationFilter"
+          class="ep-field-sm"
+          popper-class="ep-popper"
+          @update:model-value="setDurationFilter($event as DurationFilter)"
+        >
+          <ElOption
+            v-for="opt in durationOptions"
+            :key="opt.value"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </ElSelect>
+        <ElSelect
+          :model-value="mountFilter"
+          class="ep-field-sm"
+          popper-class="ep-popper"
+          @update:model-value="setMountFilter($event as MountFilter)"
+        >
+          <ElOption
+            v-for="opt in mountOptions"
+            :key="opt.value"
+            :label="opt.label"
+            :value="opt.value"
+          />
+        </ElSelect>
       </template>
     </div>
 

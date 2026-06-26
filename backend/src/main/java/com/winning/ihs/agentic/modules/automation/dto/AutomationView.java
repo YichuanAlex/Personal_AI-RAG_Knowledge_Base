@@ -11,6 +11,9 @@ public class AutomationView {
     private String prompt;
     private String scope;
     private String scheduleLabel;
+    private String triggerType;
+    private String triggerExpr;
+    private java.util.Map<String, Object> scheduleUi;
     private boolean enabled;
     private long createdAt;
     private long updatedAt;

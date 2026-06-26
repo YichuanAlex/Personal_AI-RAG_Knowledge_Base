@@ -19,6 +19,8 @@ public class DialogJobSpec {
     private Boolean enabled = true;
     /** {@code ui} | {@code conversation} */
     private String origin;
+    /** UI 调度表单快照 */
+    private java.util.Map<String, Object> scheduleUi;
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -42,4 +44,6 @@ public class DialogJobSpec {
     public void setEnabled(Boolean enabled) { this.enabled = enabled; }
     public String getOrigin() { return origin; }
     public void setOrigin(String origin) { this.origin = origin; }
+    public java.util.Map<String, Object> getScheduleUi() { return scheduleUi; }
+    public void setScheduleUi(java.util.Map<String, Object> scheduleUi) { this.scheduleUi = scheduleUi; }
 }

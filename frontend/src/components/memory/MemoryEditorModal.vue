@@ -110,16 +110,19 @@ async function onSubmit() {
         <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           <div>
             <label class="mb-1 block text-xs font-medium" :style="{ color: C.textDim }">类型</label>
-            <select
+            <ElSelect
               v-model="memoryType"
-              class="w-full rounded-lg border px-3 py-2 text-[13px] outline-none"
-              :style="{ borderColor: C.border, color: C.text, background: C.panel }"
+              class="ep-field"
+              popper-class="ep-popper"
               :disabled="isEdit || readOnly"
             >
-              <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
-                {{ opt.label }}
-              </option>
-            </select>
+              <ElOption
+                v-for="opt in typeOptions"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"
+              />
+            </ElSelect>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -139,15 +142,20 @@ async function onSubmit() {
 
           <div v-if="isPortraitType(memoryType)">
             <label class="mb-1 block text-xs font-medium" :style="{ color: C.textDim }">画像章节</label>
-            <select
+            <ElSelect
               v-model="portraitChapter"
-              class="w-full rounded-lg border px-3 py-2 text-[13px] outline-none"
-              :style="{ borderColor: C.border, color: C.text, background: C.panel }"
+              class="ep-field"
+              popper-class="ep-popper"
+              placeholder="请选择章节"
               :disabled="readOnly"
             >
-              <option value="">请选择章节</option>
-              <option v-for="ch in PORTRAIT_CHAPTERS" :key="ch" :value="ch">{{ ch }}</option>
-            </select>
+              <ElOption
+                v-for="ch in PORTRAIT_CHAPTERS"
+                :key="ch"
+                :label="ch"
+                :value="ch"
+              />
+            </ElSelect>
           </div>
 
           <div>

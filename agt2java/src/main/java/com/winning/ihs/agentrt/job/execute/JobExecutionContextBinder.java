@@ -56,8 +56,10 @@ public final class JobExecutionContextBinder {
         RequestCtx previousRequest = RequestCtx.getCurrent();
         WorkspaceRef previousDs = RequestCtx.currentDgSpaceRef();
         String previousScope = RequestCtx.currentWorkspaceScope();
+        boolean previousAllowSuspend = RequestCtx.isAllowSuspend();
         try {
             RequestCtx.setCurrent(sessionId, "usr_system", null);
+            RequestCtx.setAllowSuspend(false);
             InstanceContext.set(workspace);
             Agent runtime = agentName != null && !agentName.isBlank()
                     ? EffectiveAgentResolver.resolveRuntime(agentName) : null;
@@ -77,6 +79,7 @@ public final class JobExecutionContextBinder {
                         previousRequest.getProviderId(),
                         previousScope);
                 RequestCtx.setDgSpaceRef(previousDs);
+                RequestCtx.setAllowSuspend(previousAllowSuspend);
             }
             if (previousCtx != null && !previousCtx.isBlank()) {
                 InstanceContext.set(previousCtx);

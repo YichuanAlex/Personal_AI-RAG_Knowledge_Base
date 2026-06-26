@@ -1,4 +1,4 @@
-import type { AutomationUpsertPayload, AutomationView } from '@/types/automation'
+import type { AutomationUpsertPayload, AutomationRunView, AutomationView } from '@/types/automation'
 
 const BASE = '/api/automations'
 
@@ -51,4 +51,8 @@ export async function triggerAutomation(jobKey: string, directory: string): Prom
 
 export async function listAutomationTodos(jobKey: string, limit = 50): Promise<Record<string, unknown>[]> {
   return post<Record<string, unknown>[]>('/todos', { jobKey, limit })
+}
+
+export async function listAutomationRuns(jobKey: string, limit = 50): Promise<AutomationRunView[]> {
+  return post<AutomationRunView[]>('/runs', { jobKey, limit })
 }

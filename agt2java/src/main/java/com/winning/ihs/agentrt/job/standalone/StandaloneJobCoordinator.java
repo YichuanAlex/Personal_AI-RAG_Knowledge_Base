@@ -17,6 +17,7 @@ import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobHandlerRegistry;
+import com.winning.ihs.agentrt.job.execute.JobRunThreadPool;
 import com.winning.ihs.agentrt.job.execute.JobResult;
 import com.winning.ihs.agentrt.job.config.JobProperties;
 import com.winning.ihs.agentrt.job.schedule.CronNextFireCalculator;
@@ -60,13 +61,16 @@ public class StandaloneJobCoordinator {
     private final JobDefYamlParser yamlParser;
     private final JobProperties jobProperties;
     private final DiskTodoGenerator todoGenerator;
+    private final JobRunThreadPool jobRunThreadPool;
 
     public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry, JobDefYamlParser yamlParser,
-                                      JobProperties jobProperties, CronNextFireCalculator fireCalculator) {
+                                      JobProperties jobProperties, CronNextFireCalculator fireCalculator,
+                                      JobRunThreadPool jobRunThreadPool) {
         this.handlerRegistry = handlerRegistry;
         this.yamlParser = yamlParser;
         this.jobProperties = jobProperties;
         this.todoGenerator = new DiskTodoGenerator(this::getStore, fireCalculator);
+        this.jobRunThreadPool = jobRunThreadPool;
     }
 
     @PostConstruct
@@ -259,19 +263,43 @@ public class StandaloneJobCoordinator {
         todoGenerator.generateDueTodos(tickMs);
 
         long now = System.currentTimeMillis();
-        List<JobTodo> claimable = store.listClaimable(now, 1);
+        int batchSize = jobProperties.getExecutor().getClaimBatchSize();
+        List<JobTodo> claimable = store.listClaimable(now, batchSize);
         if (claimable.isEmpty()) return;
 
         for (JobTodo todo : claimable) {
-            executeOne(store, todo, now);
+            if (!store.claimTodo(todo.getId(), "standalone", now, now)) {
+                continue;
+            }
+            JobDef def = store.getDefByKey(todo.getJobKey());
+            if (def == null) {
+                log.warn("JobDef not found for todo {}: {}", todo.getId(), todo.getJobKey());
+                store.updateTerminal(todo.getId(), "failed", now, 0, null,
+                        "JobDef not found: " + todo.getJobKey());
+                store.deleteTodo(todo.getId());
+                continue;
+            }
+            if (JobDialogOperations.isDialog(def)) {
+                JobTodo claimed = store.getTodoById(todo.getId());
+                JobDialogOperations.beginExecution(def, claimed != null ? claimed : todo);
+                store.upsertDef(def);
+            }
+            String todoId = todo.getId();
+            jobRunThreadPool.submit(() -> executeClaimed(store, todoId, now));
         }
     }
 
-    /** 执行单个 Todo */
-    private void executeOne(DiskJobStore store, JobTodo todo, long now) {
-        boolean claimed = store.claimTodo(todo.getId(), "standalone", now, now);
-        if (!claimed) return;
+    /** 执行已 claim 的 Todo（在线程池中运行） */
+    private void executeClaimed(DiskJobStore store, String todoId, long claimMs) {
+        JobTodo todo = store.getTodoById(todoId);
+        if (todo == null) {
+            return;
+        }
+        executeOne(store, todo, claimMs);
+    }
 
+    /** 执行单个 Todo（调用前须已 claim） */
+    private void executeOne(DiskJobStore store, JobTodo todo, long now) {
         JobDef def = store.getDefByKey(todo.getJobKey());
         if (def == null) {
             log.warn("JobDef not found for todo {}: {}", todo.getId(), todo.getJobKey());
@@ -297,7 +325,9 @@ public class StandaloneJobCoordinator {
             log.info("standalone job {} -> {} ({}ms)", def.getJobKey(), status, durationMs);
 
             if (JobDialogOperations.isDialog(def)) {
-                JobDialogOperations.recordExecution(def, status, System.currentTimeMillis(), result.summary());
+                JobTodo finished = store.getTodoById(todo.getId());
+                JobDialogOperations.recordExecution(def, finished != null ? finished : todo, status,
+                        System.currentTimeMillis(), result.summary());
                 store.upsertDef(def);
             }
 
@@ -312,7 +342,9 @@ public class StandaloneJobCoordinator {
             log.warn("standalone job {} failed: {}", def.getJobKey(), e.getMessage());
 
             if (JobDialogOperations.isDialog(def)) {
-                JobDialogOperations.recordExecution(def, "failed", System.currentTimeMillis(), e.getMessage());
+                JobTodo finished = store.getTodoById(todo.getId());
+                JobDialogOperations.recordExecution(def, finished != null ? finished : todo, "failed",
+                        System.currentTimeMillis(), e.getMessage());
                 store.upsertDef(def);
             }
 

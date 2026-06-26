@@ -10,6 +10,7 @@ import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
+import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -80,11 +81,43 @@ public class AutomationService {
     }
 
     public List<Map<String, Object>> todos(String jobKey, Integer limit) {
+        return listRuns(jobKey, limit).stream()
+                .map(this::runToLegacyMap)
+                .toList();
+    }
+
+    public List<AutomationRunView> listRuns(String jobKey, Integer limit) {
+        requireJobKey(jobKey);
         JobApi api = requireJobApi();
+        JobDef def = api.getByKey(jobKey);
+        if (def == null || !JobDialogOperations.isDialog(def)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "Job not found: " + jobKey);
+        }
         int max = limit != null && limit > 0 ? Math.min(limit, 200) : 50;
-        return api.listAllTodosByJobKey(jobKey).stream()
+        Map<String, AutomationRunView> merged = new LinkedHashMap<>();
+
+        Map<String, Object> params = parseParams(def.getParamsJson());
+        for (Map<String, Object> entry : JobDialogOperations.runHistoryFromParams(params)) {
+            AutomationRunView view = runFromHistory(entry);
+            if (view.getTodoId() != null) {
+                merged.put(view.getTodoId(), view);
+            }
+        }
+
+        for (JobTodo todo : api.listAllTodosByJobKey(jobKey)) {
+            merged.put(todo.getId(), runFromTodo(todo));
+        }
+
+        if (merged.isEmpty()) {
+            Map<String, Object> lastRun = JobDialogOperations.lastRunFromParams(params);
+            if (lastRun != null && !lastRun.isEmpty()) {
+                merged.put("legacy", legacyRunFromLastRun(lastRun));
+            }
+        }
+
+        return merged.values().stream()
+                .sorted(Comparator.comparingLong(this::runSortKey).reversed())
                 .limit(max)
-                .map(this::todoToMap)
                 .toList();
     }
 
@@ -99,6 +132,12 @@ public class AutomationService {
     private static void requireDirectory(String directory) {
         if (directory == null || directory.isBlank()) {
             throw new AppException(HttpStatus.BAD_REQUEST, "directory is required");
+        }
+    }
+
+    private static void requireJobKey(String jobKey) {
+        if (jobKey == null || jobKey.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "jobKey is required");
         }
     }
 
@@ -127,7 +166,16 @@ public class AutomationService {
         view.setAgent(stringParam(params, "agent", def.getAgentCode()));
         view.setPrompt(stringParam(params, "prompt", ""));
         view.setScope(def.getScope());
-        view.setScheduleLabel(ScheduleLabelFormatter.format(def));
+        view.setTriggerType(def.getTriggerType());
+        view.setTriggerExpr(def.getTriggerExpr());
+        Map<String, Object> scheduleUi = JobDialogOperations.scheduleUiFromParams(params);
+        Long onceAtMs = JobDialogOperations.onceAtMsFromParams(params);
+        if (scheduleUi != null) {
+            view.setScheduleUi(scheduleUi);
+            view.setScheduleLabel(ScheduleLabelFormatter.formatFromUi(scheduleUi, onceAtMs));
+        } else {
+            view.setScheduleLabel(ScheduleLabelFormatter.format(def));
+        }
         view.setEnabled(def.getEnabled() == 1);
         view.setCreatedAt(def.getCreatedAt());
         view.setUpdatedAt(def.getUpdatedAt());
@@ -136,7 +184,6 @@ public class AutomationService {
                 api.countFinishedTodos(def.getJobKey()),
                 JobDialogOperations.runCountFromParams(params)));
         view.setOrigin(stringParam(params, "_origin", null));
-        Long onceAtMs = JobDialogOperations.onceAtMsFromParams(params);
         if (onceAtMs != null) {
             view.setOnceAtMs(onceAtMs);
         }
@@ -178,18 +225,84 @@ public class AutomationService {
     }
 
     private Map<String, Object> todoToMap(JobTodo todo) {
+        return runToLegacyMap(runFromTodo(todo));
+    }
+
+    private AutomationRunView runFromTodo(JobTodo todo) {
+        AutomationRunView view = new AutomationRunView();
+        view.setTodoId(todo.getId());
+        view.setSessionId(HeadlessPromptRunner.jobSessionId(todo.getId()));
+        view.setStatus(todo.getStatus());
+        view.setTriggerMode(todo.getTriggerMode());
+        view.setFireAt(todo.getFireAt());
+        view.setStartedAt(todo.getStartedAt());
+        view.setFinishedAt(todo.getFinishedAt());
+        view.setSummary(todo.getResultSummary());
+        view.setErrorMessage(todo.getErrorMessage());
+        return view;
+    }
+
+    private AutomationRunView legacyRunFromLastRun(Map<String, Object> lastRun) {
+        AutomationRunView view = new AutomationRunView();
+        view.setTodoId("legacy");
+        view.setStatus(stringParam(lastRun, "status", null));
+        view.setFinishedAt(longObjParam(lastRun, "finishedAt"));
+        view.setStartedAt(longObjParam(lastRun, "startedAt"));
+        view.setSummary(stringParam(lastRun, "summary", null));
+        return view;
+    }
+
+    private AutomationRunView runFromHistory(Map<String, Object> entry) {
+        AutomationRunView view = new AutomationRunView();
+        view.setTodoId(stringParam(entry, "todoId", null));
+        view.setSessionId(stringParam(entry, "sessionId", null));
+        if (view.getSessionId() == null && view.getTodoId() != null) {
+            view.setSessionId(HeadlessPromptRunner.jobSessionId(view.getTodoId()));
+        }
+        view.setStatus(stringParam(entry, "status", null));
+        view.setTriggerMode(stringParam(entry, "triggerMode", null));
+        view.setFireAt(longObjParam(entry, "fireAt"));
+        view.setStartedAt(longObjParam(entry, "startedAt"));
+        view.setFinishedAt(longObjParam(entry, "finishedAt"));
+        view.setSummary(stringParam(entry, "summary", null));
+        view.setErrorMessage(stringParam(entry, "errorMessage", null));
+        return view;
+    }
+
+    private Map<String, Object> runToLegacyMap(AutomationRunView view) {
         Map<String, Object> map = new LinkedHashMap<>();
-        map.put("id", todo.getId());
-        map.put("jobKey", todo.getJobKey());
-        map.put("status", todo.getStatus());
-        map.put("triggerMode", todo.getTriggerMode());
-        map.put("fireAt", todo.getFireAt());
-        map.put("createdAt", todo.getCreatedAt());
-        map.put("startedAt", todo.getStartedAt());
-        map.put("finishedAt", todo.getFinishedAt());
-        map.put("resultSummary", todo.getResultSummary());
-        map.put("errorMessage", todo.getErrorMessage());
+        map.put("id", view.getTodoId());
+        map.put("todoId", view.getTodoId());
+        map.put("sessionId", view.getSessionId());
+        map.put("status", view.getStatus());
+        map.put("triggerMode", view.getTriggerMode());
+        map.put("fireAt", view.getFireAt());
+        map.put("startedAt", view.getStartedAt());
+        map.put("finishedAt", view.getFinishedAt());
+        map.put("resultSummary", view.getSummary());
+        map.put("errorMessage", view.getErrorMessage());
         return map;
+    }
+
+    private long runSortKey(AutomationRunView view) {
+        if (view.getStartedAt() != null && view.getStartedAt() > 0) {
+            return view.getStartedAt();
+        }
+        if (view.getFireAt() != null && view.getFireAt() > 0) {
+            return view.getFireAt();
+        }
+        if (view.getFinishedAt() != null && view.getFinishedAt() > 0) {
+            return view.getFinishedAt();
+        }
+        return 0L;
+    }
+
+    private static Long longObjParam(Map<String, Object> params, String key) {
+        Object value = params.get(key);
+        if (value instanceof Number n) {
+            return n.longValue();
+        }
+        return null;
     }
 
     private static DialogJobSpec toSpec(AutomationUpsertRequest req) {
@@ -205,6 +318,7 @@ public class AutomationService {
         spec.setIntervalExpr(req.getIntervalExpr());
         spec.setOnceAtMs(req.getOnceAtMs());
         spec.setEnabled(req.getEnabled() == null || req.getEnabled());
+        spec.setScheduleUi(req.getScheduleUi());
         return spec;
     }
 

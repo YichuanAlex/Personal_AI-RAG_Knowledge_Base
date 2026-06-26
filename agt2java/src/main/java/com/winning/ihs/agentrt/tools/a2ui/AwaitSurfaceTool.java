@@ -63,6 +63,11 @@ public class AwaitSurfaceTool extends UiTool {
             @ToolParam(description = "Optional initial data overrides for the form template") Map<String, Object> data,
             @ToolParam(description = "Short display label for the waiting status") String header) {
 
+        Map<String, Object> blocked = blockInteractIfAutomation();
+        if (blocked != null) {
+            return blocked;
+        }
+
         InteractRequest.ToolContext toolCtx = ContextHolder.get();
         String resolvedFormId = A2uiFormIdResolver.canonicalFormId(
                 A2uiFormIdResolver.pickToolFormId(formId, surfaceId));

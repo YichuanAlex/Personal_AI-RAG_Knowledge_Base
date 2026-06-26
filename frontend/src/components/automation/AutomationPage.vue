@@ -2,17 +2,21 @@
 import { onMounted, ref } from 'vue'
 import { C } from '@/theme/colors'
 import { useAutomationList } from '@/composables/useAutomationList'
+import { useWorkspaceStore } from '@/stores/workspace'
 import type { AutomationView } from '@/types/automation'
 import AutomationCard from './AutomationCard.vue'
 import AutomationEditorModal from './AutomationEditorModal.vue'
 
 const { items, loading, error, load, refresh } = useAutomationList()
+const workspaceStore = useWorkspaceStore()
 
 const showModal = ref(false)
 const modalMode = ref<'create' | 'edit'>('create')
 const editingItem = ref<AutomationView | null>(null)
+const expandedJobKey = ref<string | null>(null)
 
-onMounted(() => {
+onMounted(async () => {
+  await workspaceStore.init()
   void load()
 })
 
@@ -26,6 +30,10 @@ function openDetail(item: AutomationView) {
   modalMode.value = 'edit'
   editingItem.value = item
   showModal.value = true
+}
+
+function toggleExpanded(jobKey: string) {
+  expandedJobKey.value = expandedJobKey.value === jobKey ? null : jobKey
 }
 
 function closeModal() {
@@ -98,13 +106,17 @@ function handleSaved() {
       </button>
     </div>
 
-    <div v-else class="space-y-3 overflow-y-auto flex-1 min-h-0">
-      <AutomationCard
-        v-for="item in items"
-        :key="item.jobKey"
-        :item="item"
-        @detail="openDetail"
-      />
+    <div v-else class="page-body flex-1 min-h-0 overflow-y-auto">
+      <div class="space-y-3 pb-8">
+        <AutomationCard
+          v-for="item in items"
+          :key="item.jobKey"
+          :item="item"
+          :expanded="expandedJobKey === item.jobKey"
+          @toggle="toggleExpanded(item.jobKey)"
+          @detail="openDetail"
+        />
+      </div>
     </div>
 
     <AutomationEditorModal

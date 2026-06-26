@@ -58,7 +58,28 @@ class JobDialogOperationsTest {
     }
 
     @Test
-    void recordExecutionPersistsLastRunAndRunCount() {
+    void beginExecutionPersistsRunningHistory() {
+        JobDef def = new JobDef();
+        def.setParamsJson("{\"agent\":\"build\",\"prompt\":\"x\"}");
+        JobTodo todo = new JobTodo();
+        todo.setId("job_run1");
+        todo.setTriggerMode("manual");
+        todo.setFireAt(1000L);
+        todo.setStartedAt(1100L);
+
+        JobDialogOperations.beginExecution(def, todo);
+
+        Map<String, Object> params = parseParams(def.getParamsJson());
+        assertThat(JobDialogOperations.runHistoryFromParams(params)).hasSize(1);
+        assertThat(JobDialogOperations.runHistoryFromParams(params).get(0))
+                .containsEntry("status", "running")
+                .containsEntry("sessionId", "ses_job_run1");
+        assertThat(JobDialogOperations.lastRunFromParams(params)).containsEntry("status", "running");
+        assertThat(JobDialogOperations.runCountFromParams(params)).isZero();
+    }
+
+    @Test
+    void recordExecutionIncrementsRunCountOnlyOnTerminal() {
         JobDef def = new JobDef();
         def.setParamsJson("{\"agent\":\"build\",\"prompt\":\"x\"}");
 
@@ -69,6 +90,26 @@ class JobDialogOperationsTest {
         assertThat(JobDialogOperations.lastRunFromParams(params)).containsEntry("status", "completed");
         assertThat(JobDialogOperations.lastRunFromParams(params)).containsEntry("finishedAt", 5000);
         assertThat(JobDialogOperations.lastRunFromParams(params)).containsEntry("summary", "ok");
+    }
+
+    @Test
+    void recordExecutionWithTodoPersistsRunHistory() {
+        JobDef def = new JobDef();
+        def.setParamsJson("{\"agent\":\"build\",\"prompt\":\"x\"}");
+        JobTodo todo = new JobTodo();
+        todo.setId("job_abc123");
+        todo.setTriggerMode("once");
+        todo.setFireAt(1000L);
+        todo.setStartedAt(1100L);
+
+        JobDialogOperations.recordExecution(def, todo, "completed", 5000L, "ok");
+
+        Map<String, Object> params = parseParams(def.getParamsJson());
+        assertThat(JobDialogOperations.runHistoryFromParams(params)).hasSize(1);
+        assertThat(JobDialogOperations.runHistoryFromParams(params).get(0))
+                .containsEntry("todoId", "job_abc123")
+                .containsEntry("sessionId", "ses_job_abc123")
+                .containsEntry("status", "completed");
     }
 
     @Test

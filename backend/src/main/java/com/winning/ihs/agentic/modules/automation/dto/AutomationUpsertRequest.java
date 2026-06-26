@@ -13,5 +13,6 @@ public class AutomationUpsertRequest {
     private String cronExpr;
     private String intervalExpr;
     private Long onceAtMs;
+    private java.util.Map<String, Object> scheduleUi;
     private Boolean enabled;
 }

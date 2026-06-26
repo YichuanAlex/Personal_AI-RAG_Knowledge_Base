@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "agentrt-chat": "^0.5.3",
+    "element-plus": "^2.14.2",
     "lucide-vue-next": "^1.0.0",
     "pinia": "^3.0.4",
     "vue": "^3.5.34",

@@ -3,6 +3,8 @@ package com.winning.ihs.agentrt.tools.todo;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchestrator;
 import com.winning.ihs.agentrt.chat.orchest.TodoOrchState;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.tools.job.AutomationExecutionSupport;
 import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
@@ -82,6 +84,9 @@ public class TodoOrchestrateTool extends TodoTool {
 
         if (sessionId == null || sessionId.isBlank()) {
             return Map.of("error", "sessionId is required");
+        }
+        if (!RequestCtx.isAllowSuspend()) {
+            return AutomationExecutionSupport.noInteractError();
         }
 
         String normalizedAction = action != null ? action.trim().toLowerCase() : "start";
