@@ -13,6 +13,11 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      // AgentCC 客户端 catalog（须写在 /api 之前）
+      '/api/client': {
+        target: 'http://localhost:8087',
+        changeOrigin: true,
+      },
       '/agentrt': {
         target: 'http://localhost:5800',
         changeOrigin: true,
