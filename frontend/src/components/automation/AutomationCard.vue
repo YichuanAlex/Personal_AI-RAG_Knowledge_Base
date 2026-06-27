@@ -60,6 +60,10 @@ const metaLine = computed(() => {
   return parts.join(' · ')
 })
 
+const hasMoreRuns = computed(() => runs.value.length > 10)
+const displayRuns = computed(() => runs.value.slice(0, 10))
+const runsTitleLabel = computed(() => (hasMoreRuns.value ? '执行记录-最近10次' : '执行记录'))
+
 const badgeLabel = computed(() => {
   if (!props.item.enabled) return '已暂停'
   return lastRunBadgeLabel(props.item.lastRun)
@@ -81,7 +85,7 @@ async function loadRuns() {
   runsLoading.value = true
   runsError.value = null
   try {
-    runs.value = await listAutomationRuns(props.item.jobKey, 50)
+    runs.value = await listAutomationRuns(props.item.jobKey, 11)
   } catch (e) {
     runsError.value = e instanceof Error ? e.message : '加载执行记录失败'
     runs.value = []
@@ -154,7 +158,7 @@ function onDetailClick(event: Event) {
     </div>
 
     <div v-if="expanded" class="automation-card__runs" :style="{ borderColor: C.border }">
-      <p class="runs-title" :style="{ color: C.textMute }">执行记录</p>
+      <p class="runs-title" :style="{ color: C.textMute }">{{ runsTitleLabel }}</p>
       <div v-if="runsLoading" class="runs-empty" :style="{ color: C.textMute }">加载中…</div>
       <div v-else-if="runsError" class="runs-empty" :style="{ color: C.red }">{{ runsError }}</div>
       <div v-else-if="runs.length === 0" class="runs-empty" :style="{ color: C.textMute }">
@@ -162,7 +166,7 @@ function onDetailClick(event: Event) {
       </div>
       <template v-else>
         <button
-          v-for="run in runs"
+          v-for="run in displayRuns"
           :key="run.todoId"
           type="button"
           class="run-row"
