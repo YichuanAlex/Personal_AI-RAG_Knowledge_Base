@@ -10,18 +10,48 @@ export interface WorkspaceInfo {
   updated_at?: string
 }
 
+const DEFAULT_WORKSPACE_LS_KEY = 'lx-default-workspace'
+
+function loadDefaultWorkspaceOverride(): string | null {
+  try {
+    const v = localStorage.getItem(DEFAULT_WORKSPACE_LS_KEY)
+    return v && v.trim() ? v.trim() : null
+  } catch {
+    return null
+  }
+}
+
+function persistDefaultWorkspaceOverride(path: string) {
+  try {
+    if (path) localStorage.setItem(DEFAULT_WORKSPACE_LS_KEY, path)
+    else localStorage.removeItem(DEFAULT_WORKSPACE_LS_KEY)
+  } catch { /* ignore */ }
+}
+
 export const useWorkspaceStore = defineStore('workspace', () => {
   // 从后端加载的工作空间列表
   const workspaces = ref<WorkspaceInfo[]>([])
 
-  // 默认工作空间的 directory 标识，从 VITE 环境参数读取
-  const defaultWorkspace = computed(() => import.meta.env.VITE_DEFAULT_WORKSPACE || 'default')
+  // 默认工作空间覆盖值（来自系统设置），未设置时回退到 VITE 环境变量
+  const defaultWorkspaceOverride = ref<string | null>(loadDefaultWorkspaceOverride())
+
+  // 默认工作空间的 directory 标识：优先用户设置，其次 VITE 环境参数
+  const defaultWorkspace = computed(
+    () => defaultWorkspaceOverride.value || import.meta.env.VITE_DEFAULT_WORKSPACE || 'default',
+  )
 
   // 当前选中的工作空间路径（directory）
   const activeWorkspace = ref(import.meta.env.VITE_DEFAULT_WORKSPACE || 'default')
 
   // 加载状态
   const loading = ref(false)
+
+  /** 设置默认工作空间并持久化 */
+  function setDefaultWorkspace(path: string) {
+    const trimmed = path?.trim() || ''
+    defaultWorkspaceOverride.value = trimmed || null
+    persistDefaultWorkspaceOverride(trimmed)
+  }
 
   // ===== 后端 API 调用 =====
 
@@ -149,6 +179,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     removeWorkspace,
     renameWorkspace,
     setActiveWorkspace,
+    setDefaultWorkspace,
     openLocalWorkspace,
     init,
   }

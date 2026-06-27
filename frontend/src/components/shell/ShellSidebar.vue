@@ -24,6 +24,7 @@ import { useWorkspaceList } from '@/composables/useWorkspaceList'
 import { deleteSession as apiDeleteSession } from '@/api/sessionApi'
 import { sessionDetailPath, useActiveSessionId } from '@/composables/useActiveSessionId'
 import SessionListStatusIcon from '@/components/shell/SessionListStatusIcon.vue'
+import SettingsModal from '@/components/settings/SettingsModal.vue'
 import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
@@ -38,6 +39,9 @@ const activeSessionId = useActiveSessionId()
 const showDeleteConfirm = ref(false)
 const deleteTarget = ref<{ type: 'session' | 'workspace', id: string, directory: string, name: string } | null>(null)
 const deleting = ref(false)
+
+// ===== 系统设置弹窗 =====
+const showSettings = ref(false)
 
 // ===== 多空间分组会话列表 =====
 const {
@@ -137,6 +141,16 @@ function onNavClick(id: string) {
 }
 
 function goNewTask() {
+  // 清掉欢迎页 pre-session 智能体选择，让新建任务回退到默认构建智能体，
+  // 避免上次召唤/立即使用写入的智能体残留到新任务
+  const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
+  if (directory) {
+    try {
+      sessionStorage.removeItem(`chatmsg:session-picker-agent:__pre_session__:${directory}`)
+    } catch {
+      /* ignore */
+    }
+  }
   void router.push('/session')
 }
 
@@ -493,13 +507,21 @@ const sidebarStyle = computed(() => ({
           </div>
           <span class="user-name" :style="{ color: C.text }">15035162217</span>
           <div class="user-actions">
-            <button class="user-action-btn" :style="{ color: C.textMute }">
+            <button
+              class="user-action-btn"
+              :style="{ color: C.textMute }"
+              title="系统设置"
+              @click="showSettings = true"
+            >
               <Settings :size="14" />
             </button>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- 系统设置弹窗 -->
+    <SettingsModal :show="showSettings" @close="showSettings = false" />
   </div>
 </template>
 
