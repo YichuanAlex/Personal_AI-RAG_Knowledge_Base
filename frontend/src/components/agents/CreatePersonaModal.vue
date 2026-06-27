@@ -129,7 +129,7 @@ function handleClose() {
                   class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium"
                   :style="{
                     background: index === step ? C.text : index < step ? C.text : 'transparent',
-                    color: index <= step ? '#fff' : C.textMute,
+                    color: index <= step ? C.onDark : C.textMute,
                     border: `1px solid ${index <= step ? C.text : C.borderStrong}`,
                   }"
                 >
@@ -235,7 +235,7 @@ function handleClose() {
               <button
                 v-if="!isLastStep"
                 class="rounded-xl px-5 py-2 text-sm font-medium transition-all hover:opacity-90"
-                :style="{ background: C.text, color: '#fff' }"
+                :style="{ background: C.text, color: C.onDark }"
                 @click="nextStep"
               >
                 下一步
@@ -243,7 +243,7 @@ function handleClose() {
               <button
                 v-else
                 class="rounded-xl px-5 py-2 text-sm font-medium transition-all hover:opacity-90"
-                :style="{ background: C.text, color: '#fff' }"
+                :style="{ background: C.text, color: C.onDark }"
                 @click="handleCreate"
               >
                 创建并打开

@@ -14,7 +14,6 @@ export function useMemoryForm(initial?: MemoryView | null) {
   const content = ref(initial?.content ?? '')
   const portraitChapter = ref(initial?.portraitChapter ?? '')
   const saving = ref(false)
-  const formError = ref<string | null>(null)
 
   const isEdit = computed(() => !!initial?.id)
   const readOnly = computed(() => initial?.status === 'ARCHIVED')
@@ -58,7 +57,6 @@ export function useMemoryForm(initial?: MemoryView | null) {
     content,
     portraitChapter,
     saving,
-    formError,
     isEdit,
     readOnly,
     mountLabel,

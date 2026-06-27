@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { inject, ref, computed, nextTick, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { ChevronDown, FolderOpen } from 'lucide-vue-next'
 import { PromptArea, resolveQueryFileContent } from 'agentrt-chat'
 import { C } from '@/theme/colors'
@@ -153,9 +154,11 @@ async function openFilePicker() {
 
 function confirmPathInput() {
   const path = pathInputValue.value.trim()
-  if (path) {
-    workspace.openLocalWorkspace(path)
+  if (!path) {
+    ElMessage.warning('请输入工作空间路径')
+    return
   }
+  workspace.openLocalWorkspace(path)
   showPathInput.value = false
   pathInputValue.value = ''
 }
@@ -186,7 +189,7 @@ function cancelPathInput() {
             />
             <div class="path-dialog-actions">
               <button class="path-dialog-btn cancel" :style="{ color: C.textMute }" @click="cancelPathInput">取消</button>
-              <button class="path-dialog-btn confirm" :style="{ background: C.accent || '#2d6a4f', color: '#fff' }" @click="confirmPathInput">确认</button>
+              <button class="path-dialog-btn confirm" :style="{ background: C.accent || '#2d6a4f', color: C.onDark }" @click="confirmPathInput">确认</button>
             </div>
           </div>
         </div>
@@ -434,7 +437,7 @@ function cancelPathInput() {
 }
 
 .workspace-dropdown-item:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .workspace-dropdown-label {
@@ -476,7 +479,7 @@ function cancelPathInput() {
   border-radius: 12px;
   border: 1px solid;
   padding: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(43, 54, 40, 0.15);
 }
 
 .path-dialog-title {
@@ -528,11 +531,11 @@ function cancelPathInput() {
 }
 
 .path-dialog-btn.cancel {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .path-dialog-btn.cancel:hover {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(24, 33, 22, 0.10);
 }
 
 .path-dialog-btn.confirm:hover {

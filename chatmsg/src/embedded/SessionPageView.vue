@@ -75,6 +75,7 @@ const props = withDefaults(defineProps<SessionPageViewProps>(), {
   pendingSessionId: MDT_EMBED_PENDING_SESSION_ID,
   bootstrapPromptText: "",
   bootstrapPromptFiles: () => [],
+  bodyFontSize: "13px",
 })
 
 watch(
@@ -973,6 +974,7 @@ watch(
         :showContentArea="props.showContentArea"
         :showPromptBar="props.showPromptBar"
         :contentBg="props.contentBg"
+        :bodyFontSize="props.bodyFontSize"
         :botName="props.botName"
         :botAvatar="props.botAvatar"
         :userName="props.userName"

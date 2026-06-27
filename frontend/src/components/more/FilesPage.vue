@@ -257,6 +257,6 @@ function fileIconComponent(type: string) {
   padding: 24px 32px;
 }
 input::placeholder {
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--lx-text-mute);
 }
 </style>

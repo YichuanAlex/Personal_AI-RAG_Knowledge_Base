@@ -1,4 +1,5 @@
 import type { MemoryTabId, MemoryTypeEnum } from '@/types/memory'
+import { C } from '@/theme/colors'
 
 export interface MemoryTab {
   id: MemoryTabId
@@ -63,7 +64,7 @@ export function maxContentLength(type: MemoryTypeEnum): number {
 }
 
 export function formatRelativeTime(ms: number): string {
-  if (!ms) return '—'
+  if (!ms) return '-'
   const diff = Date.now() - ms
   const minute = 60_000
   const hour = 60 * minute
@@ -85,23 +86,23 @@ export function typeBadgeStyle(type: string): { background: string; color: strin
   switch (type) {
     case 'IDENTITY':
     case 'identity':
-      return { background: 'rgba(59, 130, 246, 0.12)', color: '#2563eb' }
+      return { background: C.blueSoft, color: C.blue }
     case 'PREFERENCE':
     case 'preference':
-      return { background: 'rgba(34, 197, 94, 0.12)', color: '#15803d' }
+      return { background: C.accentSoft, color: C.accentStrong }
     case 'PRACTICE':
     case 'practice':
-      return { background: 'rgba(245, 158, 11, 0.12)', color: '#b45309' }
+      return { background: C.amberSoft, color: C.amber }
     case 'PROJECT_PORTRAIT':
     case 'portrait':
-      return { background: 'rgba(107, 114, 128, 0.12)', color: '#4b5563' }
+      return { background: C.panelAlt, color: C.textDim }
     case 'PROJECT_JOURNAL':
     case 'journal':
-      return { background: 'rgba(107, 114, 128, 0.1)', color: '#6b7280' }
+      return { background: C.panelAlt, color: C.textMute }
     case 'PROJECT_LESSON':
     case 'lesson':
-      return { background: 'rgba(239, 68, 68, 0.12)', color: '#dc2626' }
+      return { background: C.redSoft, color: C.red }
     default:
-      return { background: 'rgba(0,0,0,0.06)', color: '#6b7280' }
+      return { background: C.panelAlt, color: C.textMute }
   }
 }

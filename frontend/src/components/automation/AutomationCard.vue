@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { ChevronDown, Clock, Pause } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
@@ -31,7 +32,6 @@ const workspaceStore = useWorkspaceStore()
 
 const runs = ref<AutomationRunView[]>([])
 const runsLoading = ref(false)
-const runsError = ref<string | null>(null)
 
 const isActive = computed(() => props.item.enabled)
 const nextFireLabel = computed(() => formatNextFireLabel(props.item))
@@ -75,7 +75,6 @@ watch(
     if (expanded) void loadRuns()
     else {
       runs.value = []
-      runsError.value = null
     }
   },
   { immediate: true },
@@ -83,11 +82,10 @@ watch(
 
 async function loadRuns() {
   runsLoading.value = true
-  runsError.value = null
   try {
     runs.value = await listAutomationRuns(props.item.jobKey, 11)
   } catch (e) {
-    runsError.value = e instanceof Error ? e.message : '加载执行记录失败'
+    ElMessage.error(e instanceof Error ? e.message : '加载执行记录失败')
     runs.value = []
   } finally {
     runsLoading.value = false
@@ -160,7 +158,6 @@ function onDetailClick(event: Event) {
     <div v-if="expanded" class="automation-card__runs" :style="{ borderColor: C.border }">
       <p class="runs-title" :style="{ color: C.textMute }">{{ runsTitleLabel }}</p>
       <div v-if="runsLoading" class="runs-empty" :style="{ color: C.textMute }">加载中…</div>
-      <div v-else-if="runsError" class="runs-empty" :style="{ color: C.red }">{{ runsError }}</div>
       <div v-else-if="runs.length === 0" class="runs-empty" :style="{ color: C.textMute }">
         暂无执行记录
       </div>

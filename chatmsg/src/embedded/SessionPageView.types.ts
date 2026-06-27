@@ -114,6 +114,8 @@ export interface SessionPageViewProps {
   showPromptBar?: boolean
   /** 主对话区外层槽位背景 */
   contentBg?: string
+  /** 对话正文字号，默认 `"13px"`（透传 SessionMainColumn.bodyFontSize，覆盖 `--font-size-base`） */
+  bodyFontSize?: string
   /** 覆盖 bot 名称 */
   botName?: string
   /** 覆盖 bot 头像 URL */

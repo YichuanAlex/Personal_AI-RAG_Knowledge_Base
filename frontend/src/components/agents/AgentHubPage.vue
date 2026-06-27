@@ -95,7 +95,7 @@ onMounted(() => {
         </button>
         <button
           class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
-          :style="{ background: C.text, color: '#fff' }"
+          :style="{ background: C.text, color: C.onDark }"
           @click="startCreate('agent')"
         >
           <Plus :size="14" /> 新建本地智能体
@@ -111,11 +111,6 @@ onMounted(() => {
     <!-- Search -->
     <div class="mb-4 flex items-center gap-3">
       <div class="w-64"><SearchBar v-model="query" /></div>
-    </div>
-
-    <!-- Error -->
-    <div v-if="hub.error" class="mb-4 rounded-lg border px-4 py-2 text-[13px]" :style="{ borderColor: C.border, background: C.panel, color: C.textMute }">
-      {{ hub.error }}
     </div>
 
     <!-- Card grid -->

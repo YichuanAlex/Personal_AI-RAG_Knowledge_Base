@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import {
   type AgentCardData,
   type LocalItem,
@@ -48,7 +49,7 @@ export const useAgentHubStore = defineStore('agentHub', () => {
       }))
       syncedCodes.value = synced
     } catch (e: any) {
-      error.value = e?.message || '加载中心数据失败'
+      ElMessage.error(e?.message || '加载中心数据失败')
     } finally {
       loading.value = false
     }
@@ -60,7 +61,7 @@ export const useAgentHubStore = defineStore('agentHub', () => {
     try {
       localList.value = await fetchLocalList(userCode())
     } catch (e: any) {
-      error.value = e?.message || '加载本地数据失败'
+      ElMessage.error(e?.message || '加载本地数据失败')
     } finally {
       loading.value = false
     }
@@ -88,7 +89,7 @@ export const useAgentHubStore = defineStore('agentHub', () => {
       }
       return result.synced
     } catch (e: any) {
-      error.value = e?.message || '同步失败'
+      ElMessage.error(e?.message || '同步失败')
       return false
     } finally {
       syncingId.value = null

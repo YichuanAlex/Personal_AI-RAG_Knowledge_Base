@@ -3,7 +3,7 @@ import type { AutomationView, AutomationRunView } from '@/types/automation'
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
 export function formatAutomationDateTime(ms: number | null | undefined): string {
-  if (ms == null || !Number.isFinite(ms) || ms <= 0) return '—'
+  if (ms == null || !Number.isFinite(ms) || ms <= 0) return '-'
   const d = new Date(ms)
   const date = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
   const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
@@ -16,7 +16,7 @@ export function formatNextFireLabel(item: AutomationView): string {
   const candidate = resolveNextFireMs(item)
   if (candidate == null || candidate <= 0) {
     if (item.triggerType === 'once') return '无'
-    return '—'
+    return '-'
   }
   if (candidate <= now && item.triggerType === 'once') return '已触发'
   return formatAutomationDateTime(candidate)

@@ -167,7 +167,7 @@ const badge = computed(() => badgeStyle(props.statusLabel || '可用'))
           :style="
             synced
               ? { background: 'transparent', color: '#28C840', border: `1px solid ${C.border}` }
-              : { background: C.text, color: '#fff' }
+              : { background: C.text, color: C.onDark }
           "
           @click="emit('sync')"
         >

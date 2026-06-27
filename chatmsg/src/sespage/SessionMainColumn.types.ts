@@ -71,6 +71,12 @@ export interface SessionMainColumnProps {
    */
   contentBg?: string
 
+  /**
+   * 对话正文（markdown 段落、最终回复）字号，通过覆盖 `--font-size-base` 实现。
+   * 默认 `"13px"`；传入任意合法 CSS 字号值以整体缩放正文。
+   */
+  bodyFontSize?: string
+
   // ===== 身份覆盖 =====
   /** 覆盖 bot 名称 */
   botName?: string
