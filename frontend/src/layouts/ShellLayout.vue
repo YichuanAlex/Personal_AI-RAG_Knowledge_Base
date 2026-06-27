@@ -8,16 +8,20 @@ import { useActiveSessionId, useSessionViewDirectory } from '@/composables/useAc
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useUserStore } from '@/stores/user'
+import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
 
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
 const userStore = useUserStore()
+const rightWorkspaceStore = useRightWorkspaceStore()
 const route = useRoute()
 const activeSessionId = useActiveSessionId()
 const viewDirectory = useSessionViewDirectory()
 
-/** 仅任务/会话页展示右侧工作空间文件树 */
-const showRightWorkspace = computed(() => route.path.startsWith('/session'))
+/** 仅任务/会话页且有面板打开时展示右侧工作空间 */
+const showRightWorkspace = computed(
+  () => route.path.startsWith('/session') && rightWorkspaceStore.hasPanels,
+)
 
 userStore.init()
 
