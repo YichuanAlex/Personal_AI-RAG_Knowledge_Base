@@ -70,6 +70,9 @@ function mountInstance() {
       themeType: resolveThemeType(),
       overflow: "scroll",
       diffIndicators: "bars",
+      // 外层工具卡片(BasicTool/DiffsAccordionView)已提供文件名与 +N -M 统计，
+      // 禁用 @pierre/diffs 自带的 file header，避免标题与统计重复渲染。
+      disableFileHeader: true,
     } as never,
     undefined,
     true,

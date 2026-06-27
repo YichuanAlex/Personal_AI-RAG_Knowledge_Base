@@ -2,7 +2,7 @@
   <BasicTool
     icon="mcp"
     :hide-details="props.hideDetails"
-    :default-open="props.defaultOpen"
+    :default-open="false"
     :force-open="props.forceOpen"
     :locked="props.locked"
     :trigger="{
