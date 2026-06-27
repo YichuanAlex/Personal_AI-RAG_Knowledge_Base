@@ -2,9 +2,11 @@ package com.winning.ihs.agentic.modules.dgspace;
 
 import com.winning.ihs.agentic.common.response.ApiResponse;
 import com.winning.ihs.agentic.config.GitDspaceSyncProperties;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -12,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.FileVisitResult;
+import java.nio.file.SimpleFileVisitor;
 import java.util.*;
 
 /**
@@ -85,6 +90,97 @@ public class DgspaceLocalController {
             }
         }
         return ApiResponse.ok(new SyncedCodes(agentCodes, avatarCodes));
+    }
+
+    /**
+     * 删除本地创建的 agent/avatar 目录（仅允许删除本地创建的，拒绝删除带 .synced-from 标记的中心召唤项）。
+     * 删除后触发 agentrt dgspace 热加载。
+     */
+    @DeleteMapping("/delete")
+    public ApiResponse<Map<String, Object>> delete(
+            @RequestParam String kind,
+            @RequestParam String id,
+            @RequestParam(required = false) String userCode) {
+        String safeId = sanitizeId(id);
+        if (safeId == null) {
+            return ApiResponse.fail("非法的 id");
+        }
+        Path target;
+        if ("avatar".equalsIgnoreCase(kind)) {
+            if (userCode == null || userCode.isBlank()) {
+                return ApiResponse.fail("删除分身需要 userCode");
+            }
+            String safeUser = sanitizeId(userCode);
+            if (safeUser == null) {
+                return ApiResponse.fail("非法的 userCode");
+            }
+            target = dgspaceDoppelUserRoot(safeUser).resolve(safeId);
+        } else if ("agent".equalsIgnoreCase(kind)) {
+            target = dgspaceAgentsRoot().resolve(safeId);
+        } else {
+            return ApiResponse.fail("不支持的 kind: " + kind);
+        }
+
+        // 路径必须在 dgspace 根目录内，防止越界删除
+        Path normalized = target.toAbsolutePath().normalize();
+        if (!normalized.startsWith(dgspaceRepoRoot.toAbsolutePath())) {
+            return ApiResponse.fail("路径越界，拒绝删除");
+        }
+        if (!Files.isDirectory(normalized)) {
+            return ApiResponse.fail("目录不存在: " + safeId);
+        }
+        // 拒绝删除中心召唤过来的（带 .synced-from 标记）
+        if (Files.exists(normalized.resolve(".agent/.synced-from"))) {
+            return ApiResponse.fail("该智能体/分身来自中心召唤，不能删除");
+        }
+        try {
+            deleteRecursive(normalized);
+        } catch (Exception e) {
+            log.warn("Delete {} failed: {}", normalized, e.getMessage());
+            return ApiResponse.fail("删除失败: " + e.getMessage());
+        }
+        boolean reloaded = triggerDgspaceReload();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("deleted", true);
+        data.put("path", normalized.toString());
+        data.put("reloaded", reloaded);
+        return ApiResponse.ok(data);
+    }
+
+    private String sanitizeId(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim();
+        if (s.isEmpty() || s.contains("..") || s.contains("/") || s.contains("\\") || s.startsWith(".")) {
+            return null;
+        }
+        return s;
+    }
+
+    private boolean triggerDgspaceReload() {
+        try {
+            DgspaceService svc = DgspaceService.current();
+            if (svc == null) return false;
+            svc.reload();
+            return true;
+        } catch (Exception e) {
+            log.warn("agentrt dgspace reload failed: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private static void deleteRecursive(Path path) throws java.io.IOException {
+        Files.walkFileTree(path, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws java.io.IOException {
+                Files.delete(file);
+                return FileVisitResult.CONTINUE;
+            }
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, java.io.IOException exc) throws java.io.IOException {
+                Files.delete(dir);
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 
     private List<LocalItem> scanKind(String kind, Path root, String userCode) {

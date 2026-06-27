@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Bot, User } from 'lucide-vue-next'
+import { Bot, User, Trash2 } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 
 const props = withDefaults(
@@ -41,6 +41,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   summon: []
+  use: []
+  delete: []
 }>()
 
 const iconComponent = computed(() => (props.kind === 'agent' ? Bot : User))
@@ -136,6 +138,16 @@ const iconStyle = computed(() =>
       </div>
 
       <div class="flex items-center justify-end gap-2">
+        <!-- 本地页签：删除按钮（仅本地创建项，中心召唤项后端会拒绝） -->
+        <button
+          v-if="source === 'local'"
+          class="flex h-6 w-6 items-center justify-center rounded-lg border transition-all hover:bg-black/5"
+          :style="{ borderColor: C.border, color: C.textMute }"
+          title="删除"
+          @click="emit('delete')"
+        >
+          <Trash2 :size="12" />
+        </button>
         <!-- 中心页签：召唤按钮（一次性动作，可反复召唤，不变成已同步） -->
         <button
           v-if="syncable"
@@ -146,6 +158,15 @@ const iconStyle = computed(() =>
         >
           <template v-if="syncing">召唤中…</template>
           <template v-else>召唤</template>
+        </button>
+        <!-- 本地页签：立即使用（跳会话主页并默认选中该智能体/分身） -->
+        <button
+          v-else
+          class="inline-flex h-6 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium transition-all hover:opacity-90"
+          :style="{ background: C.text, color: C.onDark }"
+          @click="emit('use')"
+        >
+          立即使用
         </button>
       </div>
     </div>

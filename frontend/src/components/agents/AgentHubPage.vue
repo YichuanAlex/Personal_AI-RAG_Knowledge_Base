@@ -2,12 +2,13 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bot, User, Plus } from 'lucide-vue-next'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { C } from '@/theme/colors'
 import { type AgentTab } from '@/stores/shell'
 import { useAgentHubStore } from '@/stores/agentHub'
 import { useWorkspaceStore } from '@/stores/workspace'
-import { type AgentCardData } from '@/api/agentHubApi'
+import { useUserStore } from '@/stores/user'
+import { type AgentCardData, deleteLocal } from '@/api/agentHubApi'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import AgentCard from './AgentCard.vue'
@@ -48,26 +49,59 @@ function kindLabel(kind: 'agent' | 'avatar') {
 }
 
 /**
- * 召唤：文件迁移到本地 dgspace 后，把当前智能体/分身写入会话主页的 pre-session picker，
- * 再跳转到 /session（会话主页）。仅影响新会话（欢迎页）的默认智能体，不动其它会话。
- * 可反复召唤，不改变卡片状态。
+ * 把指定智能体/分身写入会话主页的 pre-session picker，再跳转到 /session。
+ * 仅影响新会话（欢迎页）的默认智能体，不动其它会话。
  */
-async function onSummon(card: AgentCardData) {
-  const ok = await hub.summonOne(card)
-  if (!ok) return
+function openSessionWithAgent(name: string) {
   const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
-  if (directory && card.name) {
+  if (directory && name) {
     try {
       sessionStorage.setItem(
         `chatmsg:session-picker-agent:__pre_session__:${directory}`,
-        card.name,
+        name,
       )
     } catch {
       /* sessionStorage 不可用时忽略，跳转仍生效 */
     }
   }
-  ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
   void router.push({ path: '/session' })
+}
+
+/**
+ * 召唤：文件迁移到本地 dgspace 后，跳会话主页并默认选中该智能体/分身。
+ * 可反复召唤，不改变卡片状态。
+ */
+async function onSummon(card: AgentCardData) {
+  const ok = await hub.summonOne(card)
+  if (!ok) return
+  ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
+  openSessionWithAgent(card.name)
+}
+
+/** 立即使用：本地已有智能体/分身，直接跳会话主页并默认选中（不做文件迁移） */
+function onUse(card: AgentCardData) {
+  openSessionWithAgent(card.name)
+}
+
+/** 删除本地创建的智能体/分身文件夹 */
+async function onDelete(card: AgentCardData) {
+  try {
+    await ElMessageBox.confirm(
+      `确定删除「${card.name}」吗？该操作会从磁盘删除其文件夹，不可恢复。`,
+      '删除确认',
+      { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' },
+    )
+  } catch {
+    return // 用户取消
+  }
+  try {
+    const userCode = card.kind === 'avatar' ? useUserStore().requireUserCode() : ''
+    await deleteLocal(card, userCode)
+    ElMessage.success(`已删除「${card.name}」`)
+    void hub.loadLocal()
+  } catch (e: any) {
+    ElMessage.error(e?.message || '删除失败')
+  }
 }
 
 /** 本地创建：跳转会话页打开对话组件（本期最小可用，后续 skill 接管创建） */
@@ -157,6 +191,8 @@ watch(tab, (t) => {
           :syncable="item.source === 'center'"
           :syncing="hub.syncingId === item.id"
           @summon="onSummon(item)"
+          @use="onUse(item)"
+          @delete="onDelete(item)"
         />
       </div>
     </div>
