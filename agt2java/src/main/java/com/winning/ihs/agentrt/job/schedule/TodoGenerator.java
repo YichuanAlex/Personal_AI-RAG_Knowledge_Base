@@ -93,12 +93,7 @@ public class TodoGenerator {
     }
 
     private void advanceNextFire(JobDef def, long now) {
-        long next = fireCalculator.nextFireAfter(def, Math.max(now, def.getNextFireAt()));
-        if (JobDefRecord.MISFIRE_IGNORE.equals(def.getMisfireStrategy())) {
-            while (next < now) {
-                next = fireCalculator.nextFireAfter(def, next);
-            }
-        }
+        long next = JobNextFireSupport.nextFireAfterTodoGenerated(def, now, fireCalculator);
         defRepository.updateNextFire(def.getJobKey(), next);
     }
 }

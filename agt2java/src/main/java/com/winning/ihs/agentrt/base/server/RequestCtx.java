@@ -23,6 +23,8 @@ public class RequestCtx {
     private Path skillReadRoot;
     /** 前端 ?directory= 传入的会话目录，不随数字空间 agent 绑定而改变 */
     private String sessionDirectory;
+    /** 是否允许工具挂起 loop 等人机交互；自动化任务为 false */
+    private boolean allowSuspend = true;
 
     public RequestCtx() {
     }
@@ -116,6 +118,19 @@ public class RequestCtx {
 
     public static void clear() {
         CONTEXT.remove();
+    }
+
+    public static void setAllowSuspend(boolean allowSuspend) {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null) {
+            ctx.allowSuspend = allowSuspend;
+        }
+    }
+
+    /** 缺省或未设上下文时允许挂起（正常聊天）。 */
+    public static boolean isAllowSuspend() {
+        RequestCtx ctx = getCurrent();
+        return ctx == null || ctx.allowSuspend;
     }
 
     public String getSessionId() {

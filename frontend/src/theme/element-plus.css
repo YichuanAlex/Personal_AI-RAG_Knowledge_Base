@@ -1,0 +1,151 @@
+/* Element Plus — 与灵犀面板风格对齐 */
+.ep-field {
+  width: 100%;
+  --el-border-radius-base: 12px;
+  --el-fill-color-blank: #f7f8f4;
+  --el-border-color: rgba(24, 33, 22, 0.08);
+  --el-text-color-regular: #1f2a1f;
+  --el-text-color-placeholder: #a1a99c;
+}
+
+.ep-field-sm {
+  width: auto;
+  min-width: 120px;
+  --el-border-radius-base: 8px;
+  --el-fill-color-blank: #ffffff;
+  --el-border-color: rgba(24, 33, 22, 0.08);
+  --el-text-color-regular: #445244;
+  --el-text-color-placeholder: #a1a99c;
+}
+
+.ep-field-inline {
+  width: auto;
+  flex-shrink: 0;
+  --el-border-radius-base: 12px;
+  --el-fill-color-blank: #f7f8f4;
+  --el-border-color: rgba(24, 33, 22, 0.08);
+  --el-text-color-regular: #1f2a1f;
+}
+
+.ep-field--112 {
+  width: 112px;
+}
+
+.ep-number-inline {
+  width: 72px;
+  --el-border-radius-base: 12px;
+  --el-fill-color-blank: #f7f8f4;
+  --el-border-color: rgba(24, 33, 22, 0.08);
+}
+
+.ep-field .el-select__wrapper,
+.ep-field-sm .el-select__wrapper,
+.ep-field-inline .el-select__wrapper {
+  box-shadow: 0 0 0 1px rgba(24, 33, 22, 0.08) inset;
+  background-color: var(--el-fill-color-blank);
+}
+
+.ep-field .el-select__wrapper {
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 0 12px;
+}
+
+.ep-field-sm .el-select__wrapper {
+  min-height: 32px;
+  border-radius: 8px;
+  padding: 0 10px;
+}
+
+.ep-field-inline .el-select__wrapper {
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 0 12px;
+}
+
+.ep-field .el-select__wrapper:hover,
+.ep-field .el-select__wrapper.is-focused,
+.ep-field-sm .el-select__wrapper:hover,
+.ep-field-sm .el-select__wrapper.is-focused,
+.ep-field-inline .el-select__wrapper:hover,
+.ep-field-inline .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px rgba(24, 33, 22, 0.14) inset;
+}
+
+.ep-field .el-select__selected-item,
+.ep-field .el-select__placeholder,
+.ep-field-sm .el-select__selected-item,
+.ep-field-sm .el-select__placeholder,
+.ep-field-inline .el-select__selected-item,
+.ep-field-inline .el-select__placeholder {
+  font-size: 14px;
+}
+
+.ep-field-sm .el-select__selected-item,
+.ep-field-sm .el-select__placeholder {
+  font-size: 13px;
+}
+
+.ep-number-inline .el-input__wrapper {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(24, 33, 22, 0.08) inset;
+  background-color: #f7f8f4;
+  padding: 0 8px;
+}
+
+.ep-number-inline .el-input__wrapper:hover,
+.ep-number-inline .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px rgba(24, 33, 22, 0.14) inset;
+}
+
+.ep-number-inline .el-input__inner {
+  text-align: center;
+  font-size: 14px;
+  color: #1f2a1f;
+}
+
+.schedule-el-picker {
+  --el-border-radius-base: 12px;
+  --el-fill-color-blank: #f7f8f4;
+  --el-border-color: rgba(24, 33, 22, 0.08);
+  --el-text-color-regular: #1f2a1f;
+  --el-text-color-placeholder: #a1a99c;
+}
+
+.schedule-el-picker.el-date-editor.el-input,
+.schedule-el-picker.el-date-editor.el-input__wrapper {
+  height: 40px;
+}
+
+.schedule-el-picker.el-date-editor {
+  --el-date-editor-width: 100%;
+}
+
+.schedule-el-time.el-date-editor {
+  --el-date-editor-width: 120px;
+}
+
+.schedule-el-time--compact.el-date-editor {
+  --el-date-editor-width: 112px;
+}
+
+.schedule-el-picker .el-input__wrapper {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(24, 33, 22, 0.08) inset;
+  background-color: #f7f8f4;
+  padding: 0 12px;
+}
+
+.schedule-el-picker .el-input__wrapper:hover,
+.schedule-el-picker .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px rgba(24, 33, 22, 0.14) inset;
+}
+
+.schedule-el-picker .el-input__inner {
+  font-size: 14px;
+  color: #1f2a1f;
+}
+
+.ep-popper.el-popper {
+  border-radius: 12px;
+}

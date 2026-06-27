@@ -297,6 +297,17 @@ public class DiskMemoryStore implements MemoryStore {
     }
 
     @Override
+    public List<Memory> findArchivedByScope(String userId, String workspaceScope, int limit) {
+        if (userId == null) return List.of();
+        List<Memory> all = archivedScoped(userId, workspaceScope);
+        List<Memory> sorted = new ArrayList<>(all);
+        sorted.sort(Comparator
+            .<Memory, String>comparing(m -> m.getType() != null ? m.getType().name() : "", Comparator.reverseOrder())
+            .thenComparing(Memory::getUpdatedAt, Comparator.reverseOrder()));
+        return sorted.stream().limit(limit).toList();
+    }
+
+    @Override
     public List<Memory> findAllActiveByUser(String userId, int limit) {
         if (userId == null || userId.isBlank()) return List.of();
         return scanByUser(userId).stream()
@@ -340,6 +351,19 @@ public class DiskMemoryStore implements MemoryStore {
             .filter(m -> m.isActive())
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .filter(m -> m.getCreatedAt() != null && !m.getCreatedAt().isBefore(todayStart))
+            .count();
+    }
+
+    @Override
+    public int countBySourceSession(String userId, String workspaceScope, MemoryType type, String sourceSessionId) {
+        if (userId == null || type == null || sourceSessionId == null || sourceSessionId.isBlank()) {
+            return 0;
+        }
+        List<Memory> all = scanByUserAndType(userId, type);
+        return (int) all.stream()
+            .filter(m -> m.isActive())
+            .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
+            .filter(m -> sourceSessionId.equals(MemoryExtractSupport.sourceSessionIdFromMetadata(m.getMetadata())))
             .count();
     }
 
@@ -505,6 +529,14 @@ public class DiskMemoryStore implements MemoryStore {
     private List<Memory> activeScoped(String userId, String workspaceScope) {
         return scanByUser(userId).stream()
             .filter(m -> m.isActive())
+            .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
+            .toList();
+    }
+
+    /** 返回用户+scope 下所有 ARCHIVED 记忆（跨类型） */
+    private List<Memory> archivedScoped(String userId, String workspaceScope) {
+        return scanByUser(userId).stream()
+            .filter(m -> m.getStatusEnum() == MemoryStatus.ARCHIVED)
             .filter(m -> scopeMatch(m.getWorkspaceScope(), workspaceScope))
             .toList();
     }

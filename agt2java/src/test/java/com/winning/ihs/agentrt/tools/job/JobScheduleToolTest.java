@@ -1,8 +1,10 @@
 package com.winning.ihs.agentrt.tools.job;
 
+import com.winning.ihs.agentrt.base.api.DialogJobSpec;
 import com.winning.ihs.agentrt.base.api.JobApi;
 import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
+import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 
 import java.time.Instant;
@@ -44,6 +46,15 @@ class JobScheduleToolTest {
 
     @Test
     void writesDialogDef() {
+        JobDef saved = new JobDef();
+        saved.setJobKey("dialog:workspace:/tmp:daily-ward-summary");
+        saved.setSource("dialog");
+        saved.setHandler("prompt.run");
+        saved.setTriggerType("cron");
+        saved.setTriggerExpr("0 0 8 * * ?");
+        saved.setNextFireAt(System.currentTimeMillis() + 3600_000);
+        when(jobApi.upsertDialogSchedule(any(DialogJobSpec.class))).thenReturn(saved);
+
         Map<String, Object> result = tool.jobSchedule(
                 "daily-ward-summary",
                 "0 0 8 * * ?",
@@ -54,16 +65,15 @@ class JobScheduleToolTest {
                 true);
 
         assertThat(result).doesNotContainKey("error");
-        ArgumentCaptor<JobDef> captor = ArgumentCaptor.forClass(JobDef.class);
-        verify(jobApi).registerDef(captor.capture());
-        JobDef def = captor.getValue();
-        assertThat(def.getSource()).isEqualTo("dialog");
-        assertThat(def.getHandler()).isEqualTo("prompt.run");
-        assertThat(def.getTriggerType()).isEqualTo("cron");
-        assertThat(def.getTriggerExpr()).isEqualTo("0 0 8 * * ?");
-        assertThat(def.getJobKey()).startsWith("dialog:workspace:");
-        assertThat(def.getJobKey()).endsWith(":daily-ward-summary");
-        assertThat(def.getNextFireAt()).isGreaterThan(System.currentTimeMillis() - 60_000);
+        ArgumentCaptor<DialogJobSpec> captor = ArgumentCaptor.forClass(DialogJobSpec.class);
+        verify(jobApi).upsertDialogSchedule(captor.capture());
+        DialogJobSpec spec = captor.getValue();
+        assertThat(spec.getName()).isEqualTo("daily-ward-summary");
+        assertThat(spec.getAgent()).isEqualTo("coordinator");
+        assertThat(spec.getPrompt()).isEqualTo("汇总昨日病区异常护理记录");
+        assertThat(spec.getCronExpr()).isEqualTo("0 0 8 * * ?");
+        assertThat(spec.getOrigin()).isEqualTo("conversation");
+        assertThat(spec.getWorkspaceDirectory()).isEqualTo(Instance.directory());
     }
 
     @Test
@@ -92,6 +102,6 @@ class JobScheduleToolTest {
                 true);
 
         assertThat(result).containsKey("error");
-        verify(jobApi, never()).registerDef(any());
+        verify(jobApi, never()).upsertDialogSchedule(any());
     }
 }

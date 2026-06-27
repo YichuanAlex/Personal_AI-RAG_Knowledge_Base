@@ -22,14 +22,14 @@ public final class JobKey {
 
     public static JobKey parse(String jobKey) {
         int first = jobKey.indexOf(':');
-        int second = jobKey.indexOf(':', first + 1);
-        if (first < 0 || second < 0) {
+        int last = jobKey.lastIndexOf(':');
+        if (first < 0 || last <= first) {
             throw new IllegalArgumentException("invalid job_key: " + jobKey);
         }
         return new JobKey(
                 jobKey.substring(0, first),
-                jobKey.substring(first + 1, second),
-                jobKey.substring(second + 1));
+                jobKey.substring(first + 1, last),
+                jobKey.substring(last + 1));
     }
 
     public String canonical() {

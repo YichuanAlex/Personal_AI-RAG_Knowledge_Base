@@ -36,7 +36,7 @@ function onWelcomePromptSubmit() {
   const hasFiles = ctx.state.store.pendingPromptFiles?.length > 0
   if (!text && !hasFiles) return
   if (el) el.textContent = ''
-  ctx.onPromptSubmit(text)
+  void ctx.onPromptSubmit(text)
   ctx.handlers.resumeScroll()
 }
 
@@ -202,47 +202,52 @@ function cancelPathInput() {
         <div class="welcome-subtitle">IHS-灵犀智能体</div>
       </div>
 
-      <!-- 输入区 — 使用 agentrt-chat 的 PromptArea.View -->
+      <!-- 输入区 — 对齐 chatmsg/demo/welcome：session-prompt-bar 包裹 PromptArea -->
       <div class="welcome-composer">
-        <PromptArea.View
-          :centered="contentColumnCentered"
-          embedded
-          input-class="session-prompt-input"
-          placeholder-override="随便问点什么..."
-          :request="getPermissionRequest()"
-          :responding="ctx.state.ui.responding"
-          :on-decide="ctx.handlers.decide"
-          :prompt-ready="ctx.deps.prompt.ready()"
-          :prompt-fallback="
-            ctx.deps.handoff.session.get(ctx.state.sessionKey())?.prompt || ctx.deps.language.t('prompt.loading')
-          "
-          :input-ref="setPromptInputRef"
-          :new-session-worktree="ctx.state.newSessionWorktree()"
-          :on-new-session-worktree-reset="() => ctx.state.setStore('newSessionWorktree', 'main')"
-          :on-submit="onWelcomePromptSubmit"
-          :language="promptLanguage"
-          :resolve-query-file-content="resolveQueryFileContent"
-          :picker-workspace-directory="() => ctx.deps.params?.dir ?? ctx.deps.sync.directory ?? ''"
-          :picker-selected-agent-name="selectedAgent?.name"
-          :picker-selected-provider-id="selectedModel?.provider?.id"
-          :picker-selected-model-id="selectedModel?.id"
-          :on-picker-select-agent="(name: string) => ctx.deps.local.agent.set(name)"
-          :on-picker-select-model="
-            (providerId: string, modelId: string) =>
-              ctx.deps.local.model.set({ provider: { id: providerId }, id: modelId })
-          "
-          :picker-agents-empty-text="'暂无可用智能体'"
-          :picker-models-empty-text="'暂无可用模型'"
-          :sending="sendCircleStop"
-          :pending-prompt-files="promptPendingFilesForUi"
-          :on-add-prompt-files="onAddPromptFiles"
-          :on-remove-prompt-file="onRemovePromptFile"
-          :picker-session-id="() => ctx.state.persistedSessionId()"
-          :on-datasource-switch-notice="onDatasourceSwitchNotice"
-          :show-skill-picker="ctx.showSkillPicker"
-          :show-connector-picker="ctx.showConnectorPicker"
-          :show-datasource-picker="ctx.showDatasourcePicker"
-        />
+        <div
+          class="session-prompt-bar flex min-w-0 shrink-0 flex-col w-full"
+        >
+          <PromptArea.View
+            :centered="contentColumnCentered"
+            embedded
+            input-class="session-prompt-input"
+            placeholder-override="随便问点什么..."
+            :request="getPermissionRequest()"
+            :responding="ctx.state.ui.responding"
+            :on-decide="ctx.handlers.decide"
+            :prompt-ready="ctx.deps.prompt.ready()"
+            :prompt-fallback="
+              ctx.deps.handoff.session.get(ctx.state.sessionKey())?.prompt || ctx.deps.language.t('prompt.loading')
+            "
+            :input-ref="setPromptInputRef"
+            :new-session-worktree="ctx.state.newSessionWorktree()"
+            :on-new-session-worktree-reset="() => ctx.state.setStore('newSessionWorktree', 'main')"
+            :on-submit="onWelcomePromptSubmit"
+            :language="promptLanguage"
+            :resolve-query-file-content="resolveQueryFileContent"
+            :flush-horizontal="false"
+            :picker-workspace-directory="() => ctx.deps.params?.dir ?? ctx.deps.sync.directory ?? ''"
+            :picker-selected-agent-name="selectedAgent?.name"
+            :picker-selected-provider-id="selectedModel?.provider?.id"
+            :picker-selected-model-id="selectedModel?.id"
+            :on-picker-select-agent="(name: string) => ctx.deps.local.agent.set(name)"
+            :on-picker-select-model="
+              (providerId: string, modelId: string) =>
+                ctx.deps.local.model.set({ provider: { id: providerId }, id: modelId })
+            "
+            :picker-agents-empty-text="'暂无可用智能体'"
+            :picker-models-empty-text="'暂无可用模型'"
+            :sending="sendCircleStop"
+            :pending-prompt-files="promptPendingFilesForUi"
+            :on-add-prompt-files="onAddPromptFiles"
+            :on-remove-prompt-file="onRemovePromptFile"
+            :picker-session-id="() => ctx.state.persistedSessionId()"
+            :on-datasource-switch-notice="onDatasourceSwitchNotice"
+            :show-skill-picker="ctx.showSkillPicker"
+            :show-connector-picker="ctx.showConnectorPicker"
+            :show-datasource-picker="ctx.showDatasourcePicker"
+          />
+        </div>
       </div>
 
       <!-- 工作空间下拉选择器 -->
@@ -330,11 +335,14 @@ function cancelPathInput() {
   max-width: calc(100% - 48px);
 }
 
-/* PromptArea.View 内部样式覆盖 */
 .welcome-composer :deep(.session-prompt-bar) {
   padding-left: 0;
   padding-right: 0;
   max-width: 100%;
+  padding-top: 0;
+}
+
+.session-prompt-bar {
   padding-top: 0;
 }
 

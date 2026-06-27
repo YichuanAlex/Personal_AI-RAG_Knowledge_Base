@@ -2,8 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_DEFAULT_WORKSPACE: string
-  readonly VITE_AGENTCC_USER_ID?: string
-  readonly VITE_AGENTCC_HOSPITAL_SOID?: string
+  readonly VITE_DEFAULT_USER_ID?: string
 }
 
 interface ImportMeta {

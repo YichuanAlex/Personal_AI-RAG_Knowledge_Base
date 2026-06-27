@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -28,6 +29,7 @@ class JobExecutorTest {
     @Mock JobAlarmSink alarmSink;
     @Mock JobExecutionReporter reporter;
     @Mock JobLogWriter logWriter;
+    @Mock JobRunThreadPool jobRunThreadPool;
 
     JobProperties properties;
     JobExecutor executor;
@@ -36,6 +38,10 @@ class JobExecutorTest {
     void setUp() {
         properties = new JobProperties();
         properties.setInstanceId("test-node");
+        lenient().when(jobRunThreadPool.submit(any(Runnable.class))).thenAnswer(invocation -> {
+            invocation.getArgument(0, Runnable.class).run();
+            return CompletableFuture.completedFuture(null);
+        });
         var registry = new JobHandlerRegistry(List.of(new JobHandler() {
             @Override
             public String handlerName() { return "memory.daily"; }
@@ -45,7 +51,8 @@ class JobExecutorTest {
             }
         }));
         executor = new JobExecutor(properties, todoMapper, defMapper, instanceMapper, registry,
-                new RouteSelector(properties), new RunningJobRegistry(), alarmSink, reporter, logWriter);
+                new RouteSelector(properties), new RunningJobRegistry(), alarmSink, reporter, logWriter,
+                jobRunThreadPool);
     }
 
     @Test
@@ -82,7 +89,8 @@ class JobExecutorTest {
             public JobResult execute(ExecutionContext ctx) { return JobResult.fail("boom"); }
         }));
         executor = new JobExecutor(properties, todoMapper, defMapper, instanceMapper, failHandler,
-                new RouteSelector(properties), new RunningJobRegistry(), alarmSink, reporter, logWriter);
+                new RouteSelector(properties), new RunningJobRegistry(), alarmSink, reporter, logWriter,
+                jobRunThreadPool);
         when(todoMapper.claimById(eq("job_2"), any(), anyLong(), anyLong())).thenReturn(1);
         when(todoMapper.countPending()).thenReturn(0);
 

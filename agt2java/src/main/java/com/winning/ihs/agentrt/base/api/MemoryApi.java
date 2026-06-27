@@ -2,6 +2,8 @@ package com.winning.ihs.agentrt.base.api;
 
 import com.winning.ihs.agentrt.base.model.Memory;
 import com.winning.ihs.agentrt.core.memory.MemoryType;
+import com.winning.ihs.agentrt.tools.mem.MemoryListQuery;
+import com.winning.ihs.agentrt.tools.mem.MemoryListResult;
 
 import java.util.List;
 import java.util.Map;
@@ -148,4 +150,13 @@ public interface MemoryApi {
      * @return true 表示归档成功；false 表示 ID 不存在或已归档
      */
     boolean archiveById(String memoryId);
+
+    /** 管理 UI：合并全局 + 当前 ws scope，带筛选分页 */
+    MemoryListResult listVisible(String userId, String directory, MemoryListQuery query);
+
+    /** 管理 UI：统计 chips */
+    Map<String, Object> summary(String userId, String directory);
+
+    /** 恢复归档记忆 */
+    boolean restoreById(String memoryId);
 }

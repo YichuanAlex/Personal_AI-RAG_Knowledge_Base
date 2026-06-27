@@ -3,6 +3,8 @@ import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.store.SessionRowMapper;
 import com.winning.ihs.agentrt.chat.compact.CompactService;
 import com.winning.ihs.agentrt.chat.loop.CompactBridge;
+import com.winning.ihs.agentrt.tools.job.AutomationExecutionSupport;
+import com.winning.ihs.agentrt.chat.loop.CompactBridge;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.model.Share;
@@ -38,6 +40,18 @@ public class SessionService {
     private static String generateSessionId() {
         return "ses_" + UUID.randomUUID().toString().replace("-", "").substring(0, 26);
     }
+    /** 侧边栏会话列表：排除自动化 job 会话（仅通过自动化执行记录入口访问）。 */
+    public static boolean isVisibleInSidebar(Session session) {
+        return session != null && !AutomationExecutionSupport.isJobAutomationSessionId(session.getId());
+    }
+
+    private static List<Session> filterSidebarSessions(List<Session> sessions) {
+        if (sessions == null || sessions.isEmpty()) {
+            return sessions;
+        }
+        return sessions.stream().filter(SessionService::isVisibleInSidebar).toList();
+    }
+
     /** 创建新 session — 状态为 IDLE（空闲） */
     public Session create(String userId, String projectId, String directory, String title) {
         ProjectService.INSTANCE.ensureProject(projectId, directory);
@@ -128,9 +142,9 @@ public class SessionService {
                 } catch (Storage.NotFoundError ignored) {}
             }
             result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
-            return result;
+            return filterSidebarSessions(result);
         }
-        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listActive(userId));
+        return filterSidebarSessions(hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listActive(userId)));
     }
 
     /** 按用户和指定状态列出 session（精确匹配） */
@@ -146,9 +160,9 @@ public class SessionService {
                 } catch (Storage.NotFoundError ignored) {}
             }
             result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
-            return result;
+            return filterSidebarSessions(result);
         }
-        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listByUser(userId, status));
+        return filterSidebarSessions(hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listByUser(userId, status)));
     }
     /** 按项目和目录列出 session */
     public List<Session> listByProject(String projectId, String directory) {
@@ -163,9 +177,9 @@ public class SessionService {
                 } catch (Storage.NotFoundError ignored) {}
             }
             result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
-            return result;
+            return filterSidebarSessions(result);
         }
-        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listByProject(projectId, directory));
+        return filterSidebarSessions(hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listByProject(projectId, directory)));
     }
     /** 按目录列出非归档会话 */
     public List<Session> listActiveByDirectory(String directory) {
@@ -181,9 +195,9 @@ public class SessionService {
                 } catch (Storage.NotFoundError ignored) {}
             }
             result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
-            return result;
+            return filterSidebarSessions(result);
         }
-        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listActiveByDirectory(directory));
+        return filterSidebarSessions(hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listActiveByDirectory(directory)));
     }
 
     /** 列出最近的非归档会话（用于最近活跃会话列表） */
@@ -201,9 +215,9 @@ public class SessionService {
             }
             result.sort((a, b) -> Long.compare(b.getUpdatedAt(), a.getUpdatedAt()));
             if (result.size() > maxResults) result = result.subList(0, maxResults);
-            return result;
+            return filterSidebarSessions(result);
         }
-        return hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listRecent(cutoffTime, maxResults));
+        return filterSidebarSessions(hydrateSessions(MapperHolder.INSTANCE.sessionMapper.listRecent(cutoffTime, maxResults)));
     }
 
     /** 刷新会话最后活动时间（消息写入后调用） */

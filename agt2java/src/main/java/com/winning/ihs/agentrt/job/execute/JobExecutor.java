@@ -16,8 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.Future;
 
 @Component
 public class JobExecutor {
@@ -34,12 +33,13 @@ public class JobExecutor {
     private final JobAlarmSink alarmSink;
     private final JobExecutionReporter reporter;
     private final JobLogWriter logWriter;
-    private final ExecutorService pool;
+    private final JobRunThreadPool jobRunThreadPool;
 
     public JobExecutor(JobProperties properties, JobTodoMapper todoMapper, JobDefMapper defMapper,
                        JobInstanceMapper instanceMapper, JobHandlerRegistry handlerRegistry,
                        RouteSelector routeSelector, RunningJobRegistry runningRegistry,
-                       JobAlarmSink alarmSink, JobExecutionReporter reporter, JobLogWriter logWriter) {
+                       JobAlarmSink alarmSink, JobExecutionReporter reporter, JobLogWriter logWriter,
+                       JobRunThreadPool jobRunThreadPool) {
         this.properties = properties;
         this.todoMapper = todoMapper;
         this.defMapper = defMapper;
@@ -50,11 +50,7 @@ public class JobExecutor {
         this.alarmSink = alarmSink;
         this.reporter = reporter;
         this.logWriter = logWriter;
-        var ex = properties.getExecutor();
-        this.pool = new ThreadPoolExecutor(
-                ex.getCoreThreads(), ex.getMaxThreads(), 60L, java.util.concurrent.TimeUnit.SECONDS,
-                new java.util.concurrent.LinkedBlockingQueue<>(ex.getQueueCapacity()),
-                new ThreadPoolExecutor.CallerRunsPolicy());
+        this.jobRunThreadPool = jobRunThreadPool;
     }
 
     public void claimAndRunTick() {
@@ -68,7 +64,7 @@ public class JobExecutor {
             if (def == null) continue;
             if (!routeSelector.canClaim(def, online)) continue;
             if (todoMapper.claimById(id, properties.getInstanceId(), now, now) != 1) continue;
-            var future = pool.submit(() -> runOne(id));
+            Future<?> future = jobRunThreadPool.submit(() -> runOne(id));
             runningRegistry.register(id, future);
         }
         int pending = todoMapper.countPending();

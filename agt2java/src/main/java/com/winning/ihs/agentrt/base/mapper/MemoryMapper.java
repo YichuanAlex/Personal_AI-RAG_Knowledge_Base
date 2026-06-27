@@ -249,6 +249,19 @@ public interface MemoryMapper {
         @Param("workspaceScope") String workspaceScope,
         @Param("memoryType") String memoryType);
 
+    @Select("""
+        SELECT COUNT(*) FROM agentrt_memory
+        WHERE user_id = #{userId} AND workspace_scope = #{workspaceScope}
+          AND memory_type = #{memoryType}
+          AND status = 'ACTIVE'
+          AND metadata->>'sourceSessionId' = #{sourceSessionId}
+        """)
+    int countBySourceSession(
+        @Param("userId") String userId,
+        @Param("workspaceScope") String workspaceScope,
+        @Param("memoryType") String memoryType,
+        @Param("sourceSessionId") String sourceSessionId);
+
     /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
     @Select("""
         SELECT * FROM agentrt_memory
@@ -262,56 +275,17 @@ public interface MemoryMapper {
         @Param("workspaceScope") String workspaceScope,
         @Param("limit") int limit);
 
-    /** 用户全部 ACTIVE 记忆（不限 workspaceScope，不含 embedding 过滤） */
     @Select("""
         SELECT * FROM agentrt_memory
-        WHERE user_id = #{userId} AND status = 'ACTIVE'
-        ORDER BY updated_at DESC
+        WHERE user_id = #{userId} AND workspace_scope = #{workspaceScope}
+          AND status = 'ARCHIVED'
+        ORDER BY memory_type, updated_at DESC
         LIMIT #{limit}
         """)
-    List<Memory> findAllActiveByUser(@Param("userId") String userId, @Param("limit") int limit);
-
-    /** 跨 scope 混合搜索 */
-    @Select({
-        "<script>",
-        "SELECT *,",
-        "  ((1 - (embedding &lt;=&gt; #{queryVector}::vector)) * 0.7",
-        "   + similarity(content, #{query}) * 0.3) * confidence AS score",
-        "FROM agentrt_memory",
-        "WHERE user_id = #{userId} AND status = 'ACTIVE' AND embedding IS NOT NULL",
-        "<if test='types != null and types != \"\"'>",
-        "  AND memory_type IN (${types})",
-        "</if>",
-        "ORDER BY score DESC",
-        "LIMIT #{maxResults}",
-        "</script>"
-    })
-    List<Memory> searchAllByUser(
+    List<Memory> findArchivedByScope(
         @Param("userId") String userId,
-        @Param("queryVector") String queryVector,
-        @Param("query") String query,
-        @Param("types") String types,
-        @Param("maxResults") int maxResults);
-
-    /** 跨 scope 纯文本搜索（embedding 不可用时降级） */
-    @Select({
-        "<script>",
-        "SELECT *, similarity(content, #{query}) * confidence AS score",
-        "FROM agentrt_memory",
-        "WHERE user_id = #{userId} AND status = 'ACTIVE'",
-        "  AND content ILIKE '%' || #{query} || '%'",
-        "<if test='types != null and types != \"\"'>",
-        "  AND memory_type IN (${types})",
-        "</if>",
-        "ORDER BY score DESC",
-        "LIMIT #{maxResults}",
-        "</script>"
-    })
-    List<Memory> searchAllByText(
-        @Param("userId") String userId,
-        @Param("query") String query,
-        @Param("types") String types,
-        @Param("maxResults") int maxResults);
+        @Param("workspaceScope") String workspaceScope,
+        @Param("limit") int limit);
 
     // --- 补 embedding --—
 

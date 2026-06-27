@@ -20,6 +20,15 @@ class JobKeyTest {
     }
 
     @Test
+    void parseWorkspaceScopeWithColons() {
+        JobKey key = JobKey.parse("dialog:workspace:default:daily-job");
+        assertThat(key.getSource()).isEqualTo("dialog");
+        assertThat(key.getScope()).isEqualTo("workspace:default");
+        assertThat(key.getName()).isEqualTo("daily-job");
+        assertThat(key.canonical()).isEqualTo("dialog:workspace:default:daily-job");
+    }
+
+    @Test
     void rejectsInvalidKey() {
         assertThatThrownBy(() -> JobKey.parse("no-colons"))
                 .isInstanceOf(IllegalArgumentException.class);

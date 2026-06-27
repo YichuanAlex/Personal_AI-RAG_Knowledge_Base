@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.base.api;
 
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
+import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
 
 import java.util.List;
 
@@ -64,6 +65,11 @@ public interface JobApi {
     List<JobTodo> listTodosByJobKey(String jobKey);
 
     /**
+     * 查某 Job 下全部状态的 Todo（含 pending/running/终态）— 用于执行历史与 lastRun。
+     */
+    List<JobTodo> listAllTodosByJobKey(String jobKey);
+
+    /**
      * 查所有正在运行的 Todo。
      *
      * @return running Todo 列表
@@ -117,4 +123,24 @@ public interface JobApi {
      * @return true 表示操作成功；false 表示 jobKey 不存在
      */
     boolean enableDef(String jobKey, boolean enabled);
+
+    // ── dialog 任务（UI + job_schedule）──
+
+    /**
+     * 列出 workspace 视图下全部 dialog 任务（多 scope 合并、jobKey 去重）。
+     */
+    List<JobDef> listDialogDefs(String workspaceDirectory);
+
+    /**
+     * 创建或更新 dialog 定时任务。
+     */
+    JobDef upsertDialogSchedule(DialogJobSpec spec);
+
+    default JobTodo findLatestTodo(String jobKey) {
+        return JobDialogOperations.pickLatest(listAllTodosByJobKey(jobKey));
+    }
+
+    default int countFinishedTodos(String jobKey) {
+        return JobDialogOperations.countFinished(listAllTodosByJobKey(jobKey));
+    }
 }

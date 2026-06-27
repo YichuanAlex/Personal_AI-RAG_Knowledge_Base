@@ -116,12 +116,20 @@ public class MemoryService {
     }
 
     public List<Memory> batchWrite(List<Memory> entries) {
+        return batchWrite(entries, config.getWrite().getDeduplicationThreshold(), 0.85);
+    }
+
+    /** 会话抽取写入 — 使用 extract 专用去重阈值（通常低于 UI 写入） */
+    public List<Memory> batchWriteExtract(List<Memory> entries) {
+        double threshold = config.getJobs().getExtract().getExtractionSimilarityThreshold();
+        return batchWrite(entries, threshold, threshold);
+    }
+
+    private List<Memory> batchWrite(List<Memory> entries, double dedupThreshold, double innerBatchThreshold) {
         List<Memory> written = new ArrayList<>();
-        double dedupThreshold = config.getWrite().getDeduplicationThreshold();
 
         // 组内去重：同批次中语义高度相似的条目只保留第一条
-        // 防止不同 session 抽取出的内容（措辞不同但语义相同）重复写入
-        List<Memory> dedupedEntries = dedupWithinBatch(entries, 0.85);
+        List<Memory> dedupedEntries = dedupWithinBatch(entries, innerBatchThreshold);
 
         for (Memory entry : dedupedEntries) {
             try {

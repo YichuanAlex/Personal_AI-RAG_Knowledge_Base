@@ -13,6 +13,9 @@ import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.core.project.Instance;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,7 +65,11 @@ public final class JobToolSupport {
     }
 
     public static String workspaceScope() {
-        return "workspace:" + Instance.directory();
+        return workspaceScope(Instance.directory());
+    }
+
+    public static String workspaceScope(String directory) {
+        return "workspace:" + Path.of(directory).toAbsolutePath().normalize();
     }
 
     /** 数字空间 agent 的 {@code options.workspace_root}；无则 null。 */
@@ -81,6 +88,10 @@ public final class JobToolSupport {
      * dialog 任务 scope：数字空间 agent 用其资料根目录，否则用当前对话 workspace。
      */
     public static String jobScopeForAgent(String agentName) {
+        return jobScopeForAgent(agentName, Instance.directory());
+    }
+
+    public static String jobScopeForAgent(String agentName, String workspaceDirectory) {
         if (agentName != null && !agentName.isBlank()) {
             Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
             String dir = agentWorkspaceDirectory(runtime != null ? runtime.info() : null);
@@ -88,7 +99,7 @@ public final class JobToolSupport {
                 return "workspace:" + dir;
             }
         }
-        return workspaceScope();
+        return workspaceScope(workspaceDirectory);
     }
 
     public static String resolveUserId() {
@@ -101,6 +112,29 @@ public final class JobToolSupport {
 
     public static String dialogJobKey(String scope, String name) {
         return JobKey.of("dialog", scope, name).canonical();
+    }
+
+    /** 当前对话可见的 job scope：工作区 + 各 agent 资料根（与 job_schedule / resolveJobKey 一致） */
+    public static List<String> visibleJobScopes() {
+        return visibleJobScopes(Instance.directory());
+    }
+
+    public static List<String> visibleJobScopes(String workspaceDirectory) {
+        return JobDialogOperations.visibleScopes(workspaceDirectory,
+                agent -> jobScopeForAgent(agent, workspaceDirectory));
+    }
+
+    /** 汇总当前上下文可见的全部 JobDef（去重 jobKey） */
+    public static List<JobDef> listVisibleDefs(JobApi api) {
+        LinkedHashMap<String, JobDef> merged = new LinkedHashMap<>();
+        for (String scope : visibleJobScopes()) {
+            for (JobDef def : api.listDefs(scope)) {
+                if (def.getJobKey() != null) {
+                    merged.put(def.getJobKey(), def);
+                }
+            }
+        }
+        return new ArrayList<>(merged.values());
     }
 
     /**

@@ -98,6 +98,15 @@ public interface AgentRTApi {
                               String userId, String providerId,
                               ChatStateCallback callback);
 
+    /**
+     * 异步 synthetic prompt（带 metadata） — 自动化任务等场景。
+     */
+    void promptAsyncSynthetic(String sessionID, String content, String agent, String modelId,
+                              String extraSystemPrompt, String workspaceDir,
+                              String userId, String providerId,
+                              Map<String, Object> syntheticPartMetadata,
+                              ChatStateCallback callback);
+
     // ── 状态查询 ──
 
     /**
