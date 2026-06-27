@@ -90,14 +90,13 @@ public class MemoryConsolidateJob implements JobHandler {
         List<Memory> shortTerm = MemoryService.INSTANCE.getStore().findActiveShortTerm(userId, scope);
         if (shortTerm.size() < cfg.getMinEntriesToConsolidate()) return 0;
 
-        // 3. 获取/初始化画像
+        // 3. 获取画像 — 不存在则跳过（画像由 MemoryWriteTool 主动写入真实章节时创建，
+        //    consolidate 的职责是合并进已有画像，不应用空内容初始化，否则会被 writePortraitChapter 拒绝）
         Memory portrait = MemoryService.INSTANCE.getPortrait(userId, scope);
         if (portrait == null) {
-            // 初始化空画像
-            MemoryService.INSTANCE.updatePortraitChapter(userId, scope, CHAPTERS[0], "");
-            portrait = MemoryService.INSTANCE.getPortrait(userId, scope);
+            log.debug("MemoryConsolidateJob: no portrait for {}/{}, skip (portrait is created on active write)", userId, scope);
+            return 0;
         }
-        if (portrait == null) return 0;
 
         // 4. 逐章节处理
         int totalArchived = 0;

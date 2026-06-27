@@ -43,8 +43,8 @@ interface ApiResponse<T> {
   data: T
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url)
+async function getJson<T>(url: string, headers?: Record<string, string>): Promise<T> {
+  const res = await fetch(url, { method: 'GET', headers })
   if (!res.ok) throw new Error(`GET ${url} failed: ${res.status}`)
   return (await res.json()) as T
 }
@@ -61,6 +61,22 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   return json.data
 }
 
+/** 8087 AgentCC 请求头：用户 ID + 医院 soid */
+function agentccHeaders(): Record<string, string> {
+  const userId =
+    import.meta.env.VITE_AGENTCC_USER_ID?.trim() ||
+    import.meta.env.VITE_DEFAULT_USER_ID?.trim() ||
+    '1776648119377593'
+  const hospitalSoid = import.meta.env.VITE_AGENTCC_HOSPITAL_SOID?.trim()
+  const headers: Record<string, string> = {
+    'X-Agentrt-User-Id': userId,
+  }
+  if (hospitalSoid) {
+    headers['X-Hospital-Soid'] = hospitalSoid
+  }
+  return headers
+}
+
 // ── 中心数据（8087 AgentCC） ──
 
 /**
@@ -68,13 +84,13 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
  * 首版按 backend app-agents 字段假设；8087 真实字段不同时在此调整。
  */
 export async function fetchCenterAgents(): Promise<AgentCardData[]> {
-  const raw = await getJson<unknown[]>(`${CLIENT_BASE}/agents`).catch(() => [])
+  const raw = await getJson<unknown[]>(`${CLIENT_BASE}/agents`, agentccHeaders()).catch(() => [])
   const list = toArray(raw)
   return list.map(normalizeCenterAgent)
 }
 
 export async function fetchCenterAvatars(): Promise<AgentCardData[]> {
-  const raw = await getJson<unknown[]>(`${CLIENT_BASE}/avatars`).catch(() => [])
+  const raw = await getJson<unknown[]>(`${CLIENT_BASE}/avatars`, agentccHeaders()).catch(() => [])
   const list = toArray(raw)
   return list.map(normalizeCenterAvatar)
 }
