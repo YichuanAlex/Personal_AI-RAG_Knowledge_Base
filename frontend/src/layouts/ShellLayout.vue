@@ -42,6 +42,9 @@ function pollSessionStatuses() {
 }
 
 onMounted(() => {
+  void userStore.registerGitDspaceUser().catch((e) => {
+    console.warn('Git dspace user register failed:', e)
+  })
   pollSessionStatuses()
   statusPollTimer = setInterval(pollSessionStatuses, 5000)
 })

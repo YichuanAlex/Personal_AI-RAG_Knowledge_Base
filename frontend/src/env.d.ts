@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_DEFAULT_WORKSPACE: string
   readonly VITE_DEFAULT_USER_ID?: string
+  readonly VITE_DEFAULT_USER_CODE?: string
 }
 
 interface ImportMeta {
