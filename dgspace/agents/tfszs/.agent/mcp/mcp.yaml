@@ -1,0 +1,30 @@
+# 数字空间系统级 MCP 目录
+#
+# img / tfs 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp），
+# mdt-clinical 已迁移至 agents/mdtms/.agent/mcp/mcp.yaml（MDT秘书专用）。
+# 由同一进程在 server.port=5700 上通过 Streamable HTTP 分别暴露端点。
+# mcp.yaml 此处为 McpClientService 自连配置；environment 为连接器 UI 默认凭据（会话可覆盖）。
+#
+# 字段说明（与 BundleMcpLoader / McpConfig 对齐）：
+#   type            local | remote
+#   enabled         是否注册并尝试连接
+#   url             remote 时 MCP Streamable HTTP 端点（5700 内置服务）
+#   environment     连接器默认凭据 / 内置服务配置项（非 stdio 子进程）
+#   toolTimeoutMs   单次工具调用超时（毫秒）
+#   timeout         连接/握手超时（毫秒）
+
+mcp:
+  # ── 内置：TFS MCP（Java 重写，参考 opencode/tfs-mcp）──────────────
+  # 实现：com.winning.ihs.agentrt.mcp.tfs
+  # 端点：http://127.0.0.1:5700/mcp/tfs
+  tfs:
+    type: remote
+    enabled: true
+    url: http://127.0.0.1:5700/mcp/tfs
+    environment:
+      TFS_URL: "http://tfs2018-web.winning.com.cn:8080/tfs"
+      TFS_PAT: "qhdz3mpup4kvssi2oebk3afnmuzwd3yxff5uu6hoe56mkal5frma"
+      TFS_COLLECTION: "WINNING-6.0"
+      TFS_DEBUG: "false"
+    timeout: 45000
+    toolTimeoutMs: 60000
