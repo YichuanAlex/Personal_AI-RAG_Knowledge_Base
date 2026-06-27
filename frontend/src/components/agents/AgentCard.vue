@@ -78,29 +78,6 @@ const iconStyle = computed(() =>
             <span class="text-[10px]" :style="{ color: C.textMute }">
               {{ kindLabel || (kind === 'agent' ? '智能体' : '分身') }}
             </span>
-            <!-- 中心页签：召唤为一次性动作，无已同步/未同步态 -->
-            <!-- 本地页签：来源徽章 -->
-            <template v-if="source === 'local'">
-              <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
-              <div v-if="syncedFromCenter" class="flex items-center gap-1">
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :style="{ background: C.accent }"
-                />
-                <span class="text-[10px] font-medium" :style="{ color: C.accent }">
-                  来自中心
-                </span>
-              </div>
-              <div v-else class="flex items-center gap-1">
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :style="{ background: C.textFaint }"
-                />
-                <span class="text-[10px] font-medium" :style="{ color: C.textMute }">
-                  本地创建
-                </span>
-              </div>
-            </template>
           </div>
         </div>
       </div>
@@ -141,8 +118,8 @@ const iconStyle = computed(() =>
         <!-- 本地页签：删除按钮（仅本地创建项，中心召唤项后端会拒绝） -->
         <button
           v-if="source === 'local'"
-          class="flex h-6 w-6 items-center justify-center rounded-lg border transition-all hover:bg-black/5"
-          :style="{ borderColor: C.border, color: C.textMute }"
+          class="flex h-6 w-6 items-center justify-center rounded-lg border transition-all hover:opacity-90"
+          :style="{ borderColor: '#E07070', color: '#E07070' }"
           title="删除"
           @click="emit('delete')"
         >

@@ -153,7 +153,7 @@ watch(tab, (t) => {
           :style="{ background: C.text, color: C.onDark }"
           @click="startCreate('agent')"
         >
-          <Plus :size="14" /> 新建本地智能体
+          <Plus :size="14" /> 新建智能体
         </button>
       </div>
     </div>
