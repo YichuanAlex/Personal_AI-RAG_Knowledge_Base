@@ -202,7 +202,7 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
   <div class="workspace-browser">
     <!-- Header -->
     <div class="wb-header">
-      <span class="wb-title" :style="{ color: C.text }">Files</span>
+      <span class="wb-title" :style="{ color: C.text }">工作空间</span>
       <span class="wb-sub" :style="{ color: C.textFaint }">{{ workspaceName }}</span>
       <div class="wb-actions">
         <button
@@ -313,9 +313,10 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
 }
 .wb-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  padding: 0 4px 8px;
+  padding: 0 4px 10px;
+  min-height: 36px;
   min-width: 0;
   flex-shrink: 0;
 }

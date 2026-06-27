@@ -94,7 +94,7 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
   <div class="file-viewer-panel">
     <!-- Header -->
     <div class="fvp-header">
-      <span class="fvp-title" :style="{ color: C.text }">File</span>
+      <span class="fvp-title" :style="{ color: C.text }">文件浏览</span>
       <button
         type="button"
         class="fvp-icon-btn"
@@ -159,7 +159,8 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 4px 8px;
+  padding: 0 4px 10px;
+  min-height: 36px;
   flex-shrink: 0;
   min-width: 0;
 }
