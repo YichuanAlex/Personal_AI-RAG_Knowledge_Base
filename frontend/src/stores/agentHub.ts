@@ -4,11 +4,9 @@ import { ElMessage } from 'element-plus'
 import {
   type AgentCardData,
   type LocalItem,
-  type SyncedCodes,
   fetchCenterAgents,
   fetchCenterAvatars,
   fetchLocalList,
-  fetchSyncedCodes,
   syncAgent,
   syncAvatar,
 } from '@/api/agentHubApi'
@@ -20,7 +18,6 @@ export type HubTab = 'center' | 'local'
 export const useAgentHubStore = defineStore('agentHub', () => {
   const centerAgents = ref<AgentCardData[]>([])
   const centerAvatars = ref<AgentCardData[]>([])
-  const syncedCodes = ref<SyncedCodes>({ codes: [], avatarCodes: [] })
   const localList = ref<LocalItem[]>([])
   const loading = ref(false)
   const syncingId = ref<string | null>(null)
@@ -34,20 +31,12 @@ export const useAgentHubStore = defineStore('agentHub', () => {
     loading.value = true
     error.value = null
     try {
-      const [agents, avatars, synced] = await Promise.all([
+      const [agents, avatars] = await Promise.all([
         fetchCenterAgents(),
         fetchCenterAvatars(),
-        fetchSyncedCodes(userCode()),
       ])
-      centerAgents.value = agents.map((a) => ({
-        ...a,
-        synced: synced.codes.includes(a.id),
-      }))
-      centerAvatars.value = avatars.map((a) => ({
-        ...a,
-        synced: synced.avatarCodes.includes(a.id),
-      }))
-      syncedCodes.value = synced
+      centerAgents.value = agents.map((a) => ({ ...a, synced: false }))
+      centerAvatars.value = avatars.map((a) => ({ ...a, synced: false }))
     } catch (e: any) {
       ElMessage.error(e?.message || '加载中心数据失败')
     } finally {
@@ -67,59 +56,48 @@ export const useAgentHubStore = defineStore('agentHub', () => {
     }
   }
 
-  async function syncOne(card: AgentCardData): Promise<boolean> {
+  /** 召唤：把中心 agent/avatar 文件迁移到本地 dgspace（不标记已同步，可反复召唤）。成功返回 true。 */
+  async function summonOne(card: AgentCardData): Promise<boolean> {
     syncingId.value = card.id
     try {
       const result =
         card.kind === 'avatar'
           ? await syncAvatar(card, userCode())
           : await syncAgent(card)
-      if (result.synced) {
-        // 刷新已同步集合
-        syncedCodes.value = await fetchSyncedCodes(userCode())
-        if (card.kind === 'agent') {
-          centerAgents.value = centerAgents.value.map((a) =>
-            a.id === card.id ? { ...a, synced: true } : a,
-          )
-        } else {
-          centerAvatars.value = centerAvatars.value.map((a) =>
-            a.id === card.id ? { ...a, synced: true } : a,
-          )
-        }
-      }
       return result.synced
     } catch (e: any) {
-      ElMessage.error(e?.message || '同步失败')
+      ElMessage.error(e?.message || '召唤失败')
       return false
     } finally {
       syncingId.value = null
     }
   }
 
-  /** 把 LocalItem 转成本地页签卡片 */
+  /** 把 LocalItem 转成本地页签卡片（排除从中心召唤过来的，本地页签只展示本地创建） */
   function localCards(): AgentCardData[] {
-    return localList.value.map((item) => ({
-      id: item.id,
-      name: item.name,
-      description: item.description ?? '',
-      kind: item.kind,
-      source: 'local',
-      syncedFromCenter: item.syncedFromCenter,
-      tags: [],
-    }))
+    return localList.value
+      .filter((item) => !item.syncedFromCenter)
+      .map((item) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description ?? '',
+        kind: item.kind,
+        source: 'local',
+        syncedFromCenter: item.syncedFromCenter,
+        tags: [],
+      }))
   }
 
   return {
     centerAgents,
     centerAvatars,
-    syncedCodes,
     localList,
     loading,
     syncingId,
     error,
     loadCenter,
     loadLocal,
-    syncOne,
+    summonOne,
     localCards,
   }
 })

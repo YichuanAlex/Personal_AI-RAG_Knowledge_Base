@@ -346,7 +346,7 @@ const sidebarStyle = computed(() => ({
                   @click="onMoreSubClick('connections')"
                 >
                   <Link2 :size="15" :style="{ color: C.textDim }" />
-                  <span class="flyout-item-label" :style="{ color: C.text }">连接</span>
+                  <span class="flyout-item-label" :style="{ color: C.text }">连接器</span>
                 </button>
                 <button
                   class="flyout-item"
@@ -362,7 +362,7 @@ const sidebarStyle = computed(() => ({
                   @click="onMoreSubClick('memories')"
                 >
                   <Sparkles :size="15" :style="{ color: C.textDim }" />
-                  <span class="flyout-item-label" :style="{ color: C.text }">记忆管理</span>
+                  <span class="flyout-item-label" :style="{ color: C.text }">记忆</span>
                 </button>
               </div>
             </div>

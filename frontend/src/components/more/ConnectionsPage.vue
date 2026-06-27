@@ -39,7 +39,7 @@ const statusDotColor = (status: string): string => {
     <div class="mb-5 flex items-start justify-between">
       <div>
         <h2 class="text-[22px] font-semibold" :style="{ color: C.text }">
-          连接管理
+          连接器
         </h2>
         <!-- Status summary badges -->
         <div class="mt-2 flex items-center gap-2">

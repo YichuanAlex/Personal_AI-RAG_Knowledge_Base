@@ -104,7 +104,7 @@ function toggleMenu(id: string) {
   <div class="page-root" @click="menuOpenId = null">
     <div class="mb-5 flex items-start justify-between">
       <div>
-        <h2 class="text-[22px] font-semibold" :style="{ color: C.text }">记忆管理</h2>
+        <h2 class="text-[22px] font-semibold" :style="{ color: C.text }">记忆</h2>
         <div class="mt-2 flex flex-wrap items-center gap-2">
           <span
             class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]"

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bot, User, Plus } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
 import { C } from '@/theme/colors'
 import { type AgentTab } from '@/stores/shell'
 import { useAgentHubStore } from '@/stores/agentHub'
+import { useWorkspaceStore } from '@/stores/workspace'
 import { type AgentCardData } from '@/api/agentHubApi'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
@@ -12,6 +14,7 @@ import AgentCard from './AgentCard.vue'
 
 const router = useRouter()
 const hub = useAgentHubStore()
+const workspaceStore = useWorkspaceStore()
 
 const tab = ref<AgentTab>('center')
 const query = ref('')
@@ -39,14 +42,32 @@ const filteredCards = computed(() => {
 
 const agentCount = computed(() => centerCards.value.filter((c) => c.kind === 'agent').length)
 const avatarCount = computed(() => centerCards.value.filter((c) => c.kind === 'avatar').length)
-const syncedCount = computed(() => centerCards.value.filter((c) => c.synced).length)
 
 function kindLabel(kind: 'agent' | 'avatar') {
   return kind === 'agent' ? '智能体' : '分身'
 }
 
-async function onSync(card: AgentCardData) {
-  await hub.syncOne(card)
+/**
+ * 召唤：文件迁移到本地 dgspace 后，把当前智能体/分身写入会话主页的 pre-session picker，
+ * 再跳转到 /session（会话主页）。仅影响新会话（欢迎页）的默认智能体，不动其它会话。
+ * 可反复召唤，不改变卡片状态。
+ */
+async function onSummon(card: AgentCardData) {
+  const ok = await hub.summonOne(card)
+  if (!ok) return
+  const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
+  if (directory && card.name) {
+    try {
+      sessionStorage.setItem(
+        `chatmsg:session-picker-agent:__pre_session__:${directory}`,
+        card.name,
+      )
+    } catch {
+      /* sessionStorage 不可用时忽略，跳转仍生效 */
+    }
+  }
+  ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
+  void router.push({ path: '/session' })
 }
 
 /** 本地创建：跳转会话页打开对话组件（本期最小可用，后续 skill 接管创建） */
@@ -57,6 +78,11 @@ function startCreate(kind: 'agent' | 'avatar') {
 onMounted(() => {
   void hub.loadCenter()
   void hub.loadLocal()
+})
+
+// 切到「本地」页签时刷新本地列表，确保召唤过来的（带 .synced-from 标记）被及时过滤掉
+watch(tab, (t) => {
+  if (t === 'local') void hub.loadLocal()
 })
 </script>
 
@@ -74,11 +100,6 @@ onMounted(() => {
             <span class="flex items-center gap-1"><Bot :size="10" /> 智能体 {{ agentCount }}</span>
             <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
             <span class="flex items-center gap-1"><User :size="10" /> 分身 {{ avatarCount }}</span>
-            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
-            <span class="flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full" :style="{ background: '#28C840' }" />
-              已同步 {{ syncedCount }}
-            </span>
           </div>
         </div>
         <p class="mt-1.5 text-[13px]" :style="{ color: C.textMute }">
@@ -132,11 +153,10 @@ onMounted(() => {
           :kind-label="kindLabel(item.kind)"
           :status-label="item.statusLabel || ''"
           :source="item.source"
-          :synced="item.synced"
           :synced-from-center="item.syncedFromCenter"
           :syncable="item.source === 'center'"
           :syncing="hub.syncingId === item.id"
-          @sync="onSync(item)"
+          @summon="onSummon(item)"
         />
       </div>
     </div>
