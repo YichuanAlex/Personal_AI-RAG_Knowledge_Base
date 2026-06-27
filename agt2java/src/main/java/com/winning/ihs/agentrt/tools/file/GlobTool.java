@@ -100,7 +100,7 @@ public class GlobTool extends FileTool {
                         walkTruncated = true;
                         break;
                     }
-                    if (!DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot)) {
+                    if (!DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot, FsPathHelper.currentCallerFullAccess())) {
                         continue;
                     }
                     if (!matcher.matches(baseDir.relativize(p))) {

@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.winning.ihs.agentrt.base.model.Result;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
+import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
+import com.winning.ihs.agentrt.asset.avatar.AvatarRegistry;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
@@ -23,6 +25,8 @@ import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.skills.SkillFmt;
 import com.winning.ihs.agentrt.core.skills.SkillInfo;
 import com.winning.ihs.agentrt.core.skills.SkillService;
+
+import java.util.ArrayList;
 
 /**
  * Agent/Skill/A2UI 路由 — 从 RootController 拆分。
@@ -41,40 +45,54 @@ public class AgentController {
      */
     @GetMapping("/agent")
     public Result<List<Map<String, Object>>> listAgents() {
-        List<Map<String, Object>> result = AgentService.INSTANCE.listAgents().stream()
-                .map(runtime -> {
-                    AgentInfo agent = runtime.info();
-                    Map<String, Object> body = new LinkedHashMap<>();
-                    body.put("name", agent.getName());
-                    body.put("display_name", agent.getDisplayName());
-                    body.put("description", agent.getDescription());
-                    body.put("default", agent.isDefault());
-                    body.put("mode", agent.getMode());
-                    body.put("hidden", agent.getHidden());
-                    body.put("native", agent.getNative());
-                    body.put("model", agent.getModel() != null ? Map.of(
-                            "providerID", agent.getModel().getProviderID() != null ? agent.getModel().getProviderID() : "",
-                            "modelID", agent.getModel().getModelID() != null ? agent.getModel().getModelID() : ""
-                    ) : null);
-                    body.put("prompt", agent.getPrompt());
-                    body.put("steps", agent.getSteps());
-                    body.put("options", agent.getOptions());
-                    if (agent.getOptions() != null && agent.getOptions().get("__avatar") != null) {
-                        body.put("__avatar", agent.getOptions().get("__avatar"));
-                    }
-                    body.put("variant", agent.getVariant());
-                    body.put("temperature", agent.getTemperature());
-                    body.put("topP", agent.getTopP());
-                    body.put("color", agent.getColor());
-                    body.put("tools", PolicyJsonSerializer.policyToMap(agent.getTools()));
-                    body.put("skills", PolicyJsonSerializer.policyToMap(agent.getSkills()));
-                    body.put("a2ui", PolicyJsonSerializer.policyToMap(agent.getA2ui()));
-                    body.put("mcp", PolicyJsonSerializer.mcpPolicyToMap(agent.getMcp()));
-                    body.put("permission", PolicyJsonSerializer.permissionToList(agent));
-                    return body;
-                })
-                .toList();
+        // 主下拉框统一过滤 hidden=true：智能体与分身均按实体 hidden 判定，hidden=true 不进主下拉框；
+        // hidden=true 的实体仍可被群组席位引用（席位 hidden 可覆盖实体 hidden，控制圆桌展示）
+        List<Map<String, Object>> result = new ArrayList<>(AgentService.INSTANCE.listAgents().stream()
+                .filter(runtime -> !Boolean.TRUE.equals(runtime.info().getHidden()))
+                .map(runtime -> agentInfoToMap(runtime.info()))
+                .toList());
+
+        String userId = RequestCtx.currentUserId();
+        if (userId != null && !userId.isBlank()) {
+            for (AvatarInfo av : AvatarRegistry.list(userId)) {
+                if (av.getHidden() == null || !av.getHidden()) {
+                    result.add(agentInfoToMap(av));
+                }
+            }
+        }
         return Result.success(result);
+    }
+
+    /** 将 AgentInfo/AvatarInfo 序列化为前端 AgentOption 结构（含 __avatar 元信息）。 */
+    private static Map<String, Object> agentInfoToMap(AgentInfo agent) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", agent.getName());
+        body.put("display_name", agent.getDisplayName());
+        body.put("description", agent.getDescription());
+        body.put("default", agent.isDefault());
+        body.put("mode", agent.getMode());
+        body.put("hidden", agent.getHidden());
+        body.put("native", agent.getNative());
+        body.put("model", agent.getModel() != null ? Map.of(
+                "providerID", agent.getModel().getProviderID() != null ? agent.getModel().getProviderID() : "",
+                "modelID", agent.getModel().getModelID() != null ? agent.getModel().getModelID() : ""
+        ) : null);
+        body.put("prompt", agent.getPrompt());
+        body.put("steps", agent.getSteps());
+        body.put("options", agent.getOptions());
+        if (agent.getOptions() != null && agent.getOptions().get("__avatar") != null) {
+            body.put("__avatar", agent.getOptions().get("__avatar"));
+        }
+        body.put("variant", agent.getVariant());
+        body.put("temperature", agent.getTemperature());
+        body.put("topP", agent.getTopP());
+        body.put("color", agent.getColor());
+        body.put("tools", PolicyJsonSerializer.policyToMap(agent.getTools()));
+        body.put("skills", PolicyJsonSerializer.policyToMap(agent.getSkills()));
+        body.put("a2ui", PolicyJsonSerializer.policyToMap(agent.getA2ui()));
+        body.put("mcp", PolicyJsonSerializer.mcpPolicyToMap(agent.getMcp()));
+        body.put("permission", PolicyJsonSerializer.permissionToList(agent));
+        return body;
     }
 
     /**
@@ -98,6 +116,7 @@ public class AgentController {
             skills = SkillService.INSTANCE.listSkills();
         }
         List<Map<String, Object>> result = skills.stream()
+                .filter(s -> !s.isUiHidden())   // ui_hidden 技能不在前端下拉框/列表显示（系统提示仍注入，AI 可用）
                 .map(AgentController::skillToMap)
                 .toList();
         return Result.success(result);

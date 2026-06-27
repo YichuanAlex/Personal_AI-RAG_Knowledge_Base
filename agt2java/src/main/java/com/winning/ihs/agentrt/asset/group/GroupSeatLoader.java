@@ -57,6 +57,10 @@ public final class GroupSeatLoader {
         member.setRole(str(root.get("role")));
         member.setCapabilities(strList(root.get("capabilities")));
         member.setCoordinator(Boolean.TRUE.equals(root.get("is_coordinator")));
+        Object hiddenVal = root.get("hidden");
+        if (hiddenVal instanceof Boolean b) {
+            member.setHidden(b);
+        }
 
         ToolsPolicy tools = AssetPolicyParser.parseTools(root.get("tools"));
         if (tools != null) member.setTools(tools);

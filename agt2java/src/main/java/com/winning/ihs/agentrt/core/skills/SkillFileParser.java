@@ -204,6 +204,7 @@ public class SkillFileParser {
             builder.requiresMcp(getList(metaMap, "requires_mcp"));
             builder.requiresSkill(getList(metaMap, "requires_skill"));
             builder.hidden(getBoolean(metaMap, "hidden"));
+            builder.uiHidden(getBoolean(metaMap, "ui_hidden"));
             builder.agents(getList(metaMap, "agents"));
             builder.version(getString(metaMap, "version"));
             builder.systemPrompt(getString(metaMap, "system_prompt"));

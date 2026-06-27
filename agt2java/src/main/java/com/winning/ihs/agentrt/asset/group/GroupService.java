@@ -175,6 +175,11 @@ public class GroupService {
         String instanceId = resolveMemberInstanceId(mem);
         mm.put("instanceId", instanceId);
         AgentInfo agent = resolveMemberAgent(instanceId);
+        // effective hidden：席位 hidden 覆盖实体 hidden（null=继承实体）；前端圆桌按此过滤展示
+        boolean effHidden = mem.getHidden() != null
+                ? mem.getHidden()
+                : (agent != null && Boolean.TRUE.equals(agent.getHidden()));
+        mm.put("hidden", effHidden);
         if (agent == null) return;
         if (mem.getDisplayName() != null && !mem.getDisplayName().isBlank()) {
             mm.put("displayName", mem.getDisplayName());

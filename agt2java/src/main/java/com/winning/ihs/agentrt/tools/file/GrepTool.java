@@ -116,7 +116,7 @@ public class GrepTool extends FileTool {
                             partial = true;
                             break;
                         }
-                        if (!DgSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot)) {
+                        if (!DgSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot, FsPathHelper.currentCallerFullAccess())) {
                             continue;
                         }
                         if (!matchesInclude(globMatcher, searchPath.relativize(p))) {

@@ -41,7 +41,12 @@ public class AgentService {
     private static final Logger log = LoggerFactory.getLogger(AgentService.class);
 
     private final AgentFileParser fileParser = new AgentFileParser();
-    private final Map<String, AgentInfo> agentRegistry = new ConcurrentHashMap<>();
+    /**
+     * copy-on-write 注册表：扫描在临时 map 完成，最后一次 volatile 赋值原子替换，
+     * 读端无锁读旧引用，避免 clear-then-rescan 的空窗与部分填充暴露。
+     */
+    private volatile Map<String, AgentInfo> agentRegistry = new ConcurrentHashMap<>();
+    private volatile boolean scanned = false;
 
     /** 列出所有可用应用 Agent（内置 + dgspace agents 仓）。 */
     public List<Agent> listAgents() {
@@ -69,9 +74,9 @@ public class AgentService {
         return getAgent(AgentRTProp.INSTANCE.getDefaultAgent());
     }
 
-    /** 清空 agent 注册表，下次访问时按当前配置重新扫描。 */
+    /** 标记注册表需重扫，下次访问时整体替换为新扫描结果。 */
     public void invalidateAgentRegistry() {
-        agentRegistry.clear();
+        scanned = false;
         log.info("Agent registry invalidated; will rescan on next access");
     }
 
@@ -81,8 +86,13 @@ public class AgentService {
     }
 
     private void ensureScanned() {
-        if (agentRegistry.isEmpty()) {
-            scanAgents();
+        if (!scanned) {
+            synchronized (this) {
+                if (!scanned) {
+                    scanAgents();
+                    scanned = true;
+                }
+            }
         }
     }
 
@@ -95,21 +105,24 @@ public class AgentService {
     }
 
     private void scanAgents() {
+        // 在临时 map 构建完整结果，最后一次 volatile 赋值原子替换，
+        // 读端要么看到旧引用（完整）要么看到新引用（完整），不会看到部分填充。
+        Map<String, AgentInfo> next = new ConcurrentHashMap<>();
         Map<String, AgentInfo> builtIn = AgentStateBuilder.buildInfoState(AgentRTProp.INSTANCE);
-        agentRegistry.putAll(builtIn);
+        next.putAll(builtIn);
 
-        scanDgSpaceAgents();
+        scanDgSpaceAgents(next);
 
         Path defaultAgentsDir = Path.of(System.getProperty("user.dir")).resolve(".agentrt").resolve("agent");
         if (defaultAgentsDir.toFile().exists()) {
-            scanDirectory(defaultAgentsDir);
+            scanDirectory(defaultAgentsDir, next);
         }
         Path altDefaultAgentsDir = Path.of(System.getProperty("user.dir")).resolve("agent");
         if (altDefaultAgentsDir.toFile().exists()) {
-            scanDirectory(altDefaultAgentsDir);
+            scanDirectory(altDefaultAgentsDir, next);
         }
 
-        if (agentRegistry.isEmpty()) {
+        if (next.isEmpty()) {
             AgentInfo defaultInfo = AgentInfo.builder()
                     .name(AgentRTProp.INSTANCE.getDefaultAgent())
                     .description("Default " + AgentRTProp.INSTANCE.getDefaultAgent() + " agent")
@@ -117,8 +130,9 @@ public class AgentService {
                     .native_(true)
                     .build();
             defaultInfo.setDefault(true);
-            agentRegistry.put(defaultInfo.getName(), defaultInfo);
+            next.put(defaultInfo.getName(), defaultInfo);
         }
+        agentRegistry = next;
     }
 
     private static Path agentsRepoRoot() {
@@ -129,7 +143,7 @@ public class AgentService {
         return DgSpacePaths.agentsRepo(AgentRTProp.INSTANCE);
     }
 
-    private void scanDgSpaceAgents() {
+    private void scanDgSpaceAgents(Map<String, AgentInfo> target) {
         DgSpaceConfig ds = AgentRTProp.INSTANCE.getDgSpace();
         if (!ds.getAgents().isConfigured()) {
             return;
@@ -154,14 +168,14 @@ public class AgentService {
                 opts.put(com.winning.ihs.agentrt.core.memory.MemoryWorkspaceScope.OPTION_DGSPACE_AGENT_ID, agentDirId);
                 resolveAgentAppearanceUrl(info, agentDir, opts);
                 info.setOptions(opts);
-                agentRegistry.put(registeredName, info);
+                target.put(registeredName, info);
             }
         } catch (IOException e) {
             log.warn("Failed to scan digital space agents: {}", e.getMessage());
         }
     }
 
-    private void scanDirectory(Path dir) {
+    private void scanDirectory(Path dir, Map<String, AgentInfo> target) {
         File[] files = dir.toFile().listFiles((d, name) -> name.endsWith(".md"));
         if (files == null) {
             return;
@@ -172,12 +186,12 @@ public class AgentService {
                 String content = Files.readString(file.toPath());
                 AgentInfo info = fileParser.parseAgentMd(name, content);
                 if (info.getTools() == null && info.getSkills() == null && info.getMcp() == null
-                        && agentRegistry.containsKey(name)) {
+                        && target.containsKey(name)) {
                     log.warn("Agent {} .md YAML parse failed (policies missing), keeping previous config", name);
                     continue;
                 }
                 info.setDefault(name.equals(AgentRTProp.INSTANCE.getDefaultAgent()));
-                agentRegistry.put(name, info);
+                target.put(name, info);
             } catch (IOException e) {
                 log.warn("Failed to read agent file: {}", file.getAbsolutePath());
             }

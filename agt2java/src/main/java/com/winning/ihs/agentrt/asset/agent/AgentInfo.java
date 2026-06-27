@@ -44,6 +44,7 @@ public class AgentInfo {
     private JobPolicy jobs; // Jobs 资源权限策略
     private Integer maxDepth; // 子智能体最大嵌套深度（null=无限制，0=不可再委派）
     private boolean isDefault = false; // 是否为默认智能体
+    private boolean fullAccess = false; // 是否绕过 DgSpacePathGuard 禁入段（内置 build/plan/ask=true）
 
     public AgentInfo() {
     }
@@ -230,6 +231,15 @@ public class AgentInfo {
 
     public void setDefault(boolean isDefault) {
         this.isDefault = isDefault;
+    }
+
+    /** 是否绕过 DgSpacePathGuard 禁入段限制（可访问整个 dgspace，含 .agent）。 */
+    public boolean isFullAccess() {
+        return this.fullAccess;
+    }
+
+    public void setFullAccess(boolean fullAccess) {
+        this.fullAccess = fullAccess;
     }
 
     public static AgentInfoBuilder builder() {

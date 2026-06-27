@@ -71,6 +71,11 @@ public final class SkillMetadata {
     // 是否在系统提示中隐藏此技能（仍可通过 SkillTool 精确加载）
     private final boolean hidden;
 
+    // 是否在前端技能下拉框/列表 UI 中隐藏。与 hidden 不同：ui_hidden=true 时
+    // 系统提示仍注入（AI 仍能回答"有哪些技能"并使用），仅前端 /skill 列表不返回。
+    // 用于系统级辅助技能（如资源创建技能），避免污染用户下拉框但保留 AI 可用性。
+    private final boolean uiHidden;
+
     // 允许使用此技能的代理名称列表。空列表表示所有代理可用
     private final List<String> agents;
 
@@ -97,6 +102,7 @@ public final class SkillMetadata {
         this.requiresMcp = copyOfList(builder.requiresMcp);
         this.requiresSkill = copyOfList(builder.requiresSkill);
         this.hidden = builder.hidden;
+        this.uiHidden = builder.uiHidden;
         this.agents = copyOfList(builder.agents);
         this.version = builder.version;
         this.systemPrompt = builder.systemPrompt;
@@ -126,6 +132,7 @@ public final class SkillMetadata {
     public List<String> getRequiresMcp() { return requiresMcp; }
     public List<String> getRequiresSkill() { return requiresSkill; }
     public boolean isHidden() { return hidden; }
+    public boolean isUiHidden() { return uiHidden; }
     public List<String> getAgents() { return agents; }
     public String getVersion() { return version; }
     public String getSystemPrompt() { return systemPrompt; }
@@ -156,6 +163,7 @@ public final class SkillMetadata {
         private List<String> requiresMcp = Collections.emptyList();     // 默认空 → 无 MCP 依赖
         private List<String> requiresSkill = Collections.emptyList();   // 默认空 → 无技能依赖
         private boolean hidden = false;          // 默认 false → 不隐藏
+        private boolean uiHidden = false;        // 默认 false → 前端下拉框可见
         private List<String> agents = Collections.emptyList();         // 默认空 → 所有代理可用
         private String version = null;           // 默认 null → 未指定版本
         private String systemPrompt = null;     // 默认 null → 不注入技能专属系统提示
@@ -170,6 +178,7 @@ public final class SkillMetadata {
         public Builder requiresMcp(List<String> requiresMcp) { this.requiresMcp = requiresMcp; return this; }
         public Builder requiresSkill(List<String> requiresSkill) { this.requiresSkill = requiresSkill; return this; }
         public Builder hidden(boolean hidden) { this.hidden = hidden; return this; }
+        public Builder uiHidden(boolean uiHidden) { this.uiHidden = uiHidden; return this; }
         public Builder agents(List<String> agents) { this.agents = agents; return this; }
         public Builder version(String version) { this.version = version; return this; }
         public Builder systemPrompt(String systemPrompt) { this.systemPrompt = systemPrompt; return this; }
@@ -190,6 +199,7 @@ public final class SkillMetadata {
                 + ", model=" + model
                 + ", modelFallback=" + modelFallback
                 + ", hidden=" + hidden
+                + ", uiHidden=" + uiHidden
                 + ", agents=" + agents
                 + ", version=" + version
                 + ", systemPrompt=" + (systemPrompt != null ? "present" : "null") + "}";
