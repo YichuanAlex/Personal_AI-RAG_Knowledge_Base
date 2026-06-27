@@ -68,7 +68,7 @@ const statusDotColor = (status: string): string => {
 
       <button
         class="rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
-        :style="{ background: C.text, color: '#fff' }"
+        :style="{ background: C.text, color: C.onDark }"
       >
         创建数据源
       </button>
@@ -115,7 +115,7 @@ const statusDotColor = (status: string): string => {
         v-for="ds in dataSources"
         :key="ds.id"
         class="grid grid-cols-[minmax(160px,1.5fr)_100px_80px_minmax(160px,1.5fr)_minmax(160px,1.5fr)_100px_100px] items-center gap-4 rounded-lg py-3 transition-all"
-        :style="{ background: hoveredRow === ds.id ? 'rgba(0,0,0,0.05)' : 'transparent' }"
+        :style="{ background: hoveredRow === ds.id ? 'rgba(24,33,22,0.06)' : 'transparent' }"
         @mouseenter="hoveredRow = ds.id"
         @mouseleave="hoveredRow = null"
       >
@@ -194,6 +194,6 @@ const statusDotColor = (status: string): string => {
   padding: 24px 32px;
 }
 input::placeholder {
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--lx-text-mute);
 }
 </style>

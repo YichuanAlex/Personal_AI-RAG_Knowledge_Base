@@ -326,7 +326,7 @@ const sidebarStyle = computed(() => ({
 }
 
 .sidebar-refresh-btn:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .sidebar-refresh-btn:disabled {
@@ -391,7 +391,7 @@ const sidebarStyle = computed(() => ({
 }
 
 .tree-row-btn:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .tree-row-file {
@@ -404,7 +404,7 @@ const sidebarStyle = computed(() => ({
 }
 
 .tree-row-file:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .tree-row-name {

@@ -223,3 +223,22 @@ export async function syncAvatar(card: AgentCardData, userCode: string): Promise
     ...card.bindings,
   })
 }
+
+export interface DeleteResult {
+  deleted: boolean
+  path: string
+  reloaded: boolean
+}
+
+/** 删除本地创建的 agent/avatar 目录（后端会拒绝删除中心召唤项）。 */
+export async function deleteLocal(card: AgentCardData, userCode: string): Promise<DeleteResult> {
+  const params = new URLSearchParams({ kind: card.kind, id: card.id })
+  if (card.kind === 'avatar') params.set('userCode', userCode)
+  const res = await fetch(`${BACKEND_BASE}/dgspace-local/delete?${params.toString()}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw new Error(`DELETE failed: ${res.status}`)
+  const json = (await res.json()) as ApiResponse<DeleteResult>
+  if (!json.success) throw new Error(json.message || '删除失败')
+  return json.data
+}

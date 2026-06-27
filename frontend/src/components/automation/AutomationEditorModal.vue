@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onUnmounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import { X } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 import {
@@ -49,8 +50,6 @@ const {
 } = useAutomationFormOptions()
 
 const saving = ref(false)
-const actionError = ref<string | null>(null)
-const actionInfo = ref<string | null>(null)
 
 const TRIGGER_COOLDOWN_MS = 30_000
 const triggerCooldownUntil = ref(0)
@@ -113,8 +112,6 @@ onUnmounted(() => {
 })
 
 function resetForm() {
-  actionError.value = null
-  actionInfo.value = null
   if (props.mode === 'edit' && props.initial) {
     displayName.value = props.initial.displayName || props.initial.name
     name.value = props.initial.name
@@ -150,32 +147,30 @@ function handleClose() {
 
 async function handleSave() {
   if (!displayName.value.trim() || !prompt.value.trim()) {
-    actionError.value = '请填写名称和提示词'
+    ElMessage.warning('请填写名称和提示词')
     return
   }
   if (!selectedDirectory.value.trim()) {
-    actionError.value = '请选择工作空间'
+    ElMessage.warning('请选择工作空间')
     return
   }
   if (!agent.value.trim()) {
-    actionError.value = '请选择执行智能体'
+    ElMessage.warning('请选择执行智能体')
     return
   }
   const scheduleError = validateScheduleForm(schedule.value, {
     allowPastOnce: props.mode === 'edit',
   })
   if (scheduleError) {
-    actionError.value = scheduleError
+    ElMessage.warning(scheduleError)
     return
   }
   const jobName = nameLocked.value ? name.value : slugifyName(displayName.value)
   if (!jobName) {
-    actionError.value = '名称无效'
+    ElMessage.warning('名称无效')
     return
   }
   saving.value = true
-  actionError.value = null
-  actionInfo.value = null
   try {
     await upsertAutomation({
       directory: selectedDirectory.value,
@@ -192,7 +187,7 @@ async function handleSave() {
     emit('saved')
     emit('close')
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : '保存失败'
+    ElMessage.error(e instanceof Error ? e.message : '保存失败')
   } finally {
     saving.value = false
   }
@@ -201,16 +196,14 @@ async function handleSave() {
 async function handleToggleEnabled() {
   if (!props.initial?.jobKey) return
   saving.value = true
-  actionError.value = null
-  actionInfo.value = null
   const nextEnabled = !enabled.value
   try {
     await enableAutomation(props.initial.jobKey, nextEnabled, selectedDirectory.value)
     enabled.value = nextEnabled
-    actionInfo.value = nextEnabled ? '已恢复运行，将按调度继续触发' : '已暂停，定时触发已停止'
+    ElMessage.success(nextEnabled ? '已恢复运行，将按调度继续触发' : '已暂停，定时触发已停止')
     emit('saved')
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : '操作失败'
+    ElMessage.error(e instanceof Error ? e.message : '操作失败')
   } finally {
     saving.value = false
   }
@@ -219,15 +212,13 @@ async function handleToggleEnabled() {
 async function handleTrigger() {
   if (!props.initial?.jobKey || triggerDisabled.value) return
   saving.value = true
-  actionError.value = null
-  actionInfo.value = null
   try {
     const todoId = await triggerAutomation(props.initial.jobKey, selectedDirectory.value)
     startTriggerCooldown()
-    actionInfo.value = `已提交测试运行（任务 ${todoId}），后台将立即执行一次，${TRIGGER_COOLDOWN_MS / 1000} 秒内不可重复触发`
+    ElMessage.success(`已提交测试运行（任务 ${todoId}），后台将立即执行一次，${TRIGGER_COOLDOWN_MS / 1000} 秒内不可重复触发`)
     emit('saved')
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : '触发失败'
+    ElMessage.error(e instanceof Error ? e.message : '触发失败')
   } finally {
     saving.value = false
   }
@@ -237,14 +228,12 @@ async function handleDelete() {
   if (!props.initial?.jobKey) return
   if (!window.confirm(`确定删除「${displayName.value}」？`)) return
   saving.value = true
-  actionError.value = null
-  actionInfo.value = null
   try {
     await deleteAutomation(props.initial.jobKey, selectedDirectory.value)
     emit('saved')
     emit('close')
   } catch (e) {
-    actionError.value = e instanceof Error ? e.message : '删除失败'
+    ElMessage.error(e instanceof Error ? e.message : '删除失败')
   } finally {
     saving.value = false
   }
@@ -368,13 +357,6 @@ function formatDate(ms: number): string {
               <label class="mb-2 block text-xs font-medium" :style="{ color: C.textDim }">执行频率</label>
               <AutomationScheduleFields v-model="schedule" />
             </div>
-
-            <p v-if="actionInfo" class="rounded-xl px-3 py-2 text-xs" :style="{ background: C.accentSoft, color: C.accentStrong }">
-              {{ actionInfo }}
-            </p>
-            <p v-if="actionError" class="text-xs" :style="{ color: C.red }">
-              {{ actionError }}
-            </p>
           </div>
 
           <div

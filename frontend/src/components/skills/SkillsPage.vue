@@ -90,7 +90,7 @@ const filteredSkills = computed(() => {
       <div class="flex gap-2">
         <button
           class="rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
-          :style="{ background: C.text, color: '#fff' }"
+          :style="{ background: C.text, color: C.onDark }"
         >
           新增技能
         </button>

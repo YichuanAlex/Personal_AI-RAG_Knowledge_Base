@@ -116,7 +116,7 @@ const badge = computed(() => badgeStyle(props.status))
           </button>
           <button
             class="inline-flex h-6 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium transition-all hover:opacity-90"
-            :style="{ background: C.text, color: '#fff' }"
+            :style="{ background: C.text, color: C.onDark }"
           >
             测试
           </button>

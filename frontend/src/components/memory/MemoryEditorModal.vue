@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { X } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 import type { MemoryView } from '@/types/memory'
@@ -26,7 +27,6 @@ const {
   content,
   portraitChapter,
   saving,
-  formError,
   mountLabel,
   durationLabel,
   contentMaxLength,
@@ -47,17 +47,15 @@ watch(() => props.show, (visible) => {
   memoryType.value = props.initial?.memoryType ?? 'PREFERENCE'
   content.value = props.initial?.content ?? ''
   portraitChapter.value = props.initial?.portraitChapter ?? ''
-  formError.value = null
 })
 
 async function onSubmit() {
   const err = validate()
   if (err) {
-    formError.value = err
+    ElMessage.warning(err)
     return
   }
   saving.value = true
-  formError.value = null
   try {
     let saved: MemoryView
     if (isEdit.value && props.initial) {
@@ -82,7 +80,7 @@ async function onSubmit() {
     emit('saved', saved)
     emit('close')
   } catch (e) {
-    formError.value = e instanceof Error ? e.message : '保存失败'
+    ElMessage.error(e instanceof Error ? e.message : '保存失败')
   } finally {
     saving.value = false
   }
@@ -173,10 +171,6 @@ async function onSubmit() {
               {{ content.length }} / {{ contentMaxLength }}
             </div>
           </div>
-
-          <p v-if="formError" class="text-[12px]" :style="{ color: C.red }">
-            {{ formError }}
-          </p>
         </div>
 
         <div class="flex justify-end gap-2 border-t px-5 py-4" :style="{ borderColor: C.border }">

@@ -24,6 +24,13 @@
   --lx-blue: #355C9B;
   --lx-shadow: 0 20px 50px rgba(43, 54, 40, 0.10);
 
+  /* 语义 token — 统一 hover/danger/onDark，避免裸 rgba(0,0,0,*) 与 #fff/#e53e3e 散落 */
+  --lx-on-dark: #FCFCFA;            /* 深色背景上的前景文字（off-white，非纯白） */
+  --lx-hover: rgba(24, 33, 22, 0.06);     /* 通用悬浮态 — 绿色调，与 border 同族 */
+  --lx-hover-strong: rgba(24, 33, 22, 0.10); /* 悬浮强态/active */
+  --lx-danger: #C24141;             /* 危险色 — 与 C.red 一致 */
+  --lx-danger-soft: #FEE7E7;        /* 危险浅底 — 与 C.redSoft 一致 */
+
   /* 字体栈 — 使用本地系统字体，无远程依赖 */
   --lx-font-heading: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --lx-font-body: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;

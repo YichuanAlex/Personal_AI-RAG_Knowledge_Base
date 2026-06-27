@@ -61,7 +61,7 @@ function handleSaved() {
       </div>
       <button
         class="rounded-2xl px-4 py-2 text-sm transition-all hover:opacity-90"
-        :style="{ background: C.text, color: '#fff' }"
+        :style="{ background: C.text, color: C.onDark }"
         @click="openCreate"
       >
         新建自动化
@@ -78,7 +78,7 @@ function handleSaved() {
       :style="{ borderColor: C.border, background: C.panel }"
     >
       <p class="text-sm" :style="{ color: C.red }">
-        {{ error }}
+        加载失败，请重试
       </p>
       <button
         class="mt-4 rounded-xl border px-4 py-2 text-sm"

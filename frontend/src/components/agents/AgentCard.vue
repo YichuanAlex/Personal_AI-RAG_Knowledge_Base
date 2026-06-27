@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Bot, User, Settings, Check } from 'lucide-vue-next'
-import { badgeStyle, C } from '@/theme/colors'
+import { Bot, User, Trash2 } from 'lucide-vue-next'
+import { C } from '@/theme/colors'
 
 const props = withDefaults(
   defineProps<{
@@ -40,11 +40,17 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  sync: []
+  summon: []
+  use: []
+  delete: []
 }>()
 
 const iconComponent = computed(() => (props.kind === 'agent' ? Bot : User))
-const badge = computed(() => badgeStyle(props.statusLabel || '可用'))
+const iconStyle = computed(() =>
+  props.kind === 'agent'
+    ? { background: C.accentSoft, color: C.accent }
+    : { background: C.blueSoft, color: C.blue },
+)
 </script>
 
 <template>
@@ -56,7 +62,7 @@ const badge = computed(() => badgeStyle(props.statusLabel || '可用'))
     <div class="mb-3 flex items-center gap-3">
       <div
         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-        :style="{ background: C.accentSoft, color: C.accent }"
+        :style="iconStyle"
       >
         <component :is="iconComponent" :size="16" />
       </div>
@@ -72,49 +78,6 @@ const badge = computed(() => badgeStyle(props.statusLabel || '可用'))
             <span class="text-[10px]" :style="{ color: C.textMute }">
               {{ kindLabel || (kind === 'agent' ? '智能体' : '分身') }}
             </span>
-            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
-            <!-- 中心页签：已同步徽章 -->
-            <template v-if="source === 'center'">
-              <div v-if="synced" class="flex items-center gap-1">
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :style="{ background: '#28C840' }"
-                />
-                <span class="text-[10px] font-medium" :style="{ color: '#28C840' }">
-                  已同步
-                </span>
-              </div>
-              <div v-else class="flex items-center gap-1.5">
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :style="{ background: badge.color }"
-                />
-                <span class="text-[10px] font-medium" :style="{ color: badge.color }">
-                  未同步
-                </span>
-              </div>
-            </template>
-            <!-- 本地页签：来源徽章 -->
-            <template v-else>
-              <div v-if="syncedFromCenter" class="flex items-center gap-1">
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :style="{ background: C.accent }"
-                />
-                <span class="text-[10px] font-medium" :style="{ color: C.accent }">
-                  来自中心
-                </span>
-              </div>
-              <div v-else class="flex items-center gap-1">
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :style="{ background: C.textFaint }"
-                />
-                <span class="text-[10px] font-medium" :style="{ color: C.textMute }">
-                  本地创建
-                </span>
-              </div>
-            </template>
           </div>
         </div>
       </div>
@@ -152,30 +115,35 @@ const badge = computed(() => badgeStyle(props.statusLabel || '可用'))
       </div>
 
       <div class="flex items-center justify-end gap-2">
+        <!-- 本地页签：删除按钮（仅本地创建项，中心召唤项后端会拒绝） -->
         <button
-          class="flex h-6 w-6 items-center justify-center rounded-lg border transition-all hover:bg-black/5"
-          :style="{ borderColor: C.border, color: C.textMute }"
-          title="管理"
+          v-if="source === 'local'"
+          class="flex h-6 w-6 items-center justify-center rounded-lg border transition-all hover:opacity-90"
+          :style="{ borderColor: '#E07070', color: '#E07070' }"
+          title="删除"
+          @click="emit('delete')"
         >
-          <Settings :size="12" />
+          <Trash2 :size="12" />
         </button>
-        <!-- 中心页签：同步按钮 -->
+        <!-- 中心页签：召唤按钮（一次性动作，可反复召唤，不变成已同步） -->
         <button
           v-if="syncable"
-          :disabled="synced || syncing"
+          :disabled="syncing"
           class="inline-flex h-6 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium transition-all"
-          :style="
-            synced
-              ? { background: 'transparent', color: '#28C840', border: `1px solid ${C.border}` }
-              : { background: C.text, color: '#fff' }
-          "
-          @click="emit('sync')"
+          :style="{ background: C.text, color: C.onDark }"
+          @click="emit('summon')"
         >
-          <template v-if="syncing">同步中…</template>
-          <template v-else-if="synced">
-            <Check :size="12" /> 已同步
-          </template>
-          <template v-else>同步</template>
+          <template v-if="syncing">召唤中…</template>
+          <template v-else>召唤</template>
+        </button>
+        <!-- 本地页签：立即使用（跳会话主页并默认选中该智能体/分身） -->
+        <button
+          v-else
+          class="inline-flex h-6 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium transition-all hover:opacity-90"
+          :style="{ background: C.text, color: C.onDark }"
+          @click="emit('use')"
+        >
+          立即使用
         </button>
       </div>
     </div>

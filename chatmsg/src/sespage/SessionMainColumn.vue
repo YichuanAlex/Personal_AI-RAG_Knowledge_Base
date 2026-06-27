@@ -51,6 +51,7 @@ const props = withDefaults(defineProps<SessionMainColumnProps>(), {
   showContentArea: true,
   showPromptBar: true,
   contentBg: DEFAULT_SESSION_COLUMN_CONTENT_BG,
+  bodyFontSize: "13px",
   showTurnActions: true,
   welcomePromptMode: false,
   showSkillPicker: false,
@@ -636,6 +637,7 @@ const threadPaperShellClass = computed(() =>
     :style="{
       width: props.deps.layout.fileTree.opened() ? `${props.deps.layout.session.width()}px` : '100%',
       '--prompt-height': '0px',
+      '--font-size-base': props.bodyFontSize,
     }"
   >
     <!-- ====== 头部 (TitleBar) ====== -->

@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import type { DurationFilter, MemorySummaryView, MemoryTabId, MemoryView, MountFilter } from '@/types/memory'
 import { getMemorySummary, listMemories } from '@/api/memoryApi'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -66,7 +67,8 @@ export function useMemoryList() {
       items.value = page.content
       await loadSummary()
     } catch (e) {
-      error.value = e instanceof Error ? e.message : '加载失败'
+      const msg = e instanceof Error ? e.message : '加载失败'
+      ElMessage.error(msg)
       items.value = []
     } finally {
       loading.value = false

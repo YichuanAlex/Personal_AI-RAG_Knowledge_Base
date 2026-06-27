@@ -23,6 +23,13 @@ export const C = {
   blueSoft: '#EAF2FF',
   blue: '#355C9B',
   shadow: '0 20px 50px rgba(43, 54, 40, 0.10)',
+
+  // 语义 token — 统一 hover/danger/onDark，避免裸 rgba(0,0,0,*) 与 #fff/#e53e3e 散落
+  onDark: '#FCFCFA',                       // 深色背景上的前景文字（off-white，非纯白）
+  hover: 'rgba(24, 33, 22, 0.06)',         // 通用悬浮态 — 绿色调，与 border 同族
+  hoverStrong: 'rgba(24, 33, 22, 0.10)',   // 悬浮强态/active
+  danger: '#C24141',                       // 危险色（= red，语义别名）
+  dangerSoft: '#FEE7E7',                   // 危险浅底（= redSoft，语义别名）
 } as const
 
 // 状态徽章颜色映射

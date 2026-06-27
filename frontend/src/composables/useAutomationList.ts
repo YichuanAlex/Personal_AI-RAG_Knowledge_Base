@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { listAutomations } from '@/api/automationApi'
 import { useWorkspaceStore } from '@/stores/workspace'
 import type { AutomationView } from '@/types/automation'
@@ -51,7 +52,9 @@ export function useAutomationList() {
       }
       items.value = [...merged.values()].sort((a, b) => b.updatedAt - a.updatedAt)
     } catch (e) {
-      error.value = e instanceof Error ? e.message : '加载失败'
+      const msg = e instanceof Error ? e.message : '加载失败'
+      error.value = msg
+      ElMessage.error(msg)
       items.value = []
     } finally {
       loading.value = false

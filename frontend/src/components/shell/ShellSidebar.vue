@@ -16,6 +16,7 @@ import {
   Settings,
   Trash2,
 } from 'lucide-vue-next'
+import { ElMessage } from 'element-plus'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
@@ -209,7 +210,8 @@ async function confirmDelete() {
     showDeleteConfirm.value = false
     deleteTarget.value = null
   } catch (e) {
-    console.error('Failed to delete:', e)
+    const msg = e instanceof Error ? e.message : '删除失败'
+    ElMessage.error(msg)
     if (target.type === 'session') {
       await loadSessions(target.directory, { force: true })
     }
@@ -259,7 +261,7 @@ const sidebarStyle = computed(() => ({
               <button class="delete-dialog-btn cancel" :style="{ color: C.textMute }" @click="cancelDelete">取消</button>
               <button
                 class="delete-dialog-btn confirm"
-                :style="{ background: '#e53e3e', color: '#fff' }"
+                :style="{ background: C.danger, color: C.onDark }"
                 :disabled="deleting"
                 @click.stop="confirmDelete"
               >
@@ -274,7 +276,7 @@ const sidebarStyle = computed(() => ({
     <div class="shell-sidebar-inner">
       <!-- App logo -->
       <div class="sidebar-logo">
-        <div class="logo-icon" :style="{ background: C.text, color: '#fff' }">
+        <div class="logo-icon" :style="{ background: C.text, color: C.onDark }">
           <Zap :size="14" />
         </div>
         <p class="logo-title" :style="{ color: C.text }">灵犀智能体平台</p>
@@ -344,7 +346,7 @@ const sidebarStyle = computed(() => ({
                   @click="onMoreSubClick('connections')"
                 >
                   <Link2 :size="15" :style="{ color: C.textDim }" />
-                  <span class="flyout-item-label" :style="{ color: C.text }">连接</span>
+                  <span class="flyout-item-label" :style="{ color: C.text }">连接器</span>
                 </button>
                 <button
                   class="flyout-item"
@@ -360,7 +362,7 @@ const sidebarStyle = computed(() => ({
                   @click="onMoreSubClick('memories')"
                 >
                   <Sparkles :size="15" :style="{ color: C.textDim }" />
-                  <span class="flyout-item-label" :style="{ color: C.text }">记忆管理</span>
+                  <span class="flyout-item-label" :style="{ color: C.text }">记忆</span>
                 </button>
               </div>
             </div>
@@ -569,7 +571,7 @@ const sidebarStyle = computed(() => ({
 }
 
 .sidebar-btn:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .sidebar-btn-label {
@@ -603,7 +605,7 @@ const sidebarStyle = computed(() => ({
 }
 
 .nav-item:hover {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .nav-item--active {
@@ -674,7 +676,7 @@ const sidebarStyle = computed(() => ({
   width: 100%;
 }
 
-.flyout-item:hover { background: rgba(0, 0, 0, 0.05); }
+.flyout-item:hover { background: rgba(24, 33, 22, 0.06); }
 .flyout-item-label { font-size: 13px; font-weight: 500; font-family: var(--lx-font-body); }
 .flyout-divider { margin: 4px 8px; height: 1px; }
 
@@ -739,7 +741,7 @@ const sidebarStyle = computed(() => ({
 }
 
 .hover-row:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .hover-row--active {
@@ -793,8 +795,8 @@ const sidebarStyle = computed(() => ({
 }
 
 .hover-row-action:hover {
-  background: rgba(0, 0, 0, 0.08);
-  color: #e53e3e;
+  background: var(--lx-hover-strong);
+  color: var(--lx-danger);
 }
 
 /* ---- Session list ---- */
@@ -827,7 +829,7 @@ const sidebarStyle = computed(() => ({
   border-radius: 12px;
   border: 1px solid;
   padding: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(43, 54, 40, 0.15);
 }
 
 .delete-dialog-title {
@@ -862,11 +864,11 @@ const sidebarStyle = computed(() => ({
 }
 
 .delete-dialog-btn.cancel {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .delete-dialog-btn.cancel:hover {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(24, 33, 22, 0.10);
 }
 
 .delete-dialog-btn.confirm:hover {
@@ -897,7 +899,7 @@ const sidebarStyle = computed(() => ({
   cursor: pointer;
 }
 
-.user-row:hover { background: rgba(0, 0, 0, 0.05); }
+.user-row:hover { background: rgba(24, 33, 22, 0.06); }
 
 .user-avatar {
   display: flex;
@@ -928,5 +930,5 @@ const sidebarStyle = computed(() => ({
   background: none;
 }
 
-.user-action-btn:hover { background: rgba(0, 0, 0, 0.1); }
+.user-action-btn:hover { background: rgba(24, 33, 22, 0.10); }
 </style>

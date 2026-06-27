@@ -39,7 +39,7 @@ const statusDotColor = (status: string): string => {
     <div class="mb-5 flex items-start justify-between">
       <div>
         <h2 class="text-[22px] font-semibold" :style="{ color: C.text }">
-          连接管理
+          连接器
         </h2>
         <!-- Status summary badges -->
         <div class="mt-2 flex items-center gap-2">
@@ -71,7 +71,7 @@ const statusDotColor = (status: string): string => {
         </button>
         <button
           class="rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
-          :style="{ background: C.text, color: '#fff' }"
+          :style="{ background: C.text, color: C.onDark }"
         >
           创建连接
         </button>
@@ -221,6 +221,6 @@ const statusDotColor = (status: string): string => {
   padding: 24px 32px;
 }
 input::placeholder {
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--lx-text-mute);
 }
 </style>

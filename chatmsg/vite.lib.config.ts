@@ -9,6 +9,14 @@ const pkgRoot = fileURLToPath(new URL(".", import.meta.url))
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  resolve: {
+    alias: {
+      // 与 dev vite.config.ts 一致：@pierre/diffs 未暴露 ./style，alias 直连物理路径取 core CSS
+      "@pierre/diffs/style": fileURLToPath(
+        new URL("./node_modules/@pierre/diffs/dist/style.js", import.meta.url),
+      ),
+    },
+  },
   build: {
     cssCodeSplit: false,
     lib: {

@@ -21,7 +21,6 @@ const {
   items,
   summary,
   loading,
-  error,
   activeTab,
   keyword,
   durationFilter,
@@ -105,7 +104,7 @@ function toggleMenu(id: string) {
   <div class="page-root" @click="menuOpenId = null">
     <div class="mb-5 flex items-start justify-between">
       <div>
-        <h2 class="text-[22px] font-semibold" :style="{ color: C.text }">记忆管理</h2>
+        <h2 class="text-[22px] font-semibold" :style="{ color: C.text }">记忆</h2>
         <div class="mt-2 flex flex-wrap items-center gap-2">
           <span
             class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]"
@@ -135,13 +134,12 @@ function toggleMenu(id: string) {
             {{ summary?.archiveCount ?? 0 }} 归档
           </span>
         </div>
-        <p v-if="error" class="mt-2 text-[12px]" :style="{ color: C.red }">{{ error }}</p>
       </div>
 
       <div class="flex items-center gap-3">
         <button
           class="rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
-          :style="{ background: C.text, color: '#fff' }"
+          :style="{ background: C.text, color: C.onDark }"
           @click="openCreate"
         >
           创建记忆
@@ -237,7 +235,7 @@ function toggleMenu(id: string) {
         :key="m.id"
         class="grid items-center gap-4 py-3 cursor-pointer transition-all"
         :class="gridCols"
-        :style="{ background: hoveredRow === m.id ? 'rgba(0,0,0,0.05)' : 'transparent' }"
+        :style="{ background: hoveredRow === m.id ? 'rgba(24,33,22,0.06)' : 'transparent' }"
         @mouseenter="hoveredRow = m.id"
         @mouseleave="hoveredRow = null"
         @click="openRow(m)"
@@ -389,6 +387,6 @@ function toggleMenu(id: string) {
   display: none;
 }
 input::placeholder {
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--lx-text-mute);
 }
 </style>

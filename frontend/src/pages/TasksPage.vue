@@ -189,8 +189,8 @@ function onPromptStop(info: { sessionId: string }) {
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 13px;
-  background: #fff2f0;
-  color: #a61b1b;
+  background: var(--lx-danger-soft);
+  color: var(--lx-danger);
 }
 
 .tasks-session-main {
@@ -200,6 +200,9 @@ function onPromptStop(info: { sessionId: string }) {
   width: 100%;
   display: flex;
   flex-direction: column;
+  /* 整个对话列（正文 + 输入框）统一左右留白 */
+  padding-left: 32px;
+  padding-right: 32px;
 }
 
 .tasks-page--with-top-bar {
