@@ -305,18 +305,18 @@ const sidebarStyle = computed(() => ({
           v-for="item in NAV"
           :key="item.id"
           class="nav-item"
-          :style="{
-            background: isNavActive(item.id) ? 'rgba(24,33,22,0.08)' : '',
-            color: isNavActive(item.id) ? C.text : C.textMute,
-          }"
+          :class="{ 'nav-item--active': isNavActive(item.id) }"
+          :style="{ color: isNavActive(item.id) ? C.text : C.textMute }"
           @click="onNavClick(item.id)"
         >
           <component :is="resolveIcon(item.icon)" :size="14" class="shrink-0" />
           <span class="nav-label">{{ item.label }}</span>
           <span class="nav-hint" :style="{ color: C.textFaint }">{{ item.hint }}</span>
         </button>
+      </div>
 
-        <!-- More flyout submenu -->
+      <!-- More flyout：独立于 nav-section，避免展开时 flex gap 顶动下方列表 -->
+      <div v-show="store.isMoreMenuOpen" class="flyout-host">
         <Transition name="flyout">
           <div v-if="store.isMoreMenuOpen" class="flyout-wrapper">
             <div class="flyout-overlay" @click="store.setMoreMenuOpen(false)" />
@@ -595,15 +595,19 @@ const sidebarStyle = computed(() => ({
   border-radius: 6px;
   padding: 0 8px;
   text-align: left;
-  transition: all 0.15s;
+  transition: background-color 0.15s, color 0.15s;
   cursor: pointer;
   border: none;
-  background: none;
+  background: transparent;
   width: 100%;
 }
 
 .nav-item:hover {
   background: rgba(0, 0, 0, 0.05);
+}
+
+.nav-item--active {
+  background: rgba(24, 33, 22, 0.08);
 }
 
 .nav-label {
@@ -623,7 +627,23 @@ const sidebarStyle = computed(() => ({
 }
 
 /* ---- Flyout submenu ---- */
-.flyout-wrapper { position: relative; }
+.flyout-host {
+  position: relative;
+  height: 0;
+  flex-shrink: 0;
+  overflow: visible;
+  z-index: 50;
+}
+
+.flyout-wrapper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+
 .flyout-overlay { position: fixed; inset: 0; z-index: 40; }
 
 .flyout-menu {
