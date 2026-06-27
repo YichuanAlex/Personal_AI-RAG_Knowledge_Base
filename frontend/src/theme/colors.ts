@@ -36,12 +36,21 @@ export function badgeStyle(status: string): { background: string; color: string 
   }
   if (
     status === 'waiting' || status === '待确认' || status === '试运行' ||
-    status === 'paused' || status === '空闲'
+    status === 'paused' || status === '空闲' || status === '已暂停'
   ) {
     return { background: C.amberSoft, color: C.amber }
   }
-  if (status === '待授权' || status === '上次失败需复核') {
+  if (status === '待授权' || status === '上次失败需复核' || status === '失败' || status === '超时') {
     return { background: C.redSoft, color: C.red }
+  }
+  if (status === '已完成' || status === '未运行') {
+    return { background: C.panelAlt, color: C.textMute }
+  }
+  if (status === '待执行') {
+    return { background: C.blueSoft, color: C.blue }
+  }
+  if (status === '已中止') {
+    return { background: C.amberSoft, color: C.amber }
   }
   return { background: C.panelAlt, color: C.textMute }
 }

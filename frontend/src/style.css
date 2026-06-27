@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@source "../../node_modules/agentrt-chat/dist/index.js";
 @import './theme/fonts.css';
 @import './theme/theme.css';
 

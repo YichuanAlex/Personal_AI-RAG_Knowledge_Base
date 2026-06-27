@@ -56,15 +56,14 @@ public interface MemoryStore {
     /** 获取某 scope 下所有 ACTIVE 记忆（去重用） */
     List<Memory> findActiveByScope(String userId, String workspaceScope, int limit);
 
-    /** 用户全部 ACTIVE 记忆（不限 workspaceScope） */
-    List<Memory> findAllActiveByUser(String userId, int limit);
-
-    /** 跨 scope 混合搜索 */
-    List<Memory> searchAllByUser(String userId, float[] queryVector, String query,
-                                  List<MemoryType> types, int maxResults);
+    /** 获取某 scope 下所有 ARCHIVED 记忆（管理 UI 归档页签） */
+    List<Memory> findArchivedByScope(String userId, String workspaceScope, int limit);
 
     /** 当日计数 */
     int countTodayByType(String userId, String workspaceScope, MemoryType type);
+
+    /** 某会话来源（metadata.sourceSessionId）下 ACTIVE 记忆计数 */
+    int countBySourceSession(String userId, String workspaceScope, MemoryType type, String sourceSessionId);
 
     /** 批量衰减 */
     int batchDecay(String typesCsv, double lambda);

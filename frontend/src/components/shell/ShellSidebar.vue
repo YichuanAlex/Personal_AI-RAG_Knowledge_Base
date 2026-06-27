@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   Zap,
   SquarePen,
@@ -17,16 +18,25 @@ import {
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
+import { deleteSession as apiDeleteSession } from '@/api/sessionApi'
+import { sessionDetailPath, useActiveSessionId } from '@/composables/useActiveSessionId'
+import SessionListStatusIcon from '@/components/shell/SessionListStatusIcon.vue'
 import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
 const workspaceStore = useWorkspaceStore()
+const runtimeStore = useSessionRuntimeStore()
+const router = useRouter()
+const route = useRoute()
+const activeSessionId = useActiveSessionId()
 
 // ===== 删除确认状态 =====
 const showDeleteConfirm = ref(false)
 const deleteTarget = ref<{ type: 'session' | 'workspace', id: string, directory: string, name: string } | null>(null)
+const deleting = ref(false)
 
 // ===== 多空间分组会话列表 =====
 const {
@@ -35,6 +45,7 @@ const {
   syncGroups,
   loadSessions,
   loadAllSessions,
+  removeSessionFromList,
   getSessions,
   getSessionCount,
   toggleCollapsed,
@@ -58,17 +69,24 @@ watch(() => workspaceStore.workspaces, async () => {
   }
 }, { deep: true })
 
-// activeWorkspace 变化时刷新对应空间的会话
-watch(() => workspaceStore.activeWorkspace, (newDir) => {
-  if (newDir) loadSessions(newDir)
+// activeWorkspace 变化时静默刷新对应空间会话（已有列表时不显示 loading）
+watch(() => workspaceStore.activeWorkspace, (newDir, oldDir) => {
+  if (newDir && newDir !== oldDir) loadSessions(newDir)
 })
 
 // 新建会话后刷新当前空间列表
-watch(() => store.activeSessionId, (newId, oldId) => {
+watch(activeSessionId, (newId, oldId) => {
   if (newId && !oldId) {
     loadSessions(workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace)
   }
 })
+
+watch(
+  () => route.fullPath,
+  () => {
+    store.setMoreMenuOpen(false)
+  },
+)
 
 // Resolve icon component from NAV icon name string
 const iconMap: Record<string, ReturnType<typeof Bot>> = {
@@ -82,15 +100,28 @@ function resolveIcon(name: string) {
   return iconMap[name] ?? Bot
 }
 
+const MORE_SUB_ROUTES = {
+  files: '/more/files',
+  connections: '/more/connections',
+  dataSources: '/more/data-sources',
+  memories: '/more/memories',
+} as const
+
 // Active state for nav items
 function isNavActive(id: string): boolean {
-  return store.section === id || (id === 'more' && store.isMoreMenuOpen)
+  if (id === 'more') {
+    return route.path.startsWith('/more') || store.isMoreMenuOpen
+  }
+  return route.path === `/${id}`
+}
+
+function isMoreSubActive(sub: keyof typeof MORE_SUB_ROUTES): boolean {
+  return route.path === MORE_SUB_ROUTES[sub]
 }
 
 // More flyout submenu click handler
-function onMoreSubClick(subPage: 'files' | 'connections' | 'dataSources' | 'memories') {
-  store.setSection('more')
-  store.setMoreSubPage(subPage)
+function onMoreSubClick(sub: keyof typeof MORE_SUB_ROUTES) {
+  void router.push(MORE_SUB_ROUTES[sub])
   store.setMoreMenuOpen(false)
 }
 
@@ -98,17 +129,42 @@ function onMoreSubClick(subPage: 'files' | 'connections' | 'dataSources' | 'memo
 function onNavClick(id: string) {
   if (id === 'more') {
     store.setMoreMenuOpen(!store.isMoreMenuOpen)
-  } else {
-    store.setSection(id as 'agents' | 'skills' | 'automation' | 'more')
-    store.setMoreMenuOpen(false)
+    return
   }
+  store.setMoreMenuOpen(false)
+  void router.push(`/${id}`)
 }
 
-// 会话点击 — 切换空间和会话
+function goNewTask() {
+  void router.push('/session')
+}
+
+// 会话点击 — 统一 SPA 切换；点击时立即锁定执行态，避免树刷新间隙图标消失
 function onSessionClick(sessionId: string, directory: string) {
-  workspaceStore.setActiveWorkspace(directory)
-  store.setSection('tasks')
-  store.setActiveSessionId(sessionId)
+  const icon = runtimeStore.listStatusIcon(directory, sessionId)
+  if (icon === 'stopped') {
+    runtimeStore.acknowledge(directory, sessionId)
+  } else if (icon === 'busy' || runtimeStore.isInExecutionWatch(directory, sessionId)) {
+    runtimeStore.pinBusy(directory, sessionId)
+  } else {
+    runtimeStore.registerOwner(sessionId, directory)
+  }
+
+  const path = sessionDetailPath(sessionId, directory)
+  if (directory !== workspaceStore.activeWorkspace) {
+    workspaceStore.setActiveWorkspace(directory)
+  }
+  void router.push(path)
+  void runtimeStore.refreshSessionStatus(
+    directory,
+    sessionId,
+    directory,
+    sessionId,
+  )
+}
+
+function sessionListIcon(directory: string, sessionId: string) {
+  return runtimeStore.listStatusIcon(directory, sessionId)
 }
 
 // ===== 删除操作 =====
@@ -130,41 +186,41 @@ function cancelDelete() {
 
 async function confirmDelete() {
   const target = deleteTarget.value
-  if (!target) return
+  if (!target || deleting.value) return
 
-  if (target.type === 'session') {
-    try {
-      const res = await fetch(
-        `/agentrt/session/${encodeURIComponent(target.id)}?directory=${encodeURIComponent(target.directory)}`,
-        { method: 'DELETE' },
-      )
-      if (!res.ok) throw new Error(`DELETE session failed: ${res.status}`)
-      // 刷新对应空间的会话列表
-      await loadSessions(target.directory)
-      // 若删除的是当前会话，回到新任务
-      if (store.activeSessionId === target.id) {
-        store.setNewTask()
+  deleting.value = true
+  try {
+    if (target.type === 'session') {
+      const busy = runtimeStore.isBusy(target.directory, target.id)
+      await apiDeleteSession(target.id, target.directory, busy)
+      removeSessionFromList(target.directory, target.id)
+      runtimeStore.removeMounted(target.directory, target.id)
+      if (activeSessionId.value === target.id) {
+        void router.push('/session')
       }
-    } catch (e) {
-      console.error('Failed to delete session:', e)
+      await loadSessions(target.directory, { force: true })
+    } else if (target.type === 'workspace') {
+      await workspaceStore.removeWorkspace(target.id)
+      if (workspaceStore.activeWorkspace === target.directory) {
+        workspaceStore.setActiveWorkspace(workspaceStore.defaultWorkspace)
+      }
+      syncGroups()
     }
-  } else if (target.type === 'workspace') {
-    await workspaceStore.removeWorkspace(target.id)
-    // 若删除的是当前活跃空间，回到 default
-    if (workspaceStore.activeWorkspace === target.directory) {
-      workspaceStore.setActiveWorkspace(workspaceStore.defaultWorkspace)
+    showDeleteConfirm.value = false
+    deleteTarget.value = null
+  } catch (e) {
+    console.error('Failed to delete:', e)
+    if (target.type === 'session') {
+      await loadSessions(target.directory, { force: true })
     }
-    syncGroups()
+  } finally {
+    deleting.value = false
   }
-
-  showDeleteConfirm.value = false
-  deleteTarget.value = null
 }
 
 // 辅助：判断会话是否活跃
 function isSessionActive(sessionId: string, directory: string): boolean {
-  return store.section === 'tasks'
-    && store.activeSessionId === sessionId
+  return activeSessionId.value === sessionId
     && workspaceStore.activeWorkspace === directory
 }
 
@@ -191,8 +247,8 @@ const sidebarStyle = computed(() => ({
     <!-- ===== 删除确认对话框 ===== -->
     <Teleport to="body">
       <Transition name="modal">
-        <div v-if="showDeleteConfirm" class="delete-overlay" @click="cancelDelete">
-          <div class="delete-dialog" :style="{ background: C.panel, borderColor: C.border }">
+        <div v-if="showDeleteConfirm" class="delete-overlay" @click.self="cancelDelete">
+          <div class="delete-dialog" :style="{ background: C.panel, borderColor: C.border }" @click.stop>
             <p class="delete-dialog-title" :style="{ color: C.text }">
               {{ deleteTarget?.type === 'workspace' ? '删除工作空间' : '删除会话' }}
             </p>
@@ -201,7 +257,14 @@ const sidebarStyle = computed(() => ({
             </p>
             <div class="delete-dialog-actions">
               <button class="delete-dialog-btn cancel" :style="{ color: C.textMute }" @click="cancelDelete">取消</button>
-              <button class="delete-dialog-btn confirm" :style="{ background: '#e53e3e', color: '#fff' }" @click="confirmDelete">删除</button>
+              <button
+                class="delete-dialog-btn confirm"
+                :style="{ background: '#e53e3e', color: '#fff' }"
+                :disabled="deleting"
+                @click.stop="confirmDelete"
+              >
+                {{ deleting ? '删除中…' : '删除' }}
+              </button>
             </div>
           </div>
         </div>
@@ -221,7 +284,7 @@ const sidebarStyle = computed(() => ({
       <button
         class="sidebar-btn"
         :style="{ color: C.textMute }"
-        @click="store.setNewTask()"
+        @click="goNewTask()"
       >
         <SquarePen :size="14" class="shrink-0" />
         <span class="sidebar-btn-label">新建任务</span>
@@ -242,18 +305,18 @@ const sidebarStyle = computed(() => ({
           v-for="item in NAV"
           :key="item.id"
           class="nav-item"
-          :style="{
-            background: isNavActive(item.id) ? 'rgba(24,33,22,0.08)' : '',
-            color: isNavActive(item.id) ? C.text : C.textMute,
-          }"
+          :class="{ 'nav-item--active': isNavActive(item.id) }"
+          :style="{ color: isNavActive(item.id) ? C.text : C.textMute }"
           @click="onNavClick(item.id)"
         >
           <component :is="resolveIcon(item.icon)" :size="14" class="shrink-0" />
           <span class="nav-label">{{ item.label }}</span>
           <span class="nav-hint" :style="{ color: C.textFaint }">{{ item.hint }}</span>
         </button>
+      </div>
 
-        <!-- More flyout submenu -->
+      <!-- More flyout：独立于 nav-section，避免展开时 flex gap 顶动下方列表 -->
+      <div v-show="store.isMoreMenuOpen" class="flyout-host">
         <Transition name="flyout">
           <div v-if="store.isMoreMenuOpen" class="flyout-wrapper">
             <div class="flyout-overlay" @click="store.setMoreMenuOpen(false)" />
@@ -262,7 +325,11 @@ const sidebarStyle = computed(() => ({
               :style="{ background: C.panel, borderColor: C.border }"
             >
               <div class="flyout-group">
-                <button class="flyout-item" @click="onMoreSubClick('files')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('files') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('files')"
+                >
                   <FileText :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">我的文件</span>
                 </button>
@@ -271,15 +338,27 @@ const sidebarStyle = computed(() => ({
               <div class="flyout-divider" :style="{ background: C.border }" />
 
               <div class="flyout-group">
-                <button class="flyout-item" @click="onMoreSubClick('connections')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('connections') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('connections')"
+                >
                   <Link2 :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">连接</span>
                 </button>
-                <button class="flyout-item" @click="onMoreSubClick('dataSources')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('dataSources') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('dataSources')"
+                >
                   <Database :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">数据源</span>
                 </button>
-                <button class="flyout-item" @click="onMoreSubClick('memories')">
+                <button
+                  class="flyout-item"
+                  :style="{ background: isMoreSubActive('memories') ? 'rgba(24,33,22,0.08)' : '' }"
+                  @click="onMoreSubClick('memories')"
+                >
                   <Sparkles :size="15" :style="{ color: C.textDim }" />
                   <span class="flyout-item-label" :style="{ color: C.text }">记忆管理</span>
                 </button>
@@ -305,7 +384,11 @@ const sidebarStyle = computed(() => ({
 
           <!-- default 空间的会话 -->
           <div v-if="!defaultGroup.collapsed" class="session-list">
-            <div v-if="defaultGroup.loading" class="thread-loading" :style="{ color: C.textFaint }">
+            <div
+              v-if="defaultGroup.loading && defaultGroup.sessions.length === 0"
+              class="thread-loading"
+              :style="{ color: C.textFaint }"
+            >
               加载中...
             </div>
             <button
@@ -319,6 +402,10 @@ const sidebarStyle = computed(() => ({
                 class="hover-row-title"
                 :style="{ color: isSessionActive(session.id, workspaceStore.defaultWorkspace) ? C.text : C.textMute }"
               >{{ session.title }}</span>
+              <SessionListStatusIcon
+                v-if="sessionListIcon(workspaceStore.defaultWorkspace, session.id)"
+                :kind="sessionListIcon(workspaceStore.defaultWorkspace, session.id)!"
+              />
               <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, workspaceStore.defaultWorkspace, session.title)">
                 <Trash2 :size="13" />
               </span>
@@ -364,7 +451,11 @@ const sidebarStyle = computed(() => ({
 
               <!-- 该空间的会话列表 -->
               <div v-if="!group.collapsed" class="session-list session-list--nested">
-                <div v-if="group.loading" class="thread-loading" :style="{ color: C.textFaint }">
+                <div
+                  v-if="group.loading && group.sessions.length === 0"
+                  class="thread-loading"
+                  :style="{ color: C.textFaint }"
+                >
                   加载中...
                 </div>
                 <button
@@ -378,6 +469,10 @@ const sidebarStyle = computed(() => ({
                     class="hover-row-title"
                     :style="{ color: isSessionActive(session.id, group.directory) ? C.text : C.textMute }"
                   >{{ session.title }}</span>
+                  <SessionListStatusIcon
+                    v-if="sessionListIcon(group.directory, session.id)"
+                    :kind="sessionListIcon(group.directory, session.id)!"
+                  />
                   <span class="hover-row-action" @click.stop="requestDeleteSession(session.id, group.directory, session.title)">
                     <Trash2 :size="13" />
                   </span>
@@ -500,15 +595,19 @@ const sidebarStyle = computed(() => ({
   border-radius: 6px;
   padding: 0 8px;
   text-align: left;
-  transition: all 0.15s;
+  transition: background-color 0.15s, color 0.15s;
   cursor: pointer;
   border: none;
-  background: none;
+  background: transparent;
   width: 100%;
 }
 
 .nav-item:hover {
   background: rgba(0, 0, 0, 0.05);
+}
+
+.nav-item--active {
+  background: rgba(24, 33, 22, 0.08);
 }
 
 .nav-label {
@@ -528,7 +627,23 @@ const sidebarStyle = computed(() => ({
 }
 
 /* ---- Flyout submenu ---- */
-.flyout-wrapper { position: relative; }
+.flyout-host {
+  position: relative;
+  height: 0;
+  flex-shrink: 0;
+  overflow: visible;
+  z-index: 50;
+}
+
+.flyout-wrapper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+
 .flyout-overlay { position: fixed; inset: 0; z-index: 40; }
 
 .flyout-menu {

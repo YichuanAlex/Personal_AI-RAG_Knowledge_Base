@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.tools.job;
 
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.base.api.JobApi;
 import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
@@ -15,6 +16,8 @@ import java.util.Map;
 
 /** 列出当前 workspace 可见的任务定义 — 通过 JobApi 支持 DB + Disk 双模式。 */
 public class JobListTool extends JobTool {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
     private static final String PROMPT_EN = "List scheduled job definitions visible in the current workspace.";
     private static final String PROMPT_ZH = "列出当前工作区已注册的后台任务定义。";
 
@@ -38,9 +41,7 @@ public class JobListTool extends JobTool {
             return JobToolSupport.disabled();
         }
         int max = limit != null && limit > 0 ? Math.min(limit, 200) : 50;
-        String scope = JobToolSupport.workspaceScope();
-        List<JobDef> defs = api.listDefs(scope);
-        // 截取 limit
+        List<JobDef> defs = JobToolSupport.listVisibleDefs(api);
         if (defs.size() > max) {
             defs = defs.subList(0, max);
         }
@@ -54,12 +55,22 @@ public class JobListTool extends JobTool {
             row.put("triggerType", def.getTriggerType());
             row.put("triggerExpr", def.getTriggerExpr());
             row.put("source", def.getSource());
+            row.put("scope", def.getScope());
+            if (def.getNextFireAt() > 0) {
+                row.put("nextFireAt", def.getNextFireAt());
+            }
             rows.add(row);
         }
-        return Map.of(
-                "scope", scope,
-                "count", rows.size(),
-                "jobs", rows,
-                "output", "Found " + rows.size() + " job definition(s) in scope " + scope);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("scopes", JobToolSupport.visibleJobScopes());
+        payload.put("count", rows.size());
+        payload.put("jobs", rows);
+        try {
+            String output = JSON.writerWithDefaultPrettyPrinter().writeValueAsString(payload);
+            payload.put("output", output);
+        } catch (Exception e) {
+            payload.put("output", "Found " + rows.size() + " job definition(s) visible in current workspace");
+        }
+        return payload;
     }
 }

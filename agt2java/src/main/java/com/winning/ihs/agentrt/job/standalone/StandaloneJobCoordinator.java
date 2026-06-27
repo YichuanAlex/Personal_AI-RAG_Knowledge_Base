@@ -17,8 +17,12 @@ import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
 import com.winning.ihs.agentrt.job.execute.JobHandler;
 import com.winning.ihs.agentrt.job.execute.JobHandlerRegistry;
+import com.winning.ihs.agentrt.job.execute.JobRunThreadPool;
 import com.winning.ihs.agentrt.job.execute.JobResult;
+import com.winning.ihs.agentrt.job.config.JobProperties;
+import com.winning.ihs.agentrt.job.schedule.CronNextFireCalculator;
 import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
+import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
 import com.winning.ihs.agentrt.core.agtjob.JobLogFactory;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
 import org.slf4j.Logger;
@@ -55,10 +59,18 @@ public class StandaloneJobCoordinator {
 
     private final JobHandlerRegistry handlerRegistry;
     private final JobDefYamlParser yamlParser;
+    private final JobProperties jobProperties;
+    private final DiskTodoGenerator todoGenerator;
+    private final JobRunThreadPool jobRunThreadPool;
 
-    public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry, JobDefYamlParser yamlParser) {
+    public StandaloneJobCoordinator(JobHandlerRegistry handlerRegistry, JobDefYamlParser yamlParser,
+                                      JobProperties jobProperties, CronNextFireCalculator fireCalculator,
+                                      JobRunThreadPool jobRunThreadPool) {
         this.handlerRegistry = handlerRegistry;
         this.yamlParser = yamlParser;
+        this.jobProperties = jobProperties;
+        this.todoGenerator = new DiskTodoGenerator(this::getStore, fireCalculator);
+        this.jobRunThreadPool = jobRunThreadPool;
     }
 
     @PostConstruct
@@ -247,20 +259,47 @@ public class StandaloneJobCoordinator {
         DiskJobStore store = getStore();
         if (store == null) return;
 
+        long tickMs = jobProperties.getScheduler().getScheduleTickMs();
+        todoGenerator.generateDueTodos(tickMs);
+
         long now = System.currentTimeMillis();
-        List<JobTodo> claimable = store.listClaimable(now, 1);
+        int batchSize = jobProperties.getExecutor().getClaimBatchSize();
+        List<JobTodo> claimable = store.listClaimable(now, batchSize);
         if (claimable.isEmpty()) return;
 
         for (JobTodo todo : claimable) {
-            executeOne(store, todo, now);
+            if (!store.claimTodo(todo.getId(), "standalone", now, now)) {
+                continue;
+            }
+            JobDef def = store.getDefByKey(todo.getJobKey());
+            if (def == null) {
+                log.warn("JobDef not found for todo {}: {}", todo.getId(), todo.getJobKey());
+                store.updateTerminal(todo.getId(), "failed", now, 0, null,
+                        "JobDef not found: " + todo.getJobKey());
+                store.deleteTodo(todo.getId());
+                continue;
+            }
+            if (JobDialogOperations.isDialog(def)) {
+                JobTodo claimed = store.getTodoById(todo.getId());
+                JobDialogOperations.beginExecution(def, claimed != null ? claimed : todo);
+                store.upsertDef(def);
+            }
+            String todoId = todo.getId();
+            jobRunThreadPool.submit(() -> executeClaimed(store, todoId, now));
         }
     }
 
-    /** 执行单个 Todo */
-    private void executeOne(DiskJobStore store, JobTodo todo, long now) {
-        boolean claimed = store.claimTodo(todo.getId(), "standalone", now, now);
-        if (!claimed) return;
+    /** 执行已 claim 的 Todo（在线程池中运行） */
+    private void executeClaimed(DiskJobStore store, String todoId, long claimMs) {
+        JobTodo todo = store.getTodoById(todoId);
+        if (todo == null) {
+            return;
+        }
+        executeOne(store, todo, claimMs);
+    }
 
+    /** 执行单个 Todo（调用前须已 claim） */
+    private void executeOne(DiskJobStore store, JobTodo todo, long now) {
         JobDef def = store.getDefByKey(todo.getJobKey());
         if (def == null) {
             log.warn("JobDef not found for todo {}: {}", todo.getId(), todo.getJobKey());
@@ -285,10 +324,15 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), status, result.summary());
             log.info("standalone job {} -> {} ({}ms)", def.getJobKey(), status, durationMs);
 
+            if (JobDialogOperations.isDialog(def)) {
+                JobTodo finished = store.getTodoById(todo.getId());
+                JobDialogOperations.recordExecution(def, finished != null ? finished : todo, status,
+                        System.currentTimeMillis(), result.summary());
+                store.upsertDef(def);
+            }
+
             // 终态 Todo 已记录到 JobLog，删除文件避免累积
             store.deleteTodo(todo.getId());
-
-            scheduleNext(store, def, System.currentTimeMillis());
 
         } catch (Exception e) {
             long durationMs = System.currentTimeMillis() - startMs;
@@ -297,36 +341,19 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), "FAIL", e.getMessage());
             log.warn("standalone job {} failed: {}", def.getJobKey(), e.getMessage());
 
+            if (JobDialogOperations.isDialog(def)) {
+                JobTodo finished = store.getTodoById(todo.getId());
+                JobDialogOperations.recordExecution(def, finished != null ? finished : todo, "failed",
+                        System.currentTimeMillis(), e.getMessage());
+                store.upsertDef(def);
+            }
+
             // 失败的 Todo 也删除文件（结果已记录到 JobLog）
             store.deleteTodo(todo.getId());
         }
     }
 
-    // ==================== Todo 调度 ====================
-
-    /** 调度下一次 Todo */
-    private void scheduleNext(DiskJobStore store, JobDef def, long afterMs) {
-        if ("once".equals(def.getTriggerType())) return;
-
-        long nextFireMs;
-        if ("fixed_delay".equals(def.getTriggerType())) {
-            long intervalMs = parseIntervalMs(def.getTriggerExpr());
-            nextFireMs = afterMs + intervalMs;
-        } else if ("cron".equals(def.getTriggerType())) {
-            long intervalMs = parseIntervalMs(def.getTriggerExpr());
-            if (intervalMs > 0) {
-                nextFireMs = afterMs + intervalMs;
-            } else {
-                // 纯 cron 表达式，Disk 模式降级为默认 5 分钟
-                nextFireMs = afterMs + 5 * 60 * 1000;
-            }
-        } else {
-            return;
-        }
-
-        scheduleTodo(store, def, nextFireMs);
-        store.updateNextFire(def.getJobKey(), nextFireMs);
-    }
+    // ==================== Todo 调度（启动时 immediate 首次触发） ====================
 
     /** 创建 pending Todo（去重：已有 pending 则不重复） */
     private void scheduleTodo(DiskJobStore store, JobDef def, long fireAtMs) {
@@ -398,24 +425,6 @@ public class StandaloneJobCoordinator {
         def.setUpdatedAt(System.currentTimeMillis());
         def.setNextFireAt(JobNextFireSupport.initialNextFire(def, System.currentTimeMillis()));
         return def;
-    }
-
-    private static long parseIntervalMs(String expr) {
-        if (expr == null) return 5 * 60 * 1000;
-        try {
-            String trimmed = expr.startsWith("fixed_delay:") ? expr.substring("fixed_delay:".length()) : expr;
-            if (trimmed.endsWith("s")) {
-                return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 1000;
-            } else if (trimmed.endsWith("m")) {
-                return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 60 * 1000;
-            } else if (trimmed.endsWith("h")) {
-                return Long.parseLong(trimmed.substring(0, trimmed.length() - 1)) * 3600 * 1000;
-            } else {
-                return Long.parseLong(trimmed) * 1000;
-            }
-        } catch (NumberFormatException e) {
-            return 5 * 60 * 1000;
-        }
     }
 
     private void appendJobLog(String jobKey, String status, String message) {

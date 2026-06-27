@@ -248,6 +248,29 @@ class DiskMemoryStoreTest {
             store.insert(createMemory("cnt1", "user1", "IDENTITY", "Today identity"));
             assertThat(store.countTodayByType("user1", "", MemoryType.IDENTITY)).isEqualTo(1);
         }
+
+        @Test
+        void countBySourceSessionCountsActiveFromMetadata() {
+            Memory j1 = createMemory("j1", "user1", "PROJECT_JOURNAL", "Journal one");
+            j1.setWorkspaceScope("wspace:demo");
+            j1.setMetadata("{\"sourceSessionId\":\"ses_a\",\"date\":\"2026-06-25\"}");
+            store.insert(j1);
+
+            Memory j2 = createMemory("j2", "user1", "PROJECT_JOURNAL", "Journal two");
+            j2.setWorkspaceScope("wspace:demo");
+            j2.setMetadata("{\"sourceSessionId\":\"ses_a\",\"date\":\"2026-06-25\"}");
+            store.insert(j2);
+
+            Memory other = createMemory("j3", "user1", "PROJECT_JOURNAL", "Other session");
+            other.setWorkspaceScope("wspace:demo");
+            other.setMetadata("{\"sourceSessionId\":\"ses_b\",\"date\":\"2026-06-25\"}");
+            store.insert(other);
+
+            assertThat(store.countBySourceSession("user1", "wspace:demo", MemoryType.PROJECT_JOURNAL, "ses_a"))
+                    .isEqualTo(2);
+            assertThat(store.countBySourceSession("user1", "wspace:demo", MemoryType.PROJECT_JOURNAL, "ses_b"))
+                    .isEqualTo(1);
+        }
     }
 
     // ==================== 画像 ====================

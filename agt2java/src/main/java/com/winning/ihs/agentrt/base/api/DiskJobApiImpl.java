@@ -4,12 +4,17 @@ import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.core.job.DiskJobStore;
 import com.winning.ihs.agentrt.core.project.Storage;
+import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
+import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
+import com.winning.ihs.agentrt.tools.job.JobToolSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -75,6 +80,12 @@ public class DiskJobApiImpl implements JobApi {
 
     @Override
     public List<JobTodo> listTodosByJobKey(String jobKey) {
+        if (!storeAvailable()) return List.of();
+        return store.listPendingByJobKey(jobKey);
+    }
+
+    @Override
+    public List<JobTodo> listAllTodosByJobKey(String jobKey) {
         if (!storeAvailable()) return List.of();
         return store.listTodosByJobKey(jobKey);
     }
@@ -163,6 +174,46 @@ public class DiskJobApiImpl implements JobApi {
         store.enableDef(jobKey, enabled);
         log.info("JobDef {} (disk): jobKey={}", enabled ? "enabled" : "disabled", jobKey);
         return true;
+    }
+
+    @Override
+    public List<JobDef> listDialogDefs(String workspaceDirectory) {
+        if (!storeAvailable() || workspaceDirectory == null || workspaceDirectory.isBlank()) {
+            return List.of();
+        }
+        LinkedHashMap<String, JobDef> merged = new LinkedHashMap<>();
+        for (String scope : JobToolSupport.visibleJobScopes(workspaceDirectory)) {
+            for (JobDef def : store.listDefsByScope(scope)) {
+                if (JobDialogOperations.isDialog(def)) {
+                    merged.put(def.getJobKey(), def);
+                }
+            }
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    @Override
+    public JobDef upsertDialogSchedule(DialogJobSpec spec) {
+        if (!storeAvailable()) throw new IllegalStateException("DiskJobStore not initialized");
+        JobDef def = JobDialogOperations.buildDialogDef(spec,
+                agent -> JobToolSupport.jobScopeForAgent(agent, spec.getWorkspaceDirectory()));
+        JobDef existing = store.getDefByKey(def.getJobKey());
+        long now = System.currentTimeMillis();
+        if (existing != null) {
+            def.setCreatedAt(existing.getCreatedAt());
+            def.setVersion(existing.getVersion() + 1);
+            if (JobNextFireSupport.shouldPreserveNextFire(existing, def, now)) {
+                def.setNextFireAt(existing.getNextFireAt());
+            }
+            JobDialogOperations.preserveExecutionHistory(def, existing);
+        } else {
+            def.setCreatedAt(now);
+            def.setVersion(1);
+        }
+        def.setUpdatedAt(now);
+        store.upsertDef(def);
+        log.info("Dialog job upserted (disk): jobKey={}", def.getJobKey());
+        return def;
     }
 
     /** 获取 DiskJobStore — 供 StandaloneJobCoordinator 使用 */

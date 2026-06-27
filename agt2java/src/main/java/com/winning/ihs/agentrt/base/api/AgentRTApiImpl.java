@@ -171,15 +171,34 @@ public class AgentRTApiImpl implements AgentRTApi {
                                      String extraSystemPrompt, String workspaceDir,
                                      String userId, String providerId,
                                      ChatStateCallback callback) {
+        promptAsyncSynthetic(sessionID, content, agent, modelId, extraSystemPrompt, workspaceDir,
+                userId, providerId, null, callback);
+    }
+
+    @Override
+    public void promptAsyncSynthetic(String sessionID, String content, String agent, String modelId,
+                                     String extraSystemPrompt, String workspaceDir,
+                                     String userId, String providerId,
+                                     Map<String, Object> syntheticPartMetadata,
+                                     ChatStateCallback callback) {
         promptAsyncInternal(sessionID, content, agent, modelId,
                 extraSystemPrompt, workspaceDir, userId, providerId,
-                callback, true);
+                callback, true, syntheticPartMetadata);
     }
 
     private void promptAsyncInternal(String sessionID, String content, String agent, String modelId,
                                      String extraSystemPrompt, String workspaceDir,
                                      String userId, String providerId,
                                      ChatStateCallback callback, boolean synthetic) {
+        promptAsyncInternal(sessionID, content, agent, modelId, extraSystemPrompt, workspaceDir,
+                userId, providerId, callback, synthetic, null);
+    }
+
+    private void promptAsyncInternal(String sessionID, String content, String agent, String modelId,
+                                     String extraSystemPrompt, String workspaceDir,
+                                     String userId, String providerId,
+                                     ChatStateCallback callback, boolean synthetic,
+                                     Map<String, Object> syntheticPartMetadata) {
         // 1. per-call 回调存入路由表（覆盖全局默认）
         if (callback != null) {
             sessionCallbacks.put(sessionID, callback);
@@ -199,7 +218,7 @@ public class AgentRTApiImpl implements AgentRTApi {
                     try {
                         if (synthetic) {
                             ChatService.INSTANCE.promptSyntheticUser(
-                                    sessionID, content, agent, modelId, extraSystemPrompt);
+                                    sessionID, content, agent, modelId, extraSystemPrompt, syntheticPartMetadata);
                         } else {
                             ChatService.INSTANCE.prompt(
                                     sessionID, content, agent, modelId, extraSystemPrompt);

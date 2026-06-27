@@ -1,10 +1,25 @@
 package com.winning.ihs.agentrt.chat.loop;
 
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ToolCallExecutorTest {
+
+    @AfterEach
+    void tearDown() {
+        RequestCtx.clear();
+    }
+
+    @Test
+    void automationModeIgnoresInteractSuspend() {
+        RequestCtx.setCurrent("ses_job_test", "usr_system", null);
+        RequestCtx.setAllowSuspend(false);
+        String json = "{\"__suspend\":true,\"__suspendType\":\"interact\"}";
+        assertThat(ToolCallExecutor.isSuspendResult(json, "ask_question")).isFalse();
+    }
 
     @Test
     void readOutputWithSuspendLiteralMustNotSuspend() {

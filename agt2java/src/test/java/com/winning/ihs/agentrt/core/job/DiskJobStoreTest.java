@@ -93,6 +93,47 @@ class DiskJobStoreTest {
         }
 
         @Test
+        void listDialogJobsByWorkspaceScopeWithColons() {
+            JobDef def = createJobDef(
+                    "dialog:workspace:default:daily-job",
+                    "dialog",
+                    "workspace:default",
+                    "daily-job");
+            store.upsertDef(def);
+
+            assertThat(store.listDefsByScope("workspace:default")).hasSize(1);
+            assertThat(store.getDefByKey("dialog:workspace:default:daily-job")).isNotNull();
+            assertThat(store.getDefByKey("dialog:workspace:default:daily-job").getScope())
+                    .isEqualTo("workspace:default");
+
+            Path encoded = Path.of(Storage.state().dir(), "jobdef", "by-key",
+                    DiskJobStore.encodePathSegment("dialog:workspace:default:daily-job") + ".json");
+            assertThat(encoded).exists();
+        }
+
+        @Test
+        void upsertMigratesLegacyColonPathToByKeyLayout() {
+            JobDef def = createJobDef(
+                    "dialog:workspace:/Users/kami/tmp/linxi_ws:daily-novel-chapter",
+                    "dialog",
+                    "workspace:/Users/kami/tmp/linxi_ws",
+                    "daily-novel-chapter");
+            // 模拟旧版直写 scope/jobKey 路径
+            Storage.write(new String[]{
+                    "jobdef",
+                    "workspace:/Users/kami/tmp/linxi_ws",
+                    "dialog:workspace:/Users/kami/tmp/linxi_ws:daily-novel-chapter",
+            }, def);
+
+            store.upsertDef(def);
+
+            Path canonical = Path.of(Storage.state().dir(), "jobdef", "by-key",
+                    DiskJobStore.encodePathSegment(def.getJobKey()) + ".json");
+            assertThat(canonical).exists();
+            assertThat(store.listDefsAll()).hasSize(1);
+        }
+
+        @Test
         void listDefsAll() {
             store.upsertDef(createJobDef("a:b:job1", "a", "b", "job1"));
             store.upsertDef(createJobDef("c:d:job2", "c", "d", "job2"));
@@ -167,8 +208,9 @@ class DiskJobStoreTest {
             JobDef def = createJobDef("file:scope:testJob", "file", "scope", "testJob");
             store.upsertDef(def);
 
-            Path filePath = Path.of(Storage.state().dir(), "jobdef", "scope", "file:scope:testJob.json");
-            assertThat(Files.exists(filePath)).isTrue();
+            Path filePath = Path.of(Storage.state().dir(), "jobdef", "by-key",
+                    DiskJobStore.encodePathSegment("file:scope:testJob") + ".json");
+            assertThat(filePath).exists();
         }
     }
 
@@ -369,7 +411,7 @@ class DiskJobStoreTest {
             boolean killed = api.killTodo("api_kill1");
             assertThat(killed).isTrue();
 
-            List<JobTodo> todos = api.listTodosByJobKey("api:scope:job1");
+            List<JobTodo> todos = api.listAllTodosByJobKey("api:scope:job1");
             assertThat(todos.get(0).getStatus()).isEqualTo("killed");
         }
 

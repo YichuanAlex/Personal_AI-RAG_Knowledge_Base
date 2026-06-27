@@ -3,12 +3,17 @@ package com.winning.ihs.agentrt.base.api;
 import com.winning.ihs.agentrt.base.mapper.MapperHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
+import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
+import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
+import com.winning.ihs.agentrt.tools.job.JobToolSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,12 +40,10 @@ public class JobApiImpl implements JobApi {
 
     @Override
     public List<JobDef> listDefs(String scope) {
-        long horizon = System.currentTimeMillis() + 365L * 86_400_000L;
-        List<JobDef> defs = MapperHolder.INSTANCE.jobDefMapper.listDue(horizon, 500);
-        if (scope != null && !scope.isBlank()) {
-            return defs.stream().filter(d -> scope.equals(d.getScope())).toList();
+        if (scope == null || scope.isBlank()) {
+            return List.of();
         }
-        return defs;
+        return MapperHolder.INSTANCE.jobDefMapper.listByScope(scope, 500);
     }
 
     @Override
@@ -61,6 +64,12 @@ public class JobApiImpl implements JobApi {
     public List<JobTodo> listTodosByJobKey(String jobKey) {
         if (jobKey == null || jobKey.isBlank()) return List.of();
         return MapperHolder.INSTANCE.jobTodoMapper.listPendingByJobKey(jobKey);
+    }
+
+    @Override
+    public List<JobTodo> listAllTodosByJobKey(String jobKey) {
+        if (jobKey == null || jobKey.isBlank()) return List.of();
+        return MapperHolder.INSTANCE.jobTodoMapper.listByJobKey(jobKey, 200);
     }
 
     @Override
@@ -121,6 +130,7 @@ public class JobApiImpl implements JobApi {
     @Override
     public boolean removeDef(String jobKey) {
         if (jobKey == null || jobKey.isBlank()) return false;
+        MapperHolder.INSTANCE.jobTodoMapper.deleteByJobKey(jobKey);
         int deleted = MapperHolder.INSTANCE.jobDefMapper.deleteByKey(jobKey);
         if (deleted > 0) log.info("JobDef removed: jobKey={}", jobKey);
         return deleted > 0;
@@ -134,5 +144,42 @@ public class JobApiImpl implements JobApi {
         MapperHolder.INSTANCE.jobDefMapper.updateEnabled(jobKey, enabled ? 1 : 0, System.currentTimeMillis());
         log.info("JobDef {}: jobKey={}", enabled ? "enabled" : "disabled", jobKey);
         return true;
+    }
+
+    @Override
+    public List<JobDef> listDialogDefs(String workspaceDirectory) {
+        if (workspaceDirectory == null || workspaceDirectory.isBlank()) return List.of();
+        LinkedHashMap<String, JobDef> merged = new LinkedHashMap<>();
+        for (String scope : JobToolSupport.visibleJobScopes(workspaceDirectory)) {
+            for (JobDef def : MapperHolder.INSTANCE.jobDefMapper.listByScope(scope, 500)) {
+                if (JobDialogOperations.isDialog(def)) {
+                    merged.put(def.getJobKey(), def);
+                }
+            }
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    @Override
+    public JobDef upsertDialogSchedule(DialogJobSpec spec) {
+        JobDef def = JobDialogOperations.buildDialogDef(spec,
+                agent -> JobToolSupport.jobScopeForAgent(agent, spec.getWorkspaceDirectory()));
+        JobDef existing = MapperHolder.INSTANCE.jobDefMapper.getByKey(def.getJobKey());
+        long now = System.currentTimeMillis();
+        if (existing != null) {
+            def.setCreatedAt(existing.getCreatedAt());
+            def.setVersion(existing.getVersion() + 1);
+            if (JobNextFireSupport.shouldPreserveNextFire(existing, def, now)) {
+                def.setNextFireAt(existing.getNextFireAt());
+            }
+            JobDialogOperations.preserveExecutionHistory(def, existing);
+        } else {
+            def.setCreatedAt(now);
+            def.setVersion(1);
+        }
+        def.setUpdatedAt(now);
+        MapperHolder.INSTANCE.jobDefMapper.upsert(def);
+        log.info("Dialog job upserted: jobKey={}", def.getJobKey());
+        return def;
     }
 }

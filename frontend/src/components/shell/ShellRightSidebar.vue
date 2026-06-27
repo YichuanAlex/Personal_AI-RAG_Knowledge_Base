@@ -9,6 +9,7 @@ import {
   Image,
   Database,
   FileCode2,
+  RefreshCw,
 } from 'lucide-vue-next'
 import { useShellStore } from '@/stores/shell'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -30,6 +31,7 @@ interface FileNode {
 // 根级节点列表
 const rootNodes = ref<FileNode[]>([])
 const rootLoading = ref(false)
+const refreshing = ref(false)
 
 // 当前工作空间名称
 const workspaceName = computed(() => {
@@ -74,6 +76,71 @@ async function loadRoot() {
     rootNodes.value = []
   } finally {
     rootLoading.value = false
+  }
+}
+
+function collectExpandedPaths(nodes: FileNode[]): string[] {
+  const paths: string[] = []
+  for (const node of nodes) {
+    if (node.type === 'dir' && node.children !== undefined) {
+      paths.push(node.path)
+      paths.push(...collectExpandedPaths(node.children))
+    }
+  }
+  return paths
+}
+
+async function expandDirByPath(nodes: FileNode[], targetPath: string): Promise<void> {
+  for (const node of nodes) {
+    if (node.type !== 'dir') continue
+    if (node.path === targetPath) {
+      node.loading = true
+      try {
+        node.children = await loadChildren(node.path)
+      } catch (e) {
+        console.error('Failed to reload dir:', targetPath, e)
+        node.children = []
+      } finally {
+        node.loading = false
+      }
+      return
+    }
+    const prefix = node.path ? `${node.path}/` : ''
+    if (targetPath.startsWith(prefix) && targetPath !== node.path) {
+      if (node.children === undefined) {
+        node.loading = true
+        try {
+          node.children = await loadChildren(node.path)
+        } catch (e) {
+          console.error('Failed to load dir:', node.path, e)
+          node.children = []
+        } finally {
+          node.loading = false
+        }
+      }
+      if (node.children) {
+        await expandDirByPath(node.children, targetPath)
+      }
+      return
+    }
+  }
+}
+
+/** 刷新文件树，保留当前已展开的目录 */
+async function refreshTree() {
+  if (refreshing.value || rootLoading.value) return
+  refreshing.value = true
+  const expandedPaths = collectExpandedPaths(rootNodes.value)
+  try {
+    rootNodes.value = await loadChildren('')
+    for (const path of expandedPaths) {
+      await expandDirByPath(rootNodes.value, path)
+    }
+  } catch (e) {
+    console.error('Failed to refresh file tree:', e)
+    rootNodes.value = []
+  } finally {
+    refreshing.value = false
   }
 }
 
@@ -154,6 +221,20 @@ const sidebarStyle = computed(() => ({
         <span v-if="store.isRightSidebarOpen" class="sidebar-title" :style="{ color: C.text }">
           工作空间 - {{ workspaceName }}
         </span>
+        <button
+          v-if="store.isRightSidebarOpen"
+          type="button"
+          class="sidebar-refresh-btn"
+          title="刷新文件树"
+          :disabled="refreshing || rootLoading"
+          @click="refreshTree"
+        >
+          <RefreshCw
+            :size="14"
+            :class="{ 'sidebar-refresh-spin': refreshing }"
+            :style="{ color: C.textFaint }"
+          />
+        </button>
       </div>
 
       <!-- File tree -->
@@ -224,8 +305,42 @@ const sidebarStyle = computed(() => ({
 .sidebar-header {
   display: flex;
   align-items: center;
+  gap: 4px;
   padding: 0 4px;
   margin-bottom: 12px;
+  min-width: 0;
+}
+
+.sidebar-refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.sidebar-refresh-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.sidebar-refresh-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sidebar-refresh-spin {
+  animation: sidebar-refresh-spin 0.8s linear infinite;
+}
+
+@keyframes sidebar-refresh-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .sidebar-title {
