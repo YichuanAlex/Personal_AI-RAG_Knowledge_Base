@@ -5,27 +5,33 @@ import com.winning.ihs.agentrt.asset.space.GitCommandRunner;
 import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Instant;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** 同步 agents / system / 用户 doppel 仓到 git_dspace/。 */
+/** 同步 agents / system / 用户 doppel 仓到 git_dspace/，并支持把单个 agent/avatar 从 git_dspace 复制到 dgspace。 */
 @Service
 public class GitDspaceSyncService {
 
     private static final Logger log = LoggerFactory.getLogger(GitDspaceSyncService.class);
 
     private final GitDspaceSyncProperties props;
+    private final Path dgspaceRepoRoot;
     private final AtomicBoolean platformSyncing = new AtomicBoolean(false);
     private final Map<String, Object> userLocks = new ConcurrentHashMap<>();
 
-    public GitDspaceSyncService(GitDspaceSyncProperties props) {
+    public GitDspaceSyncService(GitDspaceSyncProperties props,
+                                @Value("${agentrt.dgspace.repo-root:./dgspace}") String dgspaceRepoRoot) {
         this.props = props;
+        this.dgspaceRepoRoot = Paths.get(dgspaceRepoRoot).toAbsolutePath().normalize();
     }
 
     public Path workspaceRoot() {
@@ -40,6 +46,12 @@ public class GitDspaceSyncService {
         }
         return parent.resolve(configured).normalize();
     }
+
+    public Path dgspaceRepoRoot() {
+        return dgspaceRepoRoot;
+    }
+
+    // ── Git clone/pull 同步（启动 + 定时） ──
 
     /** 仅同步 agents / system（启动与定时任务）。 */
     public void syncPlatformRepos() {
@@ -96,6 +108,255 @@ public class GitDspaceSyncService {
             }
         }
     }
+
+    // ── 单个 agent/avatar 从 git_dspace 复制到 dgspace ──
+
+    /** 同步结果。 */
+    public static class SyncResult {
+        public final boolean synced;
+        public final String localPath;
+        public final String matchedBy;
+        public final List<String> resourcesCopied;
+
+        public SyncResult(boolean synced, String localPath, String matchedBy, List<String> resourcesCopied) {
+            this.synced = synced;
+            this.localPath = localPath;
+            this.matchedBy = matchedBy;
+            this.resourcesCopied = resourcesCopied;
+        }
+    }
+
+    /** 把 git_dspace/agents/{code|name}/ 复制到 dgspace/agents/{code}/，并关联复制 system 资源。 */
+    public SyncResult syncAgent(String code, String name, Bindings bindings) throws Exception {
+        Path gitAgentsRoot = workspaceRoot().resolve(props.getAgents().getLocal());
+        ResolvedDir resolved = resolveBundleDir(gitAgentsRoot, code, name);
+        if (resolved == null) {
+            log.warn("syncAgent: agent dir not found in git_dspace for code={}, name={}", code, name);
+            return new SyncResult(false, null, null, List.of());
+        }
+
+        String targetId = normalize(code, resolved);
+        Path targetDir = dgspaceRepoRoot.resolve(props.getAgents().getLocal()).resolve(targetId);
+        List<String> copied = new ArrayList<>();
+        copyBundle(resolved.dir, targetDir, copied);
+        copySystemResources(bindings, copied);
+        writeSyncedMarker(targetDir, resolved.matchedBy, "agents/" + targetId);
+
+        log.info("syncAgent done: {} -> {} (matchedBy={}, resources={})",
+                resolved.dir, targetDir, resolved.matchedBy, copied.size());
+        return new SyncResult(true, targetDir.toString(), resolved.matchedBy, copied);
+    }
+
+    /** 把 git_dspace/doppel/{userCode}/{code|name}/ 复制到 dgspace/doppel/{userCode}/{code}/。 */
+    public SyncResult syncAvatar(String code, String name, String userCode, Bindings bindings) throws Exception {
+        Path gitDoppelUserRoot = workspaceRoot().resolve(props.getUser().getLocal()).resolve(userCode);
+        ResolvedDir resolved = resolveBundleDir(gitDoppelUserRoot, code, name);
+        if (resolved == null) {
+            log.warn("syncAvatar: avatar dir not found for userCode={}, code={}, name={}", userCode, code, name);
+            return new SyncResult(false, null, null, List.of());
+        }
+
+        String targetId = normalize(code, resolved);
+        Path targetDir = dgspaceRepoRoot.resolve(props.getUser().getLocal()).resolve(userCode).resolve(targetId);
+        List<String> copied = new ArrayList<>();
+        copyBundle(resolved.dir, targetDir, copied);
+        copySystemResources(bindings, copied);
+        writeSyncedMarker(targetDir, resolved.matchedBy, "doppel/" + userCode + "/" + targetId);
+
+        log.info("syncAvatar done: {} -> {} (matchedBy={}, resources={})",
+                resolved.dir, targetDir, resolved.matchedBy, copied.size());
+        return new SyncResult(true, targetDir.toString(), resolved.matchedBy, copied);
+    }
+
+    /** 绑定资源（来自 8087，前端透传）。 */
+    public static class Bindings {
+        public List<ItemRef> skills = new ArrayList<>();
+        public List<ItemRef> tools = new ArrayList<>();
+        public List<ItemRef> mcp = new ArrayList<>();
+        public List<ItemRef> a2ui = new ArrayList<>();
+
+        public static Bindings of(List<ItemRef> skills, List<ItemRef> tools,
+                                  List<ItemRef> mcp, List<ItemRef> a2ui) {
+            Bindings b = new Bindings();
+            if (skills != null) b.skills = skills;
+            if (tools != null) b.tools = tools;
+            if (mcp != null) b.mcp = mcp;
+            if (a2ui != null) b.a2ui = a2ui;
+            return b;
+        }
+    }
+
+    public static class ItemRef {
+        public final String code;
+        public ItemRef(String code) { this.code = code; }
+    }
+
+    private record ResolvedDir(Path dir, String matchedBy) {}
+
+    private ResolvedDir resolveBundleDir(Path parentRoot, String code, String name) {
+        if (code != null && !code.isBlank()) {
+            Path byCode = parentRoot.resolve(code.trim());
+            if (Files.isDirectory(byCode)) {
+                return new ResolvedDir(byCode, "code");
+            }
+        }
+        if (name != null && !name.isBlank()) {
+            Path byName = parentRoot.resolve(name.trim());
+            if (Files.isDirectory(byName)) {
+                return new ResolvedDir(byName, "name");
+            }
+        }
+        return null;
+    }
+
+    private static String normalize(String code, ResolvedDir resolved) {
+        if (code != null && !code.isBlank()) {
+            return code.trim();
+        }
+        return resolved.dir.getFileName().toString();
+    }
+
+    private void copyBundle(Path source, Path target, List<String> copied) throws IOException {
+        if (Files.exists(target)) {
+            deleteRecursive(target);
+        }
+        Files.createDirectories(target.getParent());
+        copyRecursive(source, target);
+        copied.add("bundle:" + target.getFileName());
+    }
+
+    private void copySystemResources(Bindings bindings, List<String> copied) throws IOException {
+        if (bindings == null) return;
+        Path gitSystem = workspaceRoot().resolve(props.getSystem().getLocal());
+        Path dgspaceSystem = dgspaceRepoRoot.resolve(props.getSystem().getLocal());
+
+        for (ItemRef ref : bindings.skills) {
+            copySystemDir(gitSystem.resolve("skills/" + ref.code), dgspaceSystem.resolve("skills/" + ref.code), copied, "skill:" + ref.code);
+        }
+        for (ItemRef ref : bindings.tools) {
+            copySystemDir(gitSystem.resolve("tools/" + ref.code), dgspaceSystem.resolve("tools/" + ref.code), copied, "tool:" + ref.code);
+        }
+        for (ItemRef ref : bindings.a2ui) {
+            Path srcFile = gitSystem.resolve("a2ui/" + ref.code + ".json");
+            if (!Files.exists(srcFile)) {
+                srcFile = gitSystem.resolve("a2ui/" + ref.code);
+            }
+            if (Files.exists(srcFile)) {
+                Files.createDirectories(dgspaceSystem.resolve("a2ui"));
+                Path dst = dgspaceSystem.resolve("a2ui/" + srcFile.getFileName());
+                Files.copy(srcFile, dst, StandardCopyOption.REPLACE_EXISTING);
+                copied.add("a2ui:" + ref.code);
+            }
+        }
+        if (!bindings.mcp.isEmpty()) {
+            // MCP 是单文件 mcp.yaml，整体复制
+            Path srcMcp = gitSystem.resolve("mcp");
+            if (Files.isDirectory(srcMcp)) {
+                Path dstMcp = dgspaceSystem.resolve("mcp");
+                if (!Files.exists(dstMcp)) {
+                    Files.createDirectories(dstMcp);
+                }
+                copyRecursive(srcMcp, dstMcp);
+                copied.add("mcp:system");
+            }
+        }
+    }
+
+    private void copySystemDir(Path src, Path dst, List<String> copied, String label) throws IOException {
+        if (!Files.isDirectory(src)) {
+            return;
+        }
+        if (Files.exists(dst)) {
+            deleteRecursive(dst);
+        }
+        Files.createDirectories(dst.getParent());
+        copyRecursive(src, dst);
+        copied.add(label);
+    }
+
+    private void writeSyncedMarker(Path targetAgentDir, String matchedBy, String relativePath) throws IOException {
+        Path agentDir = targetAgentDir.resolve(".agent");
+        Files.createDirectories(agentDir);
+        Path marker = agentDir.resolve(".synced-from");
+        String commit = readGitHead(targetAgentDir);
+        Map<String, Object> content = new LinkedHashMap<>();
+        content.put("source", "git_dspace");
+        content.put("matchedBy", matchedBy);
+        content.put("relativePath", relativePath);
+        content.put("commit", commit);
+        content.put("syncedAt", Instant.now().toString());
+        Files.writeString(marker, toJson(content), StandardCharsets.UTF_8);
+    }
+
+    private String readGitHead(Path dir) {
+        try {
+            return GitCommandRunner.gitHead(dir);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String toJson(Map<String, Object> map) {
+        StringBuilder sb = new StringBuilder("{");
+        boolean first = true;
+        for (var e : map.entrySet()) {
+            if (!first) sb.append(",");
+            first = false;
+            sb.append("\"").append(e.getKey()).append("\":");
+            Object v = e.getValue();
+            if (v == null) {
+                sb.append("null");
+            } else if (v instanceof Number) {
+                sb.append(v);
+            } else {
+                sb.append("\"").append(v.toString().replace("\"", "\\\"")).append("\"");
+            }
+        }
+        sb.append("}");
+        return sb.toString();
+    }
+
+    private static void copyRecursive(Path source, Path target) throws IOException {
+        Files.walkFileTree(source, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+                String name = dir.getFileName().toString();
+                if (name.equals(".git")) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                Path dst = target.resolve(source.relativize(dir));
+                Files.createDirectories(dst);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                Path dst = target.resolve(source.relativize(file));
+                Files.createDirectories(dst.getParent());
+                Files.copy(file, dst, StandardCopyOption.REPLACE_EXISTING);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    private static void deleteRecursive(Path path) throws IOException {
+        if (!Files.exists(path)) return;
+        Files.walkFileTree(path, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                Files.delete(file);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                Files.delete(dir);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    // ── git clone/pull 内部实现 ──
 
     private AvatarAuthConfig buildAuth() {
         AvatarAuthConfig auth = new AvatarAuthConfig();

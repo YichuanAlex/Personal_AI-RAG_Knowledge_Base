@@ -1,8 +1,7 @@
 package com.winning.ihs.agentic.sync;
 
 import com.winning.ihs.agentic.config.GitDspaceSyncProperties;
-import com.winning.ihs.agentic.sync.dto.GitDspaceRegisterUserRequest;
-import com.winning.ihs.agentic.sync.dto.GitDspaceRegisterUserView;
+import com.winning.ihs.agentic.sync.dto.*;
 import com.winning.ihs.agentic.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -11,15 +10,18 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
+import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** 启动后异步同步 platform 仓；user 仓由前端注册 userCode 后触发。 */
+/** 启动后异步同步 platform 仓；user 仓由前端注册 userCode 后触发；单 agent/avatar 同步由前端按钮触发。 */
 @RestController
 @RequestMapping("/api/git-dspace")
 @RequiredArgsConstructor
@@ -36,6 +38,7 @@ public class GitDspaceSyncController {
         return t;
     });
 
+
     /**
      * 前端登录/初始化时注册 userCode。
      * 首次注册会异步 clone/pull 对应 doppel 仓；重复注册依赖定时 pull。
@@ -51,6 +54,81 @@ public class GitDspaceSyncController {
             executor.submit(() -> syncService.syncUserRepo(userCode));
         }
         return ApiResponse.ok(new GitDspaceRegisterUserView(userCode, firstRegister, syncTriggered));
+    }
+
+    /** 把中心智能体同步到本地 dgspace。 */
+    @PostMapping("/sync-agent")
+    public ApiResponse<GitDspaceSyncAgentView> syncAgent(@RequestBody GitDspaceSyncAgentRequest req) {
+        if (!props.isEnabled()) {
+            return ApiResponse.fail("Git dspace sync disabled");
+        }
+        try {
+            GitDspaceSyncService.SyncResult result = syncService.syncAgent(
+                    req.getCode(), req.getName(), toBindings(req));
+            boolean reloaded = result.synced && triggerDgspaceReload();
+            return ApiResponse.ok(new GitDspaceSyncAgentView(
+                    result.synced, result.localPath, result.matchedBy, result.resourcesCopied, reloaded));
+        } catch (Exception e) {
+            log.warn("sync-agent failed: {}", e.getMessage());
+            return ApiResponse.fail("同步失败: " + e.getMessage());
+        }
+    }
+
+    /** 把中心分身同步到本地 dgspace。 */
+    @PostMapping("/sync-avatar")
+    public ApiResponse<GitDspaceSyncAgentView> syncAvatar(@RequestBody GitDspaceSyncAgentRequest req) {
+        if (!props.isEnabled()) {
+            return ApiResponse.fail("Git dspace sync disabled");
+        }
+        if (req.getUserCode() == null || req.getUserCode().isBlank()) {
+            return ApiResponse.fail("userCode 必填");
+        }
+        try {
+            GitDspaceSyncService.SyncResult result = syncService.syncAvatar(
+                    req.getCode(), req.getName(), req.getUserCode(), toBindings(req));
+            boolean reloaded = result.synced && triggerDgspaceReload();
+            return ApiResponse.ok(new GitDspaceSyncAgentView(
+                    result.synced, result.localPath, result.matchedBy, result.resourcesCopied, reloaded));
+        } catch (Exception e) {
+            log.warn("sync-avatar failed: {}", e.getMessage());
+            return ApiResponse.fail("同步失败: " + e.getMessage());
+        }
+    }
+
+    private GitDspaceSyncService.Bindings toBindings(GitDspaceSyncAgentRequest req) {
+        return GitDspaceSyncService.Bindings.of(
+                toRefs(req.getSkills()),
+                toRefs(req.getTools()),
+                toRefs(req.getMcp()),
+                toRefs(req.getA2ui()));
+    }
+
+    private List<GitDspaceSyncService.ItemRef> toRefs(List<GitDspaceSyncAgentRequest.ItemRef> items) {
+        if (items == null) return List.of();
+        List<GitDspaceSyncService.ItemRef> refs = new ArrayList<>();
+        for (GitDspaceSyncAgentRequest.ItemRef item : items) {
+            if (item != null && item.getCode() != null && !item.getCode().isBlank()) {
+                refs.add(new GitDspaceSyncService.ItemRef(item.getCode()));
+            }
+        }
+        return refs;
+    }
+
+    /** 调 agentrt 的 DgspaceService 热加载（同进程，直接调用）。 */
+    private boolean triggerDgspaceReload() {
+        try {
+            DgspaceService svc = DgspaceService.current();
+            if (svc == null) {
+                log.warn("DgspaceService not available, skip reload");
+                return false;
+            }
+            svc.reload();
+            log.info("agentrt dgspace reload triggered");
+            return true;
+        } catch (Exception e) {
+            log.warn("agentrt dgspace reload failed: {}", e.getMessage());
+            return false;
+        }
     }
 
     @EventListener(ApplicationReadyEvent.class)

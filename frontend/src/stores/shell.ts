@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
-export type AgentTab = 'all' | 'executors' | 'personas'
+export type AgentTab = 'center' | 'local'
 
 /** 侧栏 UI 态；导航由 vue-router 驱动 */
 export const useShellStore = defineStore('shell', () => {
