@@ -10,19 +10,17 @@ import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.openai.OpenAiChatModel;
 import reactor.core.publisher.Flux;
 
-import com.winning.ihs.agentrt.core.config.AgentRTProp;
-
 /**
  * 在 OpenAI 兼容流式 tool-call 场景下，将递增 arguments 下发给 {@code StreamDispatch}，
  * 避免默认 {@link OpenAiChatModel} 仅在流结束时才暴露完整 tool 参数。
  */
-public final class IncrementalToolArgsChatModel implements ChatModel {
+public final class ToolArgsChatModel implements ChatModel {
 
-    private static final Logger log = LoggerFactory.getLogger(IncrementalToolArgsChatModel.class);
+    private static final Logger log = LoggerFactory.getLogger(ToolArgsChatModel.class);
 
     private final OpenAiChatModel delegate;
 
-    public IncrementalToolArgsChatModel(OpenAiChatModel delegate) {
+    public ToolArgsChatModel(OpenAiChatModel delegate) {
         this.delegate = delegate;
     }
 
@@ -33,14 +31,11 @@ public final class IncrementalToolArgsChatModel implements ChatModel {
 
     @Override
     public Flux<ChatResponse> stream(Prompt prompt) {
-        if (!AgentRTProp.INSTANCE.getStability().isIncrementalToolArgs()) {
-            return delegate.stream(prompt);
-        }
         if (!hasToolCallbacks(prompt)) {
             return delegate.stream(prompt);
         }
         try {
-            return OpenAiIncrementalToolArgsStream.stream(delegate, prompt);
+            return ToolArgsDeltaStream.stream(delegate, prompt);
         } catch (Exception e) {
             log.warn("Incremental tool-args stream unavailable, fallback to default OpenAiChatModel.stream: {}",
                     e.getMessage());

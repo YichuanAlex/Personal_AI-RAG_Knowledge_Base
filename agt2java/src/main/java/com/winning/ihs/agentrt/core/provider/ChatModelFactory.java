@@ -120,7 +120,7 @@ public class ChatModelFactory {
             hasThinkingModel, AgentRTProp.INSTANCE.getStability().isIncrementalToolArgs());
 
         return AgentRTProp.INSTANCE.getStability().isIncrementalToolArgs()
-                ? new IncrementalToolArgsChatModel(chatModel)
+                ? new ToolArgsChatModel(chatModel)
                 : chatModel;
     }
 

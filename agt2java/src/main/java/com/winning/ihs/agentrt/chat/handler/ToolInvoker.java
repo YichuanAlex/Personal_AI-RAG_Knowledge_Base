@@ -122,12 +122,41 @@ public class ToolInvoker {
                     result = toJsonString(WriteBeginTool.INSTANCE.writeBegin(path));
                 } else if ("write_content".equals(toolName) && WriteContentTool.INSTANCE != null) {
                     String content = asString(normalizedInput.get("content"));
-                    String path = pickPathFromInput(normalizedInput);
-                    if (path.isBlank()) {
-                        path = WriteSessionState.pathFor(ctx.getSessionID());
+                    Map<String, Object> pathError = validateWriteContentPath(ctx.getSessionID(), normalizedInput);
+                    if (pathError != null) {
+                        result = toJsonString(pathError);
+                    } else {
+                        // 在 writeContentAt 清空 WriteSessionState 前，把 path 固化进 part input，
+                        // 确保 completed part 始终带文件名供前端展示
+                        String resolvedPath = WriteSessionState.pathFor(ctx.getSessionID());
+                        if (!resolvedPath.isBlank()) {
+                            Map<String, Object> inputWithPath = new LinkedHashMap<>(normalizedInput);
+                            inputWithPath.put("path", resolvedPath);
+                            inputWithPath.put("filePath", resolvedPath);
+                            MessagePart current = ctx.getToolcalls().get(callId);
+                            if (current != null && current.getState() != null) {
+                                MessagePart withPath = MessagePart.builder()
+                                        .type(current.getType())
+                                        .id(current.getId())
+                                        .sessionID(current.getSessionID())
+                                        .messageID(current.getMessageID())
+                                        .callID(current.getCallID())
+                                        .tool(current.getTool())
+                                        .metadata(current.getMetadata())
+                                        .state(ToolState.builder()
+                                                .status(current.getState().getStatus())
+                                                .input(inputWithPath)
+                                                .raw(current.getState().getRaw())
+                                                .startTime(current.getState().getStartTime())
+                                                .build())
+                                        .build();
+                                ctx.updateToolCall(callId, withPath);
+                                persistPart(withPath);
+                            }
+                        }
+                        result = toJsonString(WriteContentTool.INSTANCE.writeContentAt(
+                                ctx.getSessionID(), content, null));
                     }
-                    result = toJsonString(WriteContentTool.INSTANCE.writeContentAt(
-                            ctx.getSessionID(), content, path));
                 } else {
                     String callbackArgsJson = currentState != null && currentState.getRaw() != null && !currentState.getRaw().isEmpty()
                             ? currentState.getRaw()
@@ -313,12 +342,29 @@ public class ToolInvoker {
             }
         }
         if ("write_content".equals(toolName) && ctx != null) {
-            return DetalWriteFlusher.enrichContentInput(ctx.getSessionID(), input);
+            return DeltaWriteFlusher.enrichContentInput(ctx.getSessionID(), input);
         }
         if ("write_begin".equals(toolName)) {
             return normalizeWriteBeginInput(input);
         }
         return input;
+    }
+
+    static Map<String, Object> validateWriteContentPath(String sessionId, Map<String, Object> input) {
+        String sessionPath = WriteSessionState.pathFor(sessionId);
+        String inputPath = pickPathFromInput(input);
+        if (!sessionPath.isBlank() && !inputPath.isBlank() && !sessionPath.equals(inputPath)) {
+            return Map.of(
+                    "error",
+                    "write_content path must match write_begin path: expected "
+                            + sessionPath + ", got " + inputPath);
+        }
+        if (sessionPath.isBlank() && inputPath.isBlank()) {
+            return Map.of(
+                    "error",
+                    "No active write_begin path for this session. Call write_begin first.");
+        }
+        return null;
     }
 
     static Map<String, Object> normalizeWriteBeginInput(Map<String, Object> input) {

@@ -29,12 +29,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * 绕过 {@link OpenAiChatModel#stream(Prompt)} 与 {@link OpenAiApi#chatCompletionStream} 的
  * windowUntil+reduce 聚合，在裸 SSE 层按帧 merge tool arguments 并下发递增 {@link ChatResponse}。
  */
-final class OpenAiIncrementalToolArgsStream {
+final class ToolArgsDeltaStream {
 
-    private static final Logger log = LoggerFactory.getLogger(OpenAiIncrementalToolArgsStream.class);
+    private static final Logger log = LoggerFactory.getLogger(ToolArgsDeltaStream.class);
     private static final OpenAiStreamFunctionCallingHelper STREAM_HELPER = new OpenAiStreamFunctionCallingHelper();
 
-    private OpenAiIncrementalToolArgsStream() {}
+    private ToolArgsDeltaStream() {}
 
     static Flux<ChatResponse> stream(OpenAiChatModel model, Prompt prompt) throws ReflectiveOperationException {
         Prompt requestPrompt = invoke(model, "buildRequestPrompt", new Class[]{Prompt.class}, prompt);
@@ -116,7 +116,7 @@ final class OpenAiIncrementalToolArgsStream {
                 .bodyToFlux(String.class)
                 .takeUntil("[DONE]"::equals)
                 .filter(line -> line != null && !line.isBlank() && !"[DONE]".equals(line.trim()))
-                .mapNotNull(OpenAiIncrementalToolArgsStream::parseSseDataLine);
+                .mapNotNull(ToolArgsDeltaStream::parseSseDataLine);
     }
 
     static OpenAiApi.ChatCompletionChunk parseSseDataLine(String line) {

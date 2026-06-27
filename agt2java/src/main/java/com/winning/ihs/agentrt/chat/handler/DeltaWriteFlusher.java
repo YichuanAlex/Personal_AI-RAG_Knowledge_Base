@@ -19,16 +19,16 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * write / write_content 流式增量落盘；write_begin 流式 path 到达时创建空文件并登记会话路径。
  */
-final class DetalWriteFlusher {
+final class DeltaWriteFlusher {
 
-    private static final Logger log = LoggerFactory.getLogger(DetalWriteFlusher.class);
+    private static final Logger log = LoggerFactory.getLogger(DeltaWriteFlusher.class);
     private static final int MIN_CHARS = 256;
     private static final int DEBOUNCE_MS = 500;
 
     private static final ConcurrentHashMap<String, FlushState> STATES = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, BeginState> BEGIN_STATES = new ConcurrentHashMap<>();
 
-    private DetalWriteFlusher() {}
+    private DeltaWriteFlusher() {}
 
     static boolean isContentFlushTool(String toolName) {
         return "write".equals(toolName) || "write_content".equals(toolName);
@@ -210,7 +210,7 @@ final class DetalWriteFlusher {
                 .raw(raw != null ? raw : "")
                 .startTime(startTime)
                 .build();
-        return PermissionGate.check(toolName, toolState, ctx);
+        return PermissionGate.checkIncrementalFlush(toolName, toolState, ctx);
     }
 
     private static String pickPath(Map<String, Object> input) {

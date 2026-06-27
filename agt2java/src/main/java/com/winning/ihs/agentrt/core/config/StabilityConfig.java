@@ -18,7 +18,7 @@ public class StabilityConfig {
     private int webFetchReadTimeout = 30_000;
     /**
      * 流式 tool-call 是否在 SSE 层递增下发 arguments（供 write 等工具 pending UI）。
-     * Spring AI 2.0 需 Spring Boot 4；当前在 1.1.x 通过 IncrementalToolArgsChatModel 实现。
+     * Spring AI 2.0 需 Spring Boot 4；当前在 1.1.x 通过 ToolArgsChatModel 实现。
      */
     private boolean incrementalToolArgs = true;
 

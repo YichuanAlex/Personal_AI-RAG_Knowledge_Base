@@ -120,7 +120,7 @@ class SpringAiRawToolArgsStreamingTest {
     }
 
     /**
-     * 使用 {@link IncrementalToolArgsChatModel} 包装后，应能收到多 chunk 递增 arguments。
+     * 使用 {@link ToolArgsChatModel} 包装后，应能收到多 chunk 递增 arguments。
      */
     @Test
     void shouldObserveIncrementalWriteToolArgsWithWrapper() {
@@ -152,7 +152,7 @@ class SpringAiRawToolArgsStreamingTest {
                 .openAiApi(api)
                 .defaultOptions(OpenAiChatOptions.builder().model(modelName).build())
                 .build();
-        ChatModel chatModel = new IncrementalToolArgsChatModel(delegate);
+        ChatModel chatModel = new ToolArgsChatModel(delegate);
 
         ToolCallback[] callbacks = ToolCallbacks.from(new ProbeWriteTool());
         List<ToolCallback> callbackList = new ArrayList<>();

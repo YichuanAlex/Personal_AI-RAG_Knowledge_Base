@@ -63,4 +63,22 @@ class ToolInvokerTest {
         String path = ToolInvoker.resolveWritePath(Map.of(), state);
         assertThat(path).isEqualTo("out/report.md");
     }
+
+    @Test
+    void validateWriteContentPathRejectsMismatchedInputPath() {
+        WriteSessionState.set("ses_wc", "out/a.md", "out/a.md");
+        Map<String, Object> error = ToolInvoker.validateWriteContentPath(
+                "ses_wc", Map.of("path", "out/b.md", "content", "x"));
+        assertThat(error).isNotNull();
+        assertThat(error.get("error")).asString().contains("must match");
+        WriteSessionState.clear("ses_wc");
+    }
+
+    @Test
+    void validateWriteContentPathRequiresSessionOrInputPath() {
+        Map<String, Object> error = ToolInvoker.validateWriteContentPath(
+                "ses_missing", Map.of("content", "x"));
+        assertThat(error).isNotNull();
+        assertThat(error.get("error")).asString().contains("write_begin");
+    }
 }

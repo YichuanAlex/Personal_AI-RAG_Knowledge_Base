@@ -49,20 +49,8 @@ public class PermissionGate {
             return null;
         }
 
-        PermissionEvaluationService.PermissionResult permResult;
-        if ("bash".equals(toolName) || "shell".equals(toolName)) {
-            String command = currentState != null && currentState.getInput() != null
-                    ? (String) currentState.getInput().getOrDefault("command", "")
-                    : "";
-            if (command.isEmpty() && currentState != null && currentState.getRaw() != null) {
-                command = currentState.getRaw();
-            }
-            permResult = PermissionService.INSTANCE.evaluateBash(command);
-        } else {
-            String action = pathFromInput(currentState);
-            if (action.isEmpty()) action = "*";
-            permResult = PermissionService.INSTANCE.evaluate(toolName, action);
-        }
+        PermissionEvaluationService.PermissionResult permResult =
+                evaluatePermission(toolName, currentState, ctx);
 
         if (permResult == PermissionEvaluationService.PermissionResult.DENY) {
             log.warn("Tool {} DENIED by permission rules", toolName);
@@ -70,7 +58,8 @@ public class PermissionGate {
         }
 
         if (permResult == PermissionEvaluationService.PermissionResult.ASK) {
-            if (isGloballyAllowed(toolName, actionForPermissionEval(currentState))) {
+            String action = actionForPermissionEval(toolName, currentState, ctx);
+            if (isGloballyAllowed(toolName, action)) {
                 log.debug("Auto-allowing tool {} — global permission allow (chatmsg has no approval UI)", toolName);
                 return null;
             }
@@ -101,25 +90,67 @@ public class PermissionGate {
         return null; // ALLOW
     }
 
-    private static String actionForPermissionEval(ToolState currentState) {
-        String action = pathFromInput(currentState);
-        return action.isEmpty() ? "*" : action;
+    /**
+     * 流式增量落盘权限：不阻塞等待人工审批。
+     * 仅明确 ALLOW（含全局放行 ASK）时返回 null；DENY 或待审批时返回 DENY，跳过增量落盘留到 invoke。
+     */
+    public static PermissionResult checkIncrementalFlush(String toolName, ToolState currentState,
+                                                         ProcessorContext ctx) {
+        Map<String, Object> input = currentState != null ? currentState.getInput() : Map.of();
+        Long startTime = currentState != null ? currentState.getStartTime() : null;
+        if (startTime == null) {
+            startTime = System.currentTimeMillis();
+        }
+        PermissionResult agentPolicyResult = checkAgentToolPolicy(toolName, input, startTime);
+        if (agentPolicyResult != null) {
+            return agentPolicyResult;
+        }
+        if (isAgentToolExplicitlyAllowed(toolName)) {
+            return null;
+        }
+
+        PermissionEvaluationService.PermissionResult permResult =
+                evaluatePermission(toolName, currentState, ctx);
+
+        if (permResult == PermissionEvaluationService.PermissionResult.DENY) {
+            return buildDeniedResult(toolName, input, startTime);
+        }
+        if (permResult == PermissionEvaluationService.PermissionResult.ASK) {
+            String action = actionForPermissionEval(toolName, currentState, ctx);
+            if (isGloballyAllowed(toolName, action)) {
+                return null;
+            }
+            log.debug("Incremental flush deferred for tool {} (await invoke-time approval)", toolName);
+            return buildDeniedWithMessage(
+                    "Incremental flush deferred until tool invoke approval",
+                    toolName, input, startTime);
+        }
+        return null;
     }
 
-    private static String pathFromInput(ToolState currentState) {
-        if (currentState == null || currentState.getInput() == null) {
-            return "";
+    private static PermissionEvaluationService.PermissionResult evaluatePermission(
+            String toolName, ToolState currentState, ProcessorContext ctx) {
+        if ("bash".equals(toolName) || "shell".equals(toolName)) {
+            String command = currentState != null && currentState.getInput() != null
+                    ? (String) currentState.getInput().getOrDefault("command", "")
+                    : "";
+            if (command.isEmpty() && currentState != null && currentState.getRaw() != null) {
+                command = currentState.getRaw();
+            }
+            return PermissionService.INSTANCE.evaluateBash(command);
         }
-        Map<String, Object> input = currentState.getInput();
-        Object path = input.get("path");
-        if (path instanceof String s && !s.isBlank()) {
-            return s.trim();
+        String action = actionForPermissionEval(toolName, currentState, ctx);
+        if (action.isEmpty()) {
+            action = "*";
         }
-        Object filePath = input.get("filePath");
-        if (filePath instanceof String s && !s.isBlank()) {
-            return s.trim();
-        }
-        return "";
+        return PermissionService.INSTANCE.evaluate(toolName, action);
+    }
+
+    private static String actionForPermissionEval(String toolName, ToolState currentState, ProcessorContext ctx) {
+        String sessionId = ctx != null ? ctx.getSessionID() : null;
+        Map<String, Object> input = currentState != null ? currentState.getInput() : Map.of();
+        String action = WriteSessionState.resolveActionPath(toolName, sessionId, input);
+        return action.isEmpty() ? "*" : action;
     }
 
     private static boolean isAgentToolExplicitlyAllowed(String toolName) {

@@ -51,9 +51,10 @@ public class WriteContentTool extends FileTool {
      * @param pathOverride 来自 part.input 的兜底路径（session 状态被提前清空时）
      */
     public Map<String, Object> writeContentAt(String sessionId, String content, String pathOverride) {
-        String path = pathOverride != null && !pathOverride.isBlank()
-                ? pathOverride
-                : WriteSessionState.pathFor(sessionId);
+        String path = WriteSessionState.pathFor(sessionId);
+        if (path.isBlank() && pathOverride != null && !pathOverride.isBlank()) {
+            path = pathOverride;
+        }
         log.info("=== Tool call: write_content === session={}, path={}", sessionId, path);
         if (path == null || path.isBlank()) {
             return Map.of("error", "No active write_begin path for this session. Call write_begin first.");
