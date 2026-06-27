@@ -109,7 +109,7 @@ public class ListTool extends FileTool {
             try (Stream<Path> stream = Files.list(dir)) {
                 Path materialsRoot = RequestCtx.currentMaterialsRoot();
                 for (Path entry : stream.toList()) {
-                    if (!DgSpacePathGuard.isVisibleListingEntry(dir, entry, materialsRoot)) {
+                    if (!DgSpacePathGuard.isVisibleListingEntry(dir, entry, materialsRoot, FsPathHelper.currentCallerFullAccess())) {
                         continue;
                     }
                     if (shouldIgnore(dir, entry)) continue;

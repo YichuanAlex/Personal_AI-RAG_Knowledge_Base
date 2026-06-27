@@ -90,8 +90,46 @@ public final class DgSpacePathGuard implements AgentGuard {
         }
     }
 
+    /**
+     * fullAccess 读路径解析 — 根放宽到 dgspace repo root，跳过禁入段（允许 .agent）。
+     * 用于内置全访问智能体（build/plan/ask）探索/管理整个数字空间。
+     */
+    public static Path resolveReadPathFullAccess(String userPath, Path repoRoot) {
+        if (repoRoot == null) {
+            throw new ForbiddenPathException("dgspace repoRoot not set");
+        }
+        Path root = repoRoot.toAbsolutePath().normalize();
+        Path candidate;
+        if (userPath == null || userPath.isBlank()) {
+            candidate = root;
+        } else if (Path.of(userPath).isAbsolute()) {
+            candidate = Path.of(userPath).toAbsolutePath().normalize();
+        } else {
+            candidate = root.resolve(userPath).toAbsolutePath().normalize();
+        }
+        assertUnderRoot(candidate, root);
+        return candidate;
+    }
+
+    /**
+     * fullAccess 写路径解析 — 根放宽到 repo root，跳过禁入段，但仍禁止写只读根（system/skills 等）。
+     */
+    public static Path resolveWritePathFullAccess(String userPath, Path repoRoot, List<Path> readOnlyRoots) {
+        Path resolved = resolveReadPathFullAccess(userPath, repoRoot);
+        assertWritableNotUnderReadOnlyRoots(resolved, readOnlyRoots);
+        return resolved;
+    }
+
     /** list/glob/grep：在 listDir 下列举时是否展示该条目（隐藏 .agent/.git 等禁入段）。 */
     public static boolean isVisibleListingEntry(Path listDir, Path entry, Path materialsRoot) {
+        return isVisibleListingEntry(listDir, entry, materialsRoot, false);
+    }
+
+    /** 重载：showForbidden=true 时显示所有条目（含 .agent），供 fullAccess 调用方使用。 */
+    public static boolean isVisibleListingEntry(Path listDir, Path entry, Path materialsRoot, boolean showForbidden) {
+        if (showForbidden) {
+            return true;
+        }
         if (listDir == null || entry == null) {
             return true;
         }

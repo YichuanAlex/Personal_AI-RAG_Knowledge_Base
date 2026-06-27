@@ -134,6 +134,10 @@ public final class GroupSeatScope {
         if (seat.getMcp() != null) {
             copy.setMcp(copyMcp(seat.getMcp()));
         }
+        // 席位 hidden 覆盖实体 hidden：null=继承实体；非 null=覆盖（控制群组圆桌展示）
+        if (seat.getHidden() != null) {
+            copy.setHidden(seat.getHidden());
+        }
         return copy;
     }
 

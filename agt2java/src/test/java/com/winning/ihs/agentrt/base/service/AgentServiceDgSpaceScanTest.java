@@ -39,7 +39,7 @@ class AgentServiceDgSpaceScanTest {
         AgentRTProp props = AgentRTProp.INSTANCE;
         props.getDgSpace().setRepoRoot(originalRepoRoot);
         props.getDgSpace().getAgents().setUrl(originalAgentsUrl);
-        service.getAgentRegistry().clear();
+        service.invalidateAgentRegistry();
     }
 
     @Test
@@ -67,7 +67,7 @@ class AgentServiceDgSpaceScanTest {
         props.getDgSpace().getAgents().setEnabled(true);
         props.getDgSpace().getAgents().setUrl("http://example.invalid/agents.git");
 
-        service.getAgentRegistry().clear();
+        service.invalidateAgentRegistry();
         List<Agent> agents = service.listAgents();
 
         assertThat(agents.stream().map(a -> a.info().getName())).contains("mdtms", "emrqc");

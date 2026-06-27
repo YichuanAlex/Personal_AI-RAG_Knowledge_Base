@@ -57,6 +57,7 @@ public class BuildAgent {
                         .deny(List.of())
                         .ask(List.of())
                         .build())
+                .fullAccess(true)
                 .build());
     }
 }

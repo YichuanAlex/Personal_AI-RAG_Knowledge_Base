@@ -53,6 +53,9 @@ public final class SkillInfo {
     public String getTrigger() { return metadata.getTrigger(); }
     /** 判断技能是否隐藏，等价于 metadata.isHidden() */
     public boolean isHidden() { return metadata.isHidden(); }
+
+    /** 判断技能是否在前端下拉框隐藏（系统提示仍注入），等价于 metadata.isUiHidden() */
+    public boolean isUiHidden() { return metadata.isUiHidden(); }
     /** 获取技能优先级（1~100），等价于 metadata.getPriority() */
     public int getPriority() { return metadata.getPriority(); }
 

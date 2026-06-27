@@ -157,6 +157,16 @@ public class ToolRegistry {
         tools.add(new BatchTool());
         tools.add(new TaskTool());
         tools.add(new SeatQueueTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.AgentCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.AvatarCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.AgentFsTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.SkillCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.A2uiCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.RestCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.DbsCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.JobCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.McpCreateTool());
+        tools.add(new com.winning.ihs.agentrt.tools.agent.ToolCreateTool());
     }
 
     private static void registerUiTools(List<AgentTool> tools) {

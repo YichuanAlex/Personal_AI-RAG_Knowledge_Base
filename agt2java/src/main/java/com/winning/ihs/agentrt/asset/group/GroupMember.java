@@ -36,6 +36,12 @@ public class GroupMember {
     /** 合成 user 兜底 hint（relay_queue 未给 hint 时注入）。 */
     private Map<String, String> onCall = Map.of();
 
+    /**
+     * 席位可见性覆盖：{@code null}=继承实体 hidden；
+     * 非 null 则覆盖实体 hidden，控制群组圆桌是否展示该席位。
+     */
+    private Boolean hidden;
+
     // ── seat 级 policy overlay（合并时覆盖 doppel/agent manifest）──
     private ToolsPolicy tools;
     private SkillsPolicy skills;
@@ -91,6 +97,9 @@ public class GroupMember {
 
     public Map<String, String> getOnCall() { return onCall; }
     public void setOnCall(Map<String, String> onCall) { this.onCall = onCall != null ? onCall : Map.of(); }
+
+    public Boolean getHidden() { return hidden; }
+    public void setHidden(Boolean hidden) { this.hidden = hidden; }
 
     /** 合成 user 兜底 hint（on_call.default）。 */
     public String getOnCallDefault() {

@@ -4,6 +4,7 @@ instance_name: 病历书写
 display_name: 病历书写
 description: 协助医生完成入院记录、首次病程记录、出院记录、会诊意见、门诊病历和病案首页编码辅助，不替代医生诊断、签名、提交或直接写回原始病历。
 mode: primary
+hidden: true
 model: wxp-dashscope/glm-5.1
 steps: 30
 tools:

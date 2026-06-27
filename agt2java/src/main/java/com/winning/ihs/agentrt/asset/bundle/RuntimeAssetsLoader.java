@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.asset.bundle;
 
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
+import com.winning.ihs.agentrt.asset.builtin.BuiltinSkillsBundleRef;
 import com.winning.ihs.agentrt.asset.bundle.BundleRootResolver;
 import com.winning.ihs.agentrt.asset.group.GroupSeatScope;
 import com.winning.ihs.agentrt.asset.policy.BundleAssetsPolicy;
@@ -50,10 +51,24 @@ public final class RuntimeAssetsLoader {
         if (avatar != null) {
             String userId = avatar.getUserId();
             List<BundleRef> roots = BundleRootResolver.resolveBundleRefsForAgentInfo(avatar, userId);
-            return appendGroupBundleRefs(roots, agent.getName());
+            return appendGroupBundleRefs(appendBuiltinSkillsIfFullAccess(roots, agent), agent.getName());
         }
         List<BundleRef> refs = BundleRootResolver.resolveBundleRefsForAgent(agent);
-        return appendGroupBundleRefs(refs, agent.getName());
+        return appendGroupBundleRefs(appendBuiltinSkillsIfFullAccess(refs, agent), agent.getName());
+    }
+
+    /** fullAccess 智能体（build）追加内置管理类技能 bundle（agent_create/avatar_create）。 */
+    private static List<BundleRef> appendBuiltinSkillsIfFullAccess(List<BundleRef> roots, AgentInfo agent) {
+        if (agent == null || !agent.isFullAccess()) {
+            return roots;
+        }
+        var builtin = BuiltinSkillsBundleRef.get();
+        if (builtin.isEmpty()) {
+            return roots;
+        }
+        List<BundleRef> result = new ArrayList<>(roots);
+        result.add(builtin.get());
+        return result;
     }
 
     public static BundleAssets loadMerged(List<BundleRef> roots) {

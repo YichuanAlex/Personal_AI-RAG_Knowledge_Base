@@ -50,9 +50,14 @@ public final class GroupRegistry {
     }
 
     public static void reload() {
-        cache.clear();
-        scanned = false;
-        ensureScanned();
+        synchronized (GroupRegistry.class) {
+            // 先置 scanned=false 再 clear，避免并发读看到 "scanned=true 但 cache 空" 的窗口；
+            // 全程持锁，ensureScanned 的双重检查锁在 reload 期间会阻塞并发读直至重扫完成。
+            scanned = false;
+            cache.clear();
+            scanAll();
+            scanned = true;
+        }
     }
 
     private static void ensureScanned() {
@@ -163,6 +168,9 @@ public final class GroupRegistry {
         member.setSkillFocus(strList(map.get("skill_focus")));
         member.setCapabilities(strList(map.get("capabilities")));
         member.setToolsHint(strList(map.get("tools_hint")));
+        if (map.get("hidden") instanceof Boolean b) {
+            member.setHidden(b);
+        }
         if (member.getId() == null && ref.isAvatar()) {
             member.setId("avatar:" + ref.getUserCode() + "/" + ref.getAvatarId());
         }

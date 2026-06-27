@@ -4,8 +4,11 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
 import com.winning.ihs.agentrt.core.project.Instance;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,6 +27,12 @@ public final class FsPathHelper {
         if (toolOutputCandidate != null) {
             return toolOutputCandidate;
         }
+        if (currentCallerFullAccess()) {
+            Path repoRoot = currentDgSpaceRepoRoot();
+            if (repoRoot != null) {
+                return DgSpacePathGuard.resolveReadPathFullAccess(userPath, repoRoot);
+            }
+        }
         List<Path> roots = allowedReadRoots();
         if (!roots.isEmpty()) {
             return DgSpacePathGuard.resolveReadPathAnyRoot(userPath, roots);
@@ -41,6 +50,13 @@ public final class FsPathHelper {
     }
 
     public static Path resolveWritePath(String userPath) {
+        if (currentCallerFullAccess()) {
+            Path repoRoot = currentDgSpaceRepoRoot();
+            if (repoRoot != null) {
+                List<Path> readOnly = allowedReadRoots();
+                return DgSpacePathGuard.resolveWritePathFullAccess(userPath, repoRoot, readOnly);
+            }
+        }
         Path cwd = Path.of(Instance.directory());
         List<Path> readOnly = allowedReadRoots();
         Path materialsRoot = RequestCtx.currentMaterialsRoot();
@@ -63,6 +79,38 @@ public final class FsPathHelper {
     /** 写/改文件前校验：数字空间三仓、materials、system 资源、skill 目录均不可写。 */
     public static void assertWritable(String userPath) {
         resolveWritePath(userPath);
+    }
+
+    /** 当前调用方智能体是否标记为 fullAccess（绕过 DgSpacePathGuard 禁入段）。 */
+    static boolean currentCallerFullAccess() {
+        String agentName = ContextHolder.getAgentName();
+        if (agentName == null || agentName.isBlank()) {
+            return false;
+        }
+        try {
+            AgentInfo info = AgentRegistry.get(agentName.trim());
+            return info != null && info.isFullAccess();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** 当前数字空间 repo 根（未配置时返回 null）。 */
+    static Path currentDgSpaceRepoRoot() {
+        AgentRTProp props = AgentRTProp.INSTANCE;
+        if (props == null) {
+            return null;
+        }
+        String repoRootStr = props.getDgSpace().getRepoRoot();
+        if (repoRootStr == null || repoRootStr.isBlank()) {
+            return null;
+        }
+        try {
+            Path repo = DgSpacePaths.repoRoot(props);
+            return java.nio.file.Files.isDirectory(repo) ? repo : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     public static String readPathError(DgSpacePathGuard.ForbiddenPathException e) {

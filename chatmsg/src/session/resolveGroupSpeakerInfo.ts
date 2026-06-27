@@ -37,11 +37,14 @@ export interface GroupMemberProfile {
   displayName?: string
   avatarUrl?: string
   instanceId?: string
+  /** 席位 effective hidden（席位 hidden 覆盖实体 hidden）；true=不在圆桌展示 */
+  hidden?: boolean
 }
 
 export function groupMembersToSpeakerAgents(members: GroupMemberProfile[]): SpeakerAgentLike[] {
   const agents: SpeakerAgentLike[] = []
   for (const m of members) {
+    if (m.hidden) continue  // effective hidden=true 的席位不进圆桌发言列表
     const instanceId = m.instanceId ?? `seat-${m.id}`
     const entry: SpeakerAgentLike = {
       name: m.id,
