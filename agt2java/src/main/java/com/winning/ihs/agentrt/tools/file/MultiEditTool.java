@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -86,6 +87,7 @@ public class MultiEditTool extends FileTool {
             List<EditInputParser.EditEntry> parsedEdits = parser.parseEdits(edits);
             if (parsedEdits.isEmpty()) return Map.of("error", "No valid edits provided", "editsProcessed", 0);
             List<Map<String, Object>> results = new ArrayList<>();
+            List<Map<String, Object>> filediffs = new ArrayList<>();
             int totalReplacements = 0;
             int errors = 0;
             for (EditInputParser.EditEntry edit : parsedEdits) {
@@ -94,13 +96,24 @@ public class MultiEditTool extends FileTool {
                     results.add(editResult);
                     if (editResult.containsKey("replacements")) totalReplacements += (int) editResult.get("replacements");
                     if (editResult.containsKey("error")) errors++;
+                    Map<String, Object> editMeta = (Map<String, Object>) editResult.get("metadata");
+                    if (editMeta != null && editMeta.get("filediff") != null) {
+                        filediffs.add((Map<String, Object>) editMeta.get("filediff"));
+                    }
                 } catch (Exception e) {
                     results.add(Map.of("error", e.getMessage(), "filePath", edit.filePath));
                     errors++;
                 }
             }
-            return Map.of("editsProcessed", parsedEdits.size(), "totalReplacements", totalReplacements,
-                    "errors", errors, "results", results);
+            Map<String, Object> metadata = new LinkedHashMap<>();
+            if (!filediffs.isEmpty()) metadata.put("filediffs", filediffs);
+            Map<String, Object> top = new LinkedHashMap<>();
+            top.put("editsProcessed", parsedEdits.size());
+            top.put("totalReplacements", totalReplacements);
+            top.put("errors", errors);
+            top.put("results", results);
+            if (!metadata.isEmpty()) top.put("metadata", metadata);
+            return top;
         } catch (Exception e) {
             log.error("multiedit error: {}", e.getMessage());
             return Map.of("error", "Failed to parse edits: " + e.getMessage(), "editsProcessed", 0);
@@ -130,7 +143,17 @@ public class MultiEditTool extends FileTool {
             occurrences = 1;
         }
         Files.writeString(target, updated);
-        return Map.of("filePath", target.toString(), "replacements", occurrences);
+        Map<String, Object> filediff = new LinkedHashMap<>();
+        filediff.put("file", target.toString());
+        filediff.put("before", content);
+        filediff.put("after", updated);
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("filediff", filediff);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("filePath", target.toString());
+        result.put("replacements", occurrences);
+        result.put("metadata", metadata);
+        return result;
     }
 
     private int countOccurrences(String content, String target) {

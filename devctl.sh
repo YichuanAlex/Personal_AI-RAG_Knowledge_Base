@@ -251,7 +251,13 @@ start_process() {
 
     local log_file="$PID_DIR/${name}.log"
     cd "$work_dir"
-    nohup $cmd > "$log_file" 2>&1 &
+    # macOS 无 setsid，用 perl 调 POSIX::setsid 让进程脱离终端会话，
+    # 避免 nohup 仍被 shell 进程组清理（Cursor shell 命令结束时杀整个进程组）。
+    if command -v perl >/dev/null 2>&1; then
+        nohup perl -e 'use POSIX qw(setsid); setsid(); exec @ARGV' $cmd > "$log_file" 2>&1 &
+    else
+        nohup $cmd > "$log_file" 2>&1 &
+    fi
     local pid=$!
     echo "$pid" > "$pid_file"
 
@@ -279,6 +285,16 @@ start_process() {
     done
 
     log_info "${name} 启动成功  端口 ${port} 就绪 (PID: $pid)"
+
+    # nohup mvn spring-boot:run 会 fork JVM 子进程才是真正监听端口的进程；
+    # mvn 父进程可能先退出，导致 pid 文件记录的 PID 失效。用 listen_pids 取真实监听 PID 覆盖。
+    local listen_pid
+    listen_pid=$(listen_pids "$port" | head -1)
+    if [[ -n "$listen_pid" ]] && [[ "$listen_pid" != "$pid" ]]; then
+        echo "$listen_pid" > "$pid_file"
+        log_info "  实际监听 PID: ${listen_pid}（mvn 父进程 ${pid} 已由 JVM 接管）"
+    fi
+
     log_info "  日志: ${log_file}"
     return 0
 }

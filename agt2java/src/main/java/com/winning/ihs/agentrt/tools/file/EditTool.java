@@ -14,6 +14,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -94,7 +95,17 @@ public class EditTool extends FileTool {
             }
 
             Files.writeString(target, updated);
-            return Map.of("path", target.toString(), "replacements", occurrences);
+            Map<String, Object> filediff = new LinkedHashMap<>();
+            filediff.put("file", target.toString());
+            filediff.put("before", content);
+            filediff.put("after", updated);
+            Map<String, Object> metadata = new LinkedHashMap<>();
+            metadata.put("filediff", filediff);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("path", target.toString());
+            result.put("replacements", occurrences);
+            result.put("metadata", metadata);
+            return result;
         } catch (IOException e) {
             log.error("edit error: {}", e.getMessage());
             return Map.of("error", "Failed to edit file: " + e.getMessage(), "path", path);

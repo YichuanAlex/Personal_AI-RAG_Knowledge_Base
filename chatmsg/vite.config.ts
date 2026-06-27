@@ -28,6 +28,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir,
+    resolve: {
+      alias: {
+        // @pierre/diffs 的 package.json exports 未暴露 dist/style.js，用 alias 直连物理路径取 core CSS
+        "@pierre/diffs/style": fileURLToPath(
+          new URL("./node_modules/@pierre/diffs/dist/style.js", import.meta.url),
+        ),
+      },
+    },
     plugins: [
       ...twPlugins,
       vue(),

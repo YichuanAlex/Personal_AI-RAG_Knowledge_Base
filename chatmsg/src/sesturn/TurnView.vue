@@ -92,10 +92,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, provide } from "vue"
 import type { FileDiff } from "../shared/sdk"
 import { SessionDataContext } from "../session/SessionDataContext"
 import { useLanguage, languageToI18n } from "../runtime/i18n/LanguageContext"
+import { DiffComponentKey, DiffChangesKey } from "../widget/context/render-keys"
+import PierreDiff from "../widget/diff/PierreDiff.vue"
+import PierreDiffChanges from "../widget/diff/PierreDiffChanges.vue"
 import {
   shouldShowTodosToolInTimeline,
   getSessionTodosForUi,
@@ -125,7 +128,11 @@ const props = defineProps<ViewProps>()
 
 const data = SessionDataContext.use()
 const i18n = languageToI18n(useLanguage())
-const diffComponent = {} // DiffComponent.use() — TODO: 需实现 DiffComponent provide
+const diffComponent = {} // DiffComponent.use() — 已通过 provide(DiffComponentKey) 注入 PierreDiff
+
+// 注入 @pierre/diffs 包装的 diff 组件，供 EditToolPart / DiffsAccordionView / ApplyPatchToolPart 渲染红绿 diff
+provide(DiffComponentKey, PierreDiff)
+provide(DiffChangesKey, PierreDiffChanges)
 
 const emptyDiffs: FileDiff[] = []
 
