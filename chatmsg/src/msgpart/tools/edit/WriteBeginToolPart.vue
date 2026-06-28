@@ -60,7 +60,7 @@ const statusLabel = computed(() => {
   gap: 0.375rem;
   min-width: 0;
   padding: 0.125rem 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-base);
   line-height: 1.35;
 }
 

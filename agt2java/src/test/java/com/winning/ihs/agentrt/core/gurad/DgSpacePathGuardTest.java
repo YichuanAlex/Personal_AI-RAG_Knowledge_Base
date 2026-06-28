@@ -113,4 +113,82 @@ class DgSpacePathGuardTest {
         Path resolved = DgSpacePathGuard.resolveWritePath("note.txt", cwd, null);
         assertThat(resolved).isEqualTo(cwd.resolve("note.txt").toAbsolutePath().normalize());
     }
+
+    // ---- resolveWritePathWithWorkspace：工作空间优先 ----
+
+    @Test
+    void workspacePriorityResolvesRelativeUnderWorkspace(@TempDir Path root) throws Exception {
+        Path cwd = root.resolve("ws");
+        Path materials = root.resolve("materials");
+        Files.createDirectories(cwd);
+        Files.createDirectories(materials);
+        Path resolved = DgSpacePathGuard.resolveWritePathWithWorkspace(
+                "note.txt", cwd, java.util.List.of(cwd, materials), java.util.List.of(), false);
+        assertThat(resolved).isEqualTo(cwd.resolve("note.txt").toAbsolutePath().normalize());
+    }
+
+    @Test
+    void workspacePriorityAllowsAbsoluteUnderWorkspace(@TempDir Path root) throws Exception {
+        Path cwd = root.resolve("ws");
+        Path materials = root.resolve("materials");
+        Files.createDirectories(cwd);
+        Files.createDirectories(materials);
+        Path resolved = DgSpacePathGuard.resolveWritePathWithWorkspace(
+                cwd.resolve("西方历史文章.md").toString(), cwd,
+                java.util.List.of(cwd, materials), java.util.List.of(), false);
+        assertThat(resolved).isEqualTo(cwd.resolve("西方历史文章.md").toAbsolutePath().normalize());
+    }
+
+    @Test
+    void workspacePriorityAlsoAllowsAbsoluteUnderMaterials(@TempDir Path root) throws Exception {
+        Path cwd = root.resolve("ws");
+        Path materials = root.resolve("materials");
+        Files.createDirectories(cwd);
+        Files.createDirectories(materials);
+        Path resolved = DgSpacePathGuard.resolveWritePathWithWorkspace(
+                materials.resolve("note.txt").toString(), cwd,
+                java.util.List.of(cwd, materials), java.util.List.of(), false);
+        assertThat(resolved).isEqualTo(materials.resolve("note.txt").toAbsolutePath().normalize());
+    }
+
+    @Test
+    void workspacePriorityRejectsPathOutsideAllWritableRoots(@TempDir Path root) throws Exception {
+        Path cwd = root.resolve("ws");
+        Path materials = root.resolve("materials");
+        Path outside = root.resolve("outside");
+        Files.createDirectories(cwd);
+        Files.createDirectories(materials);
+        Files.createDirectories(outside);
+        assertThatThrownBy(() -> DgSpacePathGuard.resolveWritePathWithWorkspace(
+                outside.resolve("x.txt").toString(), cwd,
+                java.util.List.of(cwd, materials), java.util.List.of(), false))
+                .isInstanceOf(DgSpacePathGuard.ForbiddenPathException.class)
+                .hasMessageContaining("outside digital space");
+    }
+
+    @Test
+    void workspacePriorityRejectsReadOnlyRoot(@TempDir Path root) throws Exception {
+        Path cwd = root.resolve("ws");
+        Path repo = root.resolve("dgspace");
+        Path system = repo.resolve("system");
+        Files.createDirectories(cwd);
+        Files.createDirectories(system);
+        assertThatThrownBy(() -> DgSpacePathGuard.resolveWritePathWithWorkspace(
+                system.resolve("x.txt").toString(), cwd,
+                java.util.List.of(cwd, repo), java.util.List.of(system), true))
+                .isInstanceOf(DgSpacePathGuard.ForbiddenPathException.class);
+    }
+
+    @Test
+    void workspacePriorityRejectsForbiddenSegmentUnlessAllowed(@TempDir Path root) throws Exception {
+        Path cwd = root.resolve("ws");
+        Files.createDirectories(cwd.resolve(".agent"));
+        assertThatThrownBy(() -> DgSpacePathGuard.resolveWritePathWithWorkspace(
+                ".agent/x.yaml", cwd, java.util.List.of(cwd), java.util.List.of(), false))
+                .isInstanceOf(DgSpacePathGuard.ForbiddenPathException.class);
+        // fullAccess 跳过禁入段
+        Path resolved = DgSpacePathGuard.resolveWritePathWithWorkspace(
+                ".agent/x.yaml", cwd, java.util.List.of(cwd), java.util.List.of(), true);
+        assertThat(resolved).isEqualTo(cwd.resolve(".agent/x.yaml").toAbsolutePath().normalize());
+    }
 }

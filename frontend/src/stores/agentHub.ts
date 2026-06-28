@@ -4,8 +4,7 @@ import { ElMessage } from 'element-plus'
 import {
   type AgentCardData,
   type LocalItem,
-  fetchCenterAgents,
-  fetchCenterAvatars,
+  fetchCenterCatalog,
   fetchLocalList,
   syncAgent,
   syncAvatar,
@@ -31,10 +30,7 @@ export const useAgentHubStore = defineStore('agentHub', () => {
     loading.value = true
     error.value = null
     try {
-      const [agents, avatars] = await Promise.all([
-        fetchCenterAgents(),
-        fetchCenterAvatars(),
-      ])
+      const { agents, avatars } = await fetchCenterCatalog()
       centerAgents.value = agents.map((a) => ({ ...a, synced: false }))
       centerAvatars.value = avatars.map((a) => ({ ...a, synced: false }))
     } catch (e: any) {
@@ -79,12 +75,13 @@ export const useAgentHubStore = defineStore('agentHub', () => {
       .filter((item) => !item.syncedFromCenter)
       .map((item) => ({
         id: item.id,
+        code: item.id,
         name: item.name,
         description: item.description ?? '',
         kind: item.kind,
-        source: 'local',
+        source: 'local' as const,
         syncedFromCenter: item.syncedFromCenter,
-        tags: [],
+        sourceHint: '本地创建',
       }))
   }
 

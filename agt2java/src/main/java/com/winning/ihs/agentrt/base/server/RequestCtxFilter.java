@@ -38,6 +38,9 @@ public class RequestCtxFilter extends OncePerRequestFilter {
         String userId = resolveUserId(request);
         String sessionId = resolveSessionId(request);
         RequestCtx.setCurrent(sessionId, userId, null);
+        // 在数字空间 agent 绑定（会覆盖 InstanceContext 为 materialsRoot）之前，
+        // 先把前端传入的会话目录捕获到 RequestCtx，供 env 提示与写入路径解析以"前端工作空间优先"使用。
+        RequestCtx.captureSessionDirectory();
         try {
             filterChain.doFilter(request, response);
         } finally {

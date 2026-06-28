@@ -50,30 +50,51 @@ public final class FsPathHelper {
     }
 
     public static Path resolveWritePath(String userPath) {
+        // 写入 cwd 与 env 提示的 cwd 保持一致：前端会话目录（用户工作空间）优先，
+        // 其次 Instance.directory()（绑定数字空间后为 materialsRoot）。
+        Path cwd = Path.of(RequestCtx.sessionDirectory()).toAbsolutePath().normalize();
+        Path materialsRootRaw = RequestCtx.currentMaterialsRoot();
+        final Path materialsRoot = materialsRootRaw == null
+                ? null : materialsRootRaw.toAbsolutePath().normalize();
+        // 可写根（cwd / materialsRoot）不应被只读根拦截：剔除覆盖它们的只读根，
+        // 否则 build 智能体绑定 materialsRoot=工作空间后，工作空间会同时进入只读根而拒绝写入。
+        List<Path> readOnly = allowedReadRoots().stream()
+                .filter(p -> !coversWritableRoot(p, cwd, materialsRoot))
+                .toList();
         if (currentCallerFullAccess()) {
             Path repoRoot = currentDgSpaceRepoRoot();
             if (repoRoot != null) {
-                List<Path> readOnly = allowedReadRoots();
-                return DgSpacePathGuard.resolveWritePathFullAccess(userPath, repoRoot, readOnly);
+                // 可写根：工作空间 cwd 优先 + dgspace repoRoot；禁入段跳过（fullAccess）
+                List<Path> writable = new java.util.ArrayList<>();
+                writable.add(cwd);
+                writable.add(repoRoot);
+                return DgSpacePathGuard.resolveWritePathWithWorkspace(
+                        userPath, cwd, writable, readOnly, true);
             }
         }
-        Path cwd = Path.of(Instance.directory());
-        List<Path> readOnly = allowedReadRoots();
-        Path materialsRoot = RequestCtx.currentMaterialsRoot();
-        List<Path> extra = readOnly.stream()
-                .filter(p -> !coversMaterialsRoot(p, materialsRoot))
-                .toList();
-        return DgSpacePathGuard.resolveWritePath(userPath, cwd, materialsRoot, extra);
+        // 可写根：工作空间 cwd 优先 + materialsRoot（若绑定）；禁入段校验
+        List<Path> writable = new java.util.ArrayList<>();
+        writable.add(cwd);
+        if (materialsRoot != null) {
+            writable.add(materialsRoot);
+        }
+        return DgSpacePathGuard.resolveWritePathWithWorkspace(
+                userPath, cwd, writable, readOnly, false);
     }
 
-    /** 可写 materialsRoot 本身及其祖先路径不应作为 extra 只读根拦截写入。 */
-    static boolean coversMaterialsRoot(Path readOnlyRoot, Path materialsRoot) {
-        if (materialsRoot == null || readOnlyRoot == null) {
+    /** 只读根若等于或包含可写根（cwd / materialsRoot），写入时不应据此拦截。 */
+    static boolean coversWritableRoot(Path readOnlyRoot, Path cwd, Path materialsRoot) {
+        if (readOnlyRoot == null) {
             return false;
         }
         Path ro = readOnlyRoot.toAbsolutePath().normalize();
-        Path mat = materialsRoot.toAbsolutePath().normalize();
-        return mat.equals(ro) || mat.startsWith(ro);
+        if (cwd != null && (cwd.equals(ro) || cwd.startsWith(ro))) {
+            return true;
+        }
+        if (materialsRoot != null && (materialsRoot.equals(ro) || materialsRoot.startsWith(ro))) {
+            return true;
+        }
+        return false;
     }
 
     /** 写/改文件前校验：数字空间三仓、materials、system 资源、skill 目录均不可写。 */

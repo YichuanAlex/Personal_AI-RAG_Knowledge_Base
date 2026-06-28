@@ -526,7 +526,7 @@ const triggerInfo = computed(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   color: #000;
   background: none;
@@ -561,7 +561,7 @@ const triggerInfo = computed(() => {
 .question-tabs__item.is-answered::before {
   content: "✓";
   margin-right: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   color: #2d5afa;
 }
 
@@ -574,14 +574,14 @@ const triggerInfo = computed(() => {
 }
 
 .question-body__text {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   line-height: 1.6;
   color: #000;
 }
 
 .question-body__hint {
   color: #999;
-  font-size: 12px;
+  font-size: var(--font-size-base);
 }
 
 /* ---------- 选项列表 ---------- */
@@ -598,7 +598,7 @@ const triggerInfo = computed(() => {
   gap: 8px;
   width: 100%;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   text-align: left;
   background: #fff;
   border: 1px solid #c9c9c9;
@@ -662,7 +662,7 @@ const triggerInfo = computed(() => {
 }
 
 .question-option__label {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   color: #000;
   line-height: 1.4;
@@ -673,7 +673,7 @@ const triggerInfo = computed(() => {
 }
 
 .question-option__desc {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   color: #999;
   line-height: 1.4;
 }
@@ -690,7 +690,7 @@ const triggerInfo = computed(() => {
   flex: 1;
   height: 32px;
   padding: 0 8px;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   color: #000;
   background: var(--surface-raised-base, #fff);
   border: 1px solid var(--border-weaker-base, #e5e5e5);
@@ -721,7 +721,7 @@ const triggerInfo = computed(() => {
 }
 
 .question-review__title {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   color: #000;
 }
@@ -733,12 +733,12 @@ const triggerInfo = computed(() => {
 }
 
 .question-review__label {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   color: #999;
 }
 
 .question-review__value {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   color: #000;
 }
@@ -776,7 +776,7 @@ const triggerInfo = computed(() => {
 .w3-btn--small {
   height: 28px;
   padding: 7px 12px;
-  font-size: 12px;
+  font-size: var(--font-size-base);
 }
 
 .w3-btn--primary {

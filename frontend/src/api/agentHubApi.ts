@@ -1,6 +1,14 @@
 // 智能体中心 + 本地列表 API
 
-const CLIENT_BASE = '/api/client'
+import {
+  formatActivityLabel,
+  formatVersionNo,
+  parseNameList,
+  previewBindingNames,
+  resolveCatalogIconUrl,
+} from '@/utils/catalogDisplay'
+
+const AGENTCC_BASE = '/agentcc'
 const BACKEND_BASE = '/api'
 
 export interface ItemRef {
@@ -21,6 +29,10 @@ export interface AgentCardData {
   /** 显示名 */
   name: string
   description: string
+  /** 编码副标题 */
+  code?: string
+  /** 自定义图标 URL（data URL 或 http） */
+  iconUrl?: string
   /** 'agent' | 'avatar' */
   kind: 'agent' | 'avatar'
   /** 来源：'center' | 'local' */
@@ -29,12 +41,28 @@ export interface AgentCardData {
   synced?: boolean
   /** 是否来自中心（本地页签用） */
   syncedFromCenter?: boolean
-  /** 标签 */
-  tags: string[]
+  /** 标签（预留，当前卡片不展示） */
+  tags?: string[]
   /** 关联资源（中心页签同步时透传给后端） */
   bindings?: Bindings
-  /** 原始状态文字（中心可能为空） */
-  statusLabel?: string
+  versionNo?: string
+  templateName?: string
+  modelId?: string
+  skillCount?: number
+  toolCount?: number
+  mcpCount?: number
+  a2uiCount?: number
+  skillNames?: string[]
+  toolNames?: string[]
+  mcpNames?: string[]
+  a2uiNames?: string[]
+  bindingPreview?: string[]
+  capabilityTotal?: number
+  recentActivity?: string
+  /** 本地创建等来源提示 */
+  sourceHint?: string
+  /** 中心目录中的后端资源 ID（appAgentId / avatarInstanceId） */
+  resourceId?: string
 }
 
 interface ApiResponse<T> {
@@ -43,10 +71,17 @@ interface ApiResponse<T> {
   data: T
 }
 
-async function getJson<T>(url: string, headers?: Record<string, string>): Promise<T> {
-  const res = await fetch(url, { method: 'GET', headers })
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url, { method: 'GET' })
   if (!res.ok) throw new Error(`GET ${url} failed: ${res.status}`)
   return (await res.json()) as T
+}
+
+async function getAgentccData<T>(path: string): Promise<T> {
+  const url = agentccUrl(path)
+  const json = await getJson<ApiResponse<T>>(url)
+  if (!json.success) throw new Error(json.message || `GET ${path} failed`)
+  return json.data
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
@@ -61,38 +96,97 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   return json.data
 }
 
-/** 8087 AgentCC 请求头：用户 ID + 医院 soid */
-function agentccHeaders(): Record<string, string> {
-  const userId =
+/** AgentCC 客户端鉴权：userId 查询参数（或 Authorization JWT） */
+function agentccUserId(): string {
+  return (
     import.meta.env.VITE_AGENTCC_USER_ID?.trim() ||
     import.meta.env.VITE_DEFAULT_USER_ID?.trim() ||
     '1776648119377593'
-  const hospitalSoid = import.meta.env.VITE_AGENTCC_HOSPITAL_SOID?.trim()
-  const headers: Record<string, string> = {
-    'X-Agentrt-User-Id': userId,
-  }
-  if (hospitalSoid) {
-    headers['X-Hospital-Soid'] = hospitalSoid
-  }
-  return headers
+  )
 }
 
-// ── 中心数据（8087 AgentCC） ──
+function agentccUrl(path: string): string {
+  const userId = agentccUserId()
+  const sep = path.includes('?') ? '&' : '?'
+  return `${AGENTCC_BASE}${path}${sep}userId=${encodeURIComponent(userId)}`
+}
 
-/**
- * 从 8087 拉智能体列表，归一化为 AgentCardData。
- * 首版按 backend app-agents 字段假设；8087 真实字段不同时在此调整。
- */
+// ── 中心数据（AgentCC /agentcc/*） ──
+
+/** AgentCC ClientCatalogService.ClientAppAgentItem */
+interface ClientAppAgentItem {
+  appAgentId?: string
+  agentCode?: string
+  agentName?: string
+  agentDesc?: string
+  directory?: string
+  iconConfig?: Record<string, unknown>
+  versionNo?: string
+  welcomeMessage?: string
+  lastCalledAt?: string
+  modifiedAt?: string
+  skillCount?: number
+  toolCount?: number
+  mcpCount?: number
+  a2uiCount?: number
+  skillNames?: string[]
+  toolNames?: string[]
+  mcpNames?: string[]
+  a2uiNames?: string[]
+}
+
+/** AgentCC ClientCatalogService.ClientAvatarItem */
+interface ClientAvatarItem {
+  avatarInstanceId?: string
+  avatarCode?: string
+  instanceName?: string
+  instanceDesc?: string
+  ownerUserId?: string
+  ownerUsername?: string
+  directory?: string
+  iconConfig?: Record<string, unknown>
+  agentName?: string
+  templateName?: string
+  modelId?: string
+  lastActiveAt?: string
+  modifiedAt?: string
+  skillCount?: number
+  toolCount?: number
+  mcpCount?: number
+  a2uiCount?: number
+  skillNames?: string[]
+  toolNames?: string[]
+  mcpNames?: string[]
+  a2uiNames?: string[]
+}
+
+interface ClientCatalogResponse {
+  appAgents?: ClientAppAgentItem[]
+  avatars?: ClientAvatarItem[]
+}
+
+/** 一次拉取已发布智能体 + 分身目录（GET /agentcc/catalog） */
+export async function fetchCenterCatalog(): Promise<{
+  agents: AgentCardData[]
+  avatars: AgentCardData[]
+}> {
+  const raw = await getAgentccData<ClientCatalogResponse>('/catalog').catch(
+    (): ClientCatalogResponse => ({}),
+  )
+  return {
+    agents: toArray(raw.appAgents).map(normalizeCenterAgent),
+    avatars: toArray(raw.avatars).map(normalizeCenterAvatar),
+  }
+}
+
 export async function fetchCenterAgents(): Promise<AgentCardData[]> {
-  const raw = await getJson<unknown[]>(`${CLIENT_BASE}/agents`, agentccHeaders()).catch(() => [])
-  const list = toArray(raw)
-  return list.map(normalizeCenterAgent)
+  const raw = await getAgentccData<ClientAppAgentItem[]>('/agents').catch(() => [])
+  return toArray(raw).map(normalizeCenterAgent)
 }
 
 export async function fetchCenterAvatars(): Promise<AgentCardData[]> {
-  const raw = await getJson<unknown[]>(`${CLIENT_BASE}/avatars`, agentccHeaders()).catch(() => [])
-  const list = toArray(raw)
-  return list.map(normalizeCenterAvatar)
+  const raw = await getAgentccData<ClientAvatarItem[]>('/avatars').catch(() => [])
+  return toArray(raw).map(normalizeCenterAvatar)
 }
 
 function toArray(raw: unknown): Record<string, any>[] {
@@ -116,54 +210,107 @@ function pick(item: Record<string, any>, keys: string[]): any {
   return undefined
 }
 
-function toRefList(raw: any): ItemRef[] {
-  if (!Array.isArray(raw)) return []
-  return raw
-    .map((r: any) => (typeof r === 'string' ? { code: r } : { code: pick(r, ['code', 'skillCode', 'toolCode', 'serviceCode', 'templateCode']) }))
-    .filter((r: ItemRef) => r.code)
+function emptyBindings(): Bindings {
+  return { skills: [], tools: [], mcp: [], a2ui: [] }
+}
+
+function numberValue(raw: unknown, fallback = 0): number {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw
+  if (typeof raw === 'string' && raw.trim()) {
+    const parsed = Number(raw)
+    if (Number.isFinite(parsed)) return parsed
+  }
+  return fallback
+}
+
+function buildCapabilityFields(item: Record<string, any>) {
+  const skillNames = parseNameList(item.skillNames)
+  const toolNames = parseNameList(item.toolNames)
+  const mcpNames = parseNameList(item.mcpNames)
+  const a2uiNames = parseNameList(item.a2uiNames)
+  return {
+    skillCount: numberValue(item.skillCount),
+    toolCount: numberValue(item.toolCount),
+    mcpCount: numberValue(item.mcpCount),
+    a2uiCount: numberValue(item.a2uiCount),
+    skillNames,
+    toolNames,
+    mcpNames,
+    a2uiNames,
+    bindingPreview: previewBindingNames({ skillNames, toolNames, mcpNames, a2uiNames }),
+  }
+}
+
+function resolveAgentActivity(item: Record<string, any>): string {
+  const lastCalled = pick(item, ['lastCalledAt'])
+  if (lastCalled) return formatActivityLabel('called', String(lastCalled))
+  return ''
 }
 
 function normalizeCenterAgent(item: Record<string, any>): AgentCardData {
-  const code = pick(item, ['agentCode', 'code', 'id']) ?? ''
-  const name = pick(item, ['agentName', 'name', 'displayName', 'display_name']) ?? code
-  const desc = pick(item, ['agentDesc', 'description', 'desc']) ?? ''
-  const bindings: Bindings = {
-    skills: toRefList(pick(item, ['boundSkills', 'skills'])),
-    tools: toRefList(pick(item, ['boundTools', 'tools'])),
-    mcp: toRefList(pick(item, ['boundMcp', 'mcp'])),
-    a2ui: toRefList(pick(item, ['boundA2ui', 'a2ui'])),
-  }
+  const code = pick(item, ['agentCode', 'appAgentId', 'code', 'id']) ?? ''
+  const name = pick(item, ['agentName', 'name']) ?? code
+  const desc =
+    pick(item, ['agentDesc', 'description', 'desc'])
+    || pick(item, ['welcomeMessage'])
+    || ''
+  const iconConfig = item.iconConfig as Record<string, unknown> | undefined
+  const capability = buildCapabilityFields(item)
+  const activity = resolveAgentActivity(item)
+  const versionNo = formatVersionNo(pick(item, ['versionNo']))
   return {
     id: String(code),
+    code: String(code),
+    resourceId: String(pick(item, ['appAgentId']) ?? code),
     name: String(name),
     description: String(desc),
+    iconUrl: resolveCatalogIconUrl(iconConfig),
     kind: 'agent',
     source: 'center',
-    tags: bindings.skills.map((s) => s.code).slice(0, 3),
-    bindings,
-    statusLabel: pick(item, ['agentStatus', 'status']) != null ? String(pick(item, ['agentStatus', 'status'])) : undefined,
+    bindings: emptyBindings(),
+    versionNo: versionNo || undefined,
+    skillCount: capability.skillCount,
+    toolCount: capability.toolCount,
+    mcpCount: capability.mcpCount,
+    a2uiCount: capability.a2uiCount,
+    skillNames: capability.skillNames,
+    toolNames: capability.toolNames,
+    mcpNames: capability.mcpNames,
+    a2uiNames: capability.a2uiNames,
+    bindingPreview: capability.bindingPreview,
+    recentActivity: activity,
   }
 }
 
 function normalizeCenterAvatar(item: Record<string, any>): AgentCardData {
-  const code = pick(item, ['avatarCode', 'code', 'id']) ?? ''
-  const name = pick(item, ['instanceName', 'name', 'displayName', 'display_name']) ?? code
+  const code = pick(item, ['avatarCode', 'avatarInstanceId', 'code', 'id']) ?? ''
+  const name = pick(item, ['instanceName', 'agentName', 'name']) ?? code
   const desc = pick(item, ['instanceDesc', 'description', 'desc']) ?? ''
-  const bindings: Bindings = {
-    skills: toRefList(pick(item, ['skills', 'boundSkills'])),
-    tools: toRefList(pick(item, ['tools', 'boundTools'])),
-    mcp: toRefList(pick(item, ['mcpServices', 'boundMcp', 'mcp'])),
-    a2ui: toRefList(pick(item, ['a2uiTemplates', 'boundA2ui', 'a2ui'])),
-  }
+  const iconConfig = item.iconConfig as Record<string, unknown> | undefined
+  const capability = buildCapabilityFields(item)
+  const templateName = pick(item, ['templateName'])
+  const modelId = pick(item, ['modelId'])
   return {
     id: String(code),
+    code: String(code),
+    resourceId: String(pick(item, ['avatarInstanceId']) ?? code),
     name: String(name),
     description: String(desc),
+    iconUrl: resolveCatalogIconUrl(iconConfig),
     kind: 'avatar',
     source: 'center',
-    tags: bindings.skills.map((s) => s.code).slice(0, 3),
-    bindings,
-    statusLabel: pick(item, ['instanceStatus', 'status']) != null ? String(pick(item, ['instanceStatus', 'status'])) : undefined,
+    bindings: emptyBindings(),
+    templateName: templateName ? String(templateName) : undefined,
+    modelId: modelId ? String(modelId) : undefined,
+    skillCount: capability.skillCount,
+    toolCount: capability.toolCount,
+    mcpCount: capability.mcpCount,
+    a2uiCount: capability.a2uiCount,
+    skillNames: capability.skillNames,
+    toolNames: capability.toolNames,
+    mcpNames: capability.mcpNames,
+    a2uiNames: capability.a2uiNames,
+    bindingPreview: capability.bindingPreview,
   }
 }
 
