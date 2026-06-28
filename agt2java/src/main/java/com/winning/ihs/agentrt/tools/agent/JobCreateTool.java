@@ -20,7 +20,7 @@ import java.util.UUID;
  * <p>读取现有 jobs.json → 往 jobs 数组追加新 job 对象（自动生成 id/时间戳）→ 写回 → 热加载。
  * 保留既有任务。仅普通 dgspace 智能体/分身可用。
  */
-public class JobCreateTool extends BundleAssetCreateToolBase {
+public class JobCreateTool extends CreateToolBase {
 
     public static volatile JobCreateTool INSTANCE;
     public static final String TOOL_ID = "job_create";

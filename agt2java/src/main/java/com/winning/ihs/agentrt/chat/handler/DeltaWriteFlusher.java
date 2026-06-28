@@ -70,14 +70,35 @@ final class DeltaWriteFlusher {
         try {
             target = FsPathHelper.resolveWritePath(path);
         } catch (DgSpacePathGuard.ForbiddenPathException e) {
-            state.permissionDenied = true;
-            log.warn("Incremental write_begin forbidden: path={}, reason={}", path, e.getMessage());
+            // 流式增量阶段 path 可能尚未读完整（如 "/Users/k"），不应据此永久置位 permissionDenied；
+            // 仅跳过本次增量，等后续 delta 拿到更完整的 path 再试。真正非法的最终路径由 WriteBeginTool 兜底报错。
+            log.debug("Incremental write_begin skip (path may be partial): path={}, reason={}", path, e.getMessage());
             return;
         }
 
         String targetKey = absoluteKey(target);
         if (targetKey.equals(state.flushedPathKey)) {
             return;
+        }
+        // 流式 path 逐步补全（如 "周" → "周朝历史" → "周朝历史文章.md"）：每变化一次，
+        // 删除上一轮增量留下的空孤儿文件，避免工作空间残留一堆半截文件名。
+        // 仅当孤儿仍为空文件时才删，避免误删已被 write_content 填充的内容。
+        if (state.flushedPathKey != null && state.orphanDeletable) {
+            try {
+                Path orphan = Path.of(state.flushedPathKey);
+                if (Files.exists(orphan) && Files.size(orphan) == 0) {
+                    Files.delete(orphan);
+                    ctx.emit("workspace.file.updated", Map.of(
+                            "sessionID", sessionId,
+                            "path", state.flushedPathKey,
+                            "deleted", true
+                    ));
+                    log.debug("Incremental write_begin orphan removed: session={}, path={}", sessionId, orphan);
+                }
+            } catch (IOException e) {
+                log.debug("Incremental write_begin orphan delete failed: path={}, error={}",
+                        state.flushedPathKey, e.getMessage());
+            }
         }
         if (!state.permissionChecked) {
             state.permissionChecked = true;
@@ -93,9 +114,11 @@ final class DeltaWriteFlusher {
             if (parent != null && !Files.isDirectory(parent)) {
                 Files.createDirectories(parent);
             }
+            boolean existedBefore = Files.exists(target);
             Files.writeString(target, "");
             WriteSessionState.set(sessionId, path, targetKey);
             state.flushedPathKey = targetKey;
+            state.orphanDeletable = !existedBefore;
             ctx.emit("workspace.file.updated", Map.of(
                     "sessionID", sessionId,
                     "path", target.toString()
@@ -231,6 +254,7 @@ final class DeltaWriteFlusher {
 
     private static final class BeginState {
         private String flushedPathKey;
+        private boolean orphanDeletable;
         private boolean permissionChecked;
         private boolean permissionDenied;
     }

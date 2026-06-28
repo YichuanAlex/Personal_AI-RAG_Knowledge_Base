@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WSelectV2",
+  "description": "虚拟化下拉选择组件--基于 Select V2 实现，适用于大数据量选项列表。选中值通过 modelValue 绑定；height、itemHeight 等虚拟滚动参数支持 path 动态引用。选项通过 options 静态配置，或通过 dataSource 从数据模型动态加载。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WSelectV2"],
+      "description": "类型--固定为 WSelectV2。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--选中内容的数据绑定(A2UI格式)。通过 path 引用数据模型路径；单选时为标量或对象，多选时为数组。",
+      "properties": {
+        "literalString": { "type": "string", "description": "字符串值--字符串字面量。" },
+        "literalNumber": { "type": "number", "description": "数字值--数字字面量。" },
+        "literalBoolean": { "type": "boolean", "description": "布尔值--布尔字面量。" },
+        "literalArray": {
+          "type": "array",
+          "description": "数组值--多选时的选中值数组。",
+          "items": { "type": ["string", "number", "object"] }
+        },
+        "path": { "type": "string", "description": "数据路径--数据模型中的数据路径。" }
+      }
+    },
+    "options": {
+      "type": "array",
+      "description": "选项列表--下拉选项数据数组。每项包含 value 和 label，可选 disabled。与 dataSource 二选一，dataSource 优先。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": { "description": "选项值--选项的唯一标识。" },
+          "label": { "type": ["string", "number"], "description": "显示文本--选项在下拉列表中显示的文本。" },
+          "disabled": { "type": "boolean", "description": "禁用--true 时该选项不可选。", "default": false }
+        },
+        "required": ["value", "label"]
+      }
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源路径--从数据模型中动态加载选项列表的路径。与 options 二选一，设置后优先使用 dataSource 数据。"
+    },
+    "height": {
+      "description": "下拉高度--虚拟列表可视区域高度(像素)。支持数字字面量或 path 绑定。",
+      "oneOf": [{ "type": "number" }, { "type": "object", "properties": { "path": { "type": "string" }, "literalNumber": { "type": "number" } } }]
+    },
+    "itemHeight": {
+      "description": "选项行高--每个选项的高度(像素)。支持数字字面量或 path 绑定。",
+      "oneOf": [{ "type": "number" }, { "type": "object", "properties": { "path": { "type": "string" }, "literalNumber": { "type": "number" } } }]
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--选择器的尺寸大小。",
+      "enum": ["large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "disabled": { "type": "boolean", "description": "禁用--true 时选择器不可操作。", "default": false },
+    "clearable": { "type": "boolean", "description": "可清空--true 时显示清空按钮。", "default": false },
+    "multiple": { "type": "boolean", "description": "多选--true 时启用多选模式。", "default": false },
+    "filterable": { "type": "boolean", "description": "可搜索--true 时启用搜索过滤功能。", "default": false },
+    "placeholder": { "type": "string", "description": "占位文本--未选择时的提示文字。" },
+    "valueKey": { "type": "string", "description": "值键名--选项 value 为对象时，指定对象内唯一标识字段。", "default": "value" },
+    "action": {
+      "type": "object",
+      "description": "事件动作--用户选择变化时触发的事件配置。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "事件名称--用于 actionInfo.actionName。" },
+            "type": { "type": "string", "description": "事件类型--可选，默认 change。", "enum": ["click", "change", "submit", "input"] },
+            "context": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": { "type": "string" },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "literalString": { "type": "string" },
+                      "literalNumber": { "type": "number" },
+                      "literalBoolean": { "type": "boolean" },
+                      "path": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

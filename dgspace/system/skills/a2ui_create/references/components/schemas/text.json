@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Text",
+  "description": "文本组件--A2UI基础文本显示组件。text属性支持字符串字面量或A2UI数据绑定对象，variant控制文本样式变体（标题、正文、说明文字等）。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["Text"],
+      "description": "类型--固定为 Text。"
+    },
+    "text": {
+      "type": ["string", "object"],
+      "description": "内容--文本内容，支持字符串字面量或A2UI数据绑定对象。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "字面量--直接文本字符串。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI数据绑定对象，通过path引用数据模型。",
+          "properties": {
+            "literalString": {
+              "type": "string",
+              "description": "字符串值--字符串字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ]
+    },
+    "variant": {
+      "type": "string",
+      "description": "样式变体--文本样式类型。h1-h5为标题样式，caption为说明文字样式，body为正文样式。",
+      "enum": ["h1", "h2", "h3", "h4", "h5", "caption", "body"],
+      "default": "body"
+    },
+    "fontWeight": {
+      "type": ["string", "number"],
+      "description": "字体粗细--设置文本的字体粗细程度，如 normal、bold、bolder、lighter 或 100-900 的数值。",
+      "default": "normal"
+    }
+  },
+  "required": ["id", "component"]
+}

@@ -59,6 +59,31 @@ public final class AvatarRegistry {
         return null;
     }
 
+    /**
+     * 按 instance_id 全局查找已加载的分身（不依赖 userId、不触发加载）。
+     *
+     * <p>instance_id 是分身的全局唯一标识，跨用户也能唯一定位。
+     * 用于 a2ui-template 等接口在缺少 X-Agentrt-User-Id header 时的兜底解析。
+     */
+    public static AvatarInfo getByInstanceIdIfLoaded(String instanceId) {
+        if (instanceId == null || instanceId.isBlank()) {
+            return null;
+        }
+        for (Map<String, AvatarInfo> userMap : BY_USER.values()) {
+            if (userMap == null) continue;
+            AvatarInfo info = userMap.get(instanceId);
+            if (info != null) {
+                return info;
+            }
+            for (AvatarInfo avatar : userMap.values()) {
+                if (instanceId.equals(avatar.getName())) {
+                    return avatar;
+                }
+            }
+        }
+        return null;
+    }
+
     /** 列出某用户已注册的全部分身；未加载时触发加载。 */
     public static List<AvatarInfo> list(String userId) {
         if (userId == null || userId.isBlank()) {

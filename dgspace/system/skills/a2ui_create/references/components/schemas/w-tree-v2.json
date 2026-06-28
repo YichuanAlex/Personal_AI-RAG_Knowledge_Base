@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTreeV2",
+  "description": "虚拟化树形控件--基于虚拟滚动展示大规模层级数据，适合节点数量较多的树场景。树数据通过 data 或 dataSource 加载；props、currentNodeKey、checkedKeys、expandedKeys、emptyText、height、itemSize 支持 path 动态引用。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WTreeV2"],
+      "description": "类型--固定为 WTreeV2。"
+    },
+    "data": {
+      "type": "array",
+      "description": "树数据--静态树形数据数组。与 dataSource 二选一。"
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "树数据源路径--从 dataModel 动态加载树数据。"
+    },
+    "props": {
+      "description": "字段映射--树节点 label/value/children 字段配置。支持对象字面量或 path 绑定。"
+    },
+    "currentNodeKey": {
+      "description": "当前选中节点 key--支持字面量或 path 绑定，current-change 时写回 dataModel。"
+    },
+    "checkedKeys": {
+      "description": "勾选节点 key 数组--支持 literalArray 或 path 绑定，check 时写回 dataModel。映射为 defaultCheckedKeys。"
+    },
+    "expandedKeys": {
+      "description": "展开节点 key 数组--支持 literalArray 或 path 绑定。映射为 defaultExpandedKeys。"
+    },
+    "height": {
+      "description": "树高度(像素)--虚拟列表可视区域高度，支持 literalNumber 或 path 绑定。",
+      "default": 200
+    },
+    "itemSize": {
+      "description": "节点行高(像素)--虚拟列表每项高度，支持 literalNumber 或 path 绑定。",
+      "default": 32
+    },
+    "showCheckbox": { "type": "boolean", "description": "显示复选框。", "default": false },
+    "checkStrictly": { "type": "boolean", "description": "父子勾选不关联。", "default": false },
+    "highlightCurrent": { "type": "boolean", "description": "高亮当前选中节点。", "default": false },
+    "defaultExpandAll": {
+      "type": "boolean",
+      "description": "默认展开所有节点(Agent 侧可通过 expandedKeys 传入全部 key)。",
+      "default": false
+    },
+    "expandOnClickNode": { "type": "boolean", "description": "点击节点时展开/折叠。", "default": true },
+    "checkOnClickNode": { "type": "boolean", "description": "点击节点时勾选。", "default": false },
+    "checkOnClickLeaf": { "type": "boolean", "description": "点击叶子节点时勾选。", "default": true },
+    "accordion": { "type": "boolean", "description": "手风琴模式，同级仅展开一个。", "default": false },
+    "perfMode": { "type": "boolean", "description": "性能模式。", "default": true },
+    "scrollbarAlwaysOn": { "type": "boolean", "description": "滚动条始终显示。", "default": false },
+    "indent": { "type": "number", "description": "相邻级节点水平缩进(像素)。", "default": 16 },
+    "emptyText": { "description": "空数据提示文字--支持字符串或 path 绑定。" },
+    "action": {
+      "type": "object",
+      "description": "事件动作--node-click/check/current-change 时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": {
+              "type": "string",
+              "enum": ["node-click", "check", "current-change", "node-expand", "node-collapse"]
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

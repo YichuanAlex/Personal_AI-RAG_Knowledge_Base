@@ -4,7 +4,7 @@ instance_name: 测试分身
 display_name: 测试分身
 description: 端到端测试
 mode: primary
-hidden: true
+hidden: false
 tools:
   allow: ["*"]
   deny: []

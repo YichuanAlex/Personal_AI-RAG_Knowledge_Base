@@ -1,0 +1,276 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WButton",
+  "description": "按钮组件--用于触发提交/重置等动作。按钮显示文案不直接写在本组件，而是通过 child 指向一个 Text 节点，由该 Text.text 承载。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WButton"],
+      "description": "类型--固定为 WButton。"
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--控制按钮大小样式。",
+      "enum": ["extra-large", "large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时按钮不可点击。",
+      "default": false
+    },
+    "type": {
+      "type": "string",
+      "description": "按钮类型--按钮视觉类型（样式），不是按钮文案。",
+      "enum": [
+        "default",
+        "primary",
+        "success",
+        "warning",
+        "info",
+        "danger",
+        "error",
+        "text",
+        ""
+      ],
+      "default": "default"
+    },
+    "icon": {
+      "type": ["string", "object"],
+      "description": "图标--按钮左侧图标组件名或图标对象。"
+    },
+    "nativeType": {
+      "type": "string",
+      "description": "原生类型--原生 button 的 type 属性。",
+      "enum": ["button", "submit", "reset"],
+      "default": "button"
+    },
+    "loading": {
+      "type": "boolean",
+      "description": "加载状态--是否显示加载中。",
+      "default": false
+    },
+    "loadingIcon": {
+      "type": ["string", "object"],
+      "description": "加载图标--自定义加载图标组件。",
+      "default": "Loading"
+    },
+    "plain": {
+      "type": "boolean",
+      "description": "朴素按钮--是否为朴素按钮样式。",
+      "default": false
+    },
+    "text": {
+      "type": "boolean",
+      "description": "文字按钮--是否为文字按钮样式（布尔开关）。注意：这不是按钮文案字段，按钮文案请通过 child -> Text.text 表达。",
+      "default": false
+    },
+    "link": {
+      "type": "boolean",
+      "description": "链接按钮--是否为链接按钮样式。",
+      "default": false
+    },
+    "bg": {
+      "type": "boolean",
+      "description": "背景开关--文字按钮背景色是否始终开启。",
+      "default": false
+    },
+    "autofocus": {
+      "type": "boolean",
+      "description": "自动聚焦--原生按钮自动聚焦。",
+      "default": false
+    },
+    "round": {
+      "type": "boolean",
+      "description": "圆角按钮--是否为圆角按钮。",
+      "default": false
+    },
+    "circle": {
+      "type": "boolean",
+      "description": "圆形按钮--是否为圆形按钮。",
+      "default": false
+    },
+    "color": {
+      "type": "string",
+      "description": "按钮颜色--自定义按钮颜色。"
+    },
+    "dark": {
+      "type": "boolean",
+      "description": "暗黑模式--是否启用暗黑模式样式。",
+      "default": false
+    },
+    "autoInsertSpace": {
+      "type": "boolean",
+      "description": "中文空格--自动在两个中文字符间插入空格。",
+      "default": false
+    },
+    "tag": {
+      "type": ["string", "object"],
+      "description": "元素标签--自定义渲染标签。",
+      "default": "button"
+    },
+    "tight": {
+      "type": "boolean",
+      "description": "紧凑模式--是否启用紧凑模式。",
+      "default": true
+    },
+    "debounce": {
+      "type": "boolean",
+      "description": "点击防抖--是否开启点击防抖。",
+      "default": false
+    },
+    "debounceTime": {
+      "type": "number",
+      "description": "防抖时长--防抖时间（毫秒）。"
+    },
+    "loadingBall": {
+      "type": "boolean",
+      "description": "加载动画--是否使用 loading-ball 加载效果。",
+      "default": false
+    },
+    "winmonitor": {
+      "type": "boolean",
+      "description": "监控开关--是否开启监控埋点。",
+      "default": false
+    },
+    "validateForm": {
+      "type": "boolean",
+      "description": "表单验证--true时点击按钮会先触发所属WForm的表单验证。验证通过才发送action事件，验证失败则阻止提交并显示错误提示。仅当按钮位于WForm内部时生效。",
+      "default": false
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 click, change, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/name。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、placeholder。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    },
+    "child": {
+      "type": "string",
+      "description": "子组件ID--用于引用唯一一个 Text 子节点作为按钮文案来源。推荐始终提供该字段，且指向的组件应满足 component=Text、text 为可显示字符串。"
+    }
+  },
+  "required": ["id", "component"]
+}

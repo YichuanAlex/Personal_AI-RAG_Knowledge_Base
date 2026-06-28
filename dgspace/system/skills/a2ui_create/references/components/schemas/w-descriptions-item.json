@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WDescriptionsItem",
+  "description": "描述项组件--WDescriptions中的单个键值对项。必须作为WDescriptions的子组件使用，label定义标签文本，children定义内容区域的子组件。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WDescriptionsItem"],
+      "description": "类型--固定为 WDescriptionsItem。"
+    },
+    "label": {
+      "type": "string",
+      "description": "标签--项目左侧的标签文本。",
+      "default": ""
+    },
+    "span": {
+      "type": "number",
+      "description": "跨度--占据的列数，用于跨列显示。",
+      "default": 1
+    },
+    "rowspan": {
+      "type": "number",
+      "description": "行跨度--跨越的行数，用于跨行显示。",
+      "default": 1
+    },
+    "width": {
+      "type": ["string", "number"],
+      "description": "宽度--内容列的宽度值。",
+      "default": ""
+    },
+    "minWidth": {
+      "type": ["string", "number"],
+      "description": "最小宽度--内容列的最小宽度。",
+      "default": ""
+    },
+    "labelWidth": {
+      "type": ["string", "number"],
+      "description": "标签宽度--标签列的宽度值。",
+      "default": ""
+    },
+    "align": {
+      "type": "string",
+      "description": "对齐--内容区域的对齐方式。",
+      "enum": ["left", "center", "right"],
+      "default": "left"
+    },
+    "labelAlign": {
+      "type": "string",
+      "description": "标签对齐--标签区域的对齐方式。",
+      "enum": ["left", "center", "right"]
+    },
+    "className": {
+      "type": "string",
+      "description": "类名--内容区域的CSS类名。",
+      "default": ""
+    },
+    "labelClassName": {
+      "type": "string",
+      "description": "标签类名--标签区域的CSS类名。",
+      "default": ""
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--描述项内容区域内嵌子组件ID数组。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

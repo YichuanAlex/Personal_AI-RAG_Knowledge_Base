@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.agent;
 
 import com.winning.ihs.agentrt.asset.space.AvatarCreateService;
+import com.winning.ihs.agentrt.tools.base.AbstractAgentTool;
 import com.winning.ihs.agentrt.tools.base.OtherTool;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;

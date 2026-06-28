@@ -1,0 +1,10 @@
+{
+  "surfaceId": "test-scope-fix",
+  "components": [
+    {
+      "type": "text",
+      "label": "测试",
+      "name": "test"
+    }
+  ]
+}

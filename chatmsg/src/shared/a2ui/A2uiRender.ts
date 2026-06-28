@@ -1,6 +1,6 @@
 import { A2uiDom } from "./A2uiDom"
 import { A2uiChannelLock, type A2uiChannel } from "./A2uiChannelLock"
-import { A2uiHttpConfig, buildA2uiBackendUrl } from "./A2uiHttpConfig"
+import { A2uiHttpConfig, buildA2uiBackendUrl, a2uiFetch } from "./A2uiHttpConfig"
 import { getA2uiSurfaceStore, getA2uiResolvedSurfaceIds } from "./a2uiSurfaceStoreBridge"
 import {
   A2UI_ACTION_AGENT_RELY_ANSWER_KEY,
@@ -783,7 +783,7 @@ export class A2uiRender {
       `/a2ui-template/${encodeURIComponent(formId)}`,
       Object.keys(extra).length > 0 ? extra : undefined,
     )
-    const resp = await fetch(url, { method: "GET" })
+    const resp = await a2uiFetch(url, { method: "GET" })
     if (!resp.ok) {
       const text = await resp.text().catch(() => "")
       throw new Error(`HTTP ${resp.status} ${resp.statusText}${text ? `: ${text}` : ""}`)
@@ -851,7 +851,7 @@ export class A2uiRender {
       return
     }
     const url = buildA2uiBackendUrl(`/interact/${requestID}/reply`)
-    const resp = await fetch(url, {
+    const resp = await a2uiFetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ data: answers }),
@@ -873,7 +873,7 @@ export class A2uiRender {
       return
     }
     const url = buildA2uiBackendUrl(`/interact/${requestID}/reject`)
-    const resp = await fetch(url, {
+    const resp = await a2uiFetch(url, {
       method: "POST",
     })
     if (!resp.ok) {
@@ -1022,7 +1022,7 @@ export class A2uiRender {
     sessionCtx: Record<string, unknown>,
   ): Promise<{ code: number; data: Record<string, unknown> } | null> {
     try {
-      const resp = await fetch(url, {
+      const resp = await a2uiFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionCtx }),
@@ -1387,7 +1387,7 @@ export class A2uiRender {
     inputParams: A2uiInputParam[],
     formId: string,
   ): Promise<{ values: Record<string, unknown>; errors: Array<{ name: string; message: string }> }> {
-    const resp = await fetch(buildA2uiBackendUrl("/a2ui-template/reasoning"), {
+    const resp = await a2uiFetch(buildA2uiBackendUrl("/a2ui-template/reasoning"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

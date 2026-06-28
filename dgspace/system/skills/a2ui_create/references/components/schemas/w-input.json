@@ -1,0 +1,330 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WInput",
+  "description": "输入框组件--用于文本输入、密码输入、多行文本等场景。输入值通过 modelValue 进行数据绑定，支持 path 引用数据模型路径或 literalString 直接设置初始值。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WInput"],
+      "description": "类型--固定为 WInput。"
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--输入框的尺寸大小。",
+      "enum": ["extra-large", "large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时输入框不可编辑。",
+      "default": false
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--输入内容的数据绑定(A2UI格式)。通过 path 引用数据模型路径实现双向绑定。",
+      "properties": {
+        "literalString": {
+          "type": "string",
+          "description": "字符串值--字符串字面量。"
+        },
+        "literalNumber": {
+          "type": "number",
+          "description": "数字值--数字字面量。"
+        },
+        "literalBoolean": {
+          "type": "boolean",
+          "description": "布尔值--布尔字面量。"
+        },
+        "path": {
+          "type": "string",
+          "description": "数据路径--数据模型中的数据路径。"
+        }
+      }
+    },
+    "modelModifiers": {
+      "type": "object",
+      "description": "修饰符--v-model的修饰符配置。",
+      "default": {}
+    },
+    "maxlength": {
+      "type": ["string", "number"],
+      "description": "最大长度--可输入的最大字符数。"
+    },
+    "minlength": {
+      "type": ["string", "number"],
+      "description": "最小长度--可输入的最小字符数。"
+    },
+    "type": {
+      "type": "string",
+      "description": "输入类型--输入框的类型。text为普通文本，textarea为多行文本，password为密码输入。",
+      "enum": ["text", "textarea", "number", "password", "email", "search", "tel", "url"],
+      "default": "text"
+    },
+    "resize": {
+      "type": "string",
+      "description": "缩放方向--textarea的可缩放方向。",
+      "enum": ["none", "both", "horizontal", "vertical"]
+    },
+    "autosize": {
+      "type": ["boolean", "object"],
+      "description": "自适应--textarea是否自适应高度。可设为对象{ minRows, maxRows }控制行数范围。",
+      "default": false
+    },
+    "autocomplete": {
+      "type": "string",
+      "description": "自动补全--浏览器的自动补全设置。",
+      "default": "off"
+    },
+    "formatter": {
+      "type": "function",
+      "description": "格式化--输入内容的格式化函数。"
+    },
+    "parser": {
+      "type": "function",
+      "description": "解析--显示内容的解析函数。"
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "占位符--输入框的占位提示文本。"
+    },
+    "form": {
+      "type": "string",
+      "description": "表单--原生form属性值。"
+    },
+    "readonly": {
+      "type": "boolean",
+      "description": "只读--true 时输入框为只读状态。",
+      "default": false
+    },
+    "clearable": {
+      "type": "boolean",
+      "description": "可清空--true 时显示清空按钮。",
+      "default": false
+    },
+    "clearIcon": {
+      "type": ["string", "object"],
+      "description": "清空图标--清空按钮的图标组件。",
+      "default": "CircleCloseFilled"
+    },
+    "showPassword": {
+      "type": "boolean",
+      "description": "显示密码--true 时显示密码切换按钮。",
+      "default": false
+    },
+    "showWordLimit": {
+      "type": "boolean",
+      "description": "字数统计--true 时显示字数统计。",
+      "default": false
+    },
+    "wordLimitPosition": {
+      "type": "string",
+      "description": "统计位置--字数统计的显示位置。",
+      "enum": ["inside", "outside"],
+      "default": "inside"
+    },
+    "suffixIcon": {
+      "type": ["string", "object"],
+      "description": "后缀图标--输入框右侧的图标组件。"
+    },
+    "prefixIcon": {
+      "type": ["string", "object"],
+      "description": "前缀图标--输入框左侧的图标组件。"
+    },
+    "containerRole": {
+      "type": "string",
+      "description": "容器角色--容器的无障碍角色。"
+    },
+    "tabindex": {
+      "type": ["string", "number"],
+      "description": "焦点序号--tab键焦点的顺序。",
+      "default": 0
+    },
+    "validateEvent": {
+      "type": "boolean",
+      "description": "触发验证--true 时触发表单验证。",
+      "default": true
+    },
+    "inputStyle": {
+      "type": ["object", "array", "string"],
+      "description": "输入样式--输入框的样式配置。",
+      "default": {}
+    },
+    "autofocus": {
+      "type": "boolean",
+      "description": "自动聚焦--页面加载时自动聚焦。",
+      "default": false
+    },
+    "rows": {
+      "type": "number",
+      "description": "行数--textarea的默认行数。",
+      "default": 2
+    },
+    "status": {
+      "type": "string",
+      "description": "状态--输入框的验证状态样式。",
+      "enum": ["", "success", "warning", "danger", "error"],
+      "default": ""
+    },
+    "tips": {
+      "type": "string",
+      "description": "提示--输入框的提示信息文本。"
+    },
+    "plain": {
+      "type": "boolean",
+      "description": "朴素--true 时为朴素模式样式。",
+      "default": false
+    },
+    "ariaLabel": {
+      "type": "string",
+      "description": "无障碍标签--aria-label属性值。"
+    },
+    "inputmode": {
+      "type": "string",
+      "description": "输入模式--虚拟键盘的类型模式。"
+    },
+    "name": {
+      "type": "string",
+      "description": "名称--原生name属性值。"
+    },
+    "textareaHeight": {
+      "type": "number",
+      "description": "文本框高度--textarea的固定高度像素值。",
+      "default": null
+    },
+    "prependClear": {
+      "type": "boolean",
+      "description": "前置清空--true 时清空按钮前置显示。",
+      "default": false
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 click, change, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/name。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、placeholder。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

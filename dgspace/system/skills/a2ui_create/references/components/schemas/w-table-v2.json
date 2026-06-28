@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTableV2",
+  "description": "虚拟化表格组件--基于 Table V2 实现，适用于大数据量表格渲染。通过 columns 定义列、dataSource 加载行数据；width、height 等尺寸参数支持 path 动态引用。用法参考 WTable，但列配置通过 columns 属性而非 WTableColumn 子组件。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WTableV2"],
+      "description": "类型--固定为 WTableV2。"
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源路径--从 dataModel 加载表格行数据的路径。与 data 二选一，dataSource 优先。"
+    },
+    "data": {
+      "type": "array",
+      "description": "行数据--静态表格数据数组。"
+    },
+    "columns": {
+      "type": "array",
+      "description": "列定义--虚拟表格列配置数组。每项需包含 key、title、dataKey、width 等字段。与 columnsSource 二选一。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string", "description": "列唯一标识。" },
+          "title": { "type": "string", "description": "列标题。" },
+          "dataKey": { "type": "string", "description": "对应行数据的字段名。" },
+          "width": { "type": "number", "description": "列宽度(像素)。" },
+          "align": { "type": "string", "enum": ["left", "center", "right"] }
+        },
+        "required": ["key", "title", "dataKey", "width"]
+      }
+    },
+    "columnsSource": {
+      "type": "string",
+      "description": "列定义数据源路径--从 dataModel 动态加载 columns 配置。"
+    },
+    "width": {
+      "description": "表格宽度(像素)--必填。支持数字字面量或 path 绑定。"
+    },
+    "height": {
+      "description": "表格高度(像素)--必填，启用虚拟滚动。支持数字字面量或 path 绑定。"
+    },
+    "maxHeight": {
+      "description": "最大高度--支持数字字面量或 path 绑定。"
+    },
+    "rowHeight": {
+      "description": "行高(像素)--默认 32。支持数字字面量或 path 绑定。"
+    },
+    "rowKey": { "type": "string", "description": "行唯一标识字段名。", "default": "id" },
+    "fixed": { "type": "boolean", "description": "固定表头。", "default": false },
+    "stripe": { "type": "boolean", "description": "斑马纹。", "default": false }
+  },
+  "required": ["id", "component", "width", "height"]
+}

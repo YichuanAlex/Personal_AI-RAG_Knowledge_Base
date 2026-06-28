@@ -18,8 +18,10 @@ public record TfsRuntimeConfig(
     }
 
     public static TfsRuntimeConfig from(Map<String, String> env) {
+        // 集合不在此硬编码兜底：由 mcp.yaml 的 TFS_COLLECTION 提供默认（可选），
+        // 或由模型每次调用时按上下文显式传 collection。两者都缺时由 TfsClient 抛错。
         String collection = first(env, "TFS_COLLECTION",
-                first(env, "TFS_DEFAULT_COLLECTION", "WINNING-6.0"));
+                first(env, "TFS_DEFAULT_COLLECTION", ""));
         String base = first(env, "TFS_URL", "http://tfs2018-web.winning.com.cn:8080/tfs");
         return new TfsRuntimeConfig(
                 first(env, "TFS_PAT", ""),

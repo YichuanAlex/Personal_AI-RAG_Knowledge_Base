@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WCard",
+  "description": "卡片组件--用于信息展示的容器组件。卡片内容通过 children 引用子组件ID数组，子组件会被渲染在卡片主体区域。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WCard"],
+      "description": "类型--固定为 WCard。"
+    },
+    "header": {
+      "type": "string",
+      "description": "标题--卡片头部标题文本。",
+      "default": ""
+    },
+    "footer": {
+      "type": "string",
+      "description": "底部--卡片底部内容文本。",
+      "default": ""
+    },
+    "bodyStyle": {
+      "type": ["string", "object", "array"],
+      "description": "内容样式--卡片主体区域的样式配置。",
+      "default": ""
+    },
+    "headerClass": {
+      "type": "string",
+      "description": "头部类名--卡片头部的CSS类名。"
+    },
+    "bodyClass": {
+      "type": "string",
+      "description": "内容类名--卡片主体的CSS类名。"
+    },
+    "footerClass": {
+      "type": "string",
+      "description": "底部类名--卡片底部的CSS类名。"
+    },
+    "shadow": {
+      "type": "string",
+      "description": "阴影--卡片阴影显示时机。always为始终显示，hover为悬停时显示，never为不显示。",
+      "enum": ["always", "hover", "never"],
+      "default": "always"
+    },
+    "interactive": {
+      "type": "boolean",
+      "description": "交互--true 时卡片可交互（悬停效果等）。",
+      "default": false
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--卡片内嵌子组件ID数组。子组件会被渲染在卡片主体区域内。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

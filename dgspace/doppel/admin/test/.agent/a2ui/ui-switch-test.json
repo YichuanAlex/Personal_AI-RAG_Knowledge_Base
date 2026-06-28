@@ -1,0 +1,10 @@
+{
+  "surfaceId": "ui-switch-test",
+  "components": [
+    {
+      "type": "text",
+      "label": "切换测试",
+      "name": "t"
+    }
+  ]
+}

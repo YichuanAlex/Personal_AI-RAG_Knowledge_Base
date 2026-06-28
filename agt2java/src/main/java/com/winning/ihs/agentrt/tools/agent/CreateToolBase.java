@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.tools.agent;
 
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.asset.space.SystemWriteScope;
+import com.winning.ihs.agentrt.tools.base.AbstractAgentTool;
 import com.winning.ihs.agentrt.tools.base.OtherTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +20,7 @@ import java.util.regex.Pattern;
  * <p>子类按资源类型实现各自的 {@code @Tool} 方法（skill_create / a2ui_create / ...），
  * 路径解析一律经 {@link SystemWriteScope#resolve}，限定在调用方自己 .agent 的资源子目录内。
  */
-abstract class BundleAssetCreateToolBase extends OtherTool {
+abstract class CreateToolBase extends AbstractAgentTool {
 
     static final Logger log = LoggerFactory.getLogger("bundle-asset-create");
 

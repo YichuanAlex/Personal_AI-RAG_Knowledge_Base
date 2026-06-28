@@ -319,10 +319,15 @@ watch(
 const savedA2uiPrefix = A2uiHttpConfig.prefix
 const savedA2uiGetDirectory = A2uiHttpConfig.getDirectory
 const savedA2uiGetAgent = A2uiHttpConfig.getAgent
+const savedA2uiGetExtraHeaders = A2uiHttpConfig.getExtraHeaders
 
 A2uiHttpConfig.prefix = props.apiBase
 A2uiHttpConfig.getDirectory = () => props.directory
 A2uiHttpConfig.getAgent = () => selectedAgent.value
+A2uiHttpConfig.getExtraHeaders = () => {
+  const uid = (props.userId ?? readAgentrtUserIdFromEnv()) || null
+  return uid ? { "X-Agentrt-User-Id": String(uid) } : null
+}
 
 async function mdtFirstTurnPreparePromptSubmit(text: string): Promise<boolean | void> {
   const pend = pendingSessionKey()
@@ -911,6 +916,7 @@ onBeforeUnmount(() => {
   A2uiHttpConfig.prefix = savedA2uiPrefix
   A2uiHttpConfig.getDirectory = savedA2uiGetDirectory
   A2uiHttpConfig.getAgent = savedA2uiGetAgent
+  A2uiHttpConfig.getExtraHeaders = savedA2uiGetExtraHeaders
   // 清理 childCache 中对应 directory 的累积数据，防止 Vue reactive 追踪网络膨胀
   GlobalSyncContext.evictChild(props.directory)
   // 清理 window 全局引用，阻止旧 store 数据 GC 阻塞

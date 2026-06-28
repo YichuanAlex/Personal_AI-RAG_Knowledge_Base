@@ -1,0 +1,253 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTable",
+  "description": "表格组件--展示数据列表的表格容器。通过 dataSource 指定数据路径（A2UI格式），通过 children 引用 WTableColumn 子组件定义列配置。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WTable"],
+      "description": "类型--固定为 WTable。"
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源--A2UI格式的数据路径引用，指向数据模型中的表格数据数组。"
+    },
+    "data": {
+      "type": "array",
+      "description": "数据--表格显示的数据数组（直接设置，非A2UI绑定方式）。",
+      "default": []
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--表格的尺寸大小。",
+      "enum": ["extra-large", "large", "default", "small", "mini", ""],
+      "default": "default"
+    },
+    "width": {
+      "type": ["string", "number"],
+      "description": "宽度--表格的宽度值。"
+    },
+    "height": {
+      "type": ["string", "number"],
+      "description": "高度--表格的高度值，设置后启用固定表头。"
+    },
+    "maxHeight": {
+      "type": ["string", "number"],
+      "description": "最大高度--表格的最大高度值。"
+    },
+    "fit": {
+      "type": "boolean",
+      "description": "自适应列宽--true 时列宽自动撑开填满表格。",
+      "default": true
+    },
+    "stripe": {
+      "type": "boolean",
+      "description": "斑马纹--true 时显示斑马纹样式。",
+      "default": false
+    },
+    "border": {
+      "type": "boolean",
+      "description": "边框--true 时显示纵向边框。",
+      "default": true
+    },
+    "rowKey": {
+      "type": ["string", "function"],
+      "description": "行Key--行数据的唯一标识字段名或函数。"
+    },
+    "showHeader": {
+      "type": "boolean",
+      "description": "显示表头--true 时显示表格表头。",
+      "default": true
+    },
+    "showSummary": {
+      "type": "boolean",
+      "description": "显示合计--true 时显示合计行。",
+      "default": false
+    },
+    "sumText": {
+      "type": "string",
+      "description": "合计文本--合计行第一列的文本。"
+    },
+    "summaryMethod": {
+      "type": "function",
+      "description": "合计方法--自定义合计行的计算函数。"
+    },
+    "rowClassName": {
+      "type": ["string", "function"],
+      "description": "行类名--行的CSS类名字符串或函数。"
+    },
+    "rowStyle": {
+      "type": ["object", "function"],
+      "description": "行样式--行的CSS样式对象或函数。"
+    },
+    "cellClassName": {
+      "type": ["string", "function"],
+      "description": "单元格类名--单元格的CSS类名。"
+    },
+    "cellStyle": {
+      "type": ["object", "function"],
+      "description": "单元格样式--单元格的CSS样式。"
+    },
+    "headerRowClassName": {
+      "type": ["string", "function"],
+      "description": "表头行类名--表头行的CSS类名。"
+    },
+    "headerRowStyle": {
+      "type": ["object", "function"],
+      "description": "表头行样式--表头行的CSS样式。"
+    },
+    "headerCellClassName": {
+      "type": ["string", "function"],
+      "description": "表头单元格类名--表头单元格的CSS类名。"
+    },
+    "headerCellStyle": {
+      "type": ["object", "function"],
+      "description": "表头单元格样式--表头单元格的CSS样式。"
+    },
+    "highlightCurrentRow": {
+      "type": "boolean",
+      "description": "高亮当前行--true 时高亮选中行。",
+      "default": false
+    },
+    "currentRowKey": {
+      "type": ["string", "number"],
+      "description": "当前行Key--当前选中行的Key值。"
+    },
+    "emptyText": {
+      "type": "string",
+      "description": "空数据文本--无数据时的提示文本。"
+    },
+    "expandRowKeys": {
+      "type": "array",
+      "description": "展开行Keys--默认展开行的Key数组。",
+      "items": {
+        "type": "string"
+      }
+    },
+    "defaultExpandAll": {
+      "type": "boolean",
+      "description": "默认展开--true 时默认展开所有行。",
+      "default": false
+    },
+    "defaultSort": {
+      "type": "object",
+      "description": "默认排序--表格的默认排序配置对象。",
+      "properties": {
+        "prop": { "type": "string" },
+        "order": { "type": "string", "enum": ["ascending", "descending"] }
+      }
+    },
+    "tooltipEffect": {
+      "type": "string",
+      "description": "Tooltip效果--tooltip的显示效果。",
+      "enum": ["dark", "light"]
+    },
+    "tooltipOptions": {
+      "type": "object",
+      "description": "Tooltip选项--tooltip的配置选项对象。"
+    },
+    "spanMethod": {
+      "type": "function",
+      "description": "合并方法--合并行或列的计算函数。"
+    },
+    "selectOnIndeterminate": {
+      "type": "boolean",
+      "description": "部分选中行为--多选时部分选中的行为。",
+      "default": true
+    },
+    "indent": {
+      "type": "number",
+      "description": "缩进--树形数据的缩进像素值。",
+      "default": 16
+    },
+    "treeProps": {
+      "type": "object",
+      "description": "树形配置--树形数据的配置对象。",
+      "default": {"hasChildren": "hasChildren", "children": "children", "checkStrictly": false}
+    },
+    "lazy": {
+      "type": "boolean",
+      "description": "懒加载--true 时启用懒加载模式。",
+      "default": false
+    },
+    "load": {
+      "type": "function",
+      "description": "加载方法--懒加载时的数据加载函数。"
+    },
+    "tableLayout": {
+      "type": "string",
+      "description": "布局算法--表格的布局算法类型。fixed为固定布局，auto为自动布局。",
+      "enum": ["fixed", "auto"],
+      "default": "fixed"
+    },
+    "scrollbarAlwaysOn": {
+      "type": "boolean",
+      "description": "始终滚动条--true 时始终显示滚动条。",
+      "default": false
+    },
+    "flexible": {
+      "type": "boolean",
+      "description": "弹性--true 时主轴最小尺寸不随内容变化。",
+      "default": false
+    },
+    "showOverflowTooltip": {
+      "type": ["boolean", "object"],
+      "description": "溢出Tooltip--true 时溢出内容显示tooltip。"
+    },
+    "tooltipFormatter": {
+      "type": "function",
+      "description": "Tooltip格式化--tooltip内容的格式化函数。"
+    },
+    "appendFilterPanelTo": {
+      "type": "string",
+      "description": "筛选面板位置--筛选面板的挂载位置。"
+    },
+    "scrollbarTabindex": {
+      "type": ["number", "string"],
+      "description": "滚动条焦点--滚动条的tabindex值。"
+    },
+    "allowDragLastColumn": {
+      "type": "boolean",
+      "description": "拖拽末列--true 时允许拖拽调整最后一列宽度。",
+      "default": true
+    },
+    "hScrollbarSize": {
+      "type": "number",
+      "description": "水平滚动条尺寸--水平滚动条的大小像素。",
+      "default": 10
+    },
+    "scrollbarSize": {
+      "type": "number",
+      "description": "滚动条尺寸--滚动条的大小像素。",
+      "default": 10
+    },
+    "preserveExpandedContent": {
+      "type": "boolean",
+      "description": "保留展开内容--true 时折叠时保留展开内容。",
+      "default": false
+    },
+    "nativeScrollbar": {
+      "type": "boolean",
+      "description": "原生滚动条--true 时使用原生滚动条。",
+      "default": false
+    },
+    "hover": {
+      "type": "boolean",
+      "description": "悬停高亮--true 时启用悬停高亮效果。",
+      "default": true
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--表格内嵌WTableColumn组件ID数组。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

@@ -1,0 +1,436 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WCascader",
+  "description": "级联选择器组件--用于在多级数据中进行选择(如省市区)。选中值通过 modelValue 进行数据绑定；props(面板配置)、separator 支持 path 动态引用数据模型。选项通过 options 静态配置，或通过 dataSource 从数据模型动态加载。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WCascader"],
+      "description": "类型--固定为 WCascader。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--选中项的数据绑定(A2UI格式)。通过 path 引用数据模型路径实现双向绑定。默认 emitPath 为 true 时为数组(如 [\"zhejiang\", \"hangzhou\", \"xihu\"])；emitPath 为 false 时为末级 value；多选时为数组的数组。",
+      "properties": {
+        "literalString": {
+          "type": "string",
+          "description": "字符串值--字符串字面量(emitPath 为 false 时)。"
+        },
+        "literalNumber": {
+          "type": "number",
+          "description": "数字值--数字字面量。"
+        },
+        "literalBoolean": {
+          "type": "boolean",
+          "description": "布尔值--布尔字面量。"
+        },
+        "literalArray": {
+          "type": "array",
+          "description": "数组值--选中路径数组字面量，如 [\"zhejiang\", \"hangzhou\", \"xihu\"]。",
+          "items": {
+            "type": ["string", "number", "object"]
+          }
+        },
+        "path": {
+          "type": "string",
+          "description": "数据路径--数据模型中的数据路径。"
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "description": "选项列表--级联选项数据数组。每项包含 value、label，可选 children(子级)、disabled、leaf。与 dataSource 二选一，dataSource 优先。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "选项值--当前节点的唯一标识，可为字符串、数字或对象。"
+          },
+          "label": {
+            "type": "string",
+            "description": "显示文本--当前节点在下拉列表中显示的文本。"
+          },
+          "children": {
+            "type": "array",
+            "description": "子选项--下级选项数组，结构与 options 项相同。"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "禁用--true 时该选项不可选。",
+            "default": false
+          },
+          "leaf": {
+            "type": "boolean",
+            "description": "叶子节点--true 时标记为叶子节点(懒加载场景)。"
+          }
+        },
+        "required": ["value", "label"]
+      }
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源路径--从数据模型中动态加载选项列表的路径。与 options 二选一，设置后优先使用 dataSource 数据。数据模型中对应路径的值应为数组，数组项格式与 options 一致(需包含 value、label，可选 children)。"
+    },
+    "props": {
+      "description": "面板配置--级联面板的行为配置(对应 WCascader 的 props 属性)。支持对象字面量或 A2UI 数据绑定(path/literalObject)。",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "字面量--面板配置对象。",
+          "properties": {
+            "expandTrigger": {
+              "type": "string",
+              "enum": ["click", "hover"],
+              "description": "展开方式--次级菜单的展开方式。",
+              "default": "click"
+            },
+            "multiple": {
+              "type": "boolean",
+              "description": "多选--true 时启用多选模式。",
+              "default": false
+            },
+            "checkStrictly": {
+              "type": "boolean",
+              "description": "严格选择--true 时可选择任意一级选项(父子不关联)。",
+              "default": false
+            },
+            "emitPath": {
+              "type": "boolean",
+              "description": "返回路径--true 时绑定值为完整路径数组；false 时仅返回末级 value。",
+              "default": true
+            },
+            "value": {
+              "type": "string",
+              "description": "值字段--options 中作为 value 的字段名。",
+              "default": "value"
+            },
+            "label": {
+              "type": "string",
+              "description": "标签字段--options 中作为 label 的字段名。",
+              "default": "label"
+            },
+            "children": {
+              "type": "string",
+              "description": "子级字段--options 中作为 children 的字段名。",
+              "default": "children"
+            },
+            "lazy": {
+              "type": "boolean",
+              "description": "懒加载--true 时动态加载子级(需 lazyLoad，A2UI 中不支持函数)。",
+              "default": false
+            },
+            "checkOnClickNode": {
+              "type": "boolean",
+              "description": "点击选中--true 时点击节点即选中(多选模式)。",
+              "default": false
+            },
+            "checkOnClickLeaf": {
+              "type": "boolean",
+              "description": "点击叶子选中--true 时点击叶子节点即选中。",
+              "default": true
+            },
+            "showPrefix": {
+              "type": "boolean",
+              "description": "显示前缀--多选时是否显示前缀图标。",
+              "default": true
+            },
+            "checkAll": {
+              "type": "boolean",
+              "description": "全选--多选时是否显示全选选项。",
+              "default": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析面板配置。",
+          "properties": {
+            "literalObject": {
+              "type": "object",
+              "description": "对象值--面板配置对象字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /cascaderPanelProps。"
+            }
+          }
+        }
+      ]
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--输入框的尺寸大小。",
+      "enum": ["large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时不可操作。",
+      "default": false
+    },
+    "clearable": {
+      "type": "boolean",
+      "description": "可清空--true 时显示清空按钮。",
+      "default": false
+    },
+    "filterable": {
+      "type": "boolean",
+      "description": "可搜索--true 时启用搜索过滤功能。",
+      "default": false
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "占位符--输入框的占位提示文本。"
+    },
+    "separator": {
+      "description": "分隔符--选中项各级之间的分隔符。支持字符串字面量或 A2UI 数据绑定(path/literalString)。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "字面量--分隔符字符串。",
+          "default": " / "
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 separator。",
+          "properties": {
+            "literalString": {
+              "type": "string",
+              "description": "字符串值--分隔符字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /cascaderSeparator。"
+            }
+          }
+        }
+      ]
+    },
+    "showAllLevels": {
+      "type": "boolean",
+      "description": "显示全路径--true 时输入框显示选中项的完整路径。",
+      "default": true
+    },
+    "collapseTags": {
+      "type": "boolean",
+      "description": "折叠标签--多选时是否将选中项折叠显示。",
+      "default": false
+    },
+    "maxCollapseTags": {
+      "type": "number",
+      "description": "最大折叠标签数--折叠标签时显示的最大标签数量。",
+      "default": 1
+    },
+    "collapseTagsTooltip": {
+      "type": "boolean",
+      "description": "折叠提示--折叠标签时是否显示 tooltip。",
+      "default": false
+    },
+    "debounce": {
+      "type": "number",
+      "description": "防抖延迟--搜索时的防抖延迟毫秒数。",
+      "default": 300
+    },
+    "placement": {
+      "type": "string",
+      "description": "弹出位置--下拉框出现的位置。",
+      "enum": ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end"],
+      "default": "bottom-start"
+    },
+    "teleported": {
+      "type": "boolean",
+      "description": "传送门--true 时下拉层挂载到 body。",
+      "default": true
+    },
+    "popperClass": {
+      "type": "string",
+      "description": "弹出类名--下拉框的自定义 CSS 类名。"
+    },
+    "effect": {
+      "type": "string",
+      "description": "Tooltip主题--下拉提示的主题样式。",
+      "enum": ["dark", "light"],
+      "default": "light"
+    },
+    "tagType": {
+      "type": "string",
+      "description": "标签类型--多选时标签的类型样式。",
+      "enum": ["primary", "success", "info", "warning", "danger", "error"],
+      "default": "info"
+    },
+    "tagEffect": {
+      "type": "string",
+      "description": "标签主题--多选时标签的视觉主题。",
+      "enum": ["dark", "light", "plain"],
+      "default": "light"
+    },
+    "validateEvent": {
+      "type": "boolean",
+      "description": "触发验证--true 时触发表单验证。",
+      "default": true
+    },
+    "persistent": {
+      "type": "boolean",
+      "description": "持久化--true 时面板关闭后仍保留 DOM。",
+      "default": true
+    },
+    "checkAll": {
+      "type": "boolean",
+      "description": "全选--多选面板是否显示全选选项。",
+      "default": false
+    },
+    "showCheckedStrategy": {
+      "type": "string",
+      "description": "选中策略--多选时标签显示策略(parent 显示父级/all 显示全部)。",
+      "default": "parent"
+    },
+    "checkOnClickNode": {
+      "type": "boolean",
+      "description": "点击选中--true 时点击节点即选中。",
+      "default": false
+    },
+    "showPrefix": {
+      "type": "boolean",
+      "description": "显示前缀--多选时是否显示前缀图标。",
+      "default": true
+    },
+    "clearIcon": {
+      "type": ["string", "object"],
+      "description": "清空图标--清空按钮的图标组件。"
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。选中项变化时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 click, change, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/region。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、filterable。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "literalArray": {
+                        "type": "array",
+                        "description": "数组值--数组字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

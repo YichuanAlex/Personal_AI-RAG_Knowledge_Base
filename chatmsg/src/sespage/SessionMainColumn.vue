@@ -638,6 +638,11 @@ const threadPaperShellClass = computed(() =>
       width: props.deps.layout.fileTree.opened() ? `${props.deps.layout.session.width()}px` : '100%',
       '--prompt-height': '0px',
       '--font-size-base': props.bodyFontSize,
+      // 消息内容区字号统一由正文字体参数控制：small/large/x-small 全部跟随 base，
+      // 计时与 MCP 展开详情用固定 px（不取这些 token），故不受影响。
+      '--font-size-small': props.bodyFontSize,
+      '--font-size-large': props.bodyFontSize,
+      '--font-size-x-small': props.bodyFontSize,
     }"
   >
     <!-- ====== 头部 (TitleBar) ====== -->

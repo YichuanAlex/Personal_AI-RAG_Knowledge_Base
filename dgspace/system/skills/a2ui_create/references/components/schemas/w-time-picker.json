@@ -1,0 +1,315 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTimePicker",
+  "description": "时间选择器组件--用于选择或输入时刻、时刻范围。渲染层映射为 WTimePickerPro。选中值通过 modelValue 进行数据绑定；format、valueFormat 支持 path 动态引用数据模型。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WTimePicker"],
+      "description": "类型--固定为 WTimePicker。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--选中时刻/时刻范围的数据绑定(A2UI格式)。通过 path 引用数据模型路径实现双向绑定。单选时为字符串或数字(时间戳)；isRange 为 true 时为数组。建议配合 valueFormat 使用字符串格式存储。",
+      "properties": {
+        "literalString": {
+          "type": "string",
+          "description": "字符串值--时刻字符串字面量，如 09:30:00。"
+        },
+        "literalNumber": {
+          "type": "number",
+          "description": "数字值--时间戳字面量。"
+        },
+        "literalBoolean": {
+          "type": "boolean",
+          "description": "布尔值--布尔字面量。"
+        },
+        "literalArray": {
+          "type": "array",
+          "description": "数组值--范围选择时的时刻数组字面量，如 [\"09:00:00\", \"18:00:00\"]。",
+          "items": {
+            "type": ["string", "number"]
+          }
+        },
+        "path": {
+          "type": "string",
+          "description": "数据路径--数据模型中的数据路径。"
+        }
+      }
+    },
+    "isRange": {
+      "type": "boolean",
+      "description": "范围选择--true 时为时刻范围选择模式。",
+      "default": false
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--输入框的尺寸大小。",
+      "enum": ["large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "readonly": {
+      "type": "boolean",
+      "description": "只读--true 时完全只读。",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时不可操作。",
+      "default": false
+    },
+    "editable": {
+      "type": "boolean",
+      "description": "可输入--true 时文本框可手动输入。",
+      "default": true
+    },
+    "clearable": {
+      "type": "boolean",
+      "description": "可清空--true 时显示清空按钮。",
+      "default": true
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "占位符--非范围选择时的占位提示文本。"
+    },
+    "startPlaceholder": {
+      "type": "string",
+      "description": "开始占位--范围选择时开始时刻的占位文本。"
+    },
+    "endPlaceholder": {
+      "type": "string",
+      "description": "结束占位--范围选择时结束时刻的占位文本。"
+    },
+    "format": {
+      "description": "显示格式--输入框中显示的时刻格式，遵循 Day.js 格式。支持字符串字面量或 A2UI 数据绑定(path/literalString)。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "字面量--显示格式字符串，如 HH:mm:ss。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 format。",
+          "properties": {
+            "literalString": {
+              "type": "string",
+              "description": "字符串值--显示格式字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /timeDisplayFormat。"
+            }
+          }
+        }
+      ]
+    },
+    "valueFormat": {
+      "description": "值格式--绑定值的格式。不指定时绑定值为 Date 对象(在 dataModel 中通常以 ISO 字符串存储)。支持字符串字面量或 A2UI 数据绑定(path/literalString)。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "字面量--值格式字符串，如 HH:mm:ss。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 valueFormat。",
+          "properties": {
+            "literalString": {
+              "type": "string",
+              "description": "字符串值--值格式字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /timeValueFormat。"
+            }
+          }
+        }
+      ]
+    },
+    "arrowControl": {
+      "type": "boolean",
+      "description": "箭头控制--true 时使用箭头进行时间选择。",
+      "default": false
+    },
+    "rangeSeparator": {
+      "type": "string",
+      "description": "范围分隔--范围选择时的分隔符。",
+      "default": "-"
+    },
+    "teleported": {
+      "type": "boolean",
+      "description": "传送门--true 时下拉层挂载到 body。",
+      "default": true
+    },
+    "appendTo": {
+      "type": "string",
+      "description": "挂载目标--下拉层挂载到的 DOM 元素选择器。"
+    },
+    "popperClass": {
+      "type": "string",
+      "description": "弹出类名--下拉框的自定义 CSS 类名。"
+    },
+    "prefixIcon": {
+      "type": ["string", "object"],
+      "description": "前缀图标--输入框左侧的图标组件。"
+    },
+    "clearIcon": {
+      "type": ["string", "object"],
+      "description": "清空图标--清空按钮的图标组件。",
+      "default": "CircleCloseFilled"
+    },
+    "tabindex": {
+      "type": ["string", "number"],
+      "description": "焦点序号--输入框的 tabindex。",
+      "default": 0
+    },
+    "name": {
+      "type": "string",
+      "description": "名称--原生 input name 属性。"
+    },
+    "ariaLabel": {
+      "type": "string",
+      "description": "无障碍标签--aria-label 属性值。"
+    },
+    "plain": {
+      "type": "boolean",
+      "description": "朴素--true 时为朴素模式样式。",
+      "default": false
+    },
+    "emitFormattedValue": {
+      "type": "boolean",
+      "description": "格式化输出--true 时 change 事件附带格式化字符串(第二参数)。",
+      "default": false
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。用户确认选定值时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 change, click, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/startTime。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、placeholder。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}
