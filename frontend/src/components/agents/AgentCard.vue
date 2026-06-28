@@ -1,36 +1,52 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Bot, User, Trash2 } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { Bot, User, Trash2, Sparkles, Wrench, Plug, LayoutTemplate } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 
 const props = withDefaults(
   defineProps<{
     name: string
     desc: string
-    tags?: string[]
-    /** 'agent' | 'avatar' */
+    code?: string
+    iconUrl?: string
     kind: 'agent' | 'avatar'
     kindLabel?: string
-    statusLabel?: string
+    versionNo?: string
     recentActivity?: string
-    space?: string
-    /** 来源：中心页签 or 本地页签 */
+    sourceHint?: string
+    templateName?: string
+    modelId?: string
+    skillCount?: number
+    toolCount?: number
+    mcpCount?: number
+    a2uiCount?: number
+    skillNames?: string[]
+    toolNames?: string[]
+    mcpNames?: string[]
+    a2uiNames?: string[]
     source?: 'center' | 'local'
-    /** 中心页签：是否已同步到本地 */
     synced?: boolean
-    /** 本地页签：是否来自中心 */
     syncedFromCenter?: boolean
-    /** 是否显示同步按钮（中心页签） */
     syncable?: boolean
-    /** 是否正在同步中 */
     syncing?: boolean
   }>(),
   {
-    tags: () => [],
+    code: '',
+    iconUrl: '',
     kindLabel: '',
-    statusLabel: '',
+    versionNo: '',
     recentActivity: '',
-    space: '',
+    sourceHint: '',
+    templateName: '',
+    modelId: '',
+    skillCount: 0,
+    toolCount: 0,
+    mcpCount: 0,
+    a2uiCount: 0,
+    skillNames: () => [],
+    toolNames: () => [],
+    mcpNames: () => [],
+    a2uiNames: () => [],
     source: 'center',
     synced: false,
     syncedFromCenter: false,
@@ -46,108 +62,476 @@ const emit = defineEmits<{
 }>()
 
 const iconComponent = computed(() => (props.kind === 'agent' ? Bot : User))
-const iconStyle = computed(() =>
-  props.kind === 'agent'
-    ? { background: C.accentSoft, color: C.accent }
-    : { background: C.blueSoft, color: C.blue },
+const iconLoadFailed = ref(false)
+
+watch(
+  () => props.iconUrl,
+  () => {
+    iconLoadFailed.value = false
+  },
 )
+
+const showIconImage = computed(() => Boolean(props.iconUrl) && !iconLoadFailed.value)
+const resolvedKindLabel = computed(
+  () => props.kindLabel || (props.kind === 'agent' ? '智能体' : '分身'),
+)
+
+const contextLine = computed(() => {
+  if (props.kind === 'avatar') {
+    const parts = [props.templateName, props.modelId ? `模型 ${props.modelId}` : '']
+      .filter(Boolean)
+    return parts.join(' · ')
+  }
+  const parts = [props.versionNo, props.code].filter(Boolean)
+  return parts.join(' · ')
+})
+
+const capabilityStats = computed(() => {
+  const items: {
+    key: string
+    label: string
+    count: number
+    icon: typeof Wrench
+    title: string
+  }[] = []
+  if (props.skillCount) {
+    items.push({
+      key: 'skill',
+      label: '技能',
+      count: props.skillCount,
+      icon: Sparkles,
+      title: props.skillNames?.length ? props.skillNames.join('、') : '',
+    })
+  }
+  if (props.toolCount) {
+    items.push({
+      key: 'tool',
+      label: '工具',
+      count: props.toolCount,
+      icon: Wrench,
+      title: props.toolNames?.length ? props.toolNames.join('、') : '',
+    })
+  }
+  if (props.mcpCount) {
+    items.push({
+      key: 'mcp',
+      label: 'MCP',
+      count: props.mcpCount,
+      icon: Plug,
+      title: props.mcpNames?.length ? props.mcpNames.join('、') : '',
+    })
+  }
+  if (props.a2uiCount) {
+    items.push({
+      key: 'a2ui',
+      label: 'A2UI',
+      count: props.a2uiCount,
+      icon: LayoutTemplate,
+      title: props.a2uiNames?.length ? props.a2uiNames.join('、') : '',
+    })
+  }
+  return items
+})
+
+const footerMeta = computed(() => {
+  if (props.recentActivity) return props.recentActivity
+  if (props.sourceHint) return props.sourceHint
+  return ''
+})
 </script>
 
 <template>
-  <div
-    class="flex flex-col rounded-2xl border p-4 transition-all hover:shadow-sm"
-    :style="{ borderColor: C.border, background: C.panel }"
+  <article
+    class="agent-card"
+    :class="kind === 'agent' ? 'agent-card--agent' : 'agent-card--avatar'"
   >
-    <!-- Header: icon + name + kind badge + status -->
-    <div class="mb-3 flex items-center gap-3">
+    <header class="agent-card__head">
       <div
-        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-        :style="iconStyle"
+        class="agent-card__icon"
+        :class="kind === 'agent' ? 'agent-card__icon--agent' : 'agent-card__icon--avatar'"
       >
-        <component :is="iconComponent" :size="16" />
+        <img
+          v-if="showIconImage"
+          :src="iconUrl"
+          :alt="name"
+          class="agent-card__icon-img"
+          @error="iconLoadFailed = true"
+        >
+        <component :is="iconComponent" v-else :size="18" stroke-width="1.65" />
       </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-2">
-          <h3
-            class="truncate text-[14px] font-semibold"
-            :style="{ color: C.text }"
+
+      <div class="agent-card__title-block">
+        <div class="agent-card__title-row">
+          <h3 class="agent-card__title">{{ name }}</h3>
+          <span
+            class="agent-card__kind"
+            :class="kind === 'agent' ? 'agent-card__kind--agent' : 'agent-card__kind--avatar'"
           >
-            {{ name }}
-          </h3>
-          <div class="flex shrink-0 items-center gap-2">
-            <span class="text-[10px]" :style="{ color: C.textMute }">
-              {{ kindLabel || (kind === 'agent' ? '智能体' : '分身') }}
-            </span>
-          </div>
+            {{ resolvedKindLabel }}
+          </span>
         </div>
+        <p v-if="contextLine" class="agent-card__context">{{ contextLine }}</p>
       </div>
-    </div>
+    </header>
 
-    <!-- Description -->
-    <p
-      class="mb-3 text-[12px] leading-relaxed line-clamp-2"
-      :style="{ color: C.textMute }"
-    >
-      {{ desc || '暂无描述' }}
-    </p>
+    <p class="agent-card__desc">{{ desc || '暂无描述' }}</p>
 
-    <!-- Tags -->
-    <div v-if="tags.length" class="mb-3 flex flex-wrap gap-1.5">
+    <div v-if="capabilityStats.length" class="agent-card__caps">
       <span
-        v-for="tag in tags"
-        :key="tag"
-        class="rounded-md px-1.5 py-0.5 text-[10px]"
-        :style="{ background: C.panelAlt, color: C.textDim }"
+        v-for="item in capabilityStats"
+        :key="item.key"
+        class="agent-card__pill"
+        :class="`agent-card__pill--${item.key}`"
+        :title="item.title || undefined"
       >
-        {{ tag }}
+        <component :is="item.icon" :size="11" stroke-width="2" aria-hidden="true" />
+        <span class="agent-card__pill-count">{{ item.count }}</span>
+        <span class="agent-card__pill-label">{{ item.label }}</span>
       </span>
     </div>
+    <p v-else class="agent-card__cap-empty">暂无能力绑定</p>
 
-    <!-- Footer -->
-    <div
-      class="mt-auto flex flex-col gap-2.5 border-t pt-3"
-      :style="{ borderColor: C.border }"
-    >
-      <div v-if="recentActivity" class="flex items-center justify-between">
-        <span class="text-[10px] truncate" :style="{ color: C.textFaint }">
-          {{ recentActivity }}
-        </span>
-      </div>
+    <footer class="agent-card__foot">
+      <span v-if="footerMeta" class="agent-card__meta">{{ footerMeta }}</span>
+      <span v-else class="agent-card__meta agent-card__meta--empty">—</span>
 
-      <div class="flex items-center justify-end gap-2">
-        <!-- 本地页签：删除按钮（仅本地创建项，中心召唤项后端会拒绝） -->
+      <div class="agent-card__actions">
         <button
           v-if="source === 'local'"
-          class="flex h-6 w-6 items-center justify-center rounded-lg border transition-all hover:opacity-90"
-          :style="{ borderColor: '#E07070', color: '#E07070' }"
+          type="button"
+          class="agent-card__icon-btn agent-card__icon-btn--danger"
           title="删除"
           @click="emit('delete')"
         >
           <Trash2 :size="12" />
         </button>
-        <!-- 中心页签：召唤按钮（一次性动作，可反复召唤，不变成已同步） -->
         <button
           v-if="syncable"
+          type="button"
+          class="agent-card__cta"
           :disabled="syncing"
-          class="inline-flex h-6 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium transition-all"
-          :style="{ background: C.text, color: C.onDark }"
           @click="emit('summon')"
         >
-          <template v-if="syncing">召唤中…</template>
-          <template v-else>召唤</template>
+          {{ syncing ? '召唤中…' : '召唤' }}
         </button>
-        <!-- 本地页签：立即使用（跳会话主页并默认选中该智能体/分身） -->
         <button
           v-else
-          class="inline-flex h-6 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium transition-all hover:opacity-90"
-          :style="{ background: C.text, color: C.onDark }"
+          type="button"
+          class="agent-card__cta agent-card__cta--solid"
           @click="emit('use')"
         >
           立即使用
         </button>
       </div>
-    </div>
-  </div>
+    </footer>
+  </article>
 </template>
 
-<style scoped></style>
+<style scoped>
+.agent-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 188px;
+  padding: 15px 15px 12px;
+  border: 1px solid v-bind('C.border');
+  border-radius: 16px;
+  background: linear-gradient(165deg, v-bind('C.panel') 0%, v-bind('C.panelAlt') 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.agent-card:hover {
+  border-color: rgba(31, 143, 99, 0.22);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 12px 32px rgba(43, 54, 40, 0.07);
+  transform: translateY(-2px);
+}
+
+.agent-card--avatar:hover {
+  border-color: rgba(53, 92, 155, 0.2);
+}
+
+.agent-card__head {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 11px;
+}
+
+.agent-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(43, 54, 40, 0.06);
+}
+
+.agent-card__icon--agent {
+  background: v-bind('C.accentSoft');
+  color: v-bind('C.accent');
+}
+
+.agent-card__icon--avatar {
+  background: v-bind('C.blueSoft');
+  color: v-bind('C.blue');
+}
+
+.agent-card__icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.agent-card__title-block {
+  min-width: 0;
+  flex: 1;
+  padding-top: 1px;
+}
+
+.agent-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agent-card__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: v-bind('C.text');
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-card__kind {
+  flex-shrink: 0;
+  margin-top: 1px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.agent-card__kind--agent {
+  background: v-bind('C.accentSoft');
+  color: v-bind('C.accentStrong');
+}
+
+.agent-card__kind--avatar {
+  background: v-bind('C.blueSoft');
+  color: v-bind('C.blue');
+}
+
+.agent-card__context {
+  margin: 4px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: v-bind('C.textFaint');
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-card__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.58;
+  color: v-bind('C.textMute');
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.95em;
+}
+
+.agent-card__caps {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.agent-card__pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid v-bind('C.border');
+  background: rgba(255, 255, 255, 0.55);
+  color: v-bind('C.textDim');
+  white-space: nowrap;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.agent-card:hover .agent-card__pill {
+  background: v-bind('C.panel');
+}
+
+.agent-card__pill :deep(svg) {
+  flex-shrink: 0;
+}
+
+.agent-card__pill--skill {
+  color: v-bind('C.olive');
+}
+
+.agent-card__pill--tool {
+  color: v-bind('C.textDim');
+}
+
+.agent-card__pill--mcp {
+  color: v-bind('C.blue');
+}
+
+.agent-card__pill--a2ui {
+  color: v-bind('C.amber');
+}
+
+.agent-card__pill-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: v-bind('C.text');
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-card__pill-label {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.agent-card__cap-empty {
+  margin: 10px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: v-bind('C.textFaint');
+}
+
+.agent-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid v-bind('C.border');
+}
+
+.agent-card__meta {
+  min-width: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: v-bind('C.textFaint');
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-card__meta--empty {
+  opacity: 0.35;
+}
+
+.agent-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.agent-card__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid v-bind('C.border');
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.agent-card__icon-btn--danger {
+  color: v-bind('C.danger');
+  border-color: rgba(194, 65, 65, 0.22);
+}
+
+.agent-card__icon-btn--danger:hover {
+  background: v-bind('C.dangerSoft');
+}
+
+.agent-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid v-bind('C.borderStrong');
+  border-radius: 9px;
+  background: v-bind('C.panel');
+  color: v-bind('C.textDim');
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.agent-card__cta:hover:not(:disabled) {
+  border-color: rgba(31, 143, 99, 0.35);
+  color: v-bind('C.accentStrong');
+  background: v-bind('C.accentSoft');
+}
+
+.agent-card__cta--solid {
+  border-color: transparent;
+  background: v-bind('C.text');
+  color: v-bind('C.onDark');
+}
+
+.agent-card__cta--solid:hover:not(:disabled) {
+  background: v-bind('C.accentStrong');
+  color: v-bind('C.onDark');
+  border-color: transparent;
+}
+
+.agent-card__cta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-card,
+  .agent-card__pill,
+  .agent-card__cta {
+    transition: none;
+  }
+
+  .agent-card:hover {
+    transform: none;
+  }
+}
+</style>
