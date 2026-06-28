@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import {
   ChevronDown,
   ChevronRight,
@@ -9,7 +9,11 @@ import {
   RefreshCw,
   X,
   Search,
+  ArrowUpDown,
+  Check,
+  Trash2,
 } from 'lucide-vue-next'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
 import { C } from '@/theme/colors'
@@ -23,14 +27,39 @@ interface FileNode {
   type: 'dir' | 'file'
   size?: number
   ext?: string
+  mtime?: number
   children?: FileNode[]
   loading?: boolean
+}
+
+type SortMode = 'name-asc' | 'name-desc' | 'mtime-asc' | 'mtime-desc'
+
+const SORT_LS_KEY = 'lx-workspace-sort-mode'
+const SORT_LABELS: Record<SortMode, string> = {
+  'name-asc': '名称 A→Z',
+  'name-desc': '名称 Z→A',
+  'mtime-asc': '修改时间 正序',
+  'mtime-desc': '修改时间 倒序',
+}
+
+function loadSortMode(): SortMode {
+  try {
+    const raw = localStorage.getItem(SORT_LS_KEY)
+    if (raw && Object.prototype.hasOwnProperty.call(SORT_LABELS, raw)) return raw as SortMode
+  } catch { /* ignore */ }
+  return 'name-asc'
+}
+
+function saveSortMode(m: SortMode) {
+  try { localStorage.setItem(SORT_LS_KEY, m) } catch { /* ignore */ }
 }
 
 const rootNodes = ref<FileNode[]>([])
 const rootLoading = ref(false)
 const refreshing = ref(false)
 const filterText = ref('')
+const sortMode = ref<SortMode>(loadSortMode())
+const sortMenuOpen = ref(false)
 
 const workspaceName = computed(() => {
   const dir = workspaceStore.activeWorkspace
@@ -55,16 +84,57 @@ async function loadChildren(parentPath: string): Promise<FileNode[]> {
       type: item.type as 'dir' | 'file',
       size: item.size,
       ext: item.ext,
+      mtime: item.mtime,
       loading: false,
     })) as FileNode[]
   }
   return []
 }
 
+/** 当前排序模式下的比较器：目录恒在文件前，再按键/方向排序 */
+function sortCmp(a: FileNode, b: FileNode): number {
+  const aDir = a.type === 'dir'
+  const bDir = b.type === 'dir'
+  if (aDir !== bDir) return aDir ? -1 : 1
+  const mode = sortMode.value
+  let r = 0
+  if (mode === 'name-asc') r = a.name.localeCompare(b.name, 'zh-Hans-CN', { numeric: true })
+  else if (mode === 'name-desc') r = b.name.localeCompare(a.name, 'zh-Hans-CN', { numeric: true })
+  else if (mode === 'mtime-asc') r = (a.mtime ?? 0) - (b.mtime ?? 0)
+  else r = (b.mtime ?? 0) - (a.mtime ?? 0) // mtime-desc
+  // 同键同值时回退名称稳定排序
+  if (r === 0) r = a.name.localeCompare(b.name, 'zh-Hans-CN', { numeric: true })
+  return r
+}
+
+/** 返回按当前排序模式排序后的新数组（不改动入参） */
+function sortNodes(nodes: FileNode[]): FileNode[] {
+  return [...nodes].sort(sortCmp)
+}
+
+/** 排序模式变更后，对已加载的每一层重新排序 */
+function reapplySortAll() {
+  rootNodes.value = sortNodes(rootNodes.value)
+  function walk(nodes: FileNode[]) {
+    for (const n of nodes) {
+      if (n.type === 'dir' && n.children) {
+        n.children = sortNodes(n.children)
+        walk(n.children)
+      }
+    }
+  }
+  walk(rootNodes.value)
+}
+
+watch(sortMode, (m) => {
+  saveSortMode(m)
+  reapplySortAll()
+})
+
 async function loadRoot() {
   rootLoading.value = true
   try {
-    rootNodes.value = await loadChildren('')
+    rootNodes.value = sortNodes(await loadChildren(''))
   } catch (e) {
     console.error('Failed to load root:', e)
     rootNodes.value = []
@@ -90,7 +160,7 @@ async function expandDirByPath(nodes: FileNode[], targetPath: string): Promise<v
     if (node.path === targetPath) {
       node.loading = true
       try {
-        node.children = await loadChildren(node.path)
+        node.children = sortNodes(await loadChildren(node.path))
       } catch (e) {
         console.error('Failed to reload dir:', targetPath, e)
         node.children = []
@@ -104,7 +174,7 @@ async function expandDirByPath(nodes: FileNode[], targetPath: string): Promise<v
       if (node.children === undefined) {
         node.loading = true
         try {
-          node.children = await loadChildren(node.path)
+          node.children = sortNodes(await loadChildren(node.path))
         } catch (e) {
           console.error('Failed to load dir:', node.path, e)
           node.children = []
@@ -123,7 +193,7 @@ async function refreshTree() {
   refreshing.value = true
   const expandedPaths = collectExpandedPaths(rootNodes.value)
   try {
-    rootNodes.value = await loadChildren('')
+    rootNodes.value = sortNodes(await loadChildren(''))
     for (const path of expandedPaths) {
       await expandDirByPath(rootNodes.value, path)
     }
@@ -143,7 +213,7 @@ async function toggleDir(node: FileNode) {
   }
   node.loading = true
   try {
-    node.children = await loadChildren(node.path)
+    node.children = sortNodes(await loadChildren(node.path))
   } catch (e) {
     console.error('Failed to load children:', e)
     node.children = []
@@ -157,8 +227,67 @@ function onFileClick(node: FileNode) {
   rightWorkspace.openViewer({ path: node.path, name: node.name })
 }
 
+const deletingPath = ref<string | null>(null)
+
+async function confirmDelete(node: FileNode) {
+  const kind = node.type === 'dir' ? '文件夹' : '文件'
+  try {
+    await ElMessageBox.confirm(
+      `确定删除${kind}「${node.name}」吗？该操作会从磁盘物理删除，不可恢复。`,
+      '删除确认',
+      { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' },
+    )
+  } catch {
+    return
+  }
+  deletingPath.value = node.path
+  try {
+    const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+    const res = await fetch('/api/workspace/file-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ directory: dir, subPath: node.path }),
+    })
+    const json = await res.json()
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || `删除失败: ${res.status}`)
+    }
+    if (rightWorkspace.viewerFile?.path === node.path) {
+      rightWorkspace.closeViewer()
+    }
+    await refreshTree()
+    ElMessage.success(`已删除「${node.name}」`)
+  } catch (e: any) {
+    ElMessage.error(e?.message || '删除失败')
+  } finally {
+    deletingPath.value = null
+  }
+}
+
 watch(() => workspaceStore.activeWorkspace, () => loadRoot())
 onMounted(() => loadRoot())
+
+// 外部（如 write_begin 文件创建回调）通过 store.refreshBrowser() 触发刷新
+watch(
+  () => rightWorkspace.browserRefreshTick,
+  (tick) => {
+    if (tick > 0) void refreshTree()
+  },
+)
+
+// 排序菜单点击外部关闭
+const sortWrapRef = ref<HTMLElement | null>(null)
+function onWindowPointerDown(e: PointerEvent) {
+  if (!sortMenuOpen.value) return
+  if (sortWrapRef.value && e.target instanceof Node && !sortWrapRef.value.contains(e.target)) {
+    sortMenuOpen.value = false
+  }
+}
+watch(sortMenuOpen, (open) => {
+  if (open) window.addEventListener('pointerdown', onWindowPointerDown)
+  else window.removeEventListener('pointerdown', onWindowPointerDown)
+})
+onBeforeUnmount(() => window.removeEventListener('pointerdown', onWindowPointerDown))
 
 function dirIcon(node: FileNode) {
   return node.children !== undefined ? FolderOpen : FolderClosed
@@ -205,6 +334,30 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
       <span class="wb-title" :style="{ color: C.text }">工作空间</span>
       <span class="wb-sub" :style="{ color: C.textFaint }">{{ workspaceName }}</span>
       <div class="wb-actions">
+        <div ref="sortWrapRef" class="wb-sort">
+          <button
+            type="button"
+            class="wb-icon-btn"
+            :title="`排序：${SORT_LABELS[sortMode]}`"
+            @click="sortMenuOpen = !sortMenuOpen"
+          >
+            <ArrowUpDown :size="13" :style="{ color: C.textFaint }" />
+          </button>
+          <div v-if="sortMenuOpen" class="wb-sort-menu" :style="{ background: C.panel, borderColor: C.border }">
+            <button
+              v-for="mode in (['name-asc','name-desc','mtime-asc','mtime-desc'] as SortMode[])"
+              :key="mode"
+              type="button"
+              class="wb-sort-item"
+              :class="{ 'wb-sort-item--active': sortMode === mode }"
+              :style="{ color: sortMode === mode ? C.text : C.textDim }"
+              @click="sortMode = mode; sortMenuOpen = false"
+            >
+              <span class="wb-sort-label">{{ SORT_LABELS[mode] }}</span>
+              <Check v-if="sortMode === mode" :size="12" :style="{ color: C.accent }" />
+            </button>
+          </div>
+        </div>
         <button
           type="button"
           class="wb-icon-btn"
@@ -253,16 +406,31 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
 
       <!-- 搜索结果：扁平文件列表 -->
       <div v-else-if="isFiltering" class="wb-list">
-        <button
+        <div
           v-for="node in filterResults"
           :key="node.path"
-          class="wb-row-file"
-          :class="{ 'wb-row-file--active': node.path === selectedPath }"
-          @click="onFileClick(node)"
+          class="wb-row"
         >
-          <FileCode2 :size="13" :style="{ color: C.textMute }" />
-          <span class="wb-row-name" :style="{ color: C.textDim }">{{ node.name }}</span>
-        </button>
+          <div class="wb-row-inner">
+            <button
+              class="wb-row-file"
+              :class="{ 'wb-row-file--active': node.path === selectedPath }"
+              @click="onFileClick(node)"
+            >
+              <FileCode2 :size="13" :style="{ color: C.textMute }" />
+              <span class="wb-row-name" :style="{ color: C.textDim }">{{ node.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="wb-row-delete"
+              title="删除"
+              :disabled="deletingPath === node.path"
+              @click.stop="confirmDelete(node)"
+            >
+              <Trash2 :size="12" :style="{ color: C.danger }" />
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- 树形列表 -->
@@ -273,31 +441,42 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
           class="wb-row"
           :style="{ paddingLeft: 6 + item.depth * 14 + 'px' }"
         >
-          <button
-            v-if="item.node.type === 'dir'"
-            class="wb-row-btn"
-            @click="toggleDir(item.node)"
-          >
-            <ChevronDown
-              v-if="item.node.children !== undefined"
-              :size="10"
-              :style="{ color: C.textFaint }"
-            />
-            <ChevronRight v-else :size="10" :style="{ color: C.textFaint }" />
-            <component :is="dirIcon(item.node)" :size="13" :style="{ color: C.textMute }" />
-            <span class="wb-row-name" :style="{ color: C.textMute }">{{ item.node.name }}</span>
-            <span v-if="item.node.loading" class="wb-row-loading" :style="{ color: C.textFaint }">...</span>
-          </button>
+          <div class="wb-row-inner">
+            <button
+              v-if="item.node.type === 'dir'"
+              class="wb-row-btn"
+              @click="toggleDir(item.node)"
+            >
+              <ChevronDown
+                v-if="item.node.children !== undefined"
+                :size="10"
+                :style="{ color: C.textFaint }"
+              />
+              <ChevronRight v-else :size="10" :style="{ color: C.textFaint }" />
+              <component :is="dirIcon(item.node)" :size="13" :style="{ color: C.textMute }" />
+              <span class="wb-row-name" :style="{ color: C.textMute }">{{ item.node.name }}</span>
+              <span v-if="item.node.loading" class="wb-row-loading" :style="{ color: C.textFaint }">...</span>
+            </button>
 
-          <button
-            v-else
-            class="wb-row-file"
-            :class="{ 'wb-row-file--active': item.node.path === selectedPath }"
-            @click="onFileClick(item.node)"
-          >
-            <FileCode2 :size="13" :style="{ color: C.textMute }" />
-            <span class="wb-row-name" :style="{ color: C.textDim }">{{ item.node.name }}</span>
-          </button>
+            <button
+              v-else
+              class="wb-row-file"
+              :class="{ 'wb-row-file--active': item.node.path === selectedPath }"
+              @click="onFileClick(item.node)"
+            >
+              <FileCode2 :size="13" :style="{ color: C.textMute }" />
+              <span class="wb-row-name" :style="{ color: C.textDim }">{{ item.node.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="wb-row-delete"
+              title="删除"
+              :disabled="deletingPath === item.node.path"
+              @click.stop="confirmDelete(item.node)"
+            >
+              <Trash2 :size="12" :style="{ color: C.danger }" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -340,6 +519,50 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
+}
+.wb-sort {
+  position: relative;
+  display: inline-flex;
+}
+.wb-sort-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 168px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid;
+  box-shadow: 0 6px 20px rgba(24, 33, 22, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.wb-sort-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: none;
+  background: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--lx-font-body);
+  text-align: left;
+  transition: background 0.15s;
+}
+.wb-sort-item:hover {
+  background: rgba(24, 33, 22, 0.06);
+}
+.wb-sort-item--active {
+  background: rgba(24, 33, 22, 0.09);
+}
+.wb-sort-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
 }
 .wb-icon-btn {
   display: flex;
@@ -428,13 +651,25 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
 .wb-row {
   margin-bottom: 1px;
 }
+.wb-row-inner {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 5px;
+  transition: background 0.15s;
+}
+.wb-row-inner:hover {
+  background: rgba(24, 33, 22, 0.05);
+}
 .wb-row-btn,
 .wb-row-file {
   display: flex;
   align-items: center;
   gap: 6px;
   height: 26px;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   border-radius: 5px;
   padding: 0 6px;
   cursor: pointer;
@@ -443,15 +678,37 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
   transition: background 0.15s;
   text-align: left;
 }
-.wb-row-btn:hover,
-.wb-row-file:hover {
-  background: rgba(24, 33, 22, 0.05);
-}
 .wb-row-file--active {
   background: rgba(24, 33, 22, 0.09);
 }
 .wb-row-file--active:hover {
   background: rgba(24, 33, 22, 0.12);
+}
+.wb-row-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+.wb-row-inner:hover .wb-row-delete,
+.wb-row-delete:focus-visible {
+  opacity: 1;
+}
+.wb-row-delete:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.08);
+}
+.wb-row-delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 .wb-row-name {
   font-size: 12px;
