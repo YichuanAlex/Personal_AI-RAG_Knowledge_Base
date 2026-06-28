@@ -135,12 +135,38 @@ function onFileOpen(info: { path: string; fileName: string }) {
   if (!subPath) return
   rightWorkspaceStore.openViewer({ path: subPath, name: info.fileName })
 }
+
+/** 居中列左右空白处滚轮：转发到会话正文滚动区 */
+function onTasksPageMarginWheel(e: WheelEvent) {
+  const page = e.currentTarget as HTMLElement
+  const sessionMain = page.querySelector('.tasks-session-main')
+  const target = e.target
+  if (!(target instanceof Node) || !sessionMain || sessionMain.contains(target)) return
+
+  const sessionScroll = page.querySelector<HTMLElement>('[data-session-content-area]')
+  if (!sessionScroll) return
+
+  const maxScroll = sessionScroll.scrollHeight - sessionScroll.clientHeight
+  if (maxScroll <= 1) return
+
+  let delta = e.deltaY
+  if (e.deltaMode === 1) delta *= 40
+  else if (e.deltaMode === 2) delta *= sessionScroll.clientHeight
+  if (!delta) return
+
+  const before = sessionScroll.scrollTop
+  sessionScroll.scrollTop = Math.max(0, Math.min(maxScroll, before + delta))
+  if (sessionScroll.scrollTop !== before) {
+    e.preventDefault()
+  }
+}
 </script>
 
 <template>
   <div
     class="tasks-page"
     :class="{ 'tasks-page--with-top-bar': withTopBar }"
+    @wheel="onTasksPageMarginWheel"
   >
     <div
       v-if="fromAutomation"
