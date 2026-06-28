@@ -1,5 +1,9 @@
 # Examples
 
+> ⚠️ 本页示例用的是**标准消息格式**（`version`+`createSurface`/`updateComponents` 包裹），那是**渲染器运行时消息格式**，不是 a2ui_create 落盘格式。
+> **a2ui_create 落盘用简化格式**：`{surfaceId, catalogMeta, components}` 直接顶层，**无 `version`/`createSurface`/`updateComponents` 包裹**。参考 SKILL.md 顶层结构示例。
+> 本页只取**组件结构与字段写法**参考，落盘时把 `updateComponents.components` 的内容提到顶层 `components`，并补 `catalogMeta`。
+
 Complete examples demonstrating A2UI JSON generation patterns.
 
 ---

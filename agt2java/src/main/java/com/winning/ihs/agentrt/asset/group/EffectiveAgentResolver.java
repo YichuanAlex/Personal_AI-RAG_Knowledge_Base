@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarService;
 import com.winning.ihs.agentrt.asset.bundle.BundleRef;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
@@ -43,6 +44,14 @@ public final class EffectiveAgentResolver {
                 return runtime.info();
             }
         }
+        // instance_id 是分身全局唯一标识，优先按它全局查已加载分身（不依赖 user header）
+        if (AvatarService.isEnabled()) {
+            AvatarInfo byInstance = Avatar.getByInstanceIdIfLoaded(agentName);
+            if (byInstance != null) {
+                return byInstance;
+            }
+        }
+        // 未命中且带 user header：走按用户加载路径，触发未加载分身的按需加载
         String userId = RequestCtx.currentUserId();
         if (userId == null || userId.isBlank() || !AvatarService.isEnabled()) {
             return null;

@@ -18,7 +18,7 @@
     { "id": "item4", "component": "WFormItem", "label": "入院诊断", "children": ["input2"] },
     { "id": "input2", "component": "WInput", "modelValue": { "path": "/form.diagnosis" }, "placeholder": "请输入诊断" },
     { "id": "btnRow", "component": "WSpace", "direction": "horizontal", "children": ["btnSubmit"] },
-    { "id": "btnSubmit", "component": "WButton", "type": "primary", "action": { "event": { "name": "submit" } }, "children": ["btnSubmitText"] },
+    { "id": "btnSubmit", "component": "WButton", "type": "primary", "action": { "event": { "name": "submit" } }, "child": "btnSubmitText" },
     { "id": "btnSubmitText", "component": "Text", "text": "提交" }
   ]
 }

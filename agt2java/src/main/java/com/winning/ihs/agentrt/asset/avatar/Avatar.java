@@ -64,6 +64,11 @@ public final class Avatar {
         return AvatarRegistry.get(userId, instanceId);
     }
 
+    /** 按 instance_id 全局查找已加载分身（不依赖 userId）— 委托 {@link AvatarRegistry}。 */
+    public static AvatarInfo getByInstanceIdIfLoaded(String instanceId) {
+        return AvatarRegistry.getByInstanceIdIfLoaded(instanceId);
+    }
+
     /** 列出某用户全部分身配置 — 委托 {@link AvatarRegistry}。 */
     public static List<AvatarInfo> list(String userId) {
         return AvatarRegistry.list(userId);

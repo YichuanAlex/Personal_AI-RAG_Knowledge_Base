@@ -20,9 +20,9 @@
     { "id": "date1", "component": "WDatePicker", "modelValue": { "path": "/query.date" }, "type": "daterange", "placeholder": "选择日期范围" },
     { "id": "col4", "component": "WCol", "span": 6, "children": ["btnRow"] },
     { "id": "btnRow", "component": "WSpace", "direction": "horizontal", "children": ["btnSearch", "btnReset"] },
-    { "id": "btnSearch", "component": "WButton", "type": "primary", "action": { "event": { "name": "search" } }, "children": ["btnSearchText"] },
+    { "id": "btnSearch", "component": "WButton", "type": "primary", "action": { "event": { "name": "search" } }, "child": "btnSearchText" },
     { "id": "btnSearchText", "component": "Text", "text": "查询" },
-    { "id": "btnReset", "component": "WButton", "action": { "event": { "name": "reset" } }, "children": ["btnResetText"] },
+    { "id": "btnReset", "component": "WButton", "action": { "event": { "name": "reset" } }, "child": "btnResetText" },
     { "id": "btnResetText", "component": "Text", "text": "重置" }
   ]
 }

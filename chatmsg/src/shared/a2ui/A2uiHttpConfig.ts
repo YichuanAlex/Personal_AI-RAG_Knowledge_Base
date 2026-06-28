@@ -21,10 +21,13 @@ export const A2uiHttpConfig: {
   getDirectory: null | (() => string | null | undefined)
   /** 当前会话选中的 agent 名；返回 null/空字符串则不附加 ?agent=... */
   getAgent: null | (() => string | null | undefined)
+  /** 额外请求头注入器（如 X-Agentrt-User-Id）；返回 null/空对象则不注入。 */
+  getExtraHeaders: null | (() => Record<string, string> | null | undefined)
 } = {
   prefix: "",
   getDirectory: null,
   getAgent: null,
+  getExtraHeaders: null,
 }
 
 /**
@@ -50,4 +53,27 @@ export function buildA2uiBackendUrl(path: string, extra?: Record<string, string>
     if (typeof agent === "string" && agent.length > 0) u.searchParams.set("agent", agent)
   }
   return u.pathname + u.search
+}
+
+/**
+ * a2ui 后端请求统一 fetch — 自动合并 {@link A2uiHttpConfig.getExtraHeaders}（如 X-Agentrt-User-Id）。
+ *
+ * 避免 a2ui-template 等接口因缺少用户头导致后端无法解析数字分身 agent。
+ */
+export function a2uiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const extra = A2uiHttpConfig.getExtraHeaders?.()
+  if (extra && Object.keys(extra).length > 0) {
+    const merged: Record<string, string> = { ...extra }
+    if (init.headers) {
+      if (init.headers instanceof Headers) {
+        init.headers.forEach((v, k) => { merged[k] = v })
+      } else if (Array.isArray(init.headers)) {
+        for (const [k, v] of init.headers) merged[k] = v
+      } else {
+        Object.assign(merged, init.headers as Record<string, string>)
+      }
+    }
+    init = { ...init, headers: merged }
+  }
+  return fetch(url, init)
 }

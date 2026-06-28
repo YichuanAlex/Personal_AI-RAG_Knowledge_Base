@@ -23,7 +23,7 @@
     {
       "id": "headerDesc",
       "component": "Text",
-      "content": "请填写以下用户信息，带 * 为必填项"
+      "text": "请填写以下用户信息，带 * 为必填项"
     },
     {
       "id": "formMain",
@@ -86,12 +86,12 @@
           "name": "submit"
         }
       },
-      "children": ["btnSubmitText"]
+      "child": "btnSubmitText"
     },
     {
       "id": "btnSubmitText",
       "component": "Text",
-      "content": "提交"
+      "text": "提交"
     },
     {
       "id": "btnReset",
@@ -101,12 +101,12 @@
           "name": "reset"
         }
       },
-      "children": ["btnResetText"]
+      "child": "btnResetText"
     },
     {
       "id": "btnResetText",
       "component": "Text",
-      "content": "重置"
+      "text": "重置"
     }
   ]
 }

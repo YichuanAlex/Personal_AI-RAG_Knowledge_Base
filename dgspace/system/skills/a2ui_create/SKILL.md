@@ -46,13 +46,35 @@ metadata:
 
 ### O — Output 清单（JSON 必须满足）
 
-- [ ] 顶层含 `surfaceId`、`catalogMeta`、`components` 数组
+- [ ] 顶层含 `surfaceId`、`catalogMeta`、`components` 数组（**简化格式**，不要 `version`/`createSurface`/`updateComponents` 包裹）
 - [ ] `components` 中存在 `id: "root"` 组件
-- [ ] 扁平结构，`children` 仅为 id 字符串（非内联对象）
+- [ ] 扁平结构，组件间用 id 引用，**不内联嵌套**
 - [ ] 每个组件 `component` 名在白名单内、字段均来自对应 **JSON Schema**
-- [ ] `WButton` 文案通过 `Text`/`WText` child
-- [ ] `action.event.name` 已定义（如需交互）
 - [ ] `catalogMeta.mode`：`blocking`（阻塞等用户提交）或非阻塞
+
+### 子节点引用字段（易错，务必区分）
+
+不同组件引用子节点的字段名**不同**，写错会导致渲染空白：
+
+| 字段名 | 类型 | 用于哪些组件 |
+| --- | --- | --- |
+| `children` | 字符串**数组** | 容器/布局类：`WSpace`、`WCard`、`WForm`、`WFormItem`、`WRow`、`WCol` 等 |
+| `child` | 单个**字符串** | `WButton`（引用唯一一个 `Text`/`WText` 节点作为按钮文案） |
+
+> ⚠️ `WButton` 用 **`child`（单数）**，不是 `children`（数组）。写错按钮会变空白方块。
+
+### 文案字段（易错）
+
+| 组件 | 文案字段 | 错误写法 |
+| --- | --- | --- |
+| `Text` | `text` | ❌ `content` |
+| `WText` | `text` | ❌ `content` |
+
+> ⚠️ `Text`/`WText` 的文案字段是 **`text`**，不是 `content`。写错文字不显示。
+
+### 事件
+
+- [ ] `WButton` 等需交互的组件：`action.event.name` 已定义
 
 ### JSON 顶层结构
 
@@ -66,15 +88,21 @@ metadata:
     "mode": "blocking"
   },
   "components": [
-    { "id": "root", "component": "WSpace", "direction": "vertical", "size": 12, "children": ["form1"] },
+    { "id": "root", "component": "WSpace", "direction": "vertical", "size": 12, "children": ["form1", "actions"] },
     { "id": "form1", "component": "WForm", "children": ["item1"] },
     { "id": "item1", "component": "WFormItem", "label": "姓名", "children": ["input1"] },
-    { "id": "input1", "component": "WInput", "prop": "name" }
+    { "id": "input1", "component": "WInput", "modelValue": { "path": "/formData/name" }, "placeholder": "请输入姓名" },
+    { "id": "actions", "component": "WSpace", "direction": "horizontal", "children": ["btnSubmit", "btnReset"] },
+    { "id": "btnSubmit", "component": "WButton", "type": "primary", "child": "btnSubmitText", "action": { "event": { "name": "submit" } } },
+    { "id": "btnSubmitText", "component": "Text", "text": "提交" },
+    { "id": "btnReset", "component": "WButton", "child": "btnResetText", "action": { "event": { "name": "reset" } } },
+    { "id": "btnResetText", "component": "Text", "text": "重置" }
   ]
 }
 ```
 
-> 上面仅为示意；每个组件的真实字段以 [references/components/schemas/{组件}.json](references/components/schemas/) 为准。
+> 上面为示意；每个组件真实字段以 [references/components/schemas/{组件}.json](references/components/schemas/) 为准。
+> 注意：`WButton` 用 `child`（单字符串）引用 `Text`；容器用 `children`（数组）；`Text` 文案用 `text` 字段。
 
 ---
 
