@@ -17,7 +17,8 @@ final class SysPromptRegistry {
             InstructionsLoader.INSTANCE,
             ContextPromptBuilder.INSTANCE,
             GroupPromptBuilder.INSTANCE,
-            A2uiPromptBuilder.INSTANCE
+            A2uiPromptBuilder.INSTANCE,
+            JobPromptBuilder.INSTANCE
     );
 
     static final List<ItfSysPromptBuilder> CONTEXT = List.of(

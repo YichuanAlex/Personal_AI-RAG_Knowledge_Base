@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.core.shedule;
 
+import com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.mcpsdk.McpClientService;
 import org.slf4j.Logger;
@@ -26,7 +27,12 @@ public class McpStatusSyncScheduler implements SchedulingConfigurer {
 
     @Override
     public void configureTasks(ScheduledTaskRegistrar registrar) {
-        if (!hasMcpConfigured()) {
+        boolean hasMcp = hasMcpConfigured();
+        if (BuiltinJobRegistry.INSTANCE != null) {
+            BuiltinJobRegistry.INSTANCE.registerInternal(
+                    "internal.mcp-sync", "fixed_delay", "fixed_delay:60s", hasMcp);
+        }
+        if (!hasMcp) {
             log.info("MCP status sync scheduler skipped (no MCP servers configured)");
             return;
         }

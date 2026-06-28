@@ -1,11 +1,13 @@
 package com.winning.ihs.agentrt.core.shedule;
 
+import com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.winning.ihs.agentrt.sess.content.SessionTodo;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -38,6 +40,15 @@ public class TodoCleanupScheduler {
 
     public TodoCleanupScheduler() {
         INSTANCE = this;
+    }
+
+    @PostConstruct
+    void init() {
+        if (BuiltinJobRegistry.INSTANCE != null) {
+            // 始终启用，无参数控制
+            BuiltinJobRegistry.INSTANCE.registerInternal(
+                    "internal.todo-cleanup", "event_driven", "on_todo_complete", true);
+        }
     }
 
     public void scheduleSessionDeletion(String sessionId, long delayMs) {

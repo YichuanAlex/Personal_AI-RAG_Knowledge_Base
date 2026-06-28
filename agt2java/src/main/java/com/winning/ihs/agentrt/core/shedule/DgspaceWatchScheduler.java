@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 import com.winning.ihs.agentrt.asset.group.GroupRegistry;
 import com.winning.ihs.agentrt.asset.space.ContentKind;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.DgSpaceSyncConfig;
 import org.slf4j.Logger;
@@ -53,7 +54,15 @@ public class DgspaceWatchScheduler implements SchedulingConfigurer {
     public void configureTasks(ScheduledTaskRegistrar registrar) {
         AgentRTProp props = AgentRTProp.INSTANCE;
         DgSpaceSyncConfig sync = props.getDgSpace().getSync();
-        if (!sync.isWatchEnabled() || !DgspaceService.isEnabled()) {
+        boolean watchEnabled = sync.isWatchEnabled() && DgspaceService.isEnabled();
+        // 注册到 BuiltinJobRegistry（用于 catalog 可观测性，不受 watchEnabled 影响——状态字段反映）
+        if (BuiltinJobRegistry.INSTANCE != null) {
+            BuiltinJobRegistry.INSTANCE.registerInternal(
+                    "internal.dgspace-watch", "fixed_delay",
+                    "fixed_delay:" + sync.getWatchIntervalSeconds() + "s",
+                    watchEnabled);
+        }
+        if (!watchEnabled) {
             log.info("Dgspace watch scheduler skipped (watchEnabled={} dgspaceEnabled={})",
                     sync.isWatchEnabled(), DgspaceService.isEnabled());
             return;
