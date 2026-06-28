@@ -2,9 +2,12 @@
 import { Search } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   modelValue: string
-}>()
+  placeholder?: string
+}>(), {
+  placeholder: '搜索...',
+})
 
 defineEmits<{
   'update:modelValue': [value: string]
@@ -19,7 +22,7 @@ defineEmits<{
     <Search :size="14" :color="C.textMute" />
     <input
       type="text"
-      placeholder="搜索..."
+      :placeholder="props.placeholder"
       :value="modelValue"
       class="flex-1 bg-transparent outline-none text-sm"
       :style="{ color: C.text }"
