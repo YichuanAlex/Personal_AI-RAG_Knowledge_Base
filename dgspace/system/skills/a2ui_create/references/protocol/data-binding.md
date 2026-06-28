@@ -1,6 +1,49 @@
 # Data Binding
 
+> ⚠️ 用 `dataSource`/`path` 引用数据模型前，必须先初始化数据模型，否则引用路径为空（下拉"无数据"、表格空）。初始化方式见下方「数据模型初始化」。
+
 A2UI uses a unified data binding format supporting literal values and path references.
+
+## 数据模型初始化（重要，否则 dataSource 引用全空）
+
+组件用 `dataSource`/`path` 引用数据模型路径（如 `/options/genderOptions`、`/userList`），但数据模型不会凭空有数据。**必须通过下列方式之一初始化**：
+
+### 方式 1：顶层 `data` 字段静态初始化（简化格式落盘推荐）
+
+简化格式 JSON 顶层可带 `data` 字段，渲染时作为数据模型初始值：
+
+```json
+{
+  "surfaceId": "demo",
+  "catalogMeta": { "mode": "blocking" },
+  "data": {
+    "options": {
+      "genderOptions": [
+        { "value": "M", "label": "男" },
+        { "value": "F", "label": "女" }
+      ]
+    },
+    "formData": { "name": "" }
+  },
+  "components": [
+    { "id": "root", "component": "WSpace", "children": ["sel1"] },
+    { "id": "sel1", "component": "WSelect", "modelValue": { "path": "/formData/gender" }, "dataSource": "/options/genderOptions" }
+  ]
+}
+```
+
+### 方式 2：loadEventHandler 后端动态加载
+
+选项需从后端拉取时，配 `loadEventHandler` 在表单加载时调后端接口填充数据模型。详见 [load-event-handler.md](load-event-handler.md)。
+
+### 方式 3：固定选项直接用组件静态字段（最简单）
+
+- `WSelect` 用 `options` 静态数组（见 [forbidden.md](forbidden.md) "WSelect 选项配置"）
+- 不走数据模型，无需 data/loadEventHandler
+
+> ⚠️ 常见错误：只写 `dataSource: "/options/xxx"` 却不提供 data 也不配 loadEventHandler → 下拉空。固定选项优先用 `options` 静态数组。
+
+---
 
 ## Binding Types
 

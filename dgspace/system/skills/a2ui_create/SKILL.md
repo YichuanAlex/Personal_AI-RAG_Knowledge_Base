@@ -31,25 +31,26 @@ metadata:
 | 项 | 说明 |
 | --- | --- |
 | 协议 | A2UI v0.9 |
-| 组件 | 54 个，见 [references/components/catalog.md](references/components/catalog.md) |
+| 组件 | 渲染器实际只支持 ~24 个（**见 [forbidden.md](references/protocol/forbidden.md) 硬白名单**）；catalog.md 列的 54 个含很多未实现，禁止用未实现的 |
 | **属性权威源** | [references/components/schemas/](references/components/schemas/) 下 JSON Schema（**非**臆造） |
-| 禁止 | Vue 模板冒充 JSON、内联嵌套、无 root、胡编 component 名或 schema 外属性 |
+| 禁止 | Vue 模板冒充 JSON、内联嵌套、无 root、用渲染器未实现组件、胡编 component 名或 schema 外属性 |
 
 ### P — Process
 
-1. 读 [references/protocol/basics.md](references/protocol/basics.md) 了解消息结构与扁平规则
-2. 在 [references/components/catalog.md](references/components/catalog.md) 确认组件名（如 `WInput`/`WButton`/`WForm`）
-3. **用 read 工具打开 [references/components/schemas/{组件}.json](references/components/schemas/)**，仅使用 schema `properties` 声明的字段（按需读，不要全量加载）
-4. 按场景读 [references/scenes/](references/scenes/)（query-form / list-table 骨架）
-5. 对照 [references/protocol/validation.md](references/protocol/validation.md)
-6. 输出前 → [references/protocol/forbidden.md](references/protocol/forbidden.md)
+1. **先查 [references/protocol/forbidden.md](references/protocol/forbidden.md) 的"渲染器实际支持组件"硬白名单**，只能用其中列出的组件
+2. 读 [references/protocol/basics.md](references/protocol/basics.md) 了解消息结构与扁平规则
+3. 在 [references/components/catalog.md](references/components/catalog.md) 确认组件名（如 `WInput`/`WButton`/`WForm`）——但必须同时在 forbidden.md 硬白名单内
+4. **用 read 工具打开 [references/components/schemas/{组件}.json](references/components/schemas/)**，仅使用 schema `properties` 声明的字段（按需读，不要全量加载）
+5. 按场景读 [references/scenes/](references/scenes/)（query-form / list-table 骨架）
+6. 对照 [references/protocol/validation.md](references/protocol/validation.md)
+7. 输出前 → [references/protocol/forbidden.md](references/protocol/forbidden.md)
 
 ### O — Output 清单（JSON 必须满足）
 
 - [ ] 顶层含 `surfaceId`、`catalogMeta`、`components` 数组（**简化格式**，不要 `version`/`createSurface`/`updateComponents` 包裹）
 - [ ] `components` 中存在 `id: "root"` 组件
 - [ ] 扁平结构，组件间用 id 引用，**不内联嵌套**
-- [ ] 每个组件 `component` 名在白名单内、字段均来自对应 **JSON Schema**
+- [ ] 每个组件 `component` 名在 **forbidden.md 渲染器硬白名单** 内、字段均来自对应 **JSON Schema**
 - [ ] `catalogMeta.mode`：`blocking`（阻塞等用户提交）或非阻塞
 
 ### 子节点引用字段（易错，务必区分）
@@ -103,6 +104,8 @@ metadata:
 
 > 上面为示意；每个组件真实字段以 [references/components/schemas/{组件}.json](references/components/schemas/) 为准。
 > 注意：`WButton` 用 `child`（单字符串）引用 `Text`；容器用 `children`（数组）；`Text` 文案用 `text` 字段。
+>
+> **含下拉选择时**：固定选项用 `WSelect` 的 `options` 静态数组；若用 `dataSource: "/options/xxx"`，则顶层必须加 `data` 字段提供该路径的选项数组，否则下拉空。详见 [references/protocol/forbidden.md](references/protocol/forbidden.md) "WSelect 选项配置" 与 [references/protocol/data-binding.md](references/protocol/data-binding.md) "数据模型初始化"。
 
 ---
 
