@@ -90,4 +90,22 @@ public class AgenticWorkspaceController {
         }
         return ApiResponse.ok(workspaceService.listChildren(directory, subPath));
     }
+
+    /**
+     * POST /api/workspace/file-content — 读取工作空间内某文件内容用于预览。
+     * body: { directory?: string, subPath: string }
+     * 返回 { name, content, encoding, mimeType, size }（文本类 encoding=text，二进制 encoding=base64）
+     */
+    @PostMapping("/file-content")
+    public ApiResponse<Map<String, Object>> fileContent(@RequestBody(required = false) Map<String, Object> body) {
+        if (body == null || body.get("subPath") == null) {
+            return ApiResponse.fail("subPath is required");
+        }
+        String directory = body.get("directory") != null ? String.valueOf(body.get("directory")).trim() : null;
+        String subPath = String.valueOf(body.get("subPath")).trim();
+        if (subPath.isBlank()) {
+            return ApiResponse.fail("subPath is required");
+        }
+        return ApiResponse.ok(workspaceService.readFileContent(directory, subPath));
+    }
 }

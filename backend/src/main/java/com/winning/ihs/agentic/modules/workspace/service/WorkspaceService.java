@@ -7,14 +7,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -128,6 +131,100 @@ public class WorkspaceService {
     }
 
     // ── 内部方法 ──
+
+    /** 文本类扩展名：内容以 UTF-8 字符串返回 */
+    private static final Set<String> TEXT_EXTS = Set.of(
+            "md", "markdown", "txt", "csv", "tsv", "sql", "json", "xml", "yaml", "yml",
+            "log", "js", "ts", "jsx", "tsx", "java", "py", "sh", "properties", "ini",
+            "html", "htm", "css", "scss", "less", "vue", "go", "rs", "c", "cpp", "h",
+            "conf", "toml", "env"
+    );
+
+    /** 二进制类扩展名 → mime 映射（未命中则按 application/octet-stream + base64 返回） */
+    private static final Map<String, String> BINARY_MIMES = Map.ofEntries(
+            Map.entry("pdf", "application/pdf"),
+            Map.entry("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            Map.entry("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+            Map.entry("pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+            Map.entry("doc", "application/msword"),
+            Map.entry("xls", "application/vnd.ms-excel"),
+            Map.entry("ppt", "application/vnd.ms-powerpoint"),
+            Map.entry("png", "image/png"),
+            Map.entry("jpg", "image/jpeg"),
+            Map.entry("jpeg", "image/jpeg"),
+            Map.entry("gif", "image/gif"),
+            Map.entry("webp", "image/webp"),
+            Map.entry("bmp", "image/bmp"),
+            Map.entry("svg", "image/svg+xml"),
+            Map.entry("zip", "application/zip")
+    );
+
+    private static final long MAX_FILE_SIZE = 10L * 1024 * 1024; // 10MB
+
+    /**
+     * 读取工作空间内某文件内容。directory 为空或 "default" → default 工作空间。
+     * 返回 { name, content, encoding, mimeType, size }，文本类 encoding=text，二进制 encoding=base64。
+     */
+    public Map<String, Object> readFileContent(String directory, String subPath) {
+        Path root = (directory == null || directory.isBlank() || "default".equals(directory))
+                ? resolveDefaultRoot() : resolveWorkspaceRoot(directory);
+        return doReadFileContent(root, subPath);
+    }
+
+    private Map<String, Object> doReadFileContent(Path root, String subPath) {
+        if (subPath == null || subPath.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "subPath 不能为空");
+        }
+        Path target = root.resolve(subPath).normalize();
+        if (!target.startsWith(root.normalize())) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
+        }
+        if (!Files.exists(target)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "文件不存在: " + subPath);
+        }
+        if (Files.isDirectory(target)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "目标是一个目录，无法预览: " + subPath);
+        }
+        try {
+            long size = Files.size(target);
+            if (size > MAX_FILE_SIZE) {
+                throw new AppException(HttpStatus.PAYLOAD_TOO_LARGE, "文件过大（>10MB），不支持预览: " + size);
+            }
+            String name = target.getFileName().toString();
+            String ext = name.contains(".") ? name.substring(name.lastIndexOf(".") + 1).toLowerCase() : "";
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("name", name);
+            result.put("size", size);
+            if (TEXT_EXTS.contains(ext)) {
+                String content = Files.readString(target, StandardCharsets.UTF_8);
+                result.put("content", content);
+                result.put("encoding", "text");
+                result.put("mimeType", guessTextMime(ext));
+            } else {
+                byte[] bytes = Files.readAllBytes(target);
+                String base64 = Base64.getEncoder().encodeToString(bytes);
+                result.put("content", base64);
+                result.put("encoding", "base64");
+                result.put("mimeType", BINARY_MIMES.getOrDefault(ext, "application/octet-stream"));
+            }
+            return result;
+        } catch (IOException e) {
+            throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "读取文件失败: " + e.getMessage());
+        }
+    }
+
+    private static String guessTextMime(String ext) {
+        switch (ext) {
+            case "md": case "markdown": return "text/markdown";
+            case "json": return "application/json";
+            case "xml": return "application/xml";
+            case "html": case "htm": return "text/html";
+            case "css": return "text/css";
+            case "csv": return "text/csv";
+            case "svg": return "image/svg+xml";
+            default: return "text/plain";
+        }
+    }
 
     private Path resolveWorkspaceRoot(String directory) {
         Path root = Paths.get(directory);

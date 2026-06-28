@@ -41,8 +41,10 @@ const filteredCards = computed(() => {
   )
 })
 
-const agentCount = computed(() => centerCards.value.filter((c) => c.kind === 'agent').length)
-const avatarCount = computed(() => centerCards.value.filter((c) => c.kind === 'avatar').length)
+const centerAgentCount = computed(() => hub.centerAgents.length)
+const centerAvatarCount = computed(() => hub.centerAvatars.length)
+const localAgentCount = computed(() => localCards.value.filter((c) => c.kind === 'agent').length)
+const localAvatarCount = computed(() => localCards.value.filter((c) => c.kind === 'avatar').length)
 
 function kindLabel(kind: 'agent' | 'avatar') {
   return kind === 'agent' ? '智能体' : '分身'
@@ -50,15 +52,16 @@ function kindLabel(kind: 'agent' | 'avatar') {
 
 /**
  * 把指定智能体/分身写入会话主页的 pre-session picker，再跳转到 /session。
+ * chatmsg 选择器按 agent 代码（agentrt 的 name = 目录 id）标识，故写入 card.id 而非显示名。
  * 仅影响新会话（欢迎页）的默认智能体，不动其它会话。
  */
-function openSessionWithAgent(name: string) {
+function openSessionWithAgent(agentCode: string) {
   const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
-  if (directory && name) {
+  if (directory && agentCode) {
     try {
       sessionStorage.setItem(
         `chatmsg:session-picker-agent:__pre_session__:${directory}`,
-        name,
+        agentCode,
       )
     } catch {
       /* sessionStorage 不可用时忽略，跳转仍生效 */
@@ -75,12 +78,12 @@ async function onSummon(card: AgentCardData) {
   const ok = await hub.summonOne(card)
   if (!ok) return
   ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
-  openSessionWithAgent(card.name)
+  openSessionWithAgent(card.id)
 }
 
 /** 立即使用：本地已有智能体/分身，直接跳会话主页并默认选中（不做文件迁移） */
 function onUse(card: AgentCardData) {
-  openSessionWithAgent(card.name)
+  openSessionWithAgent(card.id)
 }
 
 /** 删除本地创建的智能体/分身文件夹 */
@@ -131,9 +134,13 @@ watch(tab, (t) => {
             class="flex items-center gap-2.5 rounded-full border px-2.5 py-1 text-[11px]"
             :style="{ borderColor: C.border, background: C.panel, color: C.textDim }"
           >
-            <span class="flex items-center gap-1"><Bot :size="10" /> 智能体 {{ agentCount }}</span>
+            <span class="flex items-center gap-1"><Bot :size="10" /> 中心智能体 {{ centerAgentCount }}</span>
             <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
-            <span class="flex items-center gap-1"><User :size="10" /> 分身 {{ avatarCount }}</span>
+            <span class="flex items-center gap-1"><User :size="10" /> 中心分身 {{ centerAvatarCount }}</span>
+            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+            <span class="flex items-center gap-1"><Bot :size="10" /> 本地智能体 {{ localAgentCount }}</span>
+            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+            <span class="flex items-center gap-1"><User :size="10" /> 本地分身 {{ localAvatarCount }}</span>
           </div>
         </div>
         <p class="mt-1.5 text-[13px]" :style="{ color: C.textMute }">

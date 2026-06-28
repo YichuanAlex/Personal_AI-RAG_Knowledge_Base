@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft } from 'lucide-vue-next'
+import { ArrowLeft, FolderOpen } from 'lucide-vue-next'
 import {
   SessionPageView,
   ZhDictionary,
@@ -10,6 +10,7 @@ import {
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useUserStore } from '@/stores/user'
+import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
 import {
   sessionDetailPath,
   useActiveSessionId,
@@ -23,6 +24,7 @@ import { C } from '@/theme/colors'
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
 const userStore = useUserStore()
+const rightWorkspaceStore = useRightWorkspaceStore()
 const router = useRouter()
 
 const activeSessionId = useActiveSessionId()
@@ -36,8 +38,13 @@ const { title: sessionTitle, refreshTitle: refreshSessionTitle } = useSessionTit
   activeSessionId,
   directory,
 )
-const showSessionTopBar = computed(() => Boolean(activeSessionId.value) && !fromAutomation.value)
+const showSessionTopBar = computed(() => !fromAutomation.value)
 const withTopBar = computed(() => fromAutomation.value || showSessionTopBar.value)
+const topBarTitle = computed(() => {
+  if (fromAutomation.value) return automationTitle.value
+  if (activeSessionId.value) return sessionTitle.value
+  return '会话'
+})
 
 function navigateToSession(path: string) {
   const match = path.match(/\/session\/([^/?#]+)/)
@@ -117,8 +124,21 @@ function onPromptStop(info: { sessionId: string }) {
       v-else-if="showSessionTopBar"
       class="tasks-top-bar session-top-bar"
     >
-      <span class="top-bar-title" :style="{ color: C.text }">{{ sessionTitle }}</span>
-      <div class="session-top-bar__tools" aria-label="会话工具区" />
+      <span class="top-bar-title" :style="{ color: C.text }">{{ topBarTitle }}</span>
+      <div class="session-top-bar__tools" aria-label="会话工具区">
+        <button
+          type="button"
+          class="top-bar-tool-btn"
+          :style="{
+            color: C.textMute,
+            borderColor: C.borderStrong,
+          }"
+          :title="rightWorkspaceStore.hasBrowser ? '关闭工作空间浏览' : '打开工作空间浏览'"
+          @click="rightWorkspaceStore.hasBrowser ? rightWorkspaceStore.closeBrowser() : rightWorkspaceStore.openBrowser()"
+        >
+          <FolderOpen :size="16" />
+        </button>
+      </div>
     </div>
     <p v-if="setupError" class="tasks-error">{{ setupError }}</p>
     <p v-else-if="!sessionPageReady" class="tasks-error">准备会话数据…</p>
@@ -198,6 +218,9 @@ function onPromptStop(info: { sessionId: string }) {
   min-height: 0;
   min-width: 0;
   width: 100%;
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
   display: flex;
   flex-direction: column;
   /* 整个对话列（正文 + 输入框）统一左右留白 */
@@ -272,6 +295,22 @@ function onPromptStop(info: { sessionId: string }) {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.top-bar-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.top-bar-tool-btn:hover {
+  background: rgba(24, 33, 22, 0.06);
 }
 
 .return-btn {
