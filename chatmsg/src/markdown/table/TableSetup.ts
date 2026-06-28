@@ -13,6 +13,31 @@ import { TableToolbar } from "./TableToolbar"
  */
 export class TableSetup {
   /**
+   * 将遗留 compact 包装器升级为 full 拆分布局（morphdom 会永久保留旧 wrapper，需主动迁移）
+   */
+  static upgradeLegacyCompactWrappers(root: HTMLDivElement, labels: TableLabels): void {
+    const legacy = Array.from(
+      root.querySelectorAll('[data-component="markdown-table"][data-table-mode="compact"]'),
+    )
+    for (const wrapper of legacy) {
+      if (!(wrapper instanceof HTMLElement)) continue
+      const table =
+        wrapper.querySelector('[data-slot="markdown-table-scroll"] table')
+        ?? wrapper.querySelector("table")
+      if (!(table instanceof HTMLTableElement)) continue
+      const tableId = wrapper.getAttribute("data-table-id") || table.getAttribute("data-table-id") || ""
+      let remountParent = TableSetup.unwrapForRemount(table, wrapper)
+      if (!remountParent) {
+        const parent = wrapper.parentElement
+        if (!parent) continue
+        parent.replaceChild(table, wrapper)
+        remountParent = parent
+      }
+      TableSetup.ensureWrapperOnParent(table, remountParent, tableId, labels)
+    }
+  }
+
+  /**
    * compact 表在流式增行后超出阈值时，拆壳并重新挂载为 full
    */
   private static unwrapForRemount(table: HTMLTableElement, wrapper: HTMLElement): HTMLElement | null {
@@ -46,6 +71,8 @@ export class TableSetup {
   ): () => void {
     void tableSignatures
 
+    TableSetup.upgradeLegacyCompactWrappers(root, labels)
+
     const ensureWrapper = (table: HTMLTableElement) => {
       const parent = table.parentElement
       if (!parent) return
@@ -55,8 +82,8 @@ export class TableSetup {
       const wrapperAncestor = table.closest('[data-component="markdown-table"]')
       if (wrapperAncestor instanceof HTMLElement) {
         const mode = wrapperAncestor.getAttribute("data-table-mode")
-        const shouldBeCompact = TableIdentity.isCompactTable(table)
-        if (mode === TableCompactLayout.MODE && !shouldBeCompact) {
+        // 历史上小表走 compact 浮层；已包装的 compact 也统一升级为 full + 常驻顶栏
+        if (mode === TableCompactLayout.MODE) {
           const remountParent = TableSetup.unwrapForRemount(table, wrapperAncestor)
           if (remountParent) {
             TableSetup.ensureWrapperOnParent(table, remountParent, tableId, labels)
@@ -172,17 +199,6 @@ export class TableSetup {
 
       table.removeAttribute("data-table-incomplete")
       table.removeAttribute("data-table-stabilizing")
-      return
-    }
-
-    if (TableIdentity.isCompactTable(table)) {
-      TableCompactLayout.mount({
-        parent,
-        table,
-        tableId,
-        labels,
-        headerRow: headerRow as HTMLTableRowElement,
-      })
       return
     }
 

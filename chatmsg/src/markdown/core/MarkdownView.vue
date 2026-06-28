@@ -26,6 +26,7 @@ import { PreMorphTables } from "../table/PreMorphTables"
 import { RenderCache } from "./RenderCache"
 import { Sanitize } from "./Sanitize"
 import { TableIdentity } from "../table/TableIdentity"
+import { TableSetup } from "../table/TableSetup"
 import { TableStream, type TableScrollState } from "../table/TableStream"
 import "win-design-a2ui-vue/dist/win-design-a2ui-vue.css"
 import "win-design-next/dist/index.css"
@@ -144,6 +145,14 @@ watch(
     // 在 morphdom 之前：创建 temp DOM 并预处理 A2UI / 表格
     const temp = document.createElement("div")
     temp.innerHTML = content
+    const tableLabels = {
+      maximize: i18n.t("ui.table.maximize"),
+      minimize: i18n.t("ui.table.minimize"),
+      exportExcel: i18n.t("ui.table.exportExcel"),
+      exportPDF: i18n.t("ui.table.exportPDF"),
+    }
+    // morphdom 会永久保留 compact wrapper；每次 morph 前先迁移遗留 compact → full
+    TableSetup.upgradeLegacyCompactWrappers(container, tableLabels)
     PreMorphA2ui.prepareTemp(temp, a2ui)
     const renderKey = props.cacheKey ?? Encode.checksum(props.text) ?? "markdown"
     const incomingTableCount = PreMorphTables.prepareTemp(container, temp, renderKey)
@@ -164,12 +173,6 @@ watch(
       setupA2ui: A2uiHost.setupA2ui,
     })
     PostMorphTables.stampGeneratedTableClass(container)
-    const tableLabels = {
-      maximize: i18n.t("ui.table.maximize"),
-      minimize: i18n.t("ui.table.minimize"),
-      exportExcel: i18n.t("ui.table.exportExcel"),
-      exportPDF: i18n.t("ui.table.exportPDF"),
-    }
     PostMorphTables.pruneEmptyAndDedupe(container)
     PostMorphTables.wrapUnwrappedTables(container)
     TableIdentity.stampStableTableIds(container, renderKey)

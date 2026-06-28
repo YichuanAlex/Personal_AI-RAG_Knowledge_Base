@@ -28,7 +28,7 @@ export class TableSplitLayout {
     headerTable.style.minWidth = "max-content"
     headerTable.style.borderCollapse = "collapse"
     headerTable.style.border = "0"
-    headerTable.style.background = "var(--surface-base)"
+    headerTable.style.background = "transparent"
     headerTable.style.tableLayout = "auto"
 
     const clonedHeaderRow = headerRow.cloneNode(true) as HTMLTableRowElement
@@ -49,7 +49,7 @@ export class TableSplitLayout {
     bodyTable.style.borderCollapse = "collapse"
     bodyTable.style.border = "0"
     bodyTable.style.borderTop = "none"
-    bodyTable.style.background = "var(--surface-base)"
+    bodyTable.style.background = "transparent"
     bodyTable.style.tableLayout = "auto"
 
     const tbody = document.createElement("tbody")

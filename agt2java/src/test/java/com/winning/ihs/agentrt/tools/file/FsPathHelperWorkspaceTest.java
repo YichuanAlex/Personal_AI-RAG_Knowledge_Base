@@ -14,6 +14,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -153,5 +155,31 @@ class FsPathHelperWorkspaceTest {
         java.util.Map<String, Object> abs = WriteFileSupport.prepareEmptyFile(matFile.toString());
         assertThat(abs.containsKey("error")).as("materials write should succeed, result=" + abs).isFalse();
         assertThat(Files.exists(matFile)).isTrue();
+    }
+
+    @Test
+    void listDefaultsToCapturedFrontendWorkspaceNotMaterialsRoot() throws Exception {
+        AgentRegistry.register("mdtms_list", AgentInfo.builder().name("mdtms_list").fullAccess(false).build());
+        ContextHolder.setAgentName("mdtms_list");
+
+        Path materialsRoot = temp.resolve("agents/mdtms");
+        Files.createDirectories(materialsRoot.resolve("jobs"));
+        Files.writeString(materialsRoot.resolve("jobs/task.yaml"), "job");
+        Files.writeString(workspace.resolve("calculator.html"), "html");
+
+        RequestCtx.setCurrent("s_list", "u1", null);
+        InstanceContext.set(workspace.toString());
+        RequestCtx.captureSessionDirectory();
+        InstanceContext.set(materialsRoot.toString());
+        RequestCtx.setDgSpaceRef(new WorkspaceRef(
+                WorkspaceRef.SpaceType.AGENT, "mdtms", materialsRoot, "mdtms", null, "u1"));
+
+        Map<String, Object> result = new ListTool().list(null);
+        assertThat(result).doesNotContainKey("error");
+        assertThat(result.get("title")).isEqualTo(workspace.toAbsolutePath().normalize().toString());
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> files = (List<Map<String, Object>>) result.get("files");
+        assertThat(files).extracting(f -> f.get("name")).contains("calculator.html");
+        assertThat(files).extracting(f -> f.get("name")).doesNotContain("jobs");
     }
 }

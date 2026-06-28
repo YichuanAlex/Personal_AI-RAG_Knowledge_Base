@@ -33,6 +33,12 @@ public final class FsPathHelper {
                 return DgSpacePathGuard.resolveReadPathFullAccess(userPath, repoRoot);
             }
         }
+        if (userPath == null || userPath.isBlank()) {
+            Path sessionCwd = resolveCapturedSessionReadDirectory();
+            if (sessionCwd != null) {
+                return sessionCwd;
+            }
+        }
         List<Path> roots = allowedReadRoots();
         if (!roots.isEmpty()) {
             return DgSpacePathGuard.resolveReadPathAnyRoot(userPath, roots);
@@ -41,6 +47,16 @@ public final class FsPathHelper {
             return Path.of(Instance.directory());
         }
         return Path.of(userPath);
+    }
+
+    /** list/glob/grep 省略 path 时默认列前端工作空间（与 env cwd、write 相对路径一致）。 */
+    private static Path resolveCapturedSessionReadDirectory() {
+        String captured = RequestCtx.capturedSessionDirectory();
+        if (captured == null || captured.isBlank()) {
+            return null;
+        }
+        Path cwd = Path.of(captured.trim()).toAbsolutePath().normalize();
+        return Files.isDirectory(cwd) ? cwd : null;
     }
 
     /** 解析只读路径；若精确文件名不存在，尝试同目录模糊匹配（引号/标点变体、序号前缀）。 */

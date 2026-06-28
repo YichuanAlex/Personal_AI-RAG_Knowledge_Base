@@ -7,9 +7,21 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   resolve: {
-    alias: {
-      '@': resolve(__dirname, 'src'),
-    },
+    alias: [
+      // 更具体的路径必须在前，避免 agentrt-chat → index.js 吞掉子路径 import
+      {
+        find: 'agentrt-chat/dist/agentrt-chat.css',
+        replacement: resolve(__dirname, '../chatmsg/dist/agentrt-chat.css'),
+      },
+      {
+        find: 'agentrt-chat',
+        replacement: resolve(__dirname, '../chatmsg/dist/index.js'),
+      },
+      {
+        find: '@',
+        replacement: resolve(__dirname, 'src'),
+      },
+    ],
   },
   server: {
     proxy: {
