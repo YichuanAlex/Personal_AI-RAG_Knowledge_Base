@@ -120,6 +120,54 @@ public final class DgSpacePathGuard implements AgentGuard {
         return resolved;
     }
 
+    /**
+     * 写路径解析（工作空间优先）：
+     * <ul>
+     *   <li>relative/empty → 解析到 workspace（前端工作空间优先）</li>
+     *   <li>absolute → 必须落在 writableRoots 之一下</li>
+     *   <li>仍禁止写入 readOnlyRoots（system/skills 等）；可写根不应在只读根中</li>
+     *   <li>禁入段 .agent/.git — allowForbiddenSegments=false 时校验（fullAccess 跳过）</li>
+     * </ul>
+     *
+     * @param workspace             工作空间 cwd（relative 落点，优先级最高）
+     * @param writableRoots         可写根（含 workspace 与 materialsRoot/repoRoot 等）
+     * @param readOnlyRoots         只读根（system/skills 等）
+     * @param allowForbiddenSegments true 时跳过 .agent/.git 禁入段（内置 fullAccess 智能体）
+     */
+    public static Path resolveWritePathWithWorkspace(String userPath, Path workspace,
+                                                     List<Path> writableRoots,
+                                                     List<Path> readOnlyRoots,
+                                                     boolean allowForbiddenSegments) {
+        Path cwd = workspace.toAbsolutePath().normalize();
+        Path candidate;
+        if (userPath == null || userPath.isBlank()) {
+            candidate = cwd;
+        } else if (Path.of(userPath).isAbsolute()) {
+            candidate = Path.of(userPath).toAbsolutePath().normalize();
+        } else {
+            candidate = cwd.resolve(userPath).toAbsolutePath().normalize();
+        }
+        Path owningRoot = null;
+        for (Path r : writableRoots) {
+            if (r == null) {
+                continue;
+            }
+            Path root = r.toAbsolutePath().normalize();
+            if (candidate.startsWith(root)) {
+                owningRoot = root;
+                break;
+            }
+        }
+        if (owningRoot == null) {
+            throw new ForbiddenPathException("Path outside digital space: " + candidate);
+        }
+        if (!allowForbiddenSegments) {
+            assertNoForbiddenSegment(owningRoot.relativize(candidate));
+        }
+        assertWritableNotUnderReadOnlyRoots(candidate, readOnlyRoots);
+        return candidate;
+    }
+
     /** list/glob/grep：在 listDir 下列举时是否展示该条目（隐藏 .agent/.git 等禁入段）。 */
     public static boolean isVisibleListingEntry(Path listDir, Path entry, Path materialsRoot) {
         return isVisibleListingEntry(listDir, entry, materialsRoot, false);

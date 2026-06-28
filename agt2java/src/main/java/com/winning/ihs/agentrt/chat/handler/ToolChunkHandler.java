@@ -69,9 +69,6 @@ final class ToolChunkHandler {
                     ctx
             );
 
-            if ("write_begin".equals(frontendToolName) && shouldEmitPending) {
-                DeltaWriteFlusher.maybeFlushBegin(callId, pendingInput, newRaw, ctx);
-            }
             if (DeltaWriteFlusher.isContentFlushTool(frontendToolName) && shouldEmitPending) {
                 DeltaWriteFlusher.maybeFlush(
                         callId, frontendToolName, pendingInput, newRaw, ctx);
@@ -82,6 +79,11 @@ final class ToolChunkHandler {
                 Map<String, Object> parsed = parseArgsToMap(newRaw);
                 if ("write_content".equals(frontendToolName)) {
                     parsed = DeltaWriteFlusher.enrichContentInput(sessionID, parsed);
+                }
+                // write_begin 的增量落盘只在参数完整（path 已读全）时触发，
+                // 避免流式过程中对半截 path（如 "周" → "周朝历史"）逐个创建空文件。
+                if ("write_begin".equals(frontendToolName)) {
+                    DeltaWriteFlusher.maybeFlushBegin(callId, parsed, newRaw, ctx);
                 }
                 ToolPhaseHandler.handle(
                         ToolPhaseEvent.of(
