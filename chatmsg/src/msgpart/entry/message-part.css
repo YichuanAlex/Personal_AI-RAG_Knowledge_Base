@@ -849,7 +849,7 @@
 
     [data-slot="question-tab"] {
       padding: 4px 12px;
-      font-size: 13px;
+      font-size: var(--font-size-base);
       border-radius: 4px;
       background-color: var(--surface-base);
       color: var(--text-base);
@@ -879,7 +879,7 @@
     gap: 8px;
 
     [data-slot="question-text"] {
-      font-size: 14px;
+      font-size: var(--font-size-base);
       color: var(--text-base);
       line-height: 1.5;
     }
@@ -930,13 +930,13 @@
       }
 
       [data-slot="option-label"] {
-        font-size: 14px;
+        font-size: var(--font-size-base);
         color: var(--text-base);
         font-weight: 500;
       }
 
       [data-slot="option-description"] {
-        font-size: 12px;
+        font-size: var(--font-size-base);
         color: var(--text-weak);
       }
     }
@@ -950,7 +950,7 @@
       [data-slot="custom-input"] {
         flex: 1;
         padding: 8px 12px;
-        font-size: 14px;
+        font-size: var(--font-size-base);
         border: 1px solid var(--border-default);
         border-radius: 6px;
         background-color: var(--surface-base);
@@ -985,7 +985,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      font-size: 13px;
+      font-size: var(--font-size-base);
 
       [data-slot="review-label"] {
         color: var(--text-weak);
@@ -1019,7 +1019,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    font-size: 13px;
+    font-size: var(--font-size-base);
 
     [data-slot="question-text"] {
       color: var(--text-weak);
@@ -1038,13 +1038,13 @@
   padding: 8px 12px;
 
   [data-slot="plugin-part-title"] {
-    font-size: 14px;
+    font-size: var(--font-size-base);
     font-weight: 500;
     color: var(--text-strong);
   }
 
   [data-slot="plugin-part-description"] {
-    font-size: 13px;
+    font-size: var(--font-size-base);
     color: var(--text-weak);
   }
 
@@ -1058,7 +1058,7 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--font-size-base);
   }
 
   [data-slot="plugin-part-field-label"] {
@@ -1079,13 +1079,13 @@
   background-color: var(--surface-inset-base);
 
   [data-slot="plugin-title"] {
-    font-size: 14px;
+    font-size: var(--font-size-base);
     font-weight: 500;
     color: var(--text-strong);
   }
 
   [data-slot="plugin-description"] {
-    font-size: 13px;
+    font-size: var(--font-size-base);
     color: var(--text-weak);
   }
 
@@ -1102,7 +1102,7 @@
   }
 
   [data-slot="plugin-field-label"] {
-    font-size: 12px;
+    font-size: var(--font-size-base);
     color: var(--text-weak);
   }
 
@@ -1113,7 +1113,7 @@
     border-radius: 6px;
     background: var(--surface-base);
     color: var(--text-base);
-    font-size: 13px;
+    font-size: var(--font-size-base);
     padding: 8px;
     resize: vertical;
   }

@@ -261,7 +261,7 @@ onUnmounted(() => {
 
 [data-slot="basic-tool-hover-tip-label"] {
   font-family: var(--font-family-sans, system-ui, sans-serif);
-  font-size: 11px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -271,7 +271,7 @@ onUnmounted(() => {
 [data-slot="basic-tool-hover-tip-title"] {
   margin: 0 0 6px;
   font-family: var(--font-family-sans, system-ui, sans-serif);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 1.35;
   color: var(--tip-title);
@@ -281,7 +281,7 @@ onUnmounted(() => {
 [data-slot="basic-tool-hover-tip-line"] {
   margin: 0;
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
-  font-size: 11.5px;
+  font-size: var(--font-size-base);
   line-height: 1.45;
   color: var(--tip-line);
   white-space: pre-wrap;
@@ -297,7 +297,7 @@ onUnmounted(() => {
   padding-top: 8px;
   border-top: 1px solid color-mix(in srgb, var(--tip-border) 80%, transparent);
   font-family: var(--font-family-sans, system-ui, sans-serif);
-  font-size: 11px;
+  font-size: var(--font-size-base);
   line-height: 1.35;
   color: var(--tip-hint);
 }

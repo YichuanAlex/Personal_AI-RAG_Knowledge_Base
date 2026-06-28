@@ -142,7 +142,7 @@ defineExpose({ openFullscreen, closeFullscreen, exportFile })
 }
 .report-file-preview__loading {
   padding: 1rem;
-  font-size: 0.875rem;
+  font-size: var(--font-size-base);
   color: rgb(113 113 122);
 }
 
@@ -184,7 +184,7 @@ defineExpose({ openFullscreen, closeFullscreen, exportFile })
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: rgb(39 39 42);
 }

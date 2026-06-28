@@ -390,7 +390,7 @@ const toolBind = computed(() => ({
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   line-height: 150%;
 }
 .tool-error-inner[data-has-error-detail] {

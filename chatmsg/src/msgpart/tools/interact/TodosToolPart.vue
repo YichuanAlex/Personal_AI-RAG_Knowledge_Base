@@ -191,7 +191,7 @@ const showInTimeline = computed(() => {
 
 .todo-timeline-panel__hint {
   padding: 0 2px;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   color: var(--todo-text-secondary);
 }
 
@@ -292,7 +292,7 @@ const showInTimeline = computed(() => {
 
 .todo-timeline-item__content {
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   line-height: 18px;
   color: var(--todo-text);
   word-break: break-word;
@@ -307,7 +307,7 @@ const showInTimeline = computed(() => {
   border-radius: 4px;
   padding: 0 8px;
   height: 22px;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   line-height: 20px;
   font-weight: 400;
   cursor: pointer;

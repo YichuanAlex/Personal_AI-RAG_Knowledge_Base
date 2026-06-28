@@ -257,7 +257,7 @@
   }
 
   [data-slot="session-turn-summary-title"] {
-    font-size: 13px;
+    font-size: var(--font-size-base);
     /* text-12-medium */
     font-weight: 500;
     color: var(--text-weak);
@@ -271,7 +271,7 @@
 
   [data-slot="session-turn-markdown"] {
     &[data-diffs="true"] {
-      font-size: 15px;
+      font-size: var(--font-size-base);
     }
 
     [data-component="markdown-table"][data-table-mode="compact"] {
@@ -692,7 +692,7 @@
   }
 
   [data-slot="session-turn-details-text"] {
-    font-size: 13px;
+    font-size: var(--font-size-base);
     /* text-12-medium */
     font-weight: 500;
   }
@@ -1213,7 +1213,12 @@
     border: none;
     width: 100%;
     text-align: left;
-    font: inherit;
+    /* 用具体属性而非 `font: inherit` 简写，避免把字号也继承成浏览器默认 16px，
+       与 streaming/waiting 态及正文字号保持一致。 */
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-large);
     color: inherit;
 
     &:hover {
@@ -1248,7 +1253,7 @@
     width: 100%;
     padding: 4px 10px 4px 0;
     font-family: var(--font-family-sans);
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-base);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-large);
     color: var(--text-weak);
@@ -1390,7 +1395,7 @@
     min-width: var(--basic-tool-duration-col, 2.75rem);
     text-align: right;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: var(--font-size-base);
     color: var(--text-weak);
   }
 
@@ -1444,7 +1449,7 @@
   }
 
   [data-slot="session-turn-bot-name"] {
-    font-size: 13px;
+    font-size: var(--font-size-base);
     font-weight: 500;
     color: var(--text-weak);
     line-height: 1;
@@ -2198,7 +2203,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-regular, 400);
   line-height: 16px;
   color: var(--turn-process-text-secondary);
@@ -2460,7 +2465,7 @@
 [data-slot="turn-process-viewport-scroll"] [data-slot="turn-activity-band-text"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="write-file-activity-title"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-title"] {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: 400;
   line-height: 1.35;
   letter-spacing: 0;
@@ -2468,12 +2473,12 @@
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-tool-subtitle"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-tool-arg"] {
-  font-size: 11px;
+  font-size: var(--font-size-base);
   color: var(--turn-process-text-tertiary);
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   padding: 1px 0;
   line-height: 1.35;
 }
@@ -2489,7 +2494,7 @@
 [data-slot="turn-process-viewport-scroll"] [data-component="basic-tool"] .basic-tool-trigger {
   flex: 1 1 auto;
   align-self: stretch;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: 400;
   min-height: 28px;
   border-radius: 4px;
@@ -2552,21 +2557,21 @@
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-card-preview"][data-compact] {
-  font-size: 11px;
+  font-size: var(--font-size-base);
   line-height: 1.4;
   padding: 0 8px 2px 10px;
   cursor: pointer;
-  --turn-process-preview-line-height: calc(11px * 1.4);
+  --turn-process-preview-line-height: calc(var(--font-size-base) * 1.4);
   max-height: calc(var(--turn-process-preview-line-height) * 5 + 6px);
   overflow: hidden;
   flex-shrink: 0;
 }
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="reasoning-preview-line"] {
-  font-size: 11px;
+  font-size: var(--font-size-base);
   line-height: 1.4;
   display: block;
-  min-height: var(--turn-process-preview-line-height, calc(11px * 1.4));
+  min-height: var(--turn-process-preview-line-height, calc(var(--font-size-base) * 1.4));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2760,7 +2765,7 @@
 
 [data-slot="turn-process-viewport-scroll"] > [data-text-segment="transition"] [data-component="markdown"] {
   margin-top: 0 !important;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-style: normal;
   font-weight: 400;
   line-height: 1.35;
@@ -2849,7 +2854,7 @@
 
 [data-slot="turn-process-viewport-scroll"] [data-slot="basic-tool-duration"],
 [data-slot="turn-process-viewport-scroll"] [data-slot="mcp-tool-group-duration"] {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   color: var(--turn-process-text-tertiary, var(--text-weak));
 }
 
@@ -2949,7 +2954,7 @@
 }
 
 [data-slot="turn-action-title"] {
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--text-base);
   line-height: 1.3;
@@ -3157,7 +3162,7 @@
 }
 
 .ask-question-answered__preview {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   line-height: 16px;
   color: var(--text-base, #000);
   font-weight: 500;
@@ -3192,7 +3197,7 @@
 
 .ask-question-answered__badge {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 16px;
   color: #2d5afa;
@@ -3200,7 +3205,7 @@
 
 .ask-question-answered__meta {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   line-height: 16px;
   color: var(--text-weak, #999);
 }
@@ -3228,13 +3233,13 @@
 }
 
 .ask-question-answered__question {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   line-height: 1.35;
   color: var(--text-weak, #999);
 }
 
 .ask-question-answered__answer {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1.45;
   color: var(--text-base, #000);
@@ -3249,13 +3254,13 @@
 .ask-question-answered__fallback {
   margin: 0;
   padding: 6px var(--aq-pad-x, 12px) 10px var(--aq-content-inset);
-  font-size: 12px;
+  font-size: var(--font-size-base);
   line-height: 1.45;
   color: var(--text-weak, #666);
 }
 
 .ask-question-answered__fallback--pre {
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1.45;
   color: var(--text-base, #000);
@@ -3289,7 +3294,7 @@
   padding: 2px 8px;
   width: fit-content;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 16px;
 }

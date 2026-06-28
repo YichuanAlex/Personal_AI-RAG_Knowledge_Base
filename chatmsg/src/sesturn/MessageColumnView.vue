@@ -196,14 +196,14 @@ const fallbackSeatId = computed(() => {
   gap: 6px;
   padding: 0 0 0 13px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   line-height: 1.5;
   color: rgba(0, 0, 0, 0.65);
 }
 
 .todo-transition-line__icon {
   color: #1677ff;
-  font-size: 11px;
+  font-size: var(--font-size-base);
 }
 
 .todo-transition-line--active .todo-transition-line__icon {
@@ -221,7 +221,7 @@ const fallbackSeatId = computed(() => {
 
 .todo-transition-line--completed .todo-transition-line__icon {
   color: #52c41a;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: 600;
 }
 
