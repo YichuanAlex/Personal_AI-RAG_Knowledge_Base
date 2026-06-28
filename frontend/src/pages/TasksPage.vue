@@ -218,6 +218,9 @@ function onPromptStop(info: { sessionId: string }) {
   min-height: 0;
   min-width: 0;
   width: 100%;
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
   display: flex;
   flex-direction: column;
   /* 整个对话列（正文 + 输入框）统一左右留白 */
