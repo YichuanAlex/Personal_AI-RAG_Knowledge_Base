@@ -40,7 +40,12 @@ public class JobResumeTool extends JobTool {
         if (key == null) {
             return JobToolSupport.error("Job not found: " + jobKey.trim());
         }
+        if (com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry.INSTANCE != null
+                && com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry.INSTANCE.isBuiltin(key)) {
+            return JobToolSupport.error("内置 job 不能通过 job_resume 控制，请修改对应参数（参见 <job-rules> 第 7 条）");
+        }
         api.enableDef(key, true);
+        com.winning.ihs.agentrt.chat.resolve.JobPrompt.invalidate();
         return Map.of("jobKey", key, "enabled", true, "output", "Job resumed: " + key);
     }
 }
