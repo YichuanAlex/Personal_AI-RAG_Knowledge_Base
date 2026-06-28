@@ -77,6 +77,7 @@ export class ZhDictionary {
     "ui.messagePart.writeBegin.created": "已创建",
     "ui.messagePart.writeBegin.failed": "创建失败",
     "ui.messagePart.writeBegin.waitingPath": "等待文件路径…",
+    "ui.messagePart.writeBegin.openFileHint": "点击查看文件内容",
     "ui.messagePart.filePreview.enlarge": "放大预览",
     "ui.messagePart.filePreview.export": "导出文档",
     "ui.messagePart.filePreview.close": "关闭预览",

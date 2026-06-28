@@ -46,6 +46,8 @@ export const useRightWorkspaceStore = defineStore('rightWorkspace', () => {
   const width = ref<number>(loadWidth())
   // 双面板时上方面板占比（0~1），用于拖拽调整上下高度
   const topRatio = ref<number>(loadRatio())
+  // 工作空间浏览面板刷新计数：自增触发 WorkspaceBrowser 重新拉取文件树
+  const browserRefreshTick = ref(0)
 
   const hasPanels = computed(() => order.value.length > 0)
   const hasBrowser = computed(() => order.value.includes('browser'))
@@ -61,6 +63,11 @@ export const useRightWorkspaceStore = defineStore('rightWorkspace', () => {
 
   function openBrowser() {
     pushPanel('browser')
+  }
+
+  /** 触发工作空间浏览面板刷新（自增 tick，WorkspaceBrowser watch 后调用 refreshTree） */
+  function refreshBrowser() {
+    browserRefreshTick.value += 1
   }
 
   function openViewer(file: ViewerFile) {
@@ -103,10 +110,12 @@ export const useRightWorkspaceStore = defineStore('rightWorkspace', () => {
     viewerFile,
     width,
     topRatio,
+    browserRefreshTick,
     hasPanels,
     hasBrowser,
     hasViewer,
     openBrowser,
+    refreshBrowser,
     openViewer,
     closeBrowser,
     closeViewer,

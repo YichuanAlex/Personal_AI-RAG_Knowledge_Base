@@ -14,11 +14,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.io.UncheckedIOException;
 
 /**
  * 工作空间管理服务 — CRUD + 文件树懒加载（展开某级时只读取该级子项）。
@@ -171,6 +173,50 @@ public class WorkspaceService {
         return doReadFileContent(root, subPath);
     }
 
+    /**
+     * 物理删除工作空间内文件或目录。directory 为空或 "default" → default 工作空间。
+     * 目录会递归删除其下全部内容。
+     */
+    public void deleteFileOrDir(String directory, String subPath) {
+        Path root = (directory == null || directory.isBlank() || "default".equals(directory))
+                ? resolveDefaultRoot() : resolveWorkspaceRoot(directory);
+        doDeleteFileOrDir(root, subPath);
+    }
+
+    private void doDeleteFileOrDir(Path root, String subPath) {
+        if (subPath == null || subPath.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "subPath 不能为空");
+        }
+        Path target = root.resolve(subPath).normalize();
+        Path normalizedRoot = root.normalize();
+        if (!target.startsWith(normalizedRoot)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
+        }
+        if (target.equals(normalizedRoot)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "不能删除工作空间根目录");
+        }
+        if (!Files.exists(target)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "文件或目录不存在: " + subPath);
+        }
+        try {
+            if (Files.isDirectory(target)) {
+                try (var walk = Files.walk(target)) {
+                    walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                        try {
+                            Files.delete(p);
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    });
+                }
+            } else {
+                Files.delete(target);
+            }
+        } catch (IOException | UncheckedIOException e) {
+            throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "删除失败: " + e.getMessage());
+        }
+    }
+
     private Map<String, Object> doReadFileContent(Path root, String subPath) {
         if (subPath == null || subPath.isBlank()) {
             throw new AppException(HttpStatus.BAD_REQUEST, "subPath 不能为空");
@@ -287,6 +333,7 @@ public class WorkspaceService {
             node.put("name", name);
             node.put("path", relativePath.replace('\\', '/'));
             node.put("type", isDir ? "dir" : "file");
+            node.put("mtime", Files.getLastModifiedTime(p).toMillis());
 
             if (!isDir) {
                 node.put("size", Files.size(p));

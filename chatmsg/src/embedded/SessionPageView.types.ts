@@ -9,6 +9,7 @@ import type { InlineTriggerSpec } from "../prompt/inline-trigger.types"
 import type { ReasoningDisplay } from "../session/types"
 import type { RestAuthBootstrapSource, RestAuthRequiredInfo } from "../session/restAuth.types"
 import type { PromptLifecycleInfo } from "../session/useSessionSSE"
+import type { WriteFileEventInfo } from "../msgpart/tools/toolEvents"
 
 export type { PromptLifecycleInfo }
 
@@ -166,4 +167,17 @@ export interface SessionPageViewProps {
    * 早于首条 text 流式输出；不是用户点击发送瞬间。
    */
   onPromptStart?: (info: PromptLifecycleInfo) => void
+
+  // ===== 写文件交互回调（深层工具组件经 provide/inject 冒泡到宿主） =====
+  /**
+   * write_begin 进入「已创建」状态（文件已落盘）时触发。
+   * 宿主可据此刷新右侧工作空间面板，把新文件展示出来。
+   * 仅在 running → created 切换时触发一次，历史消息回放不触发。
+   */
+  onFileCreated?: (info: WriteFileEventInfo) => void
+  /**
+   * 用户点击 write_begin 文件名 chip 时触发。
+   * 宿主可据此在右侧弹出文件查看面板，展示该文件内容。
+   */
+  onFileOpen?: (info: WriteFileEventInfo) => void
 }
