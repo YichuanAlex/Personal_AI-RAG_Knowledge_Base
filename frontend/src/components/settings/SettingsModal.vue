@@ -1,25 +1,34 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { X, FolderOpen, Check } from 'lucide-vue-next'
+import { X, FolderOpen, Check, Plus, Trash2 } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { C } from '@/theme/colors'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { useSettingsStore } from '@/stores/settings'
 
 const props = defineProps<{ show: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const workspaceStore = useWorkspaceStore()
+const settingsStore = useSettingsStore()
 
 /** 桌面嵌入环境：Electron bridge (window.api) 存在时判定为 desktop */
 const isDesktop = typeof window !== 'undefined' && !!window.api
 
 const defaultWorkspace = ref('')
+// 用户配置本地草稿（保存时再写回 store）
+const email = ref('')
+const tfsToken = ref('')
 
-// 打开时同步当前默认工作空间到输入框
+// 打开时同步当前值到输入框
 watch(
   () => props.show,
   (val) => {
-    if (val) defaultWorkspace.value = workspaceStore.defaultWorkspace
+    if (val) {
+      defaultWorkspace.value = workspaceStore.defaultWorkspace
+      email.value = settingsStore.user.email
+      tfsToken.value = settingsStore.user.tfsToken
+    }
   },
 )
 
@@ -28,7 +37,6 @@ function handleClose() {
 }
 
 async function chooseDirectory() {
-  // 优先走 Electron bridge；其次 Chromium 原生目录选择器；都不可用时回退手动输入
   try {
     if (window.api?.invoke) {
       const path = await window.api.invoke('dialog:openDirectory')
@@ -36,14 +44,13 @@ async function chooseDirectory() {
         defaultWorkspace.value = path.trim()
         return
       }
-      if (path === undefined || path === null) return // 用户取消
+      if (path === undefined || path === null) return
     }
-    // @ts-expect-error Chromium File System Access API（部分浏览器/桌面壳支持）
+    // @ts-expect-error Chromium File System Access API
     if (typeof (window.showDirectoryPicker) === 'function') {
       // @ts-expect-error 同上
       const handle = await window.showDirectoryPicker()
       if (handle) {
-        // showDirectoryPicker 只能拿到句柄，无法直接得绝对路径；提示用户手动确认
         ElMessage.warning('当前环境不支持直接获取路径，请在输入框中确认工作空间路径')
         return
       }
@@ -54,16 +61,26 @@ async function chooseDirectory() {
   }
 }
 
+function addModel() {
+  settingsStore.addModel()
+}
+
+function removeModel(id: string) {
+  settingsStore.removeModel(id)
+}
+
 function handleSave() {
   const path = defaultWorkspace.value.trim()
   if (!path) {
     ElMessage.warning('请填写默认工作空间路径')
     return
   }
+  // 默认工作空间
   workspaceStore.setDefaultWorkspace(path)
-  // 保存后立即把当前活跃工作空间也切到新默认值
   workspaceStore.setActiveWorkspace(path)
-  ElMessage.success('已保存并切换到新默认工作空间')
+  // 用户配置
+  settingsStore.setUserProfile({ email: email.value.trim(), tfsToken: tfsToken.value.trim() })
+  ElMessage.success('设置已保存')
   emit('close')
 }
 </script>
@@ -77,7 +94,7 @@ function handleSave() {
         @mousedown.self="handleClose"
       >
         <div
-          class="modal-card flex max-h-[85vh] w-[520px] flex-col overflow-hidden rounded-2xl border shadow-2xl"
+          class="modal-card flex max-h-[85vh] w-[600px] flex-col overflow-hidden rounded-2xl border shadow-2xl"
           :style="{ borderColor: C.border, background: C.panel }"
           @click.stop
         >
@@ -97,9 +114,9 @@ function handleSave() {
           </div>
 
           <!-- Body -->
-          <div class="flex flex-col gap-5 px-6 py-6">
+          <div class="flex flex-col gap-6 overflow-y-auto px-6 py-6">
             <!-- 默认工作空间 -->
-            <div class="flex flex-col gap-2">
+            <section class="flex flex-col gap-2">
               <label class="text-[13px] font-medium" :style="{ color: C.text }">
                 默认工作空间
               </label>
@@ -127,7 +144,106 @@ function handleSave() {
                   <FolderOpen :size="14" /> 选择
                 </button>
               </div>
-            </div>
+            </section>
+
+            <!-- 模型配置（多配） -->
+            <section class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[13px] font-medium" :style="{ color: C.text }">
+                  模型配置
+                </label>
+                <button
+                  class="inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-[12px] font-medium transition-all hover:opacity-90"
+                  :style="{ borderColor: C.borderStrong, color: C.textDim }"
+                  @click="addModel"
+                >
+                  <Plus :size="13" /> 新增
+                </button>
+              </div>
+              <p class="text-[12px] leading-relaxed" :style="{ color: C.textMute }">
+                支持配置多组模型。每组包含 API Key、Base URL 和模型 ID。本期仅本地保存，后端对接后续开放。
+              </p>
+
+              <div v-if="settingsStore.models.length === 0" class="rounded-lg border border-dashed px-3 py-4 text-center text-[12px]"
+                :style="{ borderColor: C.borderStrong, color: C.textFaint }"
+              >
+                暂无模型配置，点击右上角「新增」添加
+              </div>
+
+              <div
+                v-for="m in settingsStore.models"
+                :key="m.id"
+                class="flex flex-col gap-2 rounded-xl border p-3"
+                :style="{ borderColor: C.border, background: C.panelAlt }"
+              >
+                <div class="flex items-center gap-2">
+                  <input
+                    v-model="m.name"
+                    type="text"
+                    placeholder="配置名称（可选，如：默认模型）"
+                    class="min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-[12px] outline-none transition-all"
+                    :style="{ borderColor: C.borderStrong, color: C.text, background: C.panel }"
+                  />
+                  <button
+                    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-all hover:opacity-90"
+                    :style="{ borderColor: C.borderStrong, color: C.textMute }"
+                    title="删除该配置"
+                    @click="removeModel(m.id)"
+                  >
+                    <Trash2 :size="13" />
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                  <input
+                    v-model="m.apiKey"
+                    type="password"
+                    placeholder="API Key"
+                    class="w-full rounded-lg border px-2.5 py-1.5 text-[12px] outline-none transition-all"
+                    :style="{ borderColor: C.borderStrong, color: C.text, background: C.panel }"
+                  />
+                  <input
+                    v-model="m.baseUrl"
+                    type="text"
+                    placeholder="Base URL（如 https://api.example.com/v1）"
+                    class="w-full rounded-lg border px-2.5 py-1.5 text-[12px] outline-none transition-all"
+                    :style="{ borderColor: C.borderStrong, color: C.text, background: C.panel }"
+                  />
+                  <input
+                    v-model="m.modelId"
+                    type="text"
+                    placeholder="模型 ID（如 glm-4.6）"
+                    class="w-full rounded-lg border px-2.5 py-1.5 text-[12px] outline-none transition-all"
+                    :style="{ borderColor: C.borderStrong, color: C.text, background: C.panel }"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- 用户配置 -->
+            <section class="flex flex-col gap-2">
+              <label class="text-[13px] font-medium" :style="{ color: C.text }">
+                用户配置
+              </label>
+              <p class="text-[12px] leading-relaxed" :style="{ color: C.textMute }">
+                邮箱与 TFS 令牌。本期仅本地保存，后端对接后续开放。
+              </p>
+              <div class="flex flex-col gap-2">
+                <input
+                  v-model="email"
+                  type="text"
+                  placeholder="邮箱（如 you@example.com）"
+                  class="w-full rounded-lg border px-3 py-2 text-[13px] outline-none transition-all"
+                  :style="{ borderColor: C.borderStrong, color: C.text, background: C.panelAlt }"
+                />
+                <input
+                  v-model="tfsToken"
+                  type="password"
+                  placeholder="TFS 令牌"
+                  class="w-full rounded-lg border px-3 py-2 text-[13px] outline-none transition-all"
+                  :style="{ borderColor: C.borderStrong, color: C.text, background: C.panelAlt }"
+                />
+              </div>
+            </section>
           </div>
 
           <!-- Footer -->
