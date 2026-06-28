@@ -533,7 +533,7 @@ const sidebarStyle = computed(() => ({
   transition: all 0.3s ease-in-out;
   border-right-width: 1px;
   border-right-style: solid;
-  padding: 12px;
+  padding: var(--lx-col-header-pt) 12px 12px 12px;
 }
 
 .shell-sidebar--collapsed {
@@ -557,21 +557,24 @@ const sidebarStyle = computed(() => ({
   gap: 8px;
   padding: 0 4px;
   margin-bottom: 16px;
+  min-height: var(--lx-col-header-row-h);
+  box-sizing: border-box;
 }
 
 .logo-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  width: 28px;
+  height: 26px;
+  width: 26px;
   flex-shrink: 0;
   border-radius: 8px;
 }
 
 .logo-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--lx-col-header-title-size);
+  font-weight: var(--lx-col-header-title-weight);
+  line-height: var(--lx-col-header-title-lh);
   font-family: var(--lx-font-heading);
 }
 

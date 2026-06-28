@@ -85,6 +85,27 @@ export type {
   InlineTriggerSubmitShortcutEcho,
 } from "./prompt/inline-trigger.types"
 export { default as InlineCommandPalette } from "./prompt/InlineCommandPalette.vue"
+export {
+  WORKSPACE_NODE_DRAG_MIME,
+  buildWorkspaceDragPayload,
+  parseWorkspaceDragPayload,
+  type WorkspaceDragNodePayload,
+} from "./prompt/workspace-drag"
+export {
+  insertWorkspaceFileChip,
+  insertWorkspaceFileChipAtCaret,
+  materializeWorkspaceFileChipsInClone,
+  type WorkspaceFileMention,
+} from "./prompt/workspace-file-chip"
+export {
+  caretRectToAnchor,
+  caretRectToAnchorTopRight,
+  getComposerCaretRect,
+  getMentionTriggerRect,
+  layoutMentionPopupAboveCaret,
+  layoutMentionPopupAtCaretTopRight,
+  type CaretAnchorPoint,
+} from "./prompt/composerCaretGeometry"
 
 // 工具函数
 export { resolveQueryFileContent } from "./prompt/resolveQueryFileContent"

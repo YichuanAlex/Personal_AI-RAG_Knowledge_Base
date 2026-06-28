@@ -105,6 +105,26 @@ class FsPathHelperWorkspaceTest {
     }
 
     @Test
+    void readRelativePathInFrontendWorkspaceSucceeds() throws Exception {
+        Path target = workspace.resolve("隋唐历史.md");
+        Files.writeString(target, "hello history");
+
+        Map<String, Object> result = new ReadTool().read("隋唐历史.md", null);
+        assertThat(result).doesNotContainKey("error");
+        assertThat(result.get("content")).isEqualTo("hello history");
+    }
+
+    @Test
+    void readAtPrefixedRelativePathInFrontendWorkspaceSucceeds() throws Exception {
+        Path target = workspace.resolve("note.md");
+        Files.writeString(target, "at prefix");
+
+        Map<String, Object> result = new ReadTool().read("@note.md", null);
+        assertThat(result).doesNotContainKey("error");
+        assertThat(result.get("content")).isEqualTo("at prefix");
+    }
+
+    @Test
     void prepareEmptyFileCreatesFileInWorkspace() {
         // 复现 write_begin 的完整落盘路径：WriteFileSupport.prepareEmptyFile → resolveWritePath + Files.writeString
         Path target = workspace.resolve("西方历史文章.md");

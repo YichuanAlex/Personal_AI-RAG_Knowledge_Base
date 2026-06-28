@@ -23,30 +23,37 @@ public final class FsPathHelper {
     private FsPathHelper() {}
 
     public static Path resolveReadRoot(String userPath) {
-        Path toolOutputCandidate = resolveToolOutputReadPath(userPath);
+        String normalized = normalizeFsUserPath(userPath);
+        Path toolOutputCandidate = resolveToolOutputReadPath(normalized);
         if (toolOutputCandidate != null) {
             return toolOutputCandidate;
         }
         if (currentCallerFullAccess()) {
             Path repoRoot = currentDgSpaceRepoRoot();
             if (repoRoot != null) {
-                return DgSpacePathGuard.resolveReadPathFullAccess(userPath, repoRoot);
+                return DgSpacePathGuard.resolveReadPathFullAccess(normalized, repoRoot);
             }
         }
-        if (userPath == null || userPath.isBlank()) {
-            Path sessionCwd = resolveCapturedSessionReadDirectory();
+        if (normalized == null || normalized.isBlank()) {
+            Path sessionCwd = resolveSessionReadDirectory();
             if (sessionCwd != null) {
                 return sessionCwd;
             }
         }
+        if (normalized != null && !normalized.isBlank() && !Path.of(normalized).isAbsolute()) {
+            Path sessionCwd = resolveSessionReadDirectory();
+            if (sessionCwd != null) {
+                return sessionCwd.resolve(normalized).toAbsolutePath().normalize();
+            }
+        }
         List<Path> roots = allowedReadRoots();
         if (!roots.isEmpty()) {
-            return DgSpacePathGuard.resolveReadPathAnyRoot(userPath, roots);
+            return DgSpacePathGuard.resolveReadPathAnyRoot(normalized, roots);
         }
-        if (userPath == null || userPath.isBlank()) {
+        if (normalized == null || normalized.isBlank()) {
             return Path.of(Instance.directory());
         }
-        return Path.of(userPath);
+        return Path.of(normalized);
     }
 
     /** list/glob/grep 省略 path 时默认列前端工作空间（与 env cwd、write 相对路径一致）。 */
@@ -59,9 +66,42 @@ public final class FsPathHelper {
         return Files.isDirectory(cwd) ? cwd : null;
     }
 
+    /** 读/写/list 相对路径与 env cwd 对齐：优先前端会话目录。 */
+    private static Path resolveSessionReadDirectory() {
+        String dir = RequestCtx.sessionDirectory();
+        if (dir == null || dir.isBlank()) {
+            return resolveCapturedSessionReadDirectory();
+        }
+        Path cwd = Path.of(dir.trim()).toAbsolutePath().normalize();
+        return Files.isDirectory(cwd) ? cwd : null;
+    }
+
+    /** 去掉 @ 前缀与首尾空白（LLM / 用户 @引用 常带 @）。 */
+    static String normalizeFsUserPath(String userPath) {
+        if (userPath == null) {
+            return null;
+        }
+        String t = userPath.trim();
+        if (t.startsWith("@")) {
+            t = t.substring(1).trim();
+        }
+        return t;
+    }
+
     /** 解析只读路径；若精确文件名不存在，尝试同目录模糊匹配（引号/标点变体、序号前缀）。 */
     public static Path resolveExistingReadFile(String userPath) throws IOException {
-        Path resolved = resolveReadRoot(userPath);
+        String normalized = normalizeFsUserPath(userPath);
+        if (normalized != null && !normalized.isBlank() && !Path.of(normalized).isAbsolute()) {
+            Path sessionCwd = resolveSessionReadDirectory();
+            if (sessionCwd != null) {
+                Path inWorkspace = sessionCwd.resolve(normalized).toAbsolutePath().normalize();
+                Path fuzzy = FuzzyResolver.resolveExistingFile(inWorkspace);
+                if (Files.exists(fuzzy)) {
+                    return fuzzy;
+                }
+            }
+        }
+        Path resolved = resolveReadRoot(normalized);
         return FuzzyResolver.resolveExistingFile(resolved);
     }
 

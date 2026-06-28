@@ -11,6 +11,8 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useUserStore } from '@/stores/user'
 import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
+import { createWorkspaceInlineTriggers } from '@/composables/useWorkspaceInlineTriggers'
+import WorkspaceFileMentionPopup from '@/components/workspace/WorkspaceFileMentionPopup.vue'
 import {
   sessionDetailPath,
   useActiveSessionId,
@@ -45,6 +47,8 @@ const topBarTitle = computed(() => {
   if (activeSessionId.value) return sessionTitle.value
   return '会话'
 })
+
+const workspaceInlineTriggers = createWorkspaceInlineTriggers()
 
 function navigateToSession(path: string) {
   const match = path.match(/\/session\/([^/?#]+)/)
@@ -195,6 +199,8 @@ function onFileOpen(info: { path: string; fileName: string }) {
       :on-prompt-stop="onPromptStop"
       :on-file-created="onFileCreated"
       :on-file-open="onFileOpen"
+      :inline-triggers="workspaceInlineTriggers"
+      :inline-popup-slot="WorkspaceFileMentionPopup"
     />
   </div>
 </template>
@@ -289,11 +295,11 @@ function onFileOpen(info: { path: string; fileName: string }) {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
+  min-height: calc(var(--lx-col-header-pt) + var(--lx-col-header-row-h) + var(--lx-col-header-pb));
   box-sizing: border-box;
   border-bottom: 1px solid var(--lx-border);
   background: var(--lx-panel-alt);
-  padding: 11px 20px;
+  padding: var(--lx-col-header-pt) 20px var(--lx-col-header-pb);
   flex-shrink: 0;
   position: relative;
   z-index: 1;
@@ -312,9 +318,9 @@ function onFileOpen(info: { path: string; fileName: string }) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: var(--lx-col-header-title-size);
+  font-weight: var(--lx-col-header-title-weight);
+  line-height: var(--lx-col-header-title-lh);
 }
 
 .session-top-bar__tools {
@@ -331,8 +337,8 @@ function onFileOpen(info: { path: string; fileName: string }) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
   border: 1px solid;
   background: transparent;

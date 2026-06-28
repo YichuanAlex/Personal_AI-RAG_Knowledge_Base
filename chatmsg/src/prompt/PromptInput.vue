@@ -12,6 +12,13 @@ import InlineCommandPalette from "./InlineCommandPalette.vue"
 import { tagMentionChipsInSubtree } from "./mention-chip"
 import { isComposerChip, isSkillChip, removeSkillChipNode } from "./skill-chip"
 import { isGroupMemberChip, CHATMSG_GROUP_MEMBER_CHIP_SEL } from "./group-member-chip"
+import {
+  insertWorkspaceFileChipAtCaret,
+} from "./workspace-file-chip"
+import {
+  WORKSPACE_NODE_DRAG_MIME,
+  parseWorkspaceDragPayload,
+} from "./workspace-drag"
 
 const props = defineProps<{
   class?: string
@@ -534,6 +541,50 @@ function onPaste(e: ClipboardEvent) {
   insertAtCaret(text)
 }
 
+function setCaretFromDropPoint(clientX: number, clientY: number): boolean {
+  const el = root.value
+  if (!el) return false
+  el.focus()
+  const doc = el.ownerDocument
+  const pos =
+    typeof doc.caretRangeFromPoint === "function"
+      ? doc.caretRangeFromPoint(clientX, clientY)
+      : typeof (doc as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null }).caretPositionFromPoint === "function"
+        ? (() => {
+            const pos = (doc as Document & { caretPositionFromPoint: (x: number, y: number) => { offsetNode: Node; offset: number } | null }).caretPositionFromPoint(clientX, clientY)
+            if (!pos) return null
+            const range = doc.createRange()
+            range.setStart(pos.offsetNode, pos.offset)
+            range.collapse(true)
+            return range
+          })()
+        : null
+  if (!pos || !el.contains(pos.startContainer)) return false
+  const sel = window.getSelection()
+  if (!sel) return false
+  sel.removeAllRanges()
+  sel.addRange(pos)
+  return true
+}
+
+function onDragOver(e: DragEvent) {
+  if (!e.dataTransfer?.types.includes(WORKSPACE_NODE_DRAG_MIME)) return
+  e.preventDefault()
+  e.dataTransfer.dropEffect = "copy"
+}
+
+function onDrop(e: DragEvent) {
+  const raw = e.dataTransfer?.getData(WORKSPACE_NODE_DRAG_MIME)
+  if (!raw || !root.value) return
+  e.preventDefault()
+  const payload = parseWorkspaceDragPayload(raw)
+  if (!payload) return
+  setCaretFromDropPoint(e.clientX, e.clientY)
+  insertWorkspaceFileChipAtCaret(root.value, inputApi, payload.path, payload.name, payload.type)
+  resolveInlineUi()
+  props.onComposerChange?.()
+}
+
 function onInput() {
   resolveInlineUi()
   props.onComposerChange?.()
@@ -662,6 +713,8 @@ function onKeydown(e: KeyboardEvent) {
     data-component="prompt-input-stub"
     @keydown="onKeydown"
     @paste="onPaste"
+    @dragover="onDragOver"
+    @drop="onDrop"
     @compositionstart="onCompositionStart"
     @compositionend="onCompositionEnd"
     @input="onInput"
@@ -751,6 +804,17 @@ function onKeydown(e: KeyboardEvent) {
 .prompt-input :deep(.prompt-group-member-chip[data-chatmsg-group-member-focus="true"]) {
   background: color-mix(in srgb, var(--w3-color-primary, #2f6bff) 22%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--w3-color-primary, #2f6bff) 45%, transparent);
+}
+
+.prompt-input :deep(.prompt-workspace-file-chip) {
+  display: inline;
+  margin: 0 2px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lx-accent, #1f8f63) 14%, transparent);
+  color: var(--lx-accent, #1f8f63);
+  font-weight: 500;
+  user-select: none;
 }
 
 .prompt-input :deep(.prompt-skill-chip-inline__remove:hover) {

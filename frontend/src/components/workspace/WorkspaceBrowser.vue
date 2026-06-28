@@ -11,12 +11,13 @@ import {
   Search,
   ArrowUpDown,
   Check,
-  Trash2,
+  Pencil,
 } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
 import { C } from '@/theme/colors'
+import { buildWorkspaceDragPayload, WORKSPACE_NODE_DRAG_MIME } from 'agentrt-chat'
 
 const workspaceStore = useWorkspaceStore()
 const rightWorkspace = useRightWorkspaceStore()
@@ -227,7 +228,114 @@ function onFileClick(node: FileNode) {
   rightWorkspace.openViewer({ path: node.path, name: node.name })
 }
 
+function onNodeDragStart(e: DragEvent, node: FileNode) {
+  if (!e.dataTransfer) return
+  e.dataTransfer.effectAllowed = 'copy'
+  e.dataTransfer.setData(
+    WORKSPACE_NODE_DRAG_MIME,
+    buildWorkspaceDragPayload({ path: node.path, name: node.name, type: node.type }),
+  )
+}
+
 const deletingPath = ref<string | null>(null)
+const renamingPath = ref<string | null>(null)
+
+interface ContextMenuState {
+  x: number
+  y: number
+  node: FileNode
+}
+
+const contextMenu = ref<ContextMenuState | null>(null)
+
+const contextMenuStyle = computed(() => {
+  if (!contextMenu.value) return {}
+  const menuW = 140
+  const menuH = 72
+  const pad = 8
+  let x = contextMenu.value.x
+  let y = contextMenu.value.y
+  if (typeof window !== 'undefined') {
+    x = Math.min(x, window.innerWidth - menuW - pad)
+    y = Math.min(y, window.innerHeight - menuH - pad)
+    x = Math.max(pad, x)
+    y = Math.max(pad, y)
+  }
+  return { left: `${x}px`, top: `${y}px` }
+})
+
+function openContextMenu(e: MouseEvent, node: FileNode) {
+  e.preventDefault()
+  e.stopPropagation()
+  contextMenu.value = { x: e.clientX, y: e.clientY, node }
+}
+
+function closeContextMenu() {
+  contextMenu.value = null
+}
+
+function onContextMenuRename() {
+  const node = contextMenu.value?.node
+  closeContextMenu()
+  if (node) void confirmRename(node)
+}
+
+function onContextMenuDelete() {
+  const node = contextMenu.value?.node
+  closeContextMenu()
+  if (node) void confirmDelete(node)
+}
+
+async function confirmRename(node: FileNode) {
+  const kind = node.type === 'dir' ? '文件夹' : '文件'
+  let newName: string
+  try {
+    const result = await ElMessageBox.prompt(
+      `请输入新的${kind}名称`,
+      '重命名',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputValue: node.name,
+        inputValidator: (value) => {
+          const t = (value || '').trim()
+          if (!t) return '名称不能为空'
+          if (t.includes('/') || t.includes('\\')) return '名称不能包含路径分隔符'
+          if (t === node.name) return '名称未变更'
+          return true
+        },
+      },
+    )
+    newName = (result.value || '').trim()
+  } catch {
+    return
+  }
+  renamingPath.value = node.path
+  try {
+    const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+    const res = await fetch('/api/workspace/file-rename', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ directory: dir, subPath: node.path, newName }),
+    })
+    const json = await res.json()
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || `重命名失败: ${res.status}`)
+    }
+    const data = json.data || {}
+    const nextPath = typeof data.path === 'string' ? data.path : node.path
+    const nextName = typeof data.name === 'string' ? data.name : newName
+    if (rightWorkspace.viewerFile?.path === node.path) {
+      rightWorkspace.openViewer({ path: nextPath, name: nextName })
+    }
+    await refreshTree()
+    ElMessage.success(`已重命名为「${nextName}」`)
+  } catch (e: any) {
+    ElMessage.error(e?.message || '重命名失败')
+  } finally {
+    renamingPath.value = null
+  }
+}
 
 async function confirmDelete(node: FileNode) {
   const kind = node.type === 'dir' ? '文件夹' : '文件'
@@ -288,6 +396,38 @@ watch(sortMenuOpen, (open) => {
   else window.removeEventListener('pointerdown', onWindowPointerDown)
 })
 onBeforeUnmount(() => window.removeEventListener('pointerdown', onWindowPointerDown))
+
+function onContextMenuDismiss(e: Event) {
+  if (!contextMenu.value) return
+  const target = e.target
+  if (target instanceof Node) {
+    const menuEl = document.querySelector('.wb-ctx-menu')
+    if (menuEl && menuEl.contains(target)) return
+  }
+  closeContextMenu()
+}
+
+watch(contextMenu, (open) => {
+  if (open) {
+    window.addEventListener('pointerdown', onContextMenuDismiss, true)
+    window.addEventListener('scroll', closeContextMenu, true)
+    window.addEventListener('keydown', onContextMenuKeydown)
+  } else {
+    window.removeEventListener('pointerdown', onContextMenuDismiss, true)
+    window.removeEventListener('scroll', closeContextMenu, true)
+    window.removeEventListener('keydown', onContextMenuKeydown)
+  }
+})
+
+function onContextMenuKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeContextMenu()
+}
+
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', onContextMenuDismiss, true)
+  window.removeEventListener('scroll', closeContextMenu, true)
+  window.removeEventListener('keydown', onContextMenuKeydown)
+})
 
 function dirIcon(node: FileNode) {
   return node.children !== undefined ? FolderOpen : FolderClosed
@@ -411,7 +551,12 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
           :key="node.path"
           class="wb-row"
         >
-          <div class="wb-row-inner">
+          <div
+            class="wb-row-inner"
+            draggable="true"
+            @dragstart="onNodeDragStart($event, node)"
+            @contextmenu="openContextMenu($event, node)"
+          >
             <button
               class="wb-row-file"
               :class="{ 'wb-row-file--active': node.path === selectedPath }"
@@ -419,15 +564,6 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
             >
               <FileCode2 :size="13" :style="{ color: C.textMute }" />
               <span class="wb-row-name" :style="{ color: C.textDim }">{{ node.name }}</span>
-            </button>
-            <button
-              type="button"
-              class="wb-row-delete"
-              title="删除"
-              :disabled="deletingPath === node.path"
-              @click.stop="confirmDelete(node)"
-            >
-              <Trash2 :size="12" :style="{ color: C.danger }" />
             </button>
           </div>
         </div>
@@ -441,7 +577,12 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
           class="wb-row"
           :style="{ paddingLeft: 6 + item.depth * 14 + 'px' }"
         >
-          <div class="wb-row-inner">
+          <div
+            class="wb-row-inner"
+            draggable="true"
+            @dragstart="onNodeDragStart($event, item.node)"
+            @contextmenu="openContextMenu($event, item.node)"
+          >
             <button
               v-if="item.node.type === 'dir'"
               class="wb-row-btn"
@@ -467,19 +608,41 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
               <FileCode2 :size="13" :style="{ color: C.textMute }" />
               <span class="wb-row-name" :style="{ color: C.textDim }">{{ item.node.name }}</span>
             </button>
-            <button
-              type="button"
-              class="wb-row-delete"
-              title="删除"
-              :disabled="deletingPath === item.node.path"
-              @click.stop="confirmDelete(item.node)"
-            >
-              <Trash2 :size="12" :style="{ color: C.danger }" />
-            </button>
           </div>
         </div>
       </div>
     </div>
+
+    <Teleport to="body">
+      <div
+        v-if="contextMenu"
+        class="wb-ctx-menu"
+        :style="{ ...contextMenuStyle, background: C.panel, borderColor: C.border }"
+        role="menu"
+        @contextmenu.prevent
+      >
+        <button
+          type="button"
+          class="wb-ctx-item"
+          role="menuitem"
+          :disabled="renamingPath === contextMenu.node.path || deletingPath === contextMenu.node.path"
+          :style="{ color: C.textDim }"
+          @click="onContextMenuRename"
+        >
+          <Pencil :size="13" :style="{ color: C.textMute }" />
+          <span>重命名</span>
+        </button>
+        <button
+          type="button"
+          class="wb-ctx-item wb-ctx-item--danger"
+          role="menuitem"
+          :disabled="deletingPath === contextMenu.node.path || renamingPath === contextMenu.node.path"
+          @click="onContextMenuDelete"
+        >
+          <span>删除</span>
+        </button>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -494,14 +657,16 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 4px 10px;
-  min-height: 36px;
+  padding: 0 4px var(--lx-col-header-pb);
+  min-height: calc(var(--lx-col-header-row-h) + var(--lx-col-header-pb));
+  box-sizing: border-box;
   min-width: 0;
   flex-shrink: 0;
 }
 .wb-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--lx-col-header-title-size);
+  font-weight: var(--lx-col-header-title-weight);
+  line-height: var(--lx-col-header-title-lh);
   font-family: var(--lx-font-body);
   flex-shrink: 0;
 }
@@ -597,6 +762,7 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
   gap: 6px;
   height: 28px;
   padding: 0 8px;
+  margin-top: var(--lx-col-subrow-gap);
   margin-bottom: 8px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -662,6 +828,12 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
 .wb-row-inner:hover {
   background: rgba(24, 33, 22, 0.05);
 }
+.wb-row-inner[draggable='true'] {
+  cursor: grab;
+}
+.wb-row-inner[draggable='true']:active {
+  cursor: grabbing;
+}
 .wb-row-btn,
 .wb-row-file {
   display: flex;
@@ -684,32 +856,6 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
 .wb-row-file--active:hover {
   background: rgba(24, 33, 22, 0.12);
 }
-.wb-row-delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  margin-right: 2px;
-  border: none;
-  border-radius: 4px;
-  background: none;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s, background 0.15s;
-}
-.wb-row-inner:hover .wb-row-delete,
-.wb-row-delete:focus-visible {
-  opacity: 1;
-}
-.wb-row-delete:hover:not(:disabled) {
-  background: rgba(220, 38, 38, 0.08);
-}
-.wb-row-delete:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
 .wb-row-name {
   font-size: 12px;
   font-family: var(--lx-font-body);
@@ -722,5 +868,46 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
 .wb-row-loading {
   font-size: 10px;
   font-family: var(--lx-font-body);
+}
+
+.wb-ctx-menu {
+  position: fixed;
+  z-index: 3000;
+  min-width: 140px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid;
+  box-shadow: 0 6px 20px rgba(24, 33, 22, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.wb-ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  background: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--lx-font-body);
+  text-align: left;
+  transition: background 0.15s;
+}
+.wb-ctx-item:hover:not(:disabled) {
+  background: rgba(24, 33, 22, 0.06);
+}
+.wb-ctx-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.wb-ctx-item--danger {
+  color: var(--lx-danger, #c24141);
+}
+.wb-ctx-item--danger:hover:not(:disabled) {
+  background: rgba(194, 65, 65, 0.08);
 }
 </style>

@@ -107,6 +107,30 @@ export function caretRectToAnchor(rect: DOMRect): CaretAnchorPoint {
   }
 }
 
+/** 以字符矩形右上角为锚点（弹层左缘对齐 @ 右缘） */
+export function caretRectToAnchorTopRight(rect: DOMRect): CaretAnchorPoint {
+  return {
+    x: rect.right,
+    y: rect.top,
+    height: rect.height || 18,
+  }
+}
+
+/** @ 触发符在输入框内的矩形（triggerStart 为 @ 起点文本偏移） */
+export function getMentionTriggerRect(el: HTMLElement, triggerStart: number): DOMRect | null {
+  const start = getCaretRectAtTextOffset(el, triggerStart)
+  if (!start) return null
+  const after = getCaretRectAtTextOffset(el, triggerStart + 1)
+  if (!after) return start
+  const left = start.left
+  const top = Math.min(start.top, after.top)
+  const right = Math.max(start.right, after.left)
+  const bottom = Math.max(start.bottom, after.bottom)
+  const width = Math.max(right - left, start.width || 8)
+  const height = Math.max(bottom - top, start.height || 18)
+  return new DOMRect(left, top, width, height)
+}
+
 const POPUP_MIN_W = 260
 const POPUP_MAX_W = 320
 const VIEWPORT_EDGE = 12
@@ -129,6 +153,37 @@ export function layoutMentionPopupAboveCaret(
   const width = Math.min(POPUP_MAX_W, Math.max(POPUP_MIN_W, popupWidth))
 
   let left = anchor.x - width / 2
+  left = Math.max(VIEWPORT_EDGE, Math.min(left, vw - width - VIEWPORT_EDGE))
+
+  const bottom = vh - anchor.y + CARET_GAP
+
+  let beakLeft = anchor.x - left
+  beakLeft = Math.max(BEAK_EDGE, Math.min(beakLeft, width - BEAK_EDGE))
+
+  return {
+    popup: {
+      position: "fixed",
+      left: `${left}px`,
+      bottom: `${bottom}px`,
+      width: `${width}px`,
+    },
+    beak: {
+      left: `${beakLeft}px`,
+      marginLeft: `${-BEAK_SIZE / 2}px`,
+    },
+  }
+}
+
+/** 弹层左缘对齐 @ 右上角，向上展开（不居中） */
+export function layoutMentionPopupAtCaretTopRight(
+  anchor: CaretAnchorPoint,
+  popupWidth = POPUP_MAX_W,
+): MentionPopupLayout {
+  const vw = typeof window !== "undefined" ? window.innerWidth : 1024
+  const vh = typeof window !== "undefined" ? window.innerHeight : 768
+  const width = Math.min(POPUP_MAX_W, Math.max(POPUP_MIN_W, popupWidth))
+
+  let left = anchor.x
   left = Math.max(VIEWPORT_EDGE, Math.min(left, vw - width - VIEWPORT_EDGE))
 
   const bottom = vh - anchor.y + CARET_GAP

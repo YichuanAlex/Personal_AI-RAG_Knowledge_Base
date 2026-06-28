@@ -183,6 +183,69 @@ public class WorkspaceService {
         doDeleteFileOrDir(root, subPath);
     }
 
+    /**
+     * 重命名工作空间内文件或目录（仅改最后一级名称）。directory 为空或 "default" → default 工作空间。
+     * 返回 { name, path, type }。
+     */
+    public Map<String, Object> renameFileOrDir(String directory, String subPath, String newName) {
+        Path root = (directory == null || directory.isBlank() || "default".equals(directory))
+                ? resolveDefaultRoot() : resolveWorkspaceRoot(directory);
+        return doRenameFileOrDir(root, subPath, newName);
+    }
+
+    private Map<String, Object> doRenameFileOrDir(Path root, String subPath, String newName) {
+        if (subPath == null || subPath.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "subPath 不能为空");
+        }
+        if (newName == null || newName.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "newName 不能为空");
+        }
+        String trimmed = newName.trim();
+        if (trimmed.isEmpty() || ".".equals(trimmed) || "..".equals(trimmed)
+                || trimmed.contains("/") || trimmed.contains("\\")) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "非法名称");
+        }
+        Path target = root.resolve(subPath).normalize();
+        Path normalizedRoot = root.normalize();
+        if (!target.startsWith(normalizedRoot)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
+        }
+        if (target.equals(normalizedRoot)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "不能重命名工作空间根目录");
+        }
+        if (!Files.exists(target)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "文件或目录不存在: " + subPath);
+        }
+        Path parent = target.getParent();
+        if (parent == null) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
+        }
+        Path dest = parent.resolve(trimmed).normalize();
+        if (!dest.startsWith(normalizedRoot)) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
+        }
+        if (dest.equals(target)) {
+            Map<String, Object> same = new LinkedHashMap<>();
+            same.put("name", target.getFileName().toString());
+            same.put("path", normalizedRoot.relativize(target).toString().replace('\\', '/'));
+            same.put("type", Files.isDirectory(target) ? "dir" : "file");
+            return same;
+        }
+        if (Files.exists(dest)) {
+            throw new AppException(HttpStatus.CONFLICT, "目标名称已存在: " + trimmed);
+        }
+        try {
+            Files.move(target, dest);
+        } catch (IOException e) {
+            throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "重命名失败: " + e.getMessage());
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("name", trimmed);
+        result.put("path", normalizedRoot.relativize(dest).toString().replace('\\', '/'));
+        result.put("type", Files.isDirectory(dest) ? "dir" : "file");
+        return result;
+    }
+
     private void doDeleteFileOrDir(Path root, String subPath) {
         if (subPath == null || subPath.isBlank()) {
             throw new AppException(HttpStatus.BAD_REQUEST, "subPath 不能为空");
