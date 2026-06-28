@@ -1,0 +1,341 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WInputNumber",
+  "description": "数字输入框组件--用于输入数值，支持步进按钮、精度控制、最大最小值限制。选中值通过 modelValue 进行数据绑定；min、max、step、precision 支持 path 动态引用数据模型。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WInputNumber"],
+      "description": "类型--固定为 WInputNumber。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--当前数值的数据绑定(A2UI格式)。通过 path 引用数据模型路径实现双向绑定。值为数字类型。",
+      "properties": {
+        "literalString": {
+          "type": "string",
+          "description": "字符串值--数字字符串字面量，如 \"10\"。"
+        },
+        "literalNumber": {
+          "type": "number",
+          "description": "数字值--数字字面量。"
+        },
+        "literalBoolean": {
+          "type": "boolean",
+          "description": "布尔值--布尔字面量。"
+        },
+        "path": {
+          "type": "string",
+          "description": "数据路径--数据模型中的数据路径。"
+        }
+      }
+    },
+    "min": {
+      "description": "最小值--允许输入的最小值。支持数字字面量或 A2UI 数据绑定(path/literalNumber)。",
+      "oneOf": [
+        {
+          "type": "number",
+          "description": "字面量--最小值数字。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 min。",
+          "properties": {
+            "literalNumber": {
+              "type": "number",
+              "description": "数字值--最小值字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /numberMin。"
+            }
+          }
+        }
+      ]
+    },
+    "max": {
+      "description": "最大值--允许输入的最大值。支持数字字面量或 A2UI 数据绑定(path/literalNumber)。",
+      "oneOf": [
+        {
+          "type": "number",
+          "description": "字面量--最大值数字。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 max。",
+          "properties": {
+            "literalNumber": {
+              "type": "number",
+              "description": "数字值--最大值字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /numberMax。"
+            }
+          }
+        }
+      ]
+    },
+    "step": {
+      "description": "步长--每次点击增减按钮时的变化量。支持数字字面量或 A2UI 数据绑定(path/literalNumber)。",
+      "oneOf": [
+        {
+          "type": "number",
+          "description": "字面量--步长数字。",
+          "default": 1
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 step。",
+          "properties": {
+            "literalNumber": {
+              "type": "number",
+              "description": "数字值--步长字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /numberStep。"
+            }
+          }
+        }
+      ]
+    },
+    "precision": {
+      "description": "精度--数值精度(小数位数)。支持数字字面量或 A2UI 数据绑定(path/literalNumber)。",
+      "oneOf": [
+        {
+          "type": "number",
+          "description": "字面量--精度数字。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI 数据绑定对象，通过 path 从 dataModel 动态解析 precision。",
+          "properties": {
+            "literalNumber": {
+              "type": "number",
+              "description": "数字值--精度字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--如 /numberPrecision。"
+            }
+          }
+        }
+      ]
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--输入框的尺寸大小。",
+      "enum": ["large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时不可操作。",
+      "default": false
+    },
+    "readonly": {
+      "type": "boolean",
+      "description": "只读--true 时不可编辑。",
+      "default": false
+    },
+    "controls": {
+      "type": "boolean",
+      "description": "控制按钮--true 时显示增减按钮。",
+      "default": true
+    },
+    "controlsPosition": {
+      "type": "string",
+      "description": "按钮位置--增减按钮的位置。",
+      "enum": ["", "right"],
+      "default": "right"
+    },
+    "stepStrictly": {
+      "type": "boolean",
+      "description": "严格步进--true 时只能输入 step 的倍数。",
+      "default": false
+    },
+    "valueOnClear": {
+      "description": "清空值--点击清空按钮时的默认值。可为数字或 min/max。",
+      "oneOf": [
+        { "type": "number" },
+        { "type": "string", "enum": ["min", "max"] },
+        { "type": "null" }
+      ],
+      "default": null
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "占位符--输入框的占位提示文本。"
+    },
+    "name": {
+      "type": "string",
+      "description": "名称--原生 name 属性值。"
+    },
+    "align": {
+      "type": "string",
+      "description": "对齐--输入框内容对齐方式。",
+      "enum": ["left", "center", "right"],
+      "default": "center"
+    },
+    "inputmode": {
+      "type": "string",
+      "description": "输入模式--移动端键盘类型提示。",
+      "enum": ["none", "text", "tel", "url", "email", "numeric", "decimal", "search"]
+    },
+    "disabledScientific": {
+      "type": "boolean",
+      "description": "禁用科学计数--true 时禁用科学计数法输入。",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "description": "状态--验证状态样式。",
+      "enum": ["", "error", "success", "warning", "danger"],
+      "default": ""
+    },
+    "tips": {
+      "type": "string",
+      "description": "提示--输入框下方的提示文本。"
+    },
+    "ariaLabel": {
+      "type": "string",
+      "description": "无障碍标签--aria-label 属性值。"
+    },
+    "validateEvent": {
+      "type": "boolean",
+      "description": "触发验证--true 时触发表单验证。",
+      "default": true
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。数值变化并确认时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 change, click, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/quantity。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、min。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

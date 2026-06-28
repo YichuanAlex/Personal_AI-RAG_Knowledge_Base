@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PangoEditor",
+  "description": "编辑器组件--基于 PangoEditor 封装的富文本编辑器，通过 postmessage 发送命令进行文档加载、内容操作和模式切换。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["PangoEditor"],
+      "description": "类型--固定为 PangoEditor。"
+    },
+    "domId": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "容器ID--直接传入容器 ID 字面量。"
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI 格式的数据路径引用。",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ],
+      "description": "容器ID--PangoEditor 实例的挂载容器 ID。组件内部自动创建带有此 ID 的 DIV 元素，容器需要有明确的宽高。未提供时使用默认值 'pango-editor-default'。支持直接字符串或 A2UI 数据绑定格式。"
+    },
+    "options": {
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "编辑器配置--直接传入配置对象。",
+          "properties": {
+            "workMode": {
+              "type": "string",
+              "enum": ["App", "Browse", "Design"],
+              "default": "App",
+              "description": "工作模式--编辑器的工作模式。App: 应用模式，Browse: 浏览模式，Design: 设计模式。"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI 格式的数据路径引用。",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ],
+      "description": "编辑器配置--PangoEditor 构造函数的配置参数。支持直接配置对象或 A2UI 数据绑定格式。"
+    },
+    "type": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "命令类型--直接传入命令类型字面量。"
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI 格式的数据路径引用。",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ],
+      "description": "命令类型--postmessage 的 type 参数，指定要执行的编辑器命令。支持直接字符串或 A2UI 数据绑定格式。"
+    },
+    "param": {
+      "oneOf": [
+        {
+          "type": "array",
+          "description": "命令参数--直接传入参数数组。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "srcstr": {
+                "type": "string",
+                "description": "XML 字符串--直接传入 XML 内容字符串。"
+              },
+              "docId": {
+                "type": "string",
+                "description": "文档ID--直接传入文档 ID 字面量。"
+              },
+              "path": {
+                "type": "string",
+                "description": "文件路径--传入文件路径，编辑器将加载指定路径的文件。"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI 格式的数据路径引用。",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ],
+      "description": "命令参数--postmessage 的 param 参数，与 type 配合使用。支持直接数组或 A2UI 数据绑定格式。"
+    }
+  },
+  "required": ["id", "component"]
+}

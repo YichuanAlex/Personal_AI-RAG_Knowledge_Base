@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WRow",
+  "description": "行组件--水平排列子元素的布局容器。通过 children 引用 WCol 子组件，配合 gutter 设置栅格间隔。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WRow"],
+      "description": "类型--固定为 WRow。"
+    },
+    "tag": {
+      "type": "string",
+      "description": "标签--自定义元素标签类型。",
+      "default": "div"
+    },
+    "gutter": {
+      "type": "number",
+      "description": "间隔--栅格之间的间隔像素值。",
+      "default": 0
+    },
+    "justify": {
+      "type": "string",
+      "description": "水平排列--flex水平对齐方式。start为左对齐，center为居中，end为右对齐。",
+      "enum": ["start", "center", "end", "space-around", "space-between", "space-evenly"],
+      "default": "start"
+    },
+    "align": {
+      "type": "string",
+      "description": "垂直排列--flex垂直对齐方式。top为顶部对齐，middle为居中，bottom为底部对齐。",
+      "enum": ["top", "middle", "bottom"]
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--行内嵌WCol组件ID数组。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

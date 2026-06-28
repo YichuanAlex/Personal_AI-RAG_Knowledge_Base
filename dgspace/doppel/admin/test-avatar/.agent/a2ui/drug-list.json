@@ -1,0 +1,17 @@
+{
+  "surfaceId": "drug-list",
+  "catalogMeta": {
+    "description": "药品列表表格",
+    "keywords": ["药品", "列表"],
+    "stage": "drug",
+    "mode": "blocking"
+  },
+  "components": [
+    { "id": "root", "component": "WCard", "children": ["table1"] },
+    { "id": "table1", "component": "WTable", "dataSource": "/list/drug", "border": true, "children": ["colCode", "colName", "colSpec", "colStock"] },
+    { "id": "colCode", "component": "WTableColumn", "label": "药品编号", "prop": "code", "width": "120" },
+    { "id": "colName", "component": "WTableColumn", "label": "药品名称", "prop": "name", "width": "180" },
+    { "id": "colSpec", "component": "WTableColumn", "label": "规格", "prop": "spec", "width": "120" },
+    { "id": "colStock", "component": "WTableColumn", "label": "库存", "prop": "stock", "width": "100" }
+  ]
+}

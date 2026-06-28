@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTimeline",
+  "description": "时间线组件--垂直展示时间流信息。通过 children 引用 WTimelineItem 子组件定义各时间节点。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WTimeline"],
+      "description": "类型--固定为 WTimeline。"
+    },
+    "reverse": {
+      "type": "boolean",
+      "description": "倒序--true 时节点倒序排列。",
+      "default": false
+    },
+    "mode": {
+      "type": "string",
+      "description": "模式--时间线布局模式。",
+      "enum": ["start", "alternate", "alternate-reverse", "end"],
+      "default": "start"
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--WTimelineItem 组件 ID 数组。",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["id", "component"]
+}

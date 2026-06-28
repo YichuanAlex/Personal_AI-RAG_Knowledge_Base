@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WCollapseItem",
+  "description": "折叠项组件--WCollapse中的单个可折叠面板项。必须作为WCollapse的子组件使用，通过name标识以便WCollapse控制展开状态。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WCollapseItem"],
+      "description": "类型--固定为 WCollapseItem。"
+    },
+    "title": {
+      "type": ["string", "object"],
+      "description": "标题--折叠项的标题文本，显示在折叠项头部。支持字符串字面量或A2UI数据绑定对象。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "字面量--直接标题字符串。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI数据绑定对象，通过path引用数据模型。",
+          "properties": {
+            "literalString": {
+              "type": "string",
+              "description": "字符串值--字符串字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ],
+      "default": ""
+    },
+    "name": {
+      "type": ["string", "number", "object"],
+      "description": "标识名--折叠项的唯一标识名。用于WCollapse的modelValue匹配控制展开状态。支持字面量或A2UI数据绑定对象。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "字面量--字符串标识名。"
+        },
+        {
+          "type": "number",
+          "description": "字面量--数字标识名。"
+        },
+        {
+          "type": "object",
+          "description": "绑定--A2UI数据绑定对象，通过path引用数据模型。",
+          "properties": {
+            "literalString": {
+              "type": "string",
+              "description": "字符串值--字符串字面量。"
+            },
+            "literalNumber": {
+              "type": "number",
+              "description": "数字值--数字字面量。"
+            },
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径。"
+            }
+          }
+        }
+      ]
+    },
+    "icon": {
+      "type": ["string", "object"],
+      "description": "图标--折叠项展开时显示的图标组件。",
+      "default": "ArrowRight"
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时折叠项不可展开。",
+      "default": false
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--折叠项展开后显示的内容区域子组件ID数组。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

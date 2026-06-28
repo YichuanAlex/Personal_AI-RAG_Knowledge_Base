@@ -15,7 +15,7 @@ import java.util.Map;
  * <p>读现有 mcp.yaml → 在 {@code mcp:} 下追加新服务条目 → 写回 → 热加载。
  * 保留既有条目。仅普通 dgspace 智能体/分身可用。
  */
-public class McpCreateTool extends BundleAssetCreateToolBase {
+public class McpCreateTool extends CreateToolBase {
 
     public static volatile McpCreateTool INSTANCE;
     public static final String TOOL_ID = "mcp_create";

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTree",
+  "description": "树形控件--以树形结构展示层级数据，支持节点选择、复选框、展开折叠等。树数据通过 data 或 dataSource 加载；props(字段映射)、currentNodeKey、checkedKeys、emptyText 支持 path 动态引用。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WTree"],
+      "description": "类型--固定为 WTree。"
+    },
+    "data": {
+      "type": "array",
+      "description": "树数据--静态树形数据数组。与 dataSource 二选一。"
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "树数据源路径--从 dataModel 动态加载树数据。"
+    },
+    "props": {
+      "description": "字段映射--树节点 label/value/children 字段配置。支持对象字面量或 path 绑定。"
+    },
+    "currentNodeKey": {
+      "description": "当前选中节点 key--支持字面量或 path 绑定，current-change 时写回 dataModel。"
+    },
+    "checkedKeys": {
+      "description": "勾选节点 key 数组--支持 literalArray 或 path 绑定，check 时写回 dataModel。"
+    },
+    "showCheckbox": { "type": "boolean", "description": "显示复选框。", "default": false },
+    "defaultExpandAll": { "type": "boolean", "description": "默认展开所有节点。", "default": false },
+    "checkStrictly": { "type": "boolean", "description": "父子勾选不关联。", "default": false },
+    "highlightCurrent": { "type": "boolean", "description": "高亮当前选中节点。", "default": false },
+    "emptyText": { "description": "空数据提示文字--支持字符串或 path 绑定。" },
+    "action": {
+      "type": "object",
+      "description": "事件动作--node-click/check/current-change 时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": {
+              "type": "string",
+              "enum": ["node-click", "check", "current-change", "change"]
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WLink",
+  "description": "链接组件--用于页面内跳转或外部链接。href、type 支持 path 动态引用；通过 child 嵌入链接文字；可配置 action 响应点击。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WLink"],
+      "description": "类型--固定为 WLink。"
+    },
+    "href": {
+      "description": "链接地址--支持 literalString 或 path 绑定。"
+    },
+    "type": {
+      "description": "链接类型--primary/success/warning/info/danger/default/error。支持字符串或 path 绑定。",
+      "enum": ["primary", "success", "warning", "info", "danger", "default", "error"],
+      "default": "default"
+    },
+    "underline": {
+      "description": "下划线--true/false 或 always/never/hover。",
+      "default": true
+    },
+    "disabled": { "type": "boolean", "description": "禁用。", "default": false },
+    "target": {
+      "type": "string",
+      "description": "打开方式--如 _blank、_self。",
+      "default": "_self"
+    },
+    "icon": { "type": "string", "description": "图标名称。" },
+    "child": { "type": "string", "description": "默认插槽子组件 ID--链接文字内容。" },
+    "action": {
+      "type": "object",
+      "description": "事件动作--点击链接时触发(可与 href 并存)。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": {
+              "type": "string",
+              "enum": ["click"],
+              "description": "事件类型--默认 click。"
+            },
+            "context": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": { "type": "string" },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "path": { "type": "string" },
+                      "literalString": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

@@ -46,6 +46,13 @@ const { agents: catalogAgents, allAgents: catalogAgentsAll, providers: catalogPr
   () => props.providersOverride?.(),
 )
 
+/** 智能体/分身类型徽章：根据 __avatar 推断，分身有 __avatar 元信息，智能体无。 */
+function agentTypeBadge(agent: AgentOption): { label: string; cls: string } {
+  return agent.__avatar
+    ? { label: "分身", cls: "session-dropdown-type-badge--avatar" }
+    : { label: "智能体", cls: "session-dropdown-type-badge--agent" }
+}
+
 const {
   setAgentTriggerRef,
   setModelTriggerRef,
@@ -379,7 +386,10 @@ async function selectAgentItem(name: string) {
           :class="{ 'session-dropdown-item--active': agentPickerDisplayMode !== 'group' && agent.name === selectedAgentName }"
           @click="selectAgentItem(agent.name)"
         >
-          <span class="session-dropdown-item-name">{{ sessionAgentDropdownLabel(agent) }}</span>
+          <span class="session-dropdown-item-name">
+            <span class="session-dropdown-type-badge" :class="agentTypeBadge(agent).cls">{{ agentTypeBadge(agent).label }}</span>
+            {{ sessionAgentDropdownLabel(agent) }}
+          </span>
           <span v-if="agent.description" class="session-dropdown-item-desc">{{ agent.description }}</span>
         </button>
         <div v-if="!dropdownAgents.length" class="session-dropdown-empty">
@@ -398,6 +408,7 @@ async function selectAgentItem(name: string) {
             @click="selectGroup(g)"
           >
             <span class="session-dropdown-item-name">
+              <span class="session-dropdown-type-badge session-dropdown-type-badge--group">群组</span>
               {{ g.displayName }}
               <span v-if="g.memberCount" class="session-dropdown-group-badge">{{ g.memberCount }}人</span>
               <span v-if="groupStarting === g.id" class="session-dropdown-group-badge">启动中…</span>
@@ -575,5 +586,27 @@ async function selectAgentItem(name: string) {
   color: var(--text-weak);
   background: var(--background-weaker-base, rgba(0, 0, 0, 0.06));
   vertical-align: middle;
+}
+
+.session-dropdown-type-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  border-radius: 8px;
+  color: #fff;
+  vertical-align: middle;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.session-dropdown-type-badge--agent {
+  background: #2f6fed;
+}
+.session-dropdown-type-badge--avatar {
+  background: #7c4dff;
+}
+.session-dropdown-type-badge--group {
+  background: #1aa260;
 }
 </style>

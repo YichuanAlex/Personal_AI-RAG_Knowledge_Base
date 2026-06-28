@@ -16,7 +16,7 @@ import java.util.Map;
  * <p>写入 {@code tools/{name}/tool.yaml} 并触发热加载。拒绝覆盖既有工具；更新走 agent_fs edit。
  * 仅普通 dgspace 智能体/分身可用。
  */
-public class ToolCreateTool extends BundleAssetCreateToolBase {
+public class ToolCreateTool extends CreateToolBase {
 
     public static volatile ToolCreateTool INSTANCE;
     public static final String TOOL_ID = "tool_create";

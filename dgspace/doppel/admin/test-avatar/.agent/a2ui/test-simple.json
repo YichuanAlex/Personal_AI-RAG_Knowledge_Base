@@ -1,0 +1,17 @@
+{
+  "surfaceId": "test-simple",
+  "catalogMeta": {
+    "description": "简单测试",
+    "mode": "blocking"
+  },
+  "components": [
+    {
+      "id": "root",
+      "component": "WInput",
+      "modelValue": {
+        "path": "/x"
+      },
+      "placeholder": "测试"
+    }
+  ]
+}

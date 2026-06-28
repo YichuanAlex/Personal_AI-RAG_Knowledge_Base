@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WDivider",
+  "description": "分割线组件--用于分隔内容区域。支持水平/垂直方向，可在分割线上嵌入文字(通过 child 引用子组件)。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WDivider"],
+      "description": "类型--固定为 WDivider。"
+    },
+    "direction": {
+      "type": "string",
+      "description": "方向--分割线方向。horizontal 为水平，vertical 为垂直。",
+      "enum": ["horizontal", "vertical"],
+      "default": "horizontal"
+    },
+    "contentPosition": {
+      "type": "string",
+      "description": "文字位置--分割线上文字的位置(仅 horizontal 有效)。",
+      "enum": ["left", "center", "right"],
+      "default": "center"
+    },
+    "borderStyle": {
+      "type": "string",
+      "description": "边框样式--分割线的边框样式。",
+      "default": "solid"
+    },
+    "child": {
+      "type": "string",
+      "description": "默认插槽子组件 ID--分割线上显示的文字内容(通常为 Text 组件)。"
+    }
+  },
+  "required": ["id", "component"]
+}
