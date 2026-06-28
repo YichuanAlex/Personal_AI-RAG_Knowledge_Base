@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTransfer",
+  "description": "穿梭框--左右两栏展示数据，通过按钮在两栏间移动选项。数据源通过 data 或 dataSource 加载；modelValue 绑定已选 key 数组；props 配置字段映射。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WTransfer"],
+      "description": "类型--固定为 WTransfer。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--已选数据的 key 数组(A2UI格式)。",
+      "properties": {
+        "path": { "type": "string", "description": "数据路径--dataModel 中的 key 数组路径。" },
+        "literalArray": {
+          "type": "array",
+          "description": "字面量数组--初始已选 key 列表。"
+        }
+      }
+    },
+    "data": {
+      "type": "array",
+      "description": "数据源--全部选项数组。每项需包含 key 与 label 字段(可通过 props 配置键名)。与 dataSource 二选一。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": { "description": "唯一标识--选项 key。" },
+          "label": { "type": "string", "description": "显示文本。" },
+          "disabled": { "type": "boolean", "description": "是否禁用。" }
+        },
+        "required": ["key", "label"]
+      }
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源路径--从 dataModel 动态加载全部选项数组。与 data 二选一，dataSource 优先。"
+    },
+    "props": {
+      "description": "字段映射--{ label, key, disabled } 字段名配置。支持对象字面量或 path 绑定。"
+    },
+    "titles": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "左右面板标题，如 [\"可选\", \"已选\"]。"
+    },
+    "buttonTexts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "穿梭按钮文字。"
+    },
+    "filterable": { "type": "boolean", "description": "是否可搜索过滤。", "default": false },
+    "filterPlaceholder": { "type": "string", "description": "搜索框占位文本。" },
+    "targetOrder": {
+      "type": "string",
+      "enum": ["original", "push", "unshift"],
+      "description": "右侧列表排序策略。",
+      "default": "original"
+    },
+    "showPagination": { "type": "boolean", "description": "是否分页。", "default": false },
+    "pageSize": { "type": "number", "description": "分页大小。", "default": 10 },
+    "panelWidth": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "左右面板宽度，如 [\"200px\", \"200px\"]。"
+    },
+    "panelHeight": { "type": "string", "description": "面板高度。", "default": "278px" },
+    "action": {
+      "type": "object",
+      "description": "事件动作--选项移动后触发 change 事件。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": {
+              "type": "string",
+              "enum": ["change"],
+              "description": "事件类型--默认 change。"
+            },
+            "context": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": { "type": "string" },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "path": { "type": "string" },
+                      "literalString": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

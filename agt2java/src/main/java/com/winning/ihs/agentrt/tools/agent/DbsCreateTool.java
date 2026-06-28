@@ -15,7 +15,7 @@ import java.util.Map;
  * <p>读现有 db_connection.yaml → 在 {@code datasources:} 下追加新数据源条目 → 写回 → 热加载。
  * 保留既有数据源。仅普通 dgspace 智能体/分身可用。
  */
-public class DbsCreateTool extends BundleAssetCreateToolBase {
+public class DbsCreateTool extends CreateToolBase {
 
     public static volatile DbsCreateTool INSTANCE;
     public static final String TOOL_ID = "dbs_create";

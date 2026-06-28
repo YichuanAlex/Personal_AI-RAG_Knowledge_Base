@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WForm",
+  "description": "表单组件--数据收集和验证的容器。通过 children 引用 WFormItem 子组件，每个 WFormItem 包含一个表单控件。表单数据通过各控件的 modelValue.path 绑定到数据模型。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WForm"],
+      "description": "类型--固定为 WForm。"
+    },
+    "size": {
+      "type": "string",
+      "description": "尺寸--表单内组件的统一尺寸。",
+      "enum": ["extra-large", "large", "default", "small", "mini"],
+      "default": "default"
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时禁用所有表单项。",
+      "default": false
+    },
+    "plain": {
+      "type": "boolean",
+      "description": "朴素--true 时为朴素模式样式。",
+      "default": false
+    },
+    "model": {
+      "type": "object",
+      "description": "数据--表单数据对象，自动从dataModel构建，无需手动设置。"
+    },
+    "rules": {
+      "type": "object",
+      "description": "规则--表单验证规则对象，key为字段名（对应WFormItem的prop和dataModel的key），value为验证规则数组。配合WButton的validateForm属性实现点击按钮时自动验证。"
+    },
+    "labelPosition": {
+      "type": "string",
+      "description": "标签位置--标签的显示位置。left为左对齐，right为右对齐，top为顶部显示。",
+      "enum": ["left", "right", "top"],
+      "default": "right"
+    },
+    "contentPosition": {
+      "type": "string",
+      "description": "内容位置--内容区域的水平位置。",
+      "enum": ["left", "right", "center", ""],
+      "default": ""
+    },
+    "requireAsteriskPosition": {
+      "type": "string",
+      "description": "星号位置--必填星号的显示位置。",
+      "enum": ["left", "right"],
+      "default": "left"
+    },
+    "labelWidth": {
+      "type": ["string", "number"],
+      "description": "标签宽度--标签区域的宽度值。",
+      "default": ""
+    },
+    "labelSuffix": {
+      "type": "string",
+      "description": "标签后缀--标签文本的后缀字符，如冒号。",
+      "default": ""
+    },
+    "inline": {
+      "type": "boolean",
+      "description": "行内--true 时为行内表单模式。",
+      "default": false
+    },
+    "inlineMessage": {
+      "type": "boolean",
+      "description": "行内信息--true 时验证信息行内显示。",
+      "default": false
+    },
+    "statusIcon": {
+      "type": "boolean",
+      "description": "状态图标--true 时显示验证结果图标。",
+      "default": false
+    },
+    "showMessage": {
+      "type": "boolean",
+      "description": "显示信息--true 时显示验证错误信息。",
+      "default": true
+    },
+    "validateOnRuleChange": {
+      "type": "boolean",
+      "description": "规则验证--true 时规则改变自动触发验证。",
+      "default": true
+    },
+    "hideRequiredAsterisk": {
+      "type": "boolean",
+      "description": "隐藏星号--true 时隐藏必填星号标记。",
+      "default": false
+    },
+    "scrollToError": {
+      "type": "boolean",
+      "description": "滚动错误--true 时验证失败自动滚动到错误项。",
+      "default": false
+    },
+    "scrollIntoViewOptions": {
+      "type": ["object", "boolean"],
+      "description": "滚动选项--scrollIntoView的配置选项。",
+      "default": true
+    },
+    "preventSubmit": {
+      "type": "boolean",
+      "description": "阻止提交--true 时阻止默认表单提交行为。",
+      "default": false
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--表单内嵌WFormItem组件ID数组。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

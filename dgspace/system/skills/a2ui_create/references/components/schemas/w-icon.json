@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WIcon",
+  "description": "图标组件--用于显示图标，基于 win-design-next w-icon 封装。图标名称来自 @win-design-next/icons-vue。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WIcon"],
+      "description": "类型--固定为 WIcon。"
+    },
+    "name": {
+      "description": "图标名称--指定要显示的图标名称，来自 @win-design-next/icons-vue。支持直接字符串或 A2UI 数据绑定格式。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "图标名称--如 Edit、Delete、Search、Plus 等。"
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI格式的数据路径引用，运行时动态解析图标名称。",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "数据路径--数据模型中的数据路径，如 @row.iconName。"
+            }
+          }
+        }
+      ]
+    },
+    "color": {
+      "description": "图标颜色--指定图标的显示颜色。支持直接字符串或 A2UI 数据绑定格式。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "颜色值--CSS 颜色值，如 #409EFF、red、var(--primary-color)。"
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI格式的数据路径引用，运行时动态解析颜色。"
+        }
+      ]
+    },
+    "size": {
+      "description": "图标尺寸--指定图标的显示尺寸。支持直接字符串/数字或 A2UI 数据绑定格式。",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "尺寸值--如 16px、2em。"
+        },
+        {
+          "type": "number",
+          "description": "尺寸值--像素大小。"
+        },
+        {
+          "type": "object",
+          "description": "数据绑定--A2UI格式的数据路径引用，运行时动态解析尺寸。"
+        }
+      ]
+    }
+  },
+  "required": ["id", "component", "name"]
+}

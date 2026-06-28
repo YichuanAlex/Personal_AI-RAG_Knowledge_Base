@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WiCheckboxGroup",
+  "description": "复选框组组件--管理多个复选框选中状态。通过 children 引用 WiCheckbox 子组件，modelValue 绑定选中项的label值数组。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WiCheckboxGroup"],
+      "description": "类型--固定为 WiCheckboxGroup。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--选中项数组的数据绑定(A2UI格式)。值为选中WiCheckbox的value或label值数组。",
+      "properties": {
+        "literalString": {
+          "type": "string",
+          "description": "字符串值--字符串字面量。"
+        },
+        "literalNumber": {
+          "type": "number",
+          "description": "数字值--数字字面量。"
+        },
+        "literalBoolean": {
+          "type": "boolean",
+          "description": "布尔值--布尔字面量。"
+        },
+        "literalObject": {
+          "type": "object",
+          "description": "对象值--对象字面量，用于绑定对象数组类型的选中值。"
+        },
+        "path": {
+          "type": "string",
+          "description": "数据路径--数据模型中的数据路径。"
+        }
+      }
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true 时禁用组内所有复选框。",
+      "default": false
+    },
+    "min": {
+      "type": "number",
+      "description": "最小数量--可被选中的最小项数，用于限制最少选中数量。"
+    },
+    "max": {
+      "type": "number",
+      "description": "最大数量--可被选中的最大项数，用于限制最多选中数量。"
+    },
+    "tag": {
+      "type": "string",
+      "description": "标签--自定义元素标签类型。",
+      "default": "div"
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 click, change, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/name。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、placeholder。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源--A2UI格式的数据路径引用，指向数据模型中的选项数据数组。数组中每个对象应包含 value、label 字段，可选 disabled 字段。"
+    },
+    "child": {
+      "type": "string",
+      "description": "模板组件ID--引用一个组件作为选项渲染模板，模板内可通过 @row.xxx 访问当前选项数据。不设置时默认渲染 wi-checkbox。"
+    }
+  },
+  "required": ["id", "component"]
+}

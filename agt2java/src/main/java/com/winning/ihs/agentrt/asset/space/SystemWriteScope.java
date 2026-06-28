@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.asset.space;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.agent.AgentRegistry;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
+import com.winning.ihs.agentrt.asset.avatar.AvatarRegistry;
 import com.winning.ihs.agentrt.asset.bundle.BundleAssetType;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.tools.base.ContextHolder;
@@ -60,7 +61,19 @@ public final class SystemWriteScope {
         try {
             info = AgentRegistry.get(agentName.trim());
         } catch (Exception ignored) {
-            return null;
+            info = null;
+        }
+        // 分身不在 AgentRegistry（仅含内置与 dgspace agents/ 仓），回退查 AvatarRegistry：
+        // 按已缓存用户遍历 instanceId/name 匹配，命中即拿到带 avatarDir 的 AvatarInfo。
+        if (info == null) {
+            String name = agentName.trim();
+            for (String uid : AvatarRegistry.snapshotCachedUserIds()) {
+                AvatarInfo av = AvatarRegistry.getIfPresent(uid, name);
+                if (av != null) {
+                    info = av;
+                    break;
+                }
+            }
         }
         if (info == null || info.isFullAccess()) {
             return null;

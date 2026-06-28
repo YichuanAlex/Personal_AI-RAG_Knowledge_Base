@@ -16,7 +16,7 @@ import java.util.Map;
  * <p>写入 {@code rest/{code}/partition.yaml} 并触发热加载。拒绝覆盖既有分区；更新走 agent_fs edit。
  * 仅普通 dgspace 智能体/分身可用。
  */
-public class RestCreateTool extends BundleAssetCreateToolBase {
+public class RestCreateTool extends CreateToolBase {
 
     public static volatile RestCreateTool INSTANCE;
     public static final String TOOL_ID = "rest_create";

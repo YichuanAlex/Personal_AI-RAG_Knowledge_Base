@@ -16,7 +16,7 @@ import java.util.Map;
  * <p>生成 {@code skills/{id}/SKILL.md}（YAML frontmatter + body）并触发热加载。
  * 拒绝覆盖既有技能（目录已存在）；更新走 agent_fs edit。仅普通 dgspace 智能体/分身可用。
  */
-public class SkillCreateTool extends BundleAssetCreateToolBase {
+public class SkillCreateTool extends CreateToolBase {
 
     public static volatile SkillCreateTool INSTANCE;
     public static final String TOOL_ID = "skill_create";

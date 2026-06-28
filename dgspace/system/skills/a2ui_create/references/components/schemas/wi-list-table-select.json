@@ -1,0 +1,332 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WiListTableSelect",
+  "description": "列表选择器组件--通过数据驱动渲染多个表格选择器组件，适用于批量选择场景。支持添加、删除选择器项。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WiListTableSelect"],
+      "description": "类型--固定为 WiListTableSelect。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--对象格式，key对应items中每个配置项的key字段(A2UI格式)。",
+      "properties": {
+        "literalString": {
+          "type": "string",
+          "description": "字符串值--字符串字面量。"
+        },
+        "literalNumber": {
+          "type": "number",
+          "description": "数字值--数字字面量。"
+        },
+        "literalBoolean": {
+          "type": "boolean",
+          "description": "布尔值--布尔字面量。"
+        },
+        "path": {
+          "type": "string",
+          "description": "数据路径--数据模型中的数据路径。"
+        }
+      }
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "数据源--A2UI格式的数据路径引用，指向数据模型中的ListTableSelectItem配置数组。"
+    },
+    "items": {
+      "type": "array",
+      "description": "列表选择项配置数组--默认配置项，当dataSource未配置时使用。",
+      "items": {
+        "$ref": "#/$defs/ListTableSelectItem"
+      }
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "禁用--true时禁用所有选择器。",
+      "default": false
+    },
+    "size": {
+      "type": "string",
+      "enum": ["small", "default", "large"],
+      "description": "尺寸--全局尺寸设置，会被item中的size覆盖。",
+      "default": "default"
+    },
+    "clearable": {
+      "type": "boolean",
+      "description": "可清空--全局可清空设置，会被item中的clearable覆盖。",
+      "default": false
+    },
+    "deletable": {
+      "type": "boolean",
+      "description": "可删除--全局可删除设置，会被item中的deletable覆盖。删除时移除整个输入框。",
+      "default": false
+    },
+    "addable": {
+      "type": "boolean",
+      "description": "可添加--true时显示添加按钮，点击可添加新的选择器。",
+      "default": false
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["horizontal", "vertical"],
+      "description": "布局方式--设置选择器的排列方向。",
+      "default": "horizontal"
+    },
+    "columnGap": {
+      "type": "number",
+      "description": "列间距--horizontal布局时的列间距(px)。",
+      "default": 16
+    },
+    "rowGap": {
+      "type": "number",
+      "description": "行间距--vertical布局时的行间距(px)。",
+      "default": 16
+    },
+    "action": {
+      "type": "object",
+      "description": "事件配置--A2UI v0.9 事件定义。支持事件: change(选择变化)、remove(删除输入框)、add(添加输入框)。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "事件名称--用于 actionInfo.actionName。"
+            },
+            "type": {
+              "type": "string",
+              "description": "事件类型--可选，如 click, change, submit, input。",
+              "enum": ["click", "change", "submit", "input"]
+            },
+            "desc": {
+              "type": "string",
+              "description": "动作描述--未配置时默认 '事件触发'，用于 actionInfo.actionDesc。"
+            },
+            "api": {
+              "type": "object",
+              "description": "API 配置--设置后触发时会调用后端接口。",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "API 地址--后端接口地址。"
+                },
+                "constParams": {
+                  "type": "array",
+                  "description": "固定参数--每次请求都会携带的参数。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "参数名"
+                      },
+                      "value": {
+                        "description": "参数值--任意类型。"
+                      }
+                    },
+                    "required": ["name", "value"]
+                  }
+                }
+              },
+              "required": ["url"]
+            },
+            "actions": {
+              "type": "array",
+              "description": "本地操作规则--触发时直接执行，不需要调 API。",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "操作类型",
+                    "enum": ["updateData", "updateProp"]
+                  },
+                  "surfaceId": {
+                    "type": "string",
+                    "description": "目标 Surface ID--不填则默认操作触发事件所在的 surface。"
+                  },
+                  "componentId": {
+                    "type": "string",
+                    "description": "目标组件 ID--updateProp 时必填。"
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "数据模型路径--updateData 时必填，如 /formData/name。"
+                  },
+                  "prop": {
+                    "type": "string",
+                    "description": "属性名--updateProp 时必填，如 disabled、placeholder。"
+                  },
+                  "value": {
+                    "description": "设置的值--任意类型。"
+                  }
+                },
+                "required": ["type", "value"]
+              }
+            },
+            "context": {
+              "type": "array",
+              "description": "事件上下文--事件触发时携带的上下文数据数组。",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "上下文键名--上下文数据的键。"
+                  },
+                  "value": {
+                    "type": "object",
+                    "description": "上下文值--上下文数据的值对象。",
+                    "properties": {
+                      "literalString": {
+                        "type": "string",
+                        "description": "字符串值--字符串字面量。"
+                      },
+                      "literalNumber": {
+                        "type": "number",
+                        "description": "数字值--数字字面量。"
+                      },
+                      "literalBoolean": {
+                        "type": "boolean",
+                        "description": "布尔值--布尔字面量。"
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "数据路径--数据模型路径引用。"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "$defs": {
+    "ListTableSelectItem": {
+      "type": "object",
+      "description": "单个列表选择项配置。",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "唯一标识--选择器的唯一key，对应modelValue中的字段名。"
+        },
+        "label": {
+          "type": "string",
+          "description": "标签文本--选择器的标签。"
+        },
+        "placeholder": {
+          "type": "string",
+          "description": "占位文本--输入框占位提示。"
+        },
+        "options": {
+          "type": "array",
+          "description": "下拉选项数据--表格下拉的选项列表。",
+          "items": {
+            "type": "object"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "description": "表格列配置--下拉表格的列定义。",
+          "items": {
+            "type": "object"
+          }
+        },
+        "props": {
+          "$ref": "#/$defs/ListTableSelectItemProps"
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "是否禁用--单独禁用该选择器。",
+          "default": false
+        },
+        "clearable": {
+          "type": "boolean",
+          "description": "是否可清空--单独设置该选择器是否可清空。",
+          "default": false
+        },
+        "multiple": {
+          "type": "boolean",
+          "description": "是否多选--是否支持多选。",
+          "default": false
+        },
+        "size": {
+          "type": "string",
+          "enum": ["small", "default", "large"],
+          "description": "尺寸--该选择器的尺寸，覆盖全局size。"
+        },
+        "deletable": {
+          "type": "boolean",
+          "description": "是否可删除--单独设置该选择器是否显示删除按钮。",
+          "default": false
+        },
+        "tableWidth": {
+          "type": "number",
+          "description": "表格宽度--下拉表格的宽度。"
+        },
+        "tableMaxHeight": {
+          "type": "number",
+          "description": "表格最大高度--下拉表格的最大高度。"
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "top",
+            "top-start",
+            "top-end",
+            "bottom",
+            "bottom-start",
+            "bottom-end",
+            "left",
+            "left-start",
+            "left-end",
+            "right",
+            "right-start",
+            "right-end"
+          ],
+          "description": "弹出层位置--下拉弹出的位置。"
+        },
+        "popperClass": {
+          "type": "string",
+          "description": "弹出层类名--下拉弹出层的自定义CSS类名。"
+        }
+      },
+      "required": ["key"]
+    },
+    "ListTableSelectItemProps": {
+      "type": "object",
+      "description": "选项字段映射配置。",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "标签字段--选项中用于显示的字段名。"
+        },
+        "value": {
+          "type": "string",
+          "description": "值字段--选项中用于绑定的字段名。"
+        },
+        "disabled": {
+          "type": "string",
+          "description": "禁用字段--选项中用于标识禁用的字段名。"
+        },
+        "prefixLabel": {
+          "type": "string",
+          "description": "前置标签字段--选项中用于在输入框显示前置标签的字段名。"
+        }
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

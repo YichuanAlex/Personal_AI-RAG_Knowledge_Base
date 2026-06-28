@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WTableColumn",
+  "description": "表格列组件--定义表格列的属性配置。必须作为WTable的子组件使用，prop指定列对应的字段名，label指定表头显示的标签。",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "标识--组件唯一标识。"
+    },
+    "component": {
+      "type": "string",
+      "enum": ["WTableColumn"],
+      "description": "类型--固定为 WTableColumn。"
+    },
+    "type": {
+      "type": "string",
+      "description": "列类型--列的功能类型。default为普通列，selection为多选列，index为序号列，expand为展开列。",
+      "enum": ["default", "selection", "index", "expand"],
+      "default": "default"
+    },
+    "label": {
+      "type": "string",
+      "description": "列标签--表头显示的标签文本。"
+    },
+    "className": {
+      "type": "string",
+      "description": "列类名--列的CSS类名。"
+    },
+    "labelClassName": {
+      "type": "string",
+      "description": "标签类名--表头标签的CSS类名。"
+    },
+    "property": {
+      "type": "string",
+      "description": "列属性--列对应的属性名（prop的别名）。"
+    },
+    "prop": {
+      "type": "string",
+      "description": "字段名--列对应的数据字段名，用于显示行数据中对应字段的值。"
+    },
+    "width": {
+      "type": ["string", "number"],
+      "description": "列宽--列的宽度值。",
+      "default": ""
+    },
+    "minWidth": {
+      "type": ["string", "number"],
+      "description": "最小宽度--列的最小宽度值。",
+      "default": ""
+    },
+    "renderHeader": {
+      "type": "function",
+      "description": "表头渲染--自定义表头渲染函数。"
+    },
+    "sortable": {
+      "type": ["boolean", "string"],
+      "description": "可排序--排序功能配置。true为启用排序，custom为自定义排序。",
+      "enum": [true, false, "custom"],
+      "default": false
+    },
+    "sortMethod": {
+      "type": "function",
+      "description": "排序方法--自定义排序比较函数。"
+    },
+    "sortBy": {
+      "type": ["string", "function", "array"],
+      "description": "排序依据--排序时依据的字段名、函数或字段数组。"
+    },
+    "resizable": {
+      "type": "boolean",
+      "description": "可调整宽度--true 时允许拖拽调整列宽。",
+      "default": true
+    },
+    "columnKey": {
+      "type": "string",
+      "description": "列Key--列的唯一Key标识。"
+    },
+    "align": {
+      "type": "string",
+      "description": "对齐方式--列内容的对齐方式。",
+      "enum": ["left", "center", "right"]
+    },
+    "headerAlign": {
+      "type": "string",
+      "description": "表头对齐--表头标签的对齐方式。",
+      "enum": ["left", "center", "right"]
+    },
+    "showOverflowTooltip": {
+      "type": ["boolean", "object"],
+      "description": "溢出Tooltip--true 时溢出内容显示tooltip。"
+    },
+    "tooltipFormatter": {
+      "type": "function",
+      "description": "Tooltip格式化--tooltip内容的格式化函数。"
+    },
+    "fixed": {
+      "type": ["boolean", "string"],
+      "description": "固定列--列固定位置配置。true或left固定在左侧，right固定在右侧。",
+      "enum": [true, false, "left", "right"]
+    },
+    "formatter": {
+      "type": "function",
+      "description": "格式化--单元格内容的格式化函数。"
+    },
+    "selectable": {
+      "type": "function",
+      "description": "可选中判断--selection类型列的行是否可选中判断函数。"
+    },
+    "reserveSelection": {
+      "type": "boolean",
+      "description": "保留选中--true 时数据更新后保留选中状态。",
+      "default": false
+    },
+    "filterMethod": {
+      "type": "function",
+      "description": "筛选方法--列筛选的过滤函数。"
+    },
+    "filteredValue": {
+      "type": "array",
+      "description": "筛选值--当前筛选的值数组。",
+      "items": {
+        "type": "string"
+      }
+    },
+    "filters": {
+      "type": "array",
+      "description": "筛选选项--列筛选的选项数组。",
+      "items": {
+        "type": "object"
+      }
+    },
+    "filterPlacement": {
+      "type": "string",
+      "description": "筛选位置--筛选下拉框的位置。"
+    },
+    "filterMultiple": {
+      "type": "boolean",
+      "description": "多选筛选--true 时支持多选筛选。",
+      "default": true
+    },
+    "filterClassName": {
+      "type": "string",
+      "description": "筛选类名--筛选下拉框的CSS类名。"
+    },
+    "index": {
+      "type": ["number", "function"],
+      "description": "索引配置--index类型列的索引值或自定义索引函数。"
+    },
+    "sortOrders": {
+      "type": "array",
+      "description": "排序顺序--排序时的顺序配置数组。",
+      "items": {
+        "type": "string",
+        "enum": ["ascending", "descending"]
+      },
+      "default": ["ascending", "descending"]
+    },
+    "children": {
+      "type": "array",
+      "description": "子组件--列内嵌自定义单元格内容子组件ID数组。子组件可通过 scope.row 获取行数据。",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["id", "component"]
+}

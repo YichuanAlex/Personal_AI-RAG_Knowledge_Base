@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WAutocomplete",
+  "description": "自动补全输入框--输入时根据建议列表自动补全。输入值通过 modelValue 绑定；建议数据通过 options 静态配置，或通过 dataSource 从数据模型动态加载(映射为 fetchSuggestions)。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WAutocomplete"],
+      "description": "类型--固定为 WAutocomplete。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--输入框内容的数据绑定(A2UI格式)。",
+      "properties": {
+        "literalString": { "type": "string" },
+        "literalNumber": { "type": "number" },
+        "path": { "type": "string", "description": "数据路径--数据模型中的数据路径。" }
+      }
+    },
+    "options": {
+      "type": "array",
+      "description": "建议列表--自动补全选项数组。每项需包含 value 字段(可通过 valueKey 配置键名)，可选 label。与 dataSource 二选一。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": { "description": "选项值--选中后写入 modelValue 的值。" },
+          "label": { "type": "string", "description": "显示文本--下拉建议中显示的文本。" }
+        },
+        "required": ["value"]
+      }
+    },
+    "dataSource": {
+      "type": "string",
+      "description": "建议数据源路径--从 dataModel 动态加载建议列表的路径。与 options 二选一，dataSource 优先。"
+    },
+    "valueKey": {
+      "type": "string",
+      "description": "值键名--选项对象中作为选中值的字段名。",
+      "default": "value"
+    },
+    "placeholder": { "type": "string", "description": "占位文本。" },
+    "clearable": { "type": "boolean", "description": "可清空。", "default": false },
+    "disabled": { "type": "boolean", "description": "禁用。", "default": false },
+    "debounce": { "type": "number", "description": "防抖延迟(毫秒)。", "default": 300 },
+    "triggerOnFocus": { "type": "boolean", "description": "聚焦时触发建议。", "default": true },
+    "highlightFirstItem": { "type": "boolean", "description": "高亮首项。", "default": false },
+    "selectWhenUnmatched": { "type": "boolean", "description": "无匹配时仍可选中输入值。", "default": false },
+    "size": {
+      "type": "string",
+      "enum": ["large", "default", "small", "mini"],
+      "description": "尺寸。"
+    },
+    "action": {
+      "type": "object",
+      "description": "事件动作--输入或选中建议时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": {
+              "type": "string",
+              "enum": ["input", "change", "select"],
+              "description": "事件类型--输入时默认 input，选中建议时默认 change。"
+            },
+            "context": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": { "type": "string" },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "path": { "type": "string" },
+                      "literalString": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}

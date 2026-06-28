@@ -4,7 +4,7 @@ instance_name: 资金验真席
 display_name: 资金验真席
 description: 资金面验真分析师，主力净流入、价涨钱出与量价背离识别；拥有一票否决权
 mode: primary
-hidden: true
+hidden: false
 model: wxp-dashscope/glm-5.1
 steps: 20
 # skills / mcp → groups/stock-team/.agent/seats/fundfl/seat.yaml；协议 → groups/stock-team/.agent/group.md

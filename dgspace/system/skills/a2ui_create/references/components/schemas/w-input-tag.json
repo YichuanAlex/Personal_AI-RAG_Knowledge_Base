@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WInputTag",
+  "description": "标签输入框--通过输入并回车(或自定义分隔符)生成标签列表。标签数组通过 modelValue 绑定到 dataModel。",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "description": "标识--组件唯一标识。" },
+    "component": {
+      "type": "string",
+      "enum": ["WInputTag"],
+      "description": "类型--固定为 WInputTag。"
+    },
+    "modelValue": {
+      "type": "object",
+      "description": "绑定值--标签字符串数组的数据绑定(A2UI格式)。",
+      "properties": {
+        "path": { "type": "string", "description": "数据路径--dataModel 中的数组路径。" },
+        "literalArray": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "字面量数组--初始标签列表。"
+        }
+      }
+    },
+    "placeholder": { "type": "string", "description": "占位文本。" },
+    "max": { "type": "number", "description": "最大标签数。" },
+    "tagType": {
+      "type": "string",
+      "enum": ["primary", "success", "info", "warning", "danger"],
+      "description": "标签类型。",
+      "default": "primary"
+    },
+    "tagEffect": {
+      "type": "string",
+      "enum": ["dark", "light", "plain"],
+      "description": "标签主题效果。"
+    },
+    "trigger": {
+      "type": "string",
+      "description": "触发添加标签的按键，默认 Enter。",
+      "default": "Enter"
+    },
+    "delimiter": {
+      "type": "string",
+      "description": "分隔符--输入分隔符时自动拆分并添加多个标签。"
+    },
+    "draggable": { "type": "boolean", "description": "标签是否可拖拽排序。", "default": false },
+    "clearable": { "type": "boolean", "description": "可一键清空全部标签。", "default": false },
+    "disabled": { "type": "boolean", "description": "禁用。", "default": false },
+    "readonly": { "type": "boolean", "description": "只读。", "default": false },
+    "saveOnBlur": { "type": "boolean", "description": "失焦时是否保存当前输入为标签。", "default": true },
+    "size": {
+      "type": "string",
+      "enum": ["large", "default", "small", "mini"],
+      "description": "尺寸。"
+    },
+    "action": {
+      "type": "object",
+      "description": "事件动作--标签列表变化时触发。",
+      "properties": {
+        "event": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": {
+              "type": "string",
+              "enum": ["change", "add-tag", "remove-tag"],
+              "description": "事件类型--标签变化默认 change。"
+            },
+            "context": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "value"],
+                "properties": {
+                  "key": { "type": "string" },
+                  "value": {
+                    "type": "object",
+                    "properties": {
+                      "path": { "type": "string" },
+                      "literalString": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["name"]
+        }
+      },
+      "required": ["event"]
+    }
+  },
+  "required": ["id", "component"]
+}
