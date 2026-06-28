@@ -49,10 +49,11 @@ a2ui:
 
 | tool_key | 必需参数 | 用途 |
 |---|---|---|
-| `mdt_clinical_ontology_infer_admission` | `factsJson: string, diseaseType: string, driveMode: string (optional)` | YAML规则推理引擎（替代 LLM 逐条匹配）factsJson 为 V3.0 格式 JSON 字符串 |
-| `mdt_clinical_ontology_match_disease_type` | `diagnosisText: string (optional), icdCode: string (optional)` | 病种识别不确定时调用；支持ICD精确匹配和ICD-O-3 M-code处理 |
-| `mdt_clinical_ontology_validate_facts` | `factsJson: string, diseaseType: string` | facts 结构冲突时校验（V3.0 格式） |
-| `mdt_clinical_ontology_check_admission_workflow` | `currentState: string (optional)` | 流程状态不确定时调用 |
+| `mdt_clinical_ontology_admission_full_pipeline` | `applicationId: string` | **【推荐】一站式准入审核**：传入 applicationId，后端自动完成 状态校验→驱动模式→ICD病种匹配（含前缀降级 C34.301→C34.3→C34）→档案关键词扫描→Facts 提取→YAML 规则推理→矛盾检测。返回 AdmissionResultDef（含 eligibilityStatus / priorityLevel / reasonCodes / surfacePush）。替代分步调用 infer_admission + match_disease_type，单次 MCP 耗时 ~200ms |
+| `mdt_clinical_ontology_infer_admission` | `factsJson: string, diseaseType: string, driveMode: string (optional)` | **[仅回退]** YAML规则推理引擎（替代 LLM 逐条匹配）factsJson 为 V3.0 格式 JSON 字符串。优先使用 full_pipeline |
+| `mdt_clinical_ontology_match_disease_type` | `diagnosisText: string (optional), icdCode: string (optional)` | **[仅回退]** 病种识别不确定时调用；支持ICD精确匹配和ICD-O-3 M-code处理。优先使用 full_pipeline |
+| `mdt_clinical_ontology_validate_facts` | `factsJson: string, diseaseType: string` | **[仅回退]** facts 结构冲突时校验（V3.0 格式） |
+| `mdt_clinical_ontology_check_admission_workflow` | `currentState: string (optional)` | **[仅回退]** 流程状态不确定时调用 |
 
 **禁止使用 `mcp_search` 搜索以上白名单工具。** 直接调用，参数名按签名填写。若参数名不确定，参考下方"典型调用示例"。
 
@@ -71,7 +72,11 @@ arguments: {"applicationId":"113", "mdtStatus":399825202, "modifierBy":"36588715
 mcp_call: mdt_clinical_consultation_patient_profile_find_by_application
 arguments: {"applicationId": "113"}
 
-# 准入规则推理引擎（替代 LLM 逐条规则匹配）
+# 一站式准入审核（推荐：单次调用完成全流程，替代下方 infer_admission + match_disease_type）
+mcp_call: mdt_clinical_ontology_admission_full_pipeline
+arguments: {"applicationId": "113"}
+
+# 准入规则推理引擎（仅 full_pipeline 不可用时回退）
 mcp_call: mdt_clinical_ontology_infer_admission
 arguments: {"factsJson": "{\"DiagnosisFact\":{\"confirmedDiagnosis\":null,\"suspectedDiagnosis\":true},\"StageFact\":{\"clinicalStageValue\":\"ES\"},\"ComplexityFact\":{\"brainMetastasis\":false,\"paraneoplasticSyndrome\":true}}", "diseaseType": "SCLC"}
 ```

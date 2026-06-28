@@ -96,7 +96,17 @@ public class McpCallBridgeTool extends McpBridgeTool {
         }
 
         if (!McpHelpGate.hasHelp(tool_key)) {
-            return McpHelpGate.requireHelpMessage(tool_key, AgentRTProp.INSTANCE.isZh());
+            // 若当前 agent 已将 mcp_help 加入 deny（说明 agent.md 已内联工具文档，
+            // LLM 无需也无法调用 mcp_help），自动注册 tool_key 以跳过关卡
+            if (agent != null && agent.getTools() != null
+                    && agent.getTools().getDeny() != null
+                    && agent.getTools().getDeny().contains("mcp_help")) {
+                McpHelpGate.recordHelp(tool_key);
+                log.debug("Auto-registered mcp_help gate for {} (mcp_help denied for agent {})",
+                        tool_key, agent.getName());
+            } else {
+                return McpHelpGate.requireHelpMessage(tool_key, AgentRTProp.INSTANCE.isZh());
+            }
         }
 
         String validationError = McpArgumentValidator.validate(matched, args);
