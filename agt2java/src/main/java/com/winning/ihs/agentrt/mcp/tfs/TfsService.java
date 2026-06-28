@@ -153,14 +153,23 @@ public class TfsService {
         List<Integer> relatedIds = new ArrayList<>();
         List<String> types = new ArrayList<>();
         for (Map<String, Object> rel : relations) {
-            String url = String.valueOf(rel.get("url"));
-            int itemId = Integer.parseInt(url.substring(url.lastIndexOf('/') + 1));
             String relName = String.valueOf(rel.get("rel"));
-            if ("parent".equals(relationType) && "System.LinkTypes.Hierarchy-Reverse".equals(relName)) {
+            boolean isParent = "System.LinkTypes.Hierarchy-Reverse".equals(relName);
+            boolean isChild = "System.LinkTypes.Hierarchy-Forward".equals(relName);
+            if (!isParent && !isChild) {
+                continue;
+            }
+            String url = String.valueOf(rel.get("url"));
+            int itemId;
+            try {
+                itemId = Integer.parseInt(url.substring(url.lastIndexOf('/') + 1));
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (isParent && "parent".equals(relationType)) {
                 relatedIds.add(itemId);
                 types.add("parent");
-            } else if (("children".equals(relationType) || relationType == null || relationType.isBlank())
-                    && "System.LinkTypes.Hierarchy-Forward".equals(relName)) {
+            } else if (isChild && ("children".equals(relationType) || relationType == null || relationType.isBlank())) {
                 relatedIds.add(itemId);
                 types.add("child");
             }
@@ -431,15 +440,20 @@ public class TfsService {
     private Map<String, Object> getCommitDetail(TfsClient c, String repositoryId, String commitId) {
         try {
             Map<String, Object> data = c.getCommitByRepository(repositoryId, commitId);
-            return Map.of(
-                    "commitId", data.getOrDefault("commitId", commitId),
-                    "shortId", commitId.length() > 8 ? commitId.substring(0, 8) : commitId,
-                    "message", data.getOrDefault("comment", ""),
-                    "repositoryId", repositoryId
-            );
+            LinkedHashMap<String, Object> out = new LinkedHashMap<>();
+            out.put("commitId", data.getOrDefault("commitId", commitId));
+            out.put("shortId", commitId.length() > 8 ? commitId.substring(0, 8) : commitId);
+            out.put("message", data.getOrDefault("comment", ""));
+            out.put("author", data.getOrDefault("author", ""));
+            out.put("committer", data.getOrDefault("committer", ""));
+            out.put("repositoryId", repositoryId);
+            return out;
         } catch (Exception e) {
-            return Map.of("commitId", commitId, "shortId", commitId.substring(0, Math.min(8, commitId.length())),
-                    "repositoryId", repositoryId);
+            LinkedHashMap<String, Object> out = new LinkedHashMap<>();
+            out.put("commitId", commitId);
+            out.put("shortId", commitId.substring(0, Math.min(8, commitId.length())));
+            out.put("repositoryId", repositoryId);
+            return out;
         }
     }
 
@@ -722,7 +736,7 @@ public class TfsService {
                         "commitId", c.get("commitId"),
                         "shortId", String.valueOf(c.get("commitId")).substring(0, Math.min(8, String.valueOf(c.get("commitId")).length())),
                         "comment", c.getOrDefault("comment", ""),
-                        "author", extractNested(c, "author", "displayName"),
+                        "author", extractNested(c, "author", "name"),
                         "date", extractNested(c, "author", "date"),
                         "url", c.getOrDefault("url", "")
                 )).toList();
@@ -752,6 +766,12 @@ public class TfsService {
     public List<Map<String, Object>> getBranchDiffs(String repositoryId, String project, String baseBranch,
                                                        String targetBranch, int top, String collection)
             throws Exception {
+        if (baseBranch == null || baseBranch.isBlank()) {
+            throw new IllegalArgumentException("baseBranch 不能为空");
+        }
+        if (targetBranch == null || targetBranch.isBlank()) {
+            throw new IllegalArgumentException("targetBranch 不能为空");
+        }
         String base = baseBranch.startsWith("refs/") ? baseBranch : "refs/heads/" + baseBranch;
         String target = targetBranch.startsWith("refs/") ? targetBranch : "refs/heads/" + targetBranch;
         String url = client(collection).serverUrl() + "/" + project + "/_apis/git/repositories/" + repositoryId
@@ -768,7 +788,7 @@ public class TfsService {
             return commits.stream().map(commit -> Map.<String, Object>of(
                     "commitId", commit.get("commitId"),
                     "comment", commit.getOrDefault("comment", ""),
-                    "author", extractNested(commit, "author", "displayName"),
+                    "author", extractNested(commit, "author", "name"),
                     "date", extractNested(commit, "author", "date")
             )).toList();
         }
@@ -877,7 +897,7 @@ public class TfsService {
                 .map(c -> Map.<String, Object>of(
                         "commitId", c.get("commitId"),
                         "comment", c.getOrDefault("comment", ""),
-                        "author", extractNested(c, "author", "displayName"),
+                        "author", extractNested(c, "author", "name"),
                         "date", extractNested(c, "author", "date")
                 )).toList();
     }
@@ -930,11 +950,11 @@ public class TfsService {
     public Map<String, Object> listTfvcItems(String scopePath, String recursionLevel, String collection)
             throws Exception {
         validateTfvcPath(scopePath);
-        List<Map<String, Object>> items = client(collection).listTfvcItems(scopePath,
-                recursionLevel != null ? recursionLevel : "OneLevel");
+        String level = recursionLevel != null && !recursionLevel.isBlank() ? recursionLevel : "OneLevel";
+        List<Map<String, Object>> items = client(collection).listTfvcItems(scopePath, level);
         List<Map<String, Object>> folders = items.stream().filter(i -> Boolean.TRUE.equals(i.get("isFolder"))).toList();
         List<Map<String, Object>> files = items.stream().filter(i -> !Boolean.TRUE.equals(i.get("isFolder"))).toList();
-        return Map.of("scopePath", scopePath, "recursionLevel", recursionLevel, "count", items.size(),
+        return Map.of("scopePath", scopePath, "recursionLevel", level, "count", items.size(),
                 "folders", folders, "files", files);
     }
 
