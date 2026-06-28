@@ -187,7 +187,7 @@
   gap: 8px;
   padding: 8px 10px 8px 0;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   background: transparent;
   border: 0;
   border-radius: var(--radius-md, 8px);
@@ -248,14 +248,14 @@
 
 .basic-tool-detail-empty {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   line-height: 1.45;
   color: var(--text-weak);
 }
 
 .basic-tool-content {
   padding: 8px 10px 10px;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   border-top: 1px solid var(--border-weaker-base);
   background: color-mix(in srgb, var(--surface-inset-base) 42%, transparent);
 }
@@ -288,7 +288,7 @@
 
 .basic-tool-persistent {
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 
 /* running：整卡圆角边框内横向浅底色扫光（无文字 clip、无 mix-blend）；keyframes 见 session-turn.css */

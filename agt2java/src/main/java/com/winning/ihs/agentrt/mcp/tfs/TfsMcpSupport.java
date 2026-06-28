@@ -14,7 +14,7 @@ final class TfsMcpSupport {
         try {
             return TfsJson.dump(call.run());
         } catch (Exception e) {
-            return TfsJson.err(e.getMessage());
+            return TfsJson.err(e.getMessage() == null ? e.getClass().getName() : e.getMessage());
         }
     }
 }

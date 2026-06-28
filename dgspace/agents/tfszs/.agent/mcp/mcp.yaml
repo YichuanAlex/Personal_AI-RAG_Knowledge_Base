@@ -23,7 +23,9 @@ mcp:
     url: http://127.0.0.1:5700/mcp/tfs
     environment:
       TFS_URL: "http://tfs2018-web.winning.com.cn:8080/tfs"
-      TFS_PAT: "qhdz3mpup4kvssi2oebk3afnmuzwd3yxff5uu6hoe56mkal5frma"
+      TFS_PAT: "33kxlvsudgxwvc6lsiwbrkfcmnxpeoal6xdubyd7w4fycgojz4ka"
+      # 连接器层默认集合（兜底）；运行时以模型按上下文传入的 collection 优先，
+      # 其次会话级 tfs_set_collection，最后才回落到此默认。
       TFS_COLLECTION: "WINNING-6.0"
       TFS_DEBUG: "false"
     timeout: 45000

@@ -32,17 +32,7 @@ mcp:
     timeout: 30000
     toolTimeoutMs: 120000
 
-  # ── 内置：TFS MCP（Java 重写，参考 opencode/tfs-mcp）──────────────
-  # 实现：com.winning.ihs.agentrt.mcp.tfs
-  # 端点：http://127.0.0.1:5700/mcp/tfs
-  tfs:
-    type: remote
-    enabled: true
-    url: http://127.0.0.1:5700/mcp/tfs
-    environment:
-      TFS_URL: "http://tfs2018-web.winning.com.cn:8080/tfs"
-      TFS_PAT: "qhdz3mpup4kvssi2oebk3afnmuzwd3yxff5uu6hoe56mkal5frma"
-      TFS_COLLECTION: "WINNING-6.0"
-      TFS_DEBUG: "false"
-    timeout: 45000
-    toolTimeoutMs: 60000
+  # ── 内置：TFS MCP ──────────────────────────────────────────────────
+  # TFS MCP 已下沉到 agents/tfszs/.agent/mcp/mcp.yaml（仅 tfszs 使用），
+  # 此处不再保留系统级 tfs 条目，避免与 agent 级 PAT/集合配置互相干扰。
+  # 其它 agent（mdtms 等）已在各自 agent.md 中 deny system_tfs*，不依赖此条目。

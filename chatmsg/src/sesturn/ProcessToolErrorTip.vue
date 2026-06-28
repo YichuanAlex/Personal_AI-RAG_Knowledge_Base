@@ -228,7 +228,7 @@ onUnmounted(() => {
 
 [data-slot="process-tool-error-tip-label"] {
   font-family: var(--font-family-sans, system-ui, sans-serif);
-  font-size: 11px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0.03em;
@@ -237,7 +237,7 @@ onUnmounted(() => {
 
 [data-slot="process-tool-error-tip-body"] {
   font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
-  font-size: 11.5px;
+  font-size: var(--font-size-base);
   font-weight: 400;
   line-height: 1.5;
   color: var(--tip-body);

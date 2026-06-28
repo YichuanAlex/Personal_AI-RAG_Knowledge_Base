@@ -5,7 +5,6 @@ interface ImportMetaEnv {
   readonly VITE_DEFAULT_USER_ID?: string
   readonly VITE_DEFAULT_USER_CODE?: string
   readonly VITE_AGENTCC_USER_ID?: string
-  readonly VITE_AGENTCC_HOSPITAL_SOID?: string
 }
 
 interface ImportMeta {

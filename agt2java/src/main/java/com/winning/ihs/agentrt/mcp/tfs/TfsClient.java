@@ -37,10 +37,16 @@ public class TfsClient {
 
     private static TfsRuntimeConfig resolveConfig(String collection) {
         TfsRuntimeConfig base = McpBuiltinConfigResolver.tfs();
-        if (collection == null || collection.isBlank()) {
-            return base;
+        TfsRuntimeConfig resolved = (collection == null || collection.isBlank())
+                ? base : base.withCollection(collection.trim());
+        // 模型按上下文传的 collection 优先，其次 mcp.yaml 的 TFS_COLLECTION 默认；
+        // 两者都缺时不悄悄回落到任何固定集合，直接报错让模型补传。
+        if (resolved.collection() == null || resolved.collection().isBlank()) {
+            throw new IllegalStateException(
+                    "未指定 TFS 集合：请在调用工具时传 collection 参数，或在 mcp.yaml 配置 TFS_COLLECTION。"
+                            + "可用集合可通过 tfs_list_collections 查询。");
         }
-        return base.withCollection(collection.trim());
+        return resolved;
     }
 
     public TfsRuntimeConfig config() {
@@ -55,7 +61,7 @@ public class TfsClient {
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> getWorkItem(int id) throws Exception {
-        String url = serverUrl() + "/_apis/wit/workitems/" + id + "?api-version=5.0&$expand=all";
+        String url = serverUrl() + "/_apis/wit/workitems/" + id + "?api-version=4.1&$expand=all";
         Map<String, Object> resp = getJson(url);
         ensureOk(resp);
         return (Map<String, Object>) resp.get("data");
@@ -67,7 +73,7 @@ public class TfsClient {
             return List.of();
         }
         String idStr = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
-        String url = serverUrl() + "/_apis/wit/workitems?ids=" + idStr + "&$expand=All&api-version=5.0";
+        String url = serverUrl() + "/_apis/wit/workitems?ids=" + idStr + "&$expand=All&api-version=4.1";
         Map<String, Object> resp = getJson(url);
         ensureOk(resp);
         Object data = resp.get("data");
@@ -79,7 +85,7 @@ public class TfsClient {
 
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> queryWorkItems(String wiql, String project) throws Exception {
-        String url = serverUrl() + "/_apis/wit/wiql?api-version=5.0";
+        String url = serverUrl() + "/_apis/wit/wiql?api-version=4.1";
         if (project != null && !project.isBlank()) {
             url += "&project=" + encode(project);
         }
@@ -117,7 +123,7 @@ public class TfsClient {
 
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> queryBySavedId(String queryId, String project) throws Exception {
-        String url = serverUrl() + "/_apis/wit/wiql/" + queryId + "?api-version=5.0";
+        String url = serverUrl() + "/_apis/wit/wiql/" + queryId + "?api-version=4.1";
         if (project != null && !project.isBlank()) {
             url += "&project=" + encode(project);
         }
@@ -401,7 +407,7 @@ public class TfsClient {
 
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> getProjectsApi() throws Exception {
-        String url = serverUrl() + "/_apis/projects?api-version=5.0";
+        String url = serverUrl() + "/_apis/projects?api-version=4.1";
         return listValue(getJson(url));
     }
 

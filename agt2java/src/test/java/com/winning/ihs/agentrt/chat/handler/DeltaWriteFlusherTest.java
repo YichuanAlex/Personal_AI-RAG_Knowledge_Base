@@ -168,6 +168,32 @@ class DeltaWriteFlusherTest {
         WriteSessionState.clear("ses_flush");
     }
 
+    @Test
+    void maybeFlushBegin_deletesOrphanOnStreamingPathGrowth() {
+        InstanceContext.run(tempDir.toString(), () -> {
+            try {
+                ProcessorContext ctx = newCtx();
+                String callId = "call_wb_orphan";
+                ctx.getOrCreateToolCall(callId, "write_begin");
+
+                // 模拟流式 path 逐步补全：周 → 周朝历史 → 周朝历史文章 → 周朝历史文章.md
+                String[] partials = {"周", "周朝历史", "周朝历史文章", "周朝历史文章.md"};
+                for (String p : partials) {
+                    DeltaWriteFlusher.maybeFlushBegin(callId, Map.of("path", p),
+                            "{\"path\":\"" + p + "\"}", ctx);
+                }
+
+                assertThat(Files.exists(tempDir.resolve("周朝历史文章.md"))).isTrue();
+                // 中间半截文件名应被清理
+                assertThat(Files.exists(tempDir.resolve("周"))).isFalse();
+                assertThat(Files.exists(tempDir.resolve("周朝历史"))).isFalse();
+                assertThat(Files.exists(tempDir.resolve("周朝历史文章"))).isFalse();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
     private static ProcessorContext newCtx() {
         MessageInfo info = new MessageInfo();
         info.setId("msg_flush");

@@ -31,10 +31,13 @@ public class DgspaceLocalController {
 
     private final GitDspaceSyncProperties props;
     private final Path dgspaceRepoRoot;
+    private final DgspaceLocalSkillService skillService;
 
     public DgspaceLocalController(GitDspaceSyncProperties props,
+                                  DgspaceLocalSkillService skillService,
                                   @Value("${agentrt.dgspace.repo-root:./dgspace}") String dgspaceRepoRoot) {
         this.props = props;
+        this.skillService = skillService;
         this.dgspaceRepoRoot = Path.of(dgspaceRepoRoot).toAbsolutePath().normalize();
     }
 
@@ -68,6 +71,12 @@ public class DgspaceLocalController {
             }
         }
         return ApiResponse.ok(items);
+    }
+
+    @GetMapping("/skills")
+    public ApiResponse<List<DgspaceLocalSkillService.LocalSkillItem>> skills(
+            @RequestParam(required = false) String userCode) {
+        return ApiResponse.ok(skillService.listSkills(userCode));
     }
 
     public record SyncedCodes(Set<String> codes, Set<String> avatarCodes) {}
