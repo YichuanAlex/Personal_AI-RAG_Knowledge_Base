@@ -154,9 +154,10 @@ const coordinatorAvatarUrl = computed(() => {
 })
 
 function resolveTurnBotAvatar(agent?: { __avatar?: { avatarUrl?: string } }) {
-  return resolveAgentAvatarSrc(
-    props.botAvatar ?? agent?.__avatar?.avatarUrl ?? coordinatorAvatarUrl.value,
-  )
+  // 无真实头像时返回 undefined，交由 MessageColumnView 走首字母字母头像兜底，
+  // 避免 working/非 working 两种状态下在「默认机器人」与「字母」之间跳变。
+  const raw = props.botAvatar ?? agent?.__avatar?.avatarUrl ?? coordinatorAvatarUrl.value
+  return raw ? resolveAgentAvatarSrc(raw) : undefined
 }
 
 const selectedAgent = computed(() => props.deps.local.agent.current())
@@ -240,9 +241,10 @@ const turnIdentity = computed(() => {
   const layoutIdentity = props.deps.agentLayout?.turnIdentity?.() as
     | { botName?: string; botAvatar?: string; userName?: string; userAvatar?: string }
     | undefined
+  const layoutBotAvatar = layoutIdentity?.botAvatar ?? coordinatorAvatarUrl.value
   return {
     botName: layoutIdentity?.botName ?? resolvedBotName,
-    botAvatar: resolveAgentAvatarSrc(layoutIdentity?.botAvatar ?? coordinatorAvatarUrl.value),
+    botAvatar: layoutBotAvatar ? resolveAgentAvatarSrc(layoutBotAvatar) : undefined,
     userName: layoutIdentity?.userName ?? u?.display_name ?? u?.username ?? "",
     userAvatar: layoutIdentity?.userAvatar ?? maleAvatarUrl,
   }
@@ -251,7 +253,9 @@ const turnIdentity = computed(() => {
 const resolveAgentInfo = (rawName: string): { displayName: string; avatarUrl?: string } | null => {
   const info = resolveGroupSpeakerInfo(rawName, speakerAgentCatalog.value)
   if (!info) return null
-  return { ...info, avatarUrl: resolveAgentAvatarSrc(info.avatarUrl) }
+  // 仅当智能体配置了真实头像时才返回 URL；无头像时保持 undefined，
+  // 让 MessageColumnView 走首字母字母头像兜底，避免漏出内置默认机器人造成刷新前后不一致。
+  return { ...info, avatarUrl: info.avatarUrl ? resolveAgentAvatarSrc(info.avatarUrl) : undefined }
 }
 provide("agentInfoResolver", resolveAgentInfo)
 

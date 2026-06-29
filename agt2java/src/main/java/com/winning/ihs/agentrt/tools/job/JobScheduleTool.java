@@ -98,6 +98,7 @@ public class JobScheduleTool extends JobTool {
         spec.setOrigin("conversation");
 
         JobDef def = api.upsertDialogSchedule(spec);
+        com.winning.ihs.agentrt.chat.resolve.JobPrompt.invalidate();
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("jobKey", def.getJobKey());

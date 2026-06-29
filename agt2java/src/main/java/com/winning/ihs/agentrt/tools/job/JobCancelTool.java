@@ -46,6 +46,10 @@ public class JobCancelTool extends JobTool {
             return JobToolSupport.error("Job not found: " + jobKey.trim()
                     + " (use job_list for canonical jobKey in scope " + JobToolSupport.workspaceScope() + ")");
         }
+        if (com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry.INSTANCE != null
+                && com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry.INSTANCE.isBuiltin(key)) {
+            return JobToolSupport.error("内置 job 不能通过 job_cancel 删除，请修改对应参数（参见 <job-rules> 第 7 条）");
+        }
         int killed = killTodos(api, key);
         boolean removeDef = Boolean.TRUE.equals(deleteDef);
         boolean defDeleted = false;
@@ -60,6 +64,7 @@ public class JobCancelTool extends JobTool {
         out.put("killedTodos", killed);
         out.put("deleteDef", removeDef);
         out.put("defDeleted", defDeleted);
+        com.winning.ihs.agentrt.chat.resolve.JobPrompt.invalidate();
         out.put("output", removeDef
                 ? "Deleted job_def and cancelled " + killed + " todo(s): " + key
                 : "Cancelled " + killed + " todo(s) for " + key + " (def kept; use deleteDef=true to remove def)");

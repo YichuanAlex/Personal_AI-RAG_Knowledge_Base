@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.asset.avatar.AvatarBundleManager;
 import com.winning.ihs.agentrt.asset.avatar.AvatarCacheManager;
 import com.winning.ihs.agentrt.asset.avatar.AvatarService;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
+import com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,14 @@ public class BundlePullScheduler implements SchedulingConfigurer {
     @Override
     public void configureTasks(ScheduledTaskRegistrar registrar) {
         AgentRTProp props = AgentRTProp.INSTANCE;
-        if (!needsScheduler(props)) {
+        boolean needs = needsScheduler(props);
+        if (BuiltinJobRegistry.INSTANCE != null) {
+            BuiltinJobRegistry.INSTANCE.registerInternal(
+                    "internal.bundle-pull", "fixed_delay",
+                    "fixed_delay:" + Math.max(30, props.getDgSpace().getSync().getPullInterval()) + "s",
+                    needs);
+        }
+        if (!needs) {
             log.info("Bundle pull scheduler skipped (no dgspace git sync or doppel cache work)");
             return;
         }

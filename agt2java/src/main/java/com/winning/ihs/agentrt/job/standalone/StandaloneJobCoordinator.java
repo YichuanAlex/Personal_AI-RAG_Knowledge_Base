@@ -4,14 +4,12 @@ import com.winning.ihs.agentrt.base.api.DiskJobApiImpl;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
-import com.winning.ihs.agentrt.core.config.MemoryConfig;
 import com.winning.ihs.agentrt.core.job.DiskJobStore;
 import com.winning.ihs.agentrt.core.project.Storage;
 import com.winning.ihs.agentrt.asset.bundle.BundleChecksum;
 import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
 import com.winning.ihs.agentrt.job.definition.JobDefParseException;
-import com.winning.ihs.agentrt.job.definition.JobDefRecord;
 import com.winning.ihs.agentrt.job.definition.JobDefYamlParser;
 import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.job.execute.ExecutionContext;
@@ -21,7 +19,6 @@ import com.winning.ihs.agentrt.job.execute.JobRunThreadPool;
 import com.winning.ihs.agentrt.job.execute.JobResult;
 import com.winning.ihs.agentrt.job.config.JobProperties;
 import com.winning.ihs.agentrt.job.schedule.CronNextFireCalculator;
-import com.winning.ihs.agentrt.job.schedule.JobNextFireSupport;
 import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
 import com.winning.ihs.agentrt.core.agtjob.JobLogFactory;
 import com.winning.ihs.agentrt.core.storage.RunDirResolver;
@@ -37,7 +34,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -55,6 +51,8 @@ import java.util.stream.Stream;
 @ConditionalOnProperty(prefix = "agentrt.job", name = "enabled", havingValue = "true")
 public class StandaloneJobCoordinator {
 
+    public static volatile StandaloneJobCoordinator INSTANCE;
+
     private static final Logger log = LoggerFactory.getLogger(StandaloneJobCoordinator.class);
 
     private final JobHandlerRegistry handlerRegistry;
@@ -71,6 +69,7 @@ public class StandaloneJobCoordinator {
         this.jobProperties = jobProperties;
         this.todoGenerator = new DiskTodoGenerator(this::getStore, fireCalculator);
         this.jobRunThreadPool = jobRunThreadPool;
+        INSTANCE = this;
     }
 
     @PostConstruct
@@ -86,45 +85,35 @@ public class StandaloneJobCoordinator {
             return;
         }
 
-        // 1. 注册 builtin memory JobDef
-        registerBuiltinDefs(store);
-
-        // 2. 清理遗留的终态 Todo 文件
+        // builtin memory Job 由 MemoryJobExecutor 独立注册与调度（不受 agentrt.job.enabled 限制）
+        // 1. 清理遗留的终态 Todo 文件
         purgeTerminalTodos(store);
 
-        // 3. 扫描 YAML 定义的 JobDef
+        // 2. 扫描 YAML 定义的 JobDef
         int yamlCount = scanYamlDefs(store);
 
-        log.info("StandaloneJobCoordinator initialized with DiskJobStore (builtin + {} YAML defs)", yamlCount);
+        log.info("StandaloneJobCoordinator initialized with DiskJobStore ({} YAML defs)", yamlCount);
     }
 
     // ==================== builtin 注册 ====================
-
-    private void registerBuiltinDefs(DiskJobStore store) {
-        MemoryConfig.JobsConfig jobs = AgentRTProp.INSTANCE.getMemory().getJobs();
-        long now = System.currentTimeMillis();
-
-        if (jobs.getExtract().isEnabled()) {
-            JobDef extractDef = buildMemoryDef("memory.extract", "memory.extract", jobs.getExtract().getInterval());
-            store.upsertDef(extractDef);
-            scheduleTodo(store, extractDef, now);
-            log.info("Registered builtin job: memory.extract (disk)");
-        }
-        if (jobs.getConsolidate().isEnabled()) {
-            JobDef consolidateDef = buildMemoryDef("memory.consolidate", "memory.consolidate", jobs.getConsolidate().getCron());
-            store.upsertDef(consolidateDef);
-            scheduleTodo(store, consolidateDef, now);
-            log.info("Registered builtin job: memory.consolidate (disk)");
-        }
-        if (jobs.getMaintain().isEnabled()) {
-            JobDef maintainDef = buildMemoryDef("memory.maintain", "memory.maintain", jobs.getMaintain().getCron());
-            store.upsertDef(maintainDef);
-            scheduleTodo(store, maintainDef, now);
-            log.info("Registered builtin job: memory.maintain (disk)");
-        }
-    }
+    // 已移至 MemoryJobExecutor — memory.* builtin job 独立于 agentrt.job.enabled
 
     // ==================== YAML 扫描 ====================
+
+    /**
+     * 触发一次 YAML job 定义热扫描（disk 模式）。供 job_create 等工具写完 .job.yaml 后
+     * 立即让 DiskJobStore 感知新任务，无需重启进程。非 disk 模式或 store 不可用时返回 0。
+     */
+    public int scanYamlDefsNow() {
+        if (!isStandalone()) {
+            return 0;
+        }
+        DiskJobStore store = getStore();
+        if (store == null) {
+            return 0;
+        }
+        return scanYamlDefs(store);
+    }
 
     /** 扫描 dgspace 目录下的 *.job.yaml，解析并写入 DiskJobStore */
     private int scanYamlDefs(DiskJobStore store) {
@@ -264,7 +253,9 @@ public class StandaloneJobCoordinator {
 
         long now = System.currentTimeMillis();
         int batchSize = jobProperties.getExecutor().getClaimBatchSize();
-        List<JobTodo> claimable = store.listClaimable(now, batchSize);
+        List<JobTodo> claimable = store.listClaimable(now, batchSize).stream()
+                .filter(t -> !isMemoryJobKey(t.getJobKey()))
+                .toList();
         if (claimable.isEmpty()) return;
 
         for (JobTodo todo : claimable) {
@@ -400,31 +391,9 @@ public class StandaloneJobCoordinator {
         return Storage.isDisk();
     }
 
-    private static JobDef buildMemoryDef(String name, String handler, String intervalOrCron) {
-        JobDef def = new JobDef();
-        def.setJobKey(JobKey.of("builtin", "global", name).canonical());
-        def.setSource("builtin");
-        def.setScope("global");
-        def.setName(name);
-        def.setHandler(handler);
-        def.setRunMode("BEAN");
-        if (intervalOrCron != null && intervalOrCron.contains(" ")) {
-            def.setTriggerType("cron");
-            def.setTriggerExpr(intervalOrCron);
-        } else {
-            def.setTriggerType("fixed_delay");
-            def.setTriggerExpr("fixed_delay:" + (intervalOrCron != null ? intervalOrCron : "5m"));
-        }
-        def.setRouteStrategy("any");
-        def.setMisfireStrategy(JobDefRecord.MISFIRE_IGNORE);
-        def.setBlockStrategy(JobDefRecord.BLOCK_SERIAL);
-        def.setTimeoutSec(3600);
-        def.setMaxRetries(0);
-        def.setEnabled(1);
-        def.setCreatedAt(System.currentTimeMillis());
-        def.setUpdatedAt(System.currentTimeMillis());
-        def.setNextFireAt(JobNextFireSupport.initialNextFire(def, System.currentTimeMillis()));
-        return def;
+    /** memory.* builtin job 由 MemoryJobExecutor 独立 claim，StandaloneJobCoordinator 跳过避免重复 */
+    private static boolean isMemoryJobKey(String jobKey) {
+        return jobKey != null && jobKey.startsWith("builtin:global:memory.");
     }
 
     private void appendJobLog(String jobKey, String status, String message) {

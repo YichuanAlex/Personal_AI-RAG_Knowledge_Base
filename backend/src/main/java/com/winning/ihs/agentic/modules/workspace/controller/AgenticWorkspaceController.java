@@ -108,4 +108,40 @@ public class AgenticWorkspaceController {
         }
         return ApiResponse.ok(workspaceService.readFileContent(directory, subPath));
     }
+
+    /**
+     * POST /api/workspace/file-delete — 物理删除工作空间内文件或目录（目录递归删除）。
+     * body: { directory?: string, subPath: string }
+     */
+    @PostMapping("/file-delete")
+    public ApiResponse<Void> fileDelete(@RequestBody(required = false) Map<String, Object> body) {
+        if (body == null || body.get("subPath") == null) {
+            return ApiResponse.fail("subPath is required");
+        }
+        String directory = body.get("directory") != null ? String.valueOf(body.get("directory")).trim() : null;
+        String subPath = String.valueOf(body.get("subPath")).trim();
+        if (subPath.isBlank()) {
+            return ApiResponse.fail("subPath is required");
+        }
+        workspaceService.deleteFileOrDir(directory, subPath);
+        return ApiResponse.ok(null);
+    }
+
+    /**
+     * POST /api/workspace/file-rename — 重命名工作空间内文件或目录（仅改最后一级名称）。
+     * body: { directory?: string, subPath: string, newName: string }
+     */
+    @PostMapping("/file-rename")
+    public ApiResponse<Map<String, Object>> fileRename(@RequestBody(required = false) Map<String, Object> body) {
+        if (body == null || body.get("subPath") == null || body.get("newName") == null) {
+            return ApiResponse.fail("subPath and newName are required");
+        }
+        String directory = body.get("directory") != null ? String.valueOf(body.get("directory")).trim() : null;
+        String subPath = String.valueOf(body.get("subPath")).trim();
+        String newName = String.valueOf(body.get("newName")).trim();
+        if (subPath.isBlank() || newName.isBlank()) {
+            return ApiResponse.fail("subPath and newName are required");
+        }
+        return ApiResponse.ok(workspaceService.renameFileOrDir(directory, subPath, newName));
+    }
 }

@@ -28,7 +28,9 @@ export function resolveToolPartProcessError(
     if (embedded) return embedded
   }
 
-  if (embedded) return embedded
+  // 已完成工具不再从 output JSON 推断 error：后端含 error 键时会置 status=error；
+  // 否则 completed + output 内嵌 JSON 文件内容可能被误判（如文件本身是 {"error":...} 结构）。
+  if (status !== "completed" && embedded) return embedded
 
   if (SURFACE_TOOLS.has(tp.tool)) {
     if (status === "pending" || status === "running") return undefined

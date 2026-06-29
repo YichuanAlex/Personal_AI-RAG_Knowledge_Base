@@ -1,0 +1,26 @@
+apiVersion: agentrt.io/job/v1
+kind: JobDefinition
+
+metadata:
+  name: smoke-test-job
+  displayName: smoke-test-job
+  description: job_create 工具冒烟测试
+
+spec:
+  handler: prompt.run
+  enabled: true
+  params:
+    agent: testbot
+    prompt: |
+      这是一条 job_create 工具冒烟测试消息，请回复 ok。
+  trigger:
+    type: cron
+    expression: "0 0 10 * * ?"
+    timezone: Asia/Shanghai
+  route:
+    strategy: any
+    timeoutSeconds: 600
+    maxRetries: 1
+    retryIntervalSeconds: 120
+  misfireStrategy: IGNORE
+  blockStrategy: SERIAL

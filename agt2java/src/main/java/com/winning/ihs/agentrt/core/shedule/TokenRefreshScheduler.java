@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.core.shedule;
 
+import com.winning.ihs.agentrt.chat.resolve.BuiltinJobRegistry;
 import com.winning.ihs.agentrt.rest.loader.RestAuthProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,11 @@ public class TokenRefreshScheduler {
 
     @PostConstruct
     void start() {
+        boolean enabled = RestAuthProvider.INSTANCE != null && RestAuthProvider.INSTANCE.isEnabled();
+        if (BuiltinJobRegistry.INSTANCE != null) {
+            BuiltinJobRegistry.INSTANCE.registerInternal(
+                    "internal.token-refresh", "event_driven", "on_login_success", enabled);
+        }
         RestAuthProvider.INSTANCE.refresh(false);
     }
 

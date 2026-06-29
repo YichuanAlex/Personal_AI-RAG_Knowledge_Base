@@ -174,7 +174,7 @@ function cancelPathInput() {
     <!-- Web 环境：路径输入弹窗 -->
     <Teleport to="body">
       <Transition name="modal">
-        <div v-if="showPathInput" class="path-overlay" @click="cancelPathInput">
+        <div v-if="showPathInput" class="path-overlay" @click.self="cancelPathInput">
           <div class="path-dialog" :style="{ background: C.panel, borderColor: C.border }">
             <p class="path-dialog-title" :style="{ color: C.text }">打开本地工作空间</p>
             <p class="path-dialog-desc" :style="{ color: C.textMute }">请输入工作空间的完整路径</p>

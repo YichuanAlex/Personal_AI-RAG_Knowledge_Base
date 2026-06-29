@@ -63,6 +63,7 @@ import { createEmbeddedDialogApi } from "./createEmbeddedDialogApi"
 import EmbeddedDialogHost from "./EmbeddedDialogHost.vue"
 import type { SessionPageViewProps } from "./SessionPageView.types"
 import { MDT_EMBED_PENDING_SESSION_ID } from "./SessionPageView.types"
+import { ChatmsgToolEventsKey, type ChatmsgToolEvents } from "../msgpart/tools/toolEvents"
 import { applyRestAuthBootstrapIfNeeded } from "../session/restAuthInject"
 import type { ShortcutItem } from "../sespage/SessionMainColumn.types"
 import { randomUUID } from "../shared/utils/secureRandom"
@@ -588,6 +589,14 @@ const sessionCtx = SessionDataContext.provide({
 })
 Object.assign(sessionCtx, { locale: "zh-CN", t: deps.language.t })
 provide("i18n", { locale: "zh-CN", t: deps.language.t })
+
+// ===== 写文件交互事件总线：注入深层工具组件（WriteBeginToolPart 等） =====
+// 宿主通过 onFileCreated / onFileOpen props 订阅；未传则 no-op，工具组件安全忽略。
+const toolEvents: ChatmsgToolEvents = {
+  onWriteFileCreated: (info) => props.onFileCreated?.(info),
+  onWriteFileOpen: (info) => props.onFileOpen?.(info),
+}
+provide(ChatmsgToolEventsKey, toolEvents)
 
 const mainColumnRef = ref<InstanceType<typeof SessionMainColumn.View> | null>(null)
 

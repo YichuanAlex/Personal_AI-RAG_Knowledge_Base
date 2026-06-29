@@ -104,6 +104,15 @@ public class RequestCtx {
         }
     }
 
+    /** 绑定数字空间前由 {@link #captureSessionDirectory()} 保存的前端会话目录；不含 InstanceContext 回退。 */
+    public static String capturedSessionDirectory() {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null && ctx.sessionDirectory != null && !ctx.sessionDirectory.isBlank()) {
+            return ctx.sessionDirectory.trim();
+        }
+        return null;
+    }
+
     public static String sessionDirectory() {
         RequestCtx ctx = getCurrent();
         if (ctx != null && ctx.sessionDirectory != null && !ctx.sessionDirectory.isBlank()) {

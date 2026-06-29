@@ -35,4 +35,15 @@
   --lx-font-heading: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --lx-font-body: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --lx-font-mono: 'Menlo', 'Consolas', 'Courier New', monospace;
+
+  /* 三栏 panel title 行 — pt/row-h 固定以保持文字纵向位置；仅 pb 控制下方留白 */
+  --lx-col-header-pt: 11px;
+  --lx-col-header-pb: 4px;
+  --lx-col-header-row-h: 26px;
+  --lx-col-header-title-size: 13px;
+  --lx-col-header-title-weight: 600;
+  --lx-col-header-title-lh: 1.35;
+  /* 中间 chat session-top-bar 总高 — 右侧副工具条须在其下方 */
+  --lx-chat-titlebar-h: calc(var(--lx-col-header-pt) + var(--lx-col-header-row-h) + var(--lx-col-header-pb));
+  --lx-col-subrow-gap: 4px;
 }

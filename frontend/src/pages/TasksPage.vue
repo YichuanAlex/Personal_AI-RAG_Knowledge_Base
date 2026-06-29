@@ -11,6 +11,8 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useUserStore } from '@/stores/user'
 import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
+import { createWorkspaceInlineTriggers } from '@/composables/useWorkspaceInlineTriggers'
+import WorkspaceFileMentionPopup from '@/components/workspace/WorkspaceFileMentionPopup.vue'
 import {
   sessionDetailPath,
   useActiveSessionId,
@@ -45,6 +47,8 @@ const topBarTitle = computed(() => {
   if (activeSessionId.value) return sessionTitle.value
   return '会话'
 })
+
+const workspaceInlineTriggers = createWorkspaceInlineTriggers()
 
 function navigateToSession(path: string) {
   const match = path.match(/\/session\/([^/?#]+)/)
@@ -103,12 +107,66 @@ function onPromptStop(info: { sessionId: string }) {
   )
   void refreshSessionTitle()
 }
+
+/** 把 write_begin 工具入参的文件路径转为相对工作空间根的 subPath */
+function toWorkspaceSubPath(rawPath: string): string {
+  const p = (rawPath || '').trim()
+  if (!p) return ''
+  const root = (workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || '').replace(/\/+$/, '')
+  if (p.startsWith('/')) {
+    if (!root) return p
+    if (p === root) return ''
+    const rootWithSlash = root + '/'
+    if (p.startsWith(rootWithSlash)) return p.slice(rootWithSlash.length)
+    return p
+  }
+  return p.replace(/^\.\//, '')
+}
+
+/** 文件创建完成：打开工作空间浏览面板并刷新文件树，让新文件显示出来 */
+function onFileCreated(info: { path: string; fileName: string }) {
+  rightWorkspaceStore.openBrowser()
+  rightWorkspaceStore.refreshBrowser()
+}
+
+/** 点击文件名 chip：在右侧打开文件查看面板，展示该文件 */
+function onFileOpen(info: { path: string; fileName: string }) {
+  const subPath = toWorkspaceSubPath(info.path)
+  if (!subPath) return
+  rightWorkspaceStore.openViewer({ path: subPath, name: info.fileName })
+}
+
+/** 居中列左右空白处滚轮：转发到会话正文滚动区 */
+function onTasksPageMarginWheel(e: WheelEvent) {
+  const page = e.currentTarget as HTMLElement
+  const sessionMain = page.querySelector('.tasks-session-main')
+  const target = e.target
+  if (!(target instanceof Node) || !sessionMain || sessionMain.contains(target)) return
+
+  const sessionScroll = page.querySelector<HTMLElement>('[data-session-content-area]')
+  if (!sessionScroll) return
+
+  const maxScroll = sessionScroll.scrollHeight - sessionScroll.clientHeight
+  if (maxScroll <= 1) return
+
+  let delta = e.deltaY
+  if (e.deltaMode === 1) delta *= 40
+  else if (e.deltaMode === 2) delta *= sessionScroll.clientHeight
+  if (!delta) return
+
+  const before = sessionScroll.scrollTop
+  sessionScroll.scrollTop = Math.max(0, Math.min(maxScroll, before + delta))
+  if (sessionScroll.scrollTop !== before) {
+    e.preventDefault()
+  }
+}
 </script>
 
 <template>
   <div
     class="tasks-page"
     :class="{ 'tasks-page--with-top-bar': withTopBar }"
+    @wheel="onTasksPageMarginWheel"
   >
     <div
       v-if="fromAutomation"
@@ -165,6 +223,10 @@ function onPromptStop(info: { sessionId: string }) {
       :user-id="userStore.userId"
       :on-prompt-start="onPromptStart"
       :on-prompt-stop="onPromptStop"
+      :on-file-created="onFileCreated"
+      :on-file-open="onFileOpen"
+      :inline-triggers="workspaceInlineTriggers"
+      :inline-popup-slot="WorkspaceFileMentionPopup"
     />
   </div>
 </template>
@@ -259,11 +321,11 @@ function onPromptStop(info: { sessionId: string }) {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
+  min-height: calc(var(--lx-col-header-pt) + var(--lx-col-header-row-h) + var(--lx-col-header-pb));
   box-sizing: border-box;
   border-bottom: 1px solid var(--lx-border);
   background: var(--lx-panel-alt);
-  padding: 11px 20px;
+  padding: var(--lx-col-header-pt) 20px var(--lx-col-header-pb);
   flex-shrink: 0;
   position: relative;
   z-index: 1;
@@ -282,9 +344,9 @@ function onPromptStop(info: { sessionId: string }) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: var(--lx-col-header-title-size);
+  font-weight: var(--lx-col-header-title-weight);
+  line-height: var(--lx-col-header-title-lh);
 }
 
 .session-top-bar__tools {
@@ -301,8 +363,8 @@ function onPromptStop(info: { sessionId: string }) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
   border: 1px solid;
   background: transparent;

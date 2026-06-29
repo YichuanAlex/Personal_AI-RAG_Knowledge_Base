@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   border-left-width: 1px;
   border-left-style: solid;
-  padding: 12px 12px 12px 16px;
+  padding: var(--lx-col-header-pt) 12px 12px 16px;
   box-sizing: border-box;
   overflow: hidden;
 }

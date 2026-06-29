@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed, defineAsyncComponent } from 'vue'
-import { X, FolderOpen, Copy } from 'lucide-vue-next'
+import { X, FolderOpen, Copy, Maximize2 } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
@@ -32,6 +32,30 @@ const fileText = ref<string | null>(null)
 
 const fileName = computed(() => props.file?.name || '文件')
 const canCopy = computed(() => !!fileText.value)
+const canExpand = computed(() => !!fileObj.value && !loading.value && !errorMsg.value)
+const expandOpen = ref(false)
+
+function openExpand() {
+  if (!canExpand.value) return
+  expandOpen.value = true
+}
+
+function closeExpand() {
+  expandOpen.value = false
+}
+
+watch(expandOpen, (open, _, onCleanup) => {
+  if (!open) return
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') closeExpand()
+  }
+  window.addEventListener('keydown', onKey)
+  onCleanup(() => window.removeEventListener('keydown', onKey))
+})
+
+watch(() => props.file?.path, () => {
+  closeExpand()
+})
 
 async function fetchFileContent(): Promise<void> {
   if (!props.file?.path) {
@@ -112,6 +136,15 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
         <button
           type="button"
           class="fvp-icon-btn"
+          title="大屏预览"
+          :disabled="!canExpand"
+          @click="openExpand"
+        >
+          <Maximize2 :size="14" :style="{ color: canExpand ? C.textMute : C.textFaint }" />
+        </button>
+        <button
+          type="button"
+          class="fvp-icon-btn"
           title="打开工作空间浏览"
           @click="rightWorkspace.openBrowser()"
         >
@@ -145,6 +178,39 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
       </div>
       <div v-else class="fvp-status" :style="{ color: C.textFaint }">该文件类型暂不支持预览</div>
     </div>
+
+    <Teleport to="body">
+      <div
+        v-if="expandOpen && fileObj"
+        class="fvp-expand-overlay"
+        @click.self="closeExpand"
+      >
+        <div
+          class="fvp-expand-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fvp-expand-title"
+          :style="{ background: C.panel, borderColor: C.border, boxShadow: C.shadow }"
+        >
+          <div class="fvp-expand-header" :style="{ borderColor: C.border, background: C.panelAlt }">
+            <span id="fvp-expand-title" class="fvp-expand-title" :style="{ color: C.text }" :title="fileName">
+              {{ fileName }}
+            </span>
+            <button type="button" class="fvp-icon-btn" title="关闭" @click="closeExpand">
+              <X :size="16" :style="{ color: C.textMute }" />
+            </button>
+          </div>
+          <div class="fvp-expand-body">
+            <Suspense>
+              <component :is="FileViewer" :file="fileObj" :options="viewerOptions" />
+              <template #fallback>
+                <div class="fvp-status" :style="{ color: C.textFaint }">渲染器加载中…</div>
+              </template>
+            </Suspense>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -159,14 +225,16 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 4px 10px;
-  min-height: 36px;
+  padding: 0 4px var(--lx-col-header-pb);
+  min-height: calc(var(--lx-col-header-row-h) + var(--lx-col-header-pb));
+  box-sizing: border-box;
   flex-shrink: 0;
   min-width: 0;
 }
 .fvp-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--lx-col-header-title-size);
+  font-weight: var(--lx-col-header-title-weight);
+  line-height: var(--lx-col-header-title-lh);
   font-family: var(--lx-font-body);
   flex: 1;
   min-width: 0;
@@ -177,6 +245,7 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
   gap: 4px;
   height: 32px;
   padding: 0 6px;
+  margin-top: var(--lx-col-subrow-gap);
   margin-bottom: 8px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -243,6 +312,58 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
 /* 代码区背景与中间 chat 一致（C.mainBg = #FCFCFA） */
 .fvp-viewer :deep(.code-viewer),
 .fvp-viewer :deep(.code-area) {
+  background: #FCFCFA;
+}
+
+.fvp-expand-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(24, 33, 22, 0.28);
+}
+.fvp-expand-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(96vw, 1200px);
+  height: min(90vh, 900px);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+.fvp-expand-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid transparent;
+  flex-shrink: 0;
+}
+.fvp-expand-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--lx-font-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fvp-expand-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.fvp-expand-body :deep(.code-toolbar) {
+  display: none;
+}
+.fvp-expand-body :deep(.code-viewer),
+.fvp-expand-body :deep(.code-area) {
   background: #FCFCFA;
 }
 </style>
