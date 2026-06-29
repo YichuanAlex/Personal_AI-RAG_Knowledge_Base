@@ -210,9 +210,6 @@ function pick(item: Record<string, any>, keys: string[]): any {
   return undefined
 }
 
-function emptyBindings(): Bindings {
-  return { skills: [], tools: [], mcp: [], a2ui: [] }
-}
 
 function numberValue(raw: unknown, fallback = 0): number {
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw
@@ -221,6 +218,15 @@ function numberValue(raw: unknown, fallback = 0): number {
     if (Number.isFinite(parsed)) return parsed
   }
   return fallback
+}
+
+function bindingsFromCapability(capability: ReturnType<typeof buildCapabilityFields>): Bindings {
+  return {
+    skills: capability.skillNames.map(code => ({ code })),
+    tools: capability.toolNames.map(code => ({ code })),
+    mcp: capability.mcpNames.map(code => ({ code })),
+    a2ui: capability.a2uiNames.map(code => ({ code })),
+  }
 }
 
 function buildCapabilityFields(item: Record<string, any>) {
@@ -267,7 +273,7 @@ function normalizeCenterAgent(item: Record<string, any>): AgentCardData {
     iconUrl: resolveCatalogIconUrl(iconConfig),
     kind: 'agent',
     source: 'center',
-    bindings: emptyBindings(),
+    bindings: bindingsFromCapability(capability),
     versionNo: versionNo || undefined,
     skillCount: capability.skillCount,
     toolCount: capability.toolCount,
@@ -299,7 +305,7 @@ function normalizeCenterAvatar(item: Record<string, any>): AgentCardData {
     iconUrl: resolveCatalogIconUrl(iconConfig),
     kind: 'avatar',
     source: 'center',
-    bindings: emptyBindings(),
+    bindings: bindingsFromCapability(capability),
     templateName: templateName ? String(templateName) : undefined,
     modelId: modelId ? String(modelId) : undefined,
     skillCount: capability.skillCount,

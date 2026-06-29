@@ -81,12 +81,23 @@ public final class BundleRootResolver {
     }
 
     public static List<BundleRef> resolveAllBundleRefs() throws IOException {
+        return resolveCatalogBundleRefs(null);
+    }
+
+    /**
+     * 管理页 catalog：system + 全部 agent/group；doppel 按 userCode 过滤（null 则全部用户）。
+     */
+    public static List<BundleRef> resolveCatalogBundleRefs(String userCode) throws IOException {
         AgentRTProp props = AgentRTProp.INSTANCE;
         List<BundleRef> roots = new ArrayList<>();
         addSystemBundleRefIfPresent(props, roots);
         appendAllAgentRoots(props, roots);
-        appendAllDoppelRoots(props, roots);
         appendAllGroupRoots(props, roots);
+        if (userCode != null && !userCode.isBlank()) {
+            appendDoppelRootsForUser(props, userCode.trim(), roots);
+        } else {
+            appendAllDoppelRoots(props, roots);
+        }
         return List.copyOf(roots);
     }
 
@@ -225,6 +236,30 @@ public final class BundleRootResolver {
                 Path dotAgent = agentDir.resolve(DgSpacePaths.AGENT_CONFIG_DIR);
                 if (Files.isDirectory(dotAgent)) {
                     roots.add(new BundleRef(dotAgent, SystemAssets.PRIORITY, "agent-" + agentId));
+                }
+            }
+        }
+    }
+
+    private static void appendDoppelRootsForUser(AgentRTProp props, String userCode, List<BundleRef> roots)
+            throws IOException {
+        Path userRepo = DgSpacePaths.doppelUserRepo(props, userCode);
+        if (!Files.isDirectory(userRepo)) {
+            return;
+        }
+        Path userShared = DgSpacePaths.userSharedDir(userRepo);
+        if (Files.isDirectory(userShared)) {
+            roots.add(new BundleRef(userShared, PRIORITY_DOPPEL, "doppel-shared-" + userCode));
+        }
+        try (var stream = Files.list(userRepo)) {
+            for (Path avatarDir : stream.filter(Files::isDirectory).sorted().toList()) {
+                String avatarId = avatarDir.getFileName().toString();
+                if (DgSpacePaths.isHiddenOrSharedDir(avatarId)) {
+                    continue;
+                }
+                Path avatarAgent = avatarDir.resolve(DgSpacePaths.AGENT_CONFIG_DIR);
+                if (Files.isDirectory(avatarAgent)) {
+                    roots.add(new BundleRef(avatarAgent, PRIORITY_DOPPEL, "doppel-avatar-" + avatarId));
                 }
             }
         }

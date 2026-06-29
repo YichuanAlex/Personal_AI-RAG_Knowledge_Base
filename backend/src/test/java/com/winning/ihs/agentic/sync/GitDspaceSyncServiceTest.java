@@ -98,6 +98,41 @@ class GitDspaceSyncServiceTest {
     }
 
     @Test
+    void syncAgentCopiesSystemResourcesFromAgentMdWhenBindingsEmpty(@TempDir Path tempDir) throws Exception {
+        Path gitRoot = tempDir.resolve("git_dspace");
+        Path agentSrc = gitRoot.resolve("agents/coordinator");
+        Files.createDirectories(agentSrc.resolve(".agent"));
+        Files.writeString(agentSrc.resolve(".agent/agent.md"), """
+                ---
+                skills:
+                  allow:
+                    - skill-a
+                ---
+                prompt
+                """);
+
+        Path systemSkill = gitRoot.resolve("system/skills/skill-a");
+        Files.createDirectories(systemSkill);
+        Files.writeString(systemSkill.resolve("SKILL.md"), "system skill a");
+
+        Path dgspaceRoot = tempDir.resolve("dgspace");
+        Files.createDirectories(dgspaceRoot.resolve("agents"));
+
+        GitDspaceSyncProperties props = new GitDspaceSyncProperties();
+        props.setDir(gitRoot.toString());
+        props.getAgents().setLocal("agents");
+        props.getSystem().setLocal("system");
+        GitDspaceSyncService svc = new GitDspaceSyncService(props, dgspaceRoot.toString());
+
+        GitDspaceSyncService.SyncResult result = svc.syncAgent("coordinator", "协调者",
+                GitDspaceSyncService.Bindings.of(null, null, null, null));
+
+        assertThat(result.synced).isTrue();
+        assertThat(dgspaceRoot.resolve("system/skills/skill-a/SKILL.md")).exists();
+        assertThat(result.resourcesCopied).contains("skill:skill-a");
+    }
+
+    @Test
     void syncAgentFallsBackToName(@TempDir Path tempDir) throws Exception {
         Path gitRoot = tempDir.resolve("git_dspace");
         Files.createDirectories(gitRoot.resolve("agents/中文目录/.agent"));

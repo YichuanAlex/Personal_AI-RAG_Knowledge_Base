@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,12 +34,15 @@ public class DgspaceLocalController {
     private final GitDspaceSyncProperties props;
     private final Path dgspaceRepoRoot;
     private final DgspaceLocalSkillService skillService;
+    private final DgspaceLocalWincodeService wincodeService;
 
     public DgspaceLocalController(GitDspaceSyncProperties props,
                                   DgspaceLocalSkillService skillService,
+                                  DgspaceLocalWincodeService wincodeService,
                                   @Value("${agentrt.dgspace.repo-root:./dgspace}") String dgspaceRepoRoot) {
         this.props = props;
         this.skillService = skillService;
+        this.wincodeService = wincodeService;
         this.dgspaceRepoRoot = Path.of(dgspaceRepoRoot).toAbsolutePath().normalize();
     }
 
@@ -77,6 +82,39 @@ public class DgspaceLocalController {
     public ApiResponse<List<DgspaceLocalSkillService.LocalSkillItem>> skills(
             @RequestParam(required = false) String userCode) {
         return ApiResponse.ok(skillService.listSkills(userCode));
+    }
+
+    /** WinCode 技能本地安装 — 仅落盘 zhaohuan_dgspace，不写库、不同步 Git。 */
+    @PostMapping("/wincode/install")
+    public ApiResponse<DgspaceLocalWincodeService.WincodeInstallResult> installWincodeSkill(
+            @RequestParam String userCode,
+            @RequestBody DgspaceLocalWincodeService.WincodeInstallRequest request) {
+        try {
+            DgspaceLocalWincodeService.WincodeInstallResult result = wincodeService.install(request, userCode);
+            long ok = result.results().stream().filter(DgspaceLocalWincodeService.WincodeInstallItemResult::success).count();
+            long total = result.results().size();
+            String message = ok == total
+                    ? "WinCode 技能已安装到本地（" + ok + "/" + total + "）"
+                    : "WinCode 技能部分安装成功（" + ok + "/" + total + "）";
+            return ApiResponse.ok(message, result);
+        } catch (IllegalArgumentException error) {
+            return ApiResponse.fail(error.getMessage());
+        }
+    }
+
+    /** 扫描本地 dgspace 中已安装的 WinCode remoteUrl。 */
+    @GetMapping("/wincode/installed")
+    public ApiResponse<DgspaceLocalWincodeService.WincodeInstalledResponse> installedWincodeSkills(
+            @RequestParam String userCode) {
+        return ApiResponse.ok(wincodeService.listInstalledRemoteUrls(userCode));
+    }
+
+    /** 查询 WinCode 技能在本地 dgspace 各载体上的安装情况。 */
+    @GetMapping("/wincode/bindings")
+    public ApiResponse<DgspaceLocalWincodeService.WincodeBindingReport> wincodeBindings(
+            @RequestParam String userCode,
+            @RequestParam String remoteUrl) {
+        return ApiResponse.ok(wincodeService.listBindings(remoteUrl, userCode));
     }
 
     public record SyncedCodes(Set<String> codes, Set<String> avatarCodes) {}

@@ -1,8 +1,9 @@
 package com.winning.ihs.agentic.modules.dgspace;
 
 import com.winning.ihs.agentic.config.GitDspaceSyncProperties;
-import com.winning.ihs.agentrt.core.skills.SkillInfo;
-import com.winning.ihs.agentrt.core.skills.SkillScanner;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeSkillIndex;
+import com.winning.ihs.agentrt.core.skills.SkillFileParser;
+import com.winning.ihs.agentrt.core.skills.SkillMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,7 +12,6 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 扫描本地 dgspace 目录中的 SKILL.md，供技能页「全部 / 已启用 / 试运行」Tab 使用。
+ * 扫描本地 dgspace 目录中的 SKILL.md，供技能页「全部 / 已启用」Tab 使用。
  */
 @Service
 public class DgspaceLocalSkillService {
@@ -29,13 +29,13 @@ public class DgspaceLocalSkillService {
 
     private final GitDspaceSyncProperties props;
     private final Path dgspaceRepoRoot;
-    private final SkillScanner skillScanner;
+    private final SkillFileParser skillFileParser;
 
     public DgspaceLocalSkillService(GitDspaceSyncProperties props,
-                                    SkillScanner skillScanner,
+                                    SkillFileParser skillFileParser,
                                     @Value("${agentrt.dgspace.repo-root:./dgspace}") String dgspaceRepoRoot) {
         this.props = props;
-        this.skillScanner = skillScanner;
+        this.skillFileParser = skillFileParser;
         this.dgspaceRepoRoot = Path.of(dgspaceRepoRoot).toAbsolutePath().normalize();
     }
 
@@ -49,18 +49,18 @@ public class DgspaceLocalSkillService {
             String ownerId,
             List<String> scenes,
             List<String> usedBy,
-            String directory
+            String directory,
+            boolean loaded
     ) {}
 
     public List<LocalSkillItem> listSkills(String userCode) {
         LinkedHashMap<String, MutableSkill> merged = new LinkedHashMap<>();
 
-        Path systemSkills = dgspaceRoot().resolve(props.getSystem().getLocal()).resolve("skills");
-        scanSkillsDir(systemSkills, "system", null, null, "公共技能", merged);
+        scanSkillsDir(dgspaceSystemSkillsRoot(), "system", null, null, "公共技能", merged);
 
         if (userCode != null && !userCode.isBlank()) {
-            Path userShared = dgspaceDoppelUserRoot(userCode).resolve("shared").resolve("skills");
-            scanSkillsDir(userShared, "user", userCode, userCode, "个人技能", merged);
+            scanSkillsDir(dgspaceDoppelUserRoot(userCode).resolve("shared").resolve("skills"),
+                    "user", userCode, userCode, "共享技能", merged);
             scanAgentLikeSkills(dgspaceDoppelUserRoot(userCode), "avatar", userCode, "分身技能", merged);
         }
 
@@ -69,7 +69,8 @@ public class DgspaceLocalSkillService {
         Path groupsRoot = dgspaceRoot().resolve("groups");
         scanAgentLikeSkills(groupsRoot, "group", null, "群组技能", merged);
 
-        return merged.values().stream().map(MutableSkill::toItem).toList();
+        Set<String> loadedNames = RuntimeSkillIndex.loadedSkillNames(userCode);
+        return merged.values().stream().map(skill -> skill.toItem(loadedNames)).toList();
     }
 
     private void scanSkillsDir(Path skillsRoot,
@@ -81,14 +82,13 @@ public class DgspaceLocalSkillService {
         if (!Files.isDirectory(skillsRoot)) {
             return;
         }
-        List<SkillInfo> skills = new ArrayList<>();
-        skillScanner.scanForSkills(skillsRoot, source, skills);
-        for (SkillInfo skill : skills) {
-            if (skill.isUiHidden()) {
-                continue;
+        walkSkillFiles(skillsRoot, skillMd -> {
+            ParsedSkill skill = parseSkillFileLenient(skillMd);
+            if (skill == null) {
+                return;
             }
             mergeSkill(merged, skill, source, ownerId, scope, usedByLabel);
-        }
+        });
     }
 
     private void scanAgentLikeSkills(Path root,
@@ -112,33 +112,87 @@ public class DgspaceLocalSkillService {
                         }
                         String ownerId = dir.getFileName().toString();
                         String usedByLabel = resolveDisplayName(dir, ownerId);
-                        List<SkillInfo> skills = new ArrayList<>();
-                        skillScanner.scanForSkills(skillsDir, source + ":" + ownerId, skills);
-                        for (SkillInfo skill : skills) {
-                            if (skill.isUiHidden()) {
-                                continue;
+                        walkSkillFiles(skillsDir, skillMd -> {
+                            ParsedSkill skill = parseSkillFileLenient(skillMd);
+                            if (skill == null) {
+                                return;
                             }
                             mergeSkill(merged, skill, source, ownerId, scope, usedByLabel);
-                        }
+                        });
                     });
         } catch (Exception e) {
             log.warn("Scan {} skills failed: {}", source, e.getMessage());
         }
     }
 
+    @FunctionalInterface
+    private interface SkillFileConsumer {
+        void accept(Path skillMd);
+    }
+
+    private void walkSkillFiles(Path root, SkillFileConsumer consumer) {
+        if (!Files.isDirectory(root)) {
+            return;
+        }
+        try (var stream = Files.walk(root)) {
+            stream.filter(Files::isRegularFile)
+                    .filter(p -> "SKILL.md".equals(p.getFileName().toString()))
+                    .forEach(consumer::accept);
+        } catch (Exception e) {
+            log.warn("Walk skill files failed under {}: {}", root, e.getMessage());
+        }
+    }
+
+    /**
+     * 列表展示用宽松解析：目录名与 frontmatter name 不一致时仍收录（WinCode 导入常见）。
+     */
+    private ParsedSkill parseSkillFileLenient(Path skillMd) {
+        try {
+            String raw = Files.readString(skillMd);
+            SkillFileParser.FrontmatterResult fm = skillFileParser.parseFrontmatter(raw);
+            SkillMetadata metadata = fm.getMetadata() != null ? fm.getMetadata() : SkillMetadata.builder().build();
+            if (metadata.isUiHidden()) {
+                return null;
+            }
+            String inferred = inferSkillDirName(skillMd);
+            String name = fm.getName() != null && !fm.getName().isBlank() ? fm.getName().trim() : inferred;
+            String description = fm.getDescription() != null ? fm.getDescription().trim() : "";
+            String directory = skillMd.getParent() != null ? skillMd.getParent().toString() : "";
+            String status = resolveStatus(directory, name);
+            return new ParsedSkill(name, description, directory, status, metadata);
+        } catch (Exception e) {
+            log.warn("Parse skill file failed: {} ({})", skillMd, e.getMessage());
+            return null;
+        }
+    }
+
+    private static String inferSkillDirName(Path skillMd) {
+        return skillMd.getParent() != null ? skillMd.getParent().getFileName().toString() : skillMd.toString();
+    }
+
+    private record ParsedSkill(
+            String name,
+            String description,
+            String directory,
+            String status,
+            SkillMetadata metadata
+    ) {}
+
     private void mergeSkill(LinkedHashMap<String, MutableSkill> merged,
-                            SkillInfo skill,
+                            ParsedSkill skill,
                             String source,
                             String ownerId,
                             String scope,
                             String usedByLabel) {
-        String status = resolveStatus(skill);
-        List<String> tags = skill.getMetadata().getTags();
-        List<String> agents = skill.getMetadata().getAgents();
+        List<String> tags = skill.metadata().getTags();
+        List<String> agents = skill.metadata().getAgents();
 
-        MutableSkill existing = merged.get(skill.getName());
+        MutableSkill existing = merged.get(skill.name());
         if (existing == null) {
-            MutableSkill created = new MutableSkill(skill, status, scope, source, ownerId);
+            MutableSkill created = new MutableSkill(skill);
+            created.scope = scope;
+            created.source = source;
+            created.ownerId = ownerId;
             if (usedByLabel != null && !usedByLabel.isBlank()) {
                 created.usedBy.add(usedByLabel);
             }
@@ -148,20 +202,20 @@ public class DgspaceLocalSkillService {
             if (!tags.isEmpty()) {
                 created.scenes.addAll(tags);
             }
-            merged.put(skill.getName(), created);
+            merged.put(skill.name(), created);
             return;
         }
 
-        existing.merge(status, scope, source, ownerId, usedByLabel, agents, tags);
+        existing.merge(skill.status(), scope, source, ownerId, usedByLabel, agents, tags);
     }
 
-    private String resolveStatus(SkillInfo skill) {
-        String rawStatus = readRawStatus(skill.getDirectory());
+    private String resolveStatus(String directory, String name) {
+        String rawStatus = readRawStatus(directory);
         if (rawStatus != null) {
             return mapStatus(rawStatus);
         }
-        String name = skill.getName() != null ? skill.getName().toLowerCase(Locale.ROOT) : "";
-        if (name.contains("-test") || name.endsWith("test")) {
+        String normalized = name != null ? name.toLowerCase(Locale.ROOT) : "";
+        if (normalized.contains("-test") || normalized.endsWith("test")) {
             return "试运行";
         }
         return "已启用";
@@ -249,6 +303,10 @@ public class DgspaceLocalSkillService {
         return fallback;
     }
 
+    private Path dgspaceSystemSkillsRoot() {
+        return dgspaceRoot().resolve(props.getSystem().getLocal()).resolve("skills");
+    }
+
     private Path dgspaceRoot() {
         return dgspaceRepoRoot;
     }
@@ -273,15 +331,12 @@ public class DgspaceLocalSkillService {
         private final LinkedHashSet<String> scenes = new LinkedHashSet<>();
         private final LinkedHashSet<String> usedBy = new LinkedHashSet<>();
 
-        private MutableSkill(SkillInfo skill, String status, String scope, String source, String ownerId) {
-            this.id = skill.getName();
-            this.name = skill.getName();
-            this.description = skill.getDescription() != null ? skill.getDescription() : "";
-            this.directory = skill.getDirectory();
-            this.status = status;
-            this.scope = scope;
-            this.source = source;
-            this.ownerId = ownerId;
+        private MutableSkill(ParsedSkill skill) {
+            this.id = skill.name();
+            this.name = skill.name();
+            this.description = skill.description() != null ? skill.description() : "";
+            this.directory = skill.directory();
+            this.status = skill.status();
         }
 
         private void merge(String status,
@@ -309,7 +364,7 @@ public class DgspaceLocalSkillService {
         private static int scopePriority(String scope) {
             return switch (scope) {
                 case "公共技能" -> 0;
-                case "个人技能" -> 1;
+                case "共享技能" -> 1;
                 case "智能体技能" -> 2;
                 case "分身技能" -> 3;
                 case "群组技能" -> 4;
@@ -317,7 +372,7 @@ public class DgspaceLocalSkillService {
             };
         }
 
-        private LocalSkillItem toItem() {
+        private LocalSkillItem toItem(Set<String> loadedNames) {
             return new LocalSkillItem(
                     id,
                     name,
@@ -328,7 +383,8 @@ public class DgspaceLocalSkillService {
                     ownerId,
                     List.copyOf(scenes),
                     List.copyOf(usedBy),
-                    directory
+                    directory,
+                    loadedNames.contains(name)
             );
         }
     }

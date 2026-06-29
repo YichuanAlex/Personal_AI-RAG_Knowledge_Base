@@ -37,7 +37,7 @@ export function badgeStyle(status: string): { background: string; color: string 
   if (
     status === 'in_progress' || status === 'running' || status === '活跃' ||
     status === '已连接' || status === '运行中' || status === 'active' ||
-    status === '已启用' || status === '在线'
+    status === '已启用' || status === '在线' || status === '已加载'
   ) {
     return { background: C.accentSoft, color: C.accentStrong }
   }
@@ -50,7 +50,7 @@ export function badgeStyle(status: string): { background: string; color: string 
   if (status === '待授权' || status === '上次失败需复核' || status === '失败' || status === '超时') {
     return { background: C.redSoft, color: C.red }
   }
-  if (status === '已完成' || status === '未运行') {
+  if (status === '已完成' || status === '未运行' || status === '未加载') {
     return { background: C.panelAlt, color: C.textMute }
   }
   if (status === '待执行') {

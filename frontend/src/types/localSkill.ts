@@ -9,6 +9,7 @@ export interface LocalSkillItem {
   scenes: string[]
   usedBy: string[]
   directory: string
+  loaded: boolean
 }
 
 export interface LocalSkillCardView {
@@ -17,7 +18,9 @@ export interface LocalSkillCardView {
   desc: string
   status: string
   scope: string
+  ownerId: string | null
   scenes: string[]
   usedBy: string[]
   recent: string
+  loaded: boolean
 }

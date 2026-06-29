@@ -7,6 +7,7 @@ import type { WincodeSkillItem } from '@/types/wincodeSkill'
 const props = defineProps<{
   item: WincodeSkillItem
   bound?: boolean
+  bindingLabels?: string[]
   installing?: boolean
 }>()
 
@@ -17,6 +18,28 @@ const emit = defineEmits<{
 const iconLetter = computed(() => {
   const name = props.item.name?.trim() || props.item.code?.trim() || 'W'
   return name[0]?.toUpperCase() ?? 'W'
+})
+
+const actionButtonStyle = computed(() => {
+  if (props.installing) {
+    return {
+      background: C.panelAlt,
+      color: C.textMute,
+      border: `1px solid ${C.border}`,
+    }
+  }
+  if (props.bound) {
+    return {
+      background: C.panel,
+      color: C.accentStrong,
+      border: `1px solid ${C.accent}`,
+    }
+  }
+  return {
+    background: C.accent,
+    color: C.onDark,
+    border: `1px solid ${C.accent}`,
+  }
 })
 
 function handleInstall() {
@@ -86,6 +109,12 @@ function handleInstall() {
         class="rounded-md px-1.5 py-0.5 text-[10px]"
         :style="{ background: C.panelAlt, color: C.textDim }"
       >
+        WinCode 技能仓库
+      </span>
+      <span
+        class="rounded-md px-1.5 py-0.5 text-[10px]"
+        :style="{ background: C.panelAlt, color: C.textDim }"
+      >
         {{ item.defaultBranch || 'master' }}
       </span>
       <span
@@ -95,6 +124,24 @@ function handleInstall() {
       >
         {{ item.project }}
       </span>
+    </div>
+
+    <div
+      v-if="bound && (bindingLabels?.length ?? 0) > 0"
+      class="mb-3 flex items-start gap-1.5"
+    >
+      <span class="shrink-0 pt-0.5 text-[10px]" :style="{ color: C.textMute }">已绑定到</span>
+      <div class="flex min-w-0 flex-1 flex-wrap gap-1">
+        <span
+          v-for="label in bindingLabels"
+          :key="label"
+          class="max-w-full truncate rounded-md px-1.5 py-0.5 text-[10px]"
+          :title="label"
+          :style="{ background: C.accentSoft, color: C.accentStrong }"
+        >
+          {{ label }}
+        </span>
+      </div>
     </div>
 
     <div
@@ -117,7 +164,7 @@ function handleInstall() {
 
       <button
         class="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[11px] font-medium transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-        :style="{ background: C.text, color: C.onDark }"
+        :style="actionButtonStyle"
         :disabled="installing"
         @click="handleInstall"
       >

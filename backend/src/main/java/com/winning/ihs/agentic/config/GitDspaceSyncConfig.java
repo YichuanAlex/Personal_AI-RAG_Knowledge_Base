@@ -6,6 +6,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties(GitDspaceSyncProperties.class)
+@EnableConfigurationProperties({GitDspaceSyncProperties.class, WincodeLocalProperties.class})
 public class GitDspaceSyncConfig {
 }

@@ -4,7 +4,7 @@ import { AlertCircle, Bot, Check, Loader2, Minus, User, UserCircle, X } from 'lu
 import { ElMessage } from 'element-plus'
 import { C } from '@/theme/colors'
 import type { WincodeInstallTarget, WincodeSkillBindings, WincodeSkillItem } from '@/types/wincodeSkill'
-import { fetchCenterAgents, fetchCenterAvatars } from '@/api/agentHubApi'
+import { fetchLocalList } from '@/api/agentHubApi'
 import type { AgentCardData } from '@/api/agentHubApi'
 import { fetchWincodeSkillBindings, installWincodeSkill } from '@/api/wincodeSkillApi'
 import { useUserStore } from '@/stores/user'
@@ -52,7 +52,7 @@ const userCode = computed(() => {
 })
 
 const userBound = computed(() =>
-  bindings.value?.users.some(u => u.userId === userId.value) ?? false,
+  bindings.value?.users.some(u => u.userCode === userCode.value) ?? false,
 )
 
 const avatarSectionLocked = computed(() => selectUser.value)
@@ -63,12 +63,12 @@ const agentOptions = computed<PickOption[]>(() => {
   return agents.value
     .filter(item => !keyword || `${item.name}${item.code}${item.description}`.toLowerCase().includes(keyword))
     .map(item => {
-      const id = item.resourceId || item.id
+      const id = item.id
       return {
         id,
         title: item.name,
         subtitle: item.code || item.description || id,
-        bound: bindings.value?.appAgents.some(a => a.appAgentId === id) ?? false,
+        bound: bindings.value?.appAgents.some(a => a.appAgentId === id || a.agentCode === id) ?? false,
       }
     })
 })
@@ -78,12 +78,12 @@ const avatarOptions = computed<PickOption[]>(() => {
   return avatars.value
     .filter(item => !keyword || `${item.name}${item.code}${item.description}`.toLowerCase().includes(keyword))
     .map(item => {
-      const id = item.resourceId || item.id
+      const id = item.id
       return {
         id,
         title: item.name,
         subtitle: item.code || item.description || id,
-        bound: bindings.value?.avatars.some(a => a.avatarInstanceId === id) ?? false,
+        bound: bindings.value?.avatars.some(a => a.avatarInstanceId === id || a.avatarCode === id) ?? false,
       }
     })
 })
@@ -91,7 +91,7 @@ const avatarOptions = computed<PickOption[]>(() => {
 const selectedTargets = computed(() => {
   const rows: Array<{ type: 'USER' | 'APP_AGENT' | 'AVATAR'; id: string; label: string }> = []
   if (selectUser.value && !userBound.value) {
-    rows.push({ type: 'USER', id: userId.value, label: userCode.value })
+    rows.push({ type: 'USER', id: userCode.value, label: userCode.value })
   }
   for (const option of agentOptions.value) {
     if (selectedAgentIds.value.has(option.id) && !option.bound) {
@@ -170,17 +170,18 @@ async function loadModalData() {
   loadingTargets.value = true
   loadingBindings.value = true
   try {
-    const [agentList, avatarList, bindingReport] = await Promise.all([
-      fetchCenterAgents(),
-      fetchCenterAvatars(),
+    userStore.init()
+    const userCode = userStore.requireUserCode()
+    const [localList, bindingReport] = await Promise.all([
+      fetchLocalList(userCode),
       fetchWincodeSkillBindings({
         remoteUrl: props.skill.remoteUrl,
         repoId: props.skill.id,
         catalogCode: props.skill.code,
       }),
     ])
-    agents.value = agentList
-    avatars.value = avatarList
+    agents.value = localList.filter(item => item.kind === 'agent')
+    avatars.value = localList.filter(item => item.kind === 'avatar')
     bindings.value = bindingReport
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '加载绑定信息失败')
@@ -272,7 +273,7 @@ async function confirmInstall() {
         >
           <AlertCircle :size="14" class="mt-0.5 shrink-0" :color="C.amber" />
           <p class="text-[11px] leading-relaxed" :style="{ color: C.textDim }">
-            可多选智能体与分身；<strong :style="{ color: C.text }">用户与分身互斥</strong>，选中用户后分身不可选，选中分身后用户不可选。
+            可多选智能体与分身；<strong :style="{ color: C.text }">用户与分身互斥</strong>。安装仅写入本地 dgspace，不写库、不同步 Git。
           </p>
         </div>
 
@@ -321,7 +322,7 @@ async function confirmInstall() {
                     已绑定
                   </span>
                 </div>
-                <p class="text-[11px]" :style="{ color: C.textMute }">个人共享技能库 · {{ userId }}</p>
+                <p class="text-[11px]" :style="{ color: C.textMute }">个人技能库 · {{ userId }}</p>
               </div>
             </button>
           </section>

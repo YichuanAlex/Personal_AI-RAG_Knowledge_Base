@@ -1,6 +1,12 @@
 package com.winning.ihs.agentic.sync;
 
 import com.winning.ihs.agentic.config.GitDspaceSyncProperties;
+import com.winning.ihs.agentrt.asset.agent.AgentFileParser;
+import com.winning.ihs.agentrt.asset.agent.AgentInfo;
+import com.winning.ihs.agentrt.asset.policy.A2uiPolicy;
+import com.winning.ihs.agentrt.asset.policy.McpPolicy;
+import com.winning.ihs.agentrt.asset.policy.SkillsPolicy;
+import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.asset.space.GitCommandRunner;
 import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import org.slf4j.Logger;
@@ -22,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class GitDspaceSyncService {
 
     private static final Logger log = LoggerFactory.getLogger(GitDspaceSyncService.class);
+    private static final AgentFileParser AGENT_FILE_PARSER = new AgentFileParser();
 
     private final GitDspaceSyncProperties props;
     private final Path dgspaceRepoRoot;
@@ -138,8 +145,9 @@ public class GitDspaceSyncService {
         String targetId = normalize(code, resolved);
         Path targetDir = dgspaceRepoRoot.resolve(props.getAgents().getLocal()).resolve(targetId);
         List<String> copied = new ArrayList<>();
+        Bindings effectiveBindings = mergeBindings(bindings, resolved.dir);
         copyBundle(resolved.dir, targetDir, copied);
-        copySystemResources(bindings, copied);
+        copySystemResources(effectiveBindings, copied);
         writeSyncedMarker(targetDir, resolved.matchedBy, "agents/" + targetId);
 
         log.info("syncAgent done: {} -> {} (matchedBy={}, resources={})",
@@ -159,8 +167,9 @@ public class GitDspaceSyncService {
         String targetId = normalize(code, resolved);
         Path targetDir = dgspaceRepoRoot.resolve(props.getUser().getLocal()).resolve(userCode).resolve(targetId);
         List<String> copied = new ArrayList<>();
+        Bindings effectiveBindings = mergeBindings(bindings, resolved.dir);
         copyBundle(resolved.dir, targetDir, copied);
-        copySystemResources(bindings, copied);
+        copySystemResources(effectiveBindings, copied);
         writeSyncedMarker(targetDir, resolved.matchedBy, "doppel/" + userCode + "/" + targetId);
 
         log.info("syncAvatar done: {} -> {} (matchedBy={}, resources={})",
@@ -237,29 +246,166 @@ public class GitDspaceSyncService {
             copySystemDir(gitSystem.resolve("tools/" + ref.code), dgspaceSystem.resolve("tools/" + ref.code), copied, "tool:" + ref.code);
         }
         for (ItemRef ref : bindings.a2ui) {
-            Path srcFile = gitSystem.resolve("a2ui/" + ref.code + ".json");
-            if (!Files.exists(srcFile)) {
-                srcFile = gitSystem.resolve("a2ui/" + ref.code);
-            }
-            if (Files.exists(srcFile)) {
-                Files.createDirectories(dgspaceSystem.resolve("a2ui"));
-                Path dst = dgspaceSystem.resolve("a2ui/" + srcFile.getFileName());
-                Files.copy(srcFile, dst, StandardCopyOption.REPLACE_EXISTING);
-                copied.add("a2ui:" + ref.code);
-            }
+            copySystemA2ui(gitSystem, dgspaceSystem, ref.code, copied);
         }
         if (!bindings.mcp.isEmpty()) {
-            // MCP 是单文件 mcp.yaml，整体复制
-            Path srcMcp = gitSystem.resolve("mcp");
-            if (Files.isDirectory(srcMcp)) {
-                Path dstMcp = dgspaceSystem.resolve("mcp");
-                if (!Files.exists(dstMcp)) {
-                    Files.createDirectories(dstMcp);
-                }
-                copyRecursive(srcMcp, dstMcp);
-                copied.add("mcp:system");
+            copySystemMcp(gitSystem, dgspaceSystem, copied);
+        }
+    }
+
+    /** 合并前端透传绑定与 git 源 bundle agent.md 中解析出的 system 资源。 */
+    private Bindings mergeBindings(Bindings request, Path sourceBundleDir) {
+        Bindings fromBundle = resolveSystemBindingsFromAgentMd(sourceBundleDir);
+        return Bindings.of(
+                mergeRefs(fromBundle.skills, request != null ? request.skills : null),
+                mergeRefs(fromBundle.tools, request != null ? request.tools : null),
+                mergeRefs(fromBundle.mcp, request != null ? request.mcp : null),
+                mergeRefs(fromBundle.a2ui, request != null ? request.a2ui : null));
+    }
+
+    private static List<ItemRef> mergeRefs(List<ItemRef> base, List<ItemRef> override) {
+        LinkedHashMap<String, ItemRef> merged = new LinkedHashMap<>();
+        if (base != null) {
+            for (ItemRef ref : base) {
+                addRef(merged, ref);
             }
         }
+        if (override != null) {
+            for (ItemRef ref : override) {
+                addRef(merged, ref);
+            }
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    private static void addRef(LinkedHashMap<String, ItemRef> merged, ItemRef ref) {
+        if (ref == null || ref.code == null || ref.code.isBlank()) {
+            return;
+        }
+        merged.put(ref.code.trim(), new ItemRef(ref.code.trim()));
+    }
+
+    private Bindings resolveSystemBindingsFromAgentMd(Path sourceBundleDir) {
+        Path agentMd = sourceBundleDir.resolve(".agent/agent.md");
+        if (!Files.isRegularFile(agentMd)) {
+            return Bindings.of(null, null, null, null);
+        }
+        try {
+            AgentInfo info = AGENT_FILE_PARSER.parseAgentMd(
+                    sourceBundleDir.getFileName().toString(),
+                    Files.readString(agentMd));
+            Path gitSystem = workspaceRoot().resolve(props.getSystem().getLocal());
+            List<ItemRef> skills = resolveExistingSystemSkills(info.getSkills(), gitSystem);
+            List<ItemRef> tools = resolveExistingSystemTools(info.getTools(), gitSystem);
+            List<ItemRef> a2ui = resolveExistingSystemA2ui(info.getA2ui(), gitSystem);
+            List<ItemRef> mcp = resolveSystemMcpBindings(info.getMcp(), gitSystem);
+            return Bindings.of(skills, tools, mcp, a2ui);
+        } catch (Exception e) {
+            log.warn("Resolve system bindings from agent.md failed ({}): {}",
+                    sourceBundleDir, e.getMessage());
+            return Bindings.of(null, null, null, null);
+        }
+    }
+
+    private static List<ItemRef> resolveExistingSystemSkills(SkillsPolicy policy, Path gitSystem) {
+        if (policy == null || policy.getAllow() == null) {
+            return List.of();
+        }
+        List<ItemRef> refs = new ArrayList<>();
+        for (String code : policy.getAllow()) {
+            if (code == null || code.isBlank()) {
+                continue;
+            }
+            String trimmed = code.trim();
+            if (Files.isDirectory(gitSystem.resolve("skills").resolve(trimmed))) {
+                refs.add(new ItemRef(trimmed));
+            }
+        }
+        return refs;
+    }
+
+    private static List<ItemRef> resolveExistingSystemTools(ToolsPolicy policy, Path gitSystem) {
+        if (policy == null || policy.getAllow() == null) {
+            return List.of();
+        }
+        List<ItemRef> refs = new ArrayList<>();
+        for (String code : policy.getAllow()) {
+            if (code == null || code.isBlank()) {
+                continue;
+            }
+            String trimmed = code.trim();
+            if (Files.isDirectory(gitSystem.resolve("tools").resolve(trimmed))) {
+                refs.add(new ItemRef(trimmed));
+            }
+        }
+        return refs;
+    }
+
+    private static List<ItemRef> resolveExistingSystemA2ui(A2uiPolicy policy, Path gitSystem) {
+        if (policy == null || policy.getAllow() == null) {
+            return List.of();
+        }
+        List<ItemRef> refs = new ArrayList<>();
+        for (String code : policy.getAllow()) {
+            if (code == null || code.isBlank()) {
+                continue;
+            }
+            String trimmed = code.trim();
+            if (systemA2uiExists(gitSystem, trimmed)) {
+                refs.add(new ItemRef(trimmed));
+            }
+        }
+        return refs;
+    }
+
+    private static List<ItemRef> resolveSystemMcpBindings(McpPolicy policy, Path gitSystem) {
+        if (policy == null || policy.getAllow() == null || policy.getAllow().isEmpty()) {
+            return List.of();
+        }
+        if (!Files.isDirectory(gitSystem.resolve("mcp"))) {
+            return List.of();
+        }
+        return List.of(new ItemRef("system"));
+    }
+
+    private static boolean systemA2uiExists(Path gitSystem, String code) {
+        Path a2uiRoot = gitSystem.resolve("a2ui");
+        return Files.exists(a2uiRoot.resolve(code + ".json"))
+                || Files.isDirectory(a2uiRoot.resolve(code))
+                || Files.isRegularFile(a2uiRoot.resolve(code));
+    }
+
+    private void copySystemA2ui(Path gitSystem, Path dgspaceSystem, String code, List<String> copied)
+            throws IOException {
+        Path a2uiRoot = gitSystem.resolve("a2ui");
+        Path srcFile = a2uiRoot.resolve(code + ".json");
+        if (!Files.exists(srcFile)) {
+            srcFile = a2uiRoot.resolve(code);
+        }
+        if (!Files.exists(srcFile)) {
+            return;
+        }
+        Files.createDirectories(dgspaceSystem.resolve("a2ui"));
+        Path dst = dgspaceSystem.resolve("a2ui").resolve(srcFile.getFileName());
+        if (Files.isDirectory(srcFile)) {
+            copySystemDir(srcFile, dst, copied, "a2ui:" + code);
+            return;
+        }
+        Files.copy(srcFile, dst, StandardCopyOption.REPLACE_EXISTING);
+        copied.add("a2ui:" + code);
+    }
+
+    private void copySystemMcp(Path gitSystem, Path dgspaceSystem, List<String> copied) throws IOException {
+        Path srcMcp = gitSystem.resolve("mcp");
+        if (!Files.isDirectory(srcMcp)) {
+            return;
+        }
+        Path dstMcp = dgspaceSystem.resolve("mcp");
+        if (!Files.exists(dstMcp)) {
+            Files.createDirectories(dstMcp);
+        }
+        copyRecursive(srcMcp, dstMcp);
+        copied.add("mcp:system");
     }
 
     private void copySystemDir(Path src, Path dst, List<String> copied, String label) throws IOException {

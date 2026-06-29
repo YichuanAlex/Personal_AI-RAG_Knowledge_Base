@@ -1,11 +1,15 @@
 import type {
   WincodeBatchInstallResult,
-  WincodeInstalledResponse,
   WincodeInstallPayload,
   WincodeSkillBindings,
   WincodeSkillCatalogResponse,
 } from '@/types/wincodeSkill'
 import { useUserStore } from '@/stores/user'
+import {
+  fetchInstalledWincodeSkills as fetchLocalInstalledWincodeSkills,
+  fetchWincodeSkillBindings as fetchLocalWincodeSkillBindings,
+  installWincodeSkill as installLocalWincodeSkill,
+} from '@/api/localWincodeSkillApi'
 
 const AGENTCC_BASE = '/agentcc'
 
@@ -44,19 +48,7 @@ async function getAgentccData<T>(path: string): Promise<T> {
   return json.data
 }
 
-async function postAgentccData<T>(path: string, body: unknown): Promise<{ data: T; message: string }> {
-  const res = await fetch(agentccUrl(path), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const json = (await res.json()) as ApiResponse<T>
-  if (!res.ok || !json.success) {
-    throw new Error(json.message || `POST ${path} failed: ${res.status}`)
-  }
-  return { data: json.data, message: json.message }
-}
-
+/** WinCode 技能目录仍从 AgentCC 读取（只读浏览）。 */
 export async function fetchWincodeSkillCatalog(params: {
   keyword?: string
   page?: number
@@ -70,25 +62,23 @@ export async function fetchWincodeSkillCatalog(params: {
   return getAgentccData<WincodeSkillCatalogResponse>(`/wincode/skills?${qs}`)
 }
 
+/** 本地 dgspace 已安装 WinCode 列表。 */
 export async function fetchInstalledWincodeSkills(): Promise<string[]> {
-  const data = await getAgentccData<WincodeInstalledResponse>('/wincode/skills/installed')
-  return data.remoteUrls ?? []
+  return fetchLocalInstalledWincodeSkills()
 }
 
+/** 本地 dgspace 绑定情况。 */
 export async function fetchWincodeSkillBindings(item: {
   remoteUrl: string
   repoId?: string
   catalogCode?: string
 }): Promise<WincodeSkillBindings> {
-  const query = new URLSearchParams({ remoteUrl: item.remoteUrl })
-  if (item.repoId?.trim()) query.set('repoId', item.repoId.trim())
-  if (item.catalogCode?.trim()) query.set('catalogCode', item.catalogCode.trim())
-  return getAgentccData<WincodeSkillBindings>(`/wincode/skills/bindings?${query.toString()}`)
+  return fetchLocalWincodeSkillBindings(item)
 }
 
+/** 安装到本地 dgspace（不写库、不同步 Git）。 */
 export async function installWincodeSkill(
   payload: WincodeInstallPayload,
 ): Promise<{ result: WincodeBatchInstallResult; message: string }> {
-  const { data, message } = await postAgentccData<WincodeBatchInstallResult>('/wincode/skills/install', payload)
-  return { result: data, message }
+  return installLocalWincodeSkill(payload)
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import { Zap, ChevronDown } from 'lucide-vue-next'
-import { ElPagination } from 'element-plus'
+import { Bot, Globe, Layers, Link2, Share2, Store, User, type LucideIcon } from 'lucide-vue-next'
+import { ElOption, ElPagination, ElSelect } from 'element-plus'
 import { C } from '@/theme/colors'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
@@ -12,14 +12,38 @@ import { fetchLocalSkills } from '@/api/localSkillApi'
 import {
   fetchInstalledWincodeSkills,
   fetchWincodeSkillCatalog,
+  fetchWincodeSkillBindings,
 } from '@/api/wincodeSkillApi'
+import { fetchLocalList } from '@/api/agentHubApi'
+import type { LocalItem } from '@/api/agentHubApi'
 import type { LocalSkillCardView } from '@/types/localSkill'
-import type { WincodeSkillItem } from '@/types/wincodeSkill'
+import type { WincodeSkillBindings, WincodeSkillItem } from '@/types/wincodeSkill'
+import { useUserStore } from '@/stores/user'
 
-type SkillTab = 'all' | 'enabled' | 'trial' | 'wincode'
+type SkillTab = 'local' | 'wincode'
+type LocalScopeFilter = 'all' | '公共' | '个人' | '智能体' | '分身'
+type WincodeBindFilter = 'all' | 'unbound' | 'bound'
 
-const tab = ref<SkillTab>('all')
+const LOCAL_SCOPE_MAP: Record<Exclude<LocalScopeFilter, 'all'>, string> = {
+  公共: '公共技能',
+  个人: '共享技能',
+  智能体: '智能体技能',
+  分身: '分身技能',
+}
+
+const SHARED_SKILL_SCOPE = '共享技能'
+
+function scopeDisplayLabel(scope: string): string {
+  if (scope === SHARED_SKILL_SCOPE) return '个人技能'
+  return scope
+}
+
+const tab = ref<SkillTab>('local')
 const query = ref('')
+const localScopeFilter = ref<LocalScopeFilter>('all')
+const localAgentFilterId = ref('')
+const localAvatarFilterId = ref('')
+const wincodeBindFilter = ref<WincodeBindFilter>('all')
 
 const localSkills = ref<LocalSkillCardView[]>([])
 const localLoading = ref(false)
@@ -35,6 +59,10 @@ const installedRemoteUrls = ref<Set<string>>(new Set())
 const installingRemoteUrl = ref<string | null>(null)
 const installModalOpen = ref(false)
 const installSkill = ref<WincodeSkillItem | null>(null)
+const wincodeBindingsMap = ref<Record<string, WincodeSkillBindings>>({})
+const localAgents = ref<LocalItem[]>([])
+const localAvatars = ref<LocalItem[]>([])
+const localTargetsLoaded = ref(false)
 
 function toCardView(item: Awaited<ReturnType<typeof fetchLocalSkills>>[number]): LocalSkillCardView {
   return {
@@ -43,32 +71,110 @@ function toCardView(item: Awaited<ReturnType<typeof fetchLocalSkills>>[number]):
     desc: item.description || '暂无描述',
     status: item.status,
     scope: item.scope,
+    ownerId: item.ownerId ?? null,
     scenes: item.scenes ?? [],
     usedBy: item.usedBy ?? [],
-    recent: item.scope ? `来源：${item.scope}` : '本地技能',
+    recent: item.scope ? `来源：${scopeDisplayLabel(item.scope)}` : '本地技能',
+    loaded: item.loaded,
   }
 }
 
 const tabs = computed(() => [
-  { id: 'all', label: '全部' },
-  { id: 'enabled', label: '已启用' },
-  { id: 'trial', label: '试运行' },
-  { id: 'wincode', label: 'WinCode' },
+  { id: 'local', label: '本地技能' },
+  { id: 'wincode', label: 'WinCode 市场' },
 ])
 
 const isWincodeTab = computed(() => tab.value === 'wincode')
 
-const enabledCount = computed(() => localSkills.value.filter(s => s.status === '已启用').length)
-const trialCount = computed(() => localSkills.value.filter(s => s.status === '试运行').length)
+const LOCAL_SCOPE_ICONS: Record<LocalScopeFilter, LucideIcon> = {
+  all: Layers,
+  公共: Globe,
+  个人: Share2,
+  智能体: Bot,
+  分身: User,
+}
+
+const localScopeOptions = computed(() => [
+  { id: 'all' as LocalScopeFilter, label: '全部', count: localSkills.value.length, icon: LOCAL_SCOPE_ICONS.all },
+  { id: '公共' as LocalScopeFilter, label: '公共', count: countLocalByScope('公共技能'), icon: LOCAL_SCOPE_ICONS['公共'] },
+  { id: '个人' as LocalScopeFilter, label: '个人', count: countLocalByScope(SHARED_SKILL_SCOPE), icon: LOCAL_SCOPE_ICONS['个人'] },
+  { id: '智能体' as LocalScopeFilter, label: '智能体', count: countLocalByScope('智能体技能'), icon: LOCAL_SCOPE_ICONS['智能体'] },
+  { id: '分身' as LocalScopeFilter, label: '分身', count: countLocalByScope('分身技能'), icon: LOCAL_SCOPE_ICONS['分身'] },
+])
+
+const wincodeBindOptions = computed(() => [
+  { id: 'all' as WincodeBindFilter, label: '全部', count: wincodeTotal.value },
+  { id: 'unbound' as WincodeBindFilter, label: '未安装', count: Math.max(0, wincodeTotal.value - installedRemoteUrls.value.size) },
+  { id: 'bound' as WincodeBindFilter, label: '已绑定', count: installedRemoteUrls.value.size },
+])
+
+function countLocalByScope(scope: string): number {
+  return localSkills.value.filter(item => item.scope === scope).length
+}
+
+function matchesLocalScope(item: LocalSkillCardView): boolean {
+  if (localScopeFilter.value === 'all') return true
+  return item.scope === LOCAL_SCOPE_MAP[localScopeFilter.value]
+}
+
+function matchesOwnerFilter(item: LocalSkillCardView): boolean {
+  if (localScopeFilter.value === '智能体') {
+    if (!localAgentFilterId.value) return true
+    const agent = localAgents.value.find(entry => entry.id === localAgentFilterId.value)
+    if (item.ownerId === localAgentFilterId.value) return true
+    if (agent && item.usedBy.some(label => label === agent.name || label === agent.id)) return true
+    return false
+  }
+  if (localScopeFilter.value === '分身') {
+    if (!localAvatarFilterId.value) return true
+    const avatar = localAvatars.value.find(entry => entry.id === localAvatarFilterId.value)
+    if (item.ownerId === localAvatarFilterId.value) return true
+    if (avatar && item.usedBy.some(label => label === avatar.name || label === avatar.id)) return true
+    return false
+  }
+  return true
+}
+
+const agentFilterOptions = computed(() => {
+  const ownerIds = new Set(
+    localSkills.value
+      .filter(item => item.scope === '智能体技能' && item.ownerId)
+      .map(item => item.ownerId as string),
+  )
+  return localAgents.value.filter(agent => ownerIds.has(agent.id))
+})
+
+const avatarFilterOptions = computed(() => {
+  const ownerIds = new Set(
+    localSkills.value
+      .filter(item => item.scope === '分身技能' && item.ownerId)
+      .map(item => item.ownerId as string),
+  )
+  return localAvatars.value.filter(avatar => ownerIds.has(avatar.id))
+})
+
+function matchesKeyword(text: string, keyword: string): boolean {
+  return text.toLowerCase().includes(keyword)
+}
 
 const filteredSkills = computed(() => {
+  const keyword = query.value.trim().toLowerCase()
   return localSkills.value.filter(item => {
-    const matchesTab = tab.value === 'all'
-      || (tab.value === 'enabled' ? item.status === '已启用' : item.status === '试运行')
-    const keyword = query.value.trim().toLowerCase()
-    const matchesQuery = !keyword
-      || `${item.name}${item.desc}${item.scenes.join('')}${item.usedBy.join('')}`.toLowerCase().includes(keyword)
-    return matchesTab && matchesQuery
+    if (!matchesLocalScope(item)) return false
+    if (!matchesOwnerFilter(item)) return false
+    if (!keyword) return true
+    return matchesKeyword(
+      `${item.name}${item.desc}${item.scenes.join('')}${item.usedBy.join('')}`,
+      keyword,
+    )
+  })
+})
+
+const filteredWincodeItems = computed(() => {
+  if (wincodeBindFilter.value === 'all') return wincodeItems.value
+  return wincodeItems.value.filter(item => {
+    const bound = installedRemoteUrls.value.has(item.remoteUrl)
+    return wincodeBindFilter.value === 'bound' ? bound : !bound
   })
 })
 
@@ -88,6 +194,74 @@ async function loadLocalSkills() {
 
 function isWincodeBound(item: WincodeSkillItem): boolean {
   return installedRemoteUrls.value.has(item.remoteUrl)
+}
+
+async function ensureLocalTargetsLoaded() {
+  if (localTargetsLoaded.value) return
+  try {
+    const list = await fetchLocalList(useUserStore().requireUserCode())
+    localAgents.value = list.filter(item => item.kind === 'agent')
+    localAvatars.value = list.filter(item => item.kind === 'avatar')
+    localTargetsLoaded.value = true
+  } catch {
+    localAgents.value = []
+    localAvatars.value = []
+  }
+}
+
+function buildBindingLabels(bindings: WincodeSkillBindings): string[] {
+  const labels: string[] = []
+  for (const user of bindings.users) {
+    labels.push(`用户 ${user.userCode || user.username || '个人库'}`)
+  }
+  for (const agent of bindings.appAgents) {
+    const id = agent.appAgentId || agent.agentCode || ''
+    const matched = localAgents.value.find(item =>
+      item.id === id || item.id === agent.agentCode,
+    )
+    labels.push(`智能体 ${matched?.name || agent.agentName || agent.agentCode || id}`)
+  }
+  for (const avatar of bindings.avatars) {
+    const id = avatar.avatarInstanceId || avatar.avatarCode || ''
+    const matched = localAvatars.value.find(item =>
+      item.id === id || item.id === avatar.avatarCode,
+    )
+    labels.push(`分身 ${matched?.name || avatar.instanceName || avatar.avatarCode || id}`)
+  }
+  return labels
+}
+
+function bindingLabelsFor(remoteUrl: string): string[] {
+  const bindings = wincodeBindingsMap.value[remoteUrl]
+  if (!bindings) return []
+  return buildBindingLabels(bindings)
+}
+
+async function loadWincodeBindingsForPage() {
+  await ensureLocalTargetsLoaded()
+  const boundItems = wincodeItems.value.filter(item => installedRemoteUrls.value.has(item.remoteUrl))
+  if (boundItems.length === 0) return
+
+  const entries = await Promise.all(
+    boundItems.map(async (item) => {
+      try {
+        const data = await fetchWincodeSkillBindings({
+          remoteUrl: item.remoteUrl,
+          repoId: item.id,
+          catalogCode: item.code,
+        })
+        return [item.remoteUrl, data] as const
+      } catch {
+        return null
+      }
+    }),
+  )
+
+  const next = { ...wincodeBindingsMap.value }
+  for (const entry of entries) {
+    if (entry) next[entry[0]] = entry[1]
+  }
+  wincodeBindingsMap.value = next
 }
 
 async function loadInstalledWincodeSkills() {
@@ -121,6 +295,7 @@ async function loadWincodeCatalog(page = wincodePage.value) {
   } finally {
     wincodeLoading.value = false
   }
+  void loadWincodeBindingsForPage()
 }
 
 function openWincodeInstallModal(item: WincodeSkillItem) {
@@ -139,6 +314,8 @@ async function onWincodeInstalled() {
     installedRemoteUrls.value = new Set([...installedRemoteUrls.value, installSkill.value.remoteUrl])
   }
   await loadInstalledWincodeSkills()
+  await loadWincodeBindingsForPage()
+  await loadLocalSkills()
 }
 
 function handleWincodePageChange(page: number) {
@@ -151,10 +328,24 @@ function handleWincodeSearch() {
   void loadWincodeCatalog(1)
 }
 
+watch(localScopeFilter, (next) => {
+  localAgentFilterId.value = ''
+  localAvatarFilterId.value = ''
+  if (next === '智能体' || next === '分身') {
+    void ensureLocalTargetsLoaded()
+  }
+})
+
 watch(tab, (next) => {
+  query.value = ''
   if (next === 'wincode') {
+    wincodeBindFilter.value = 'all'
     void loadInstalledWincodeSkills()
     void loadWincodeCatalog(1)
+  } else {
+    localScopeFilter.value = 'all'
+    localAgentFilterId.value = ''
+    localAvatarFilterId.value = ''
   }
 })
 
@@ -170,45 +361,55 @@ onMounted(() => {
 <template>
   <div class="page-root">
     <!-- Header -->
-    <div class="mb-6 flex items-start justify-between">
-      <div>
-        <h2
-          class="text-[22px] font-semibold"
-          :style="{ color: C.text }"
-        >
-          技能
-        </h2>
-        <div
-          class="mt-1.5 flex items-center gap-2.5 rounded-full border px-2.5 py-1 text-[11px]"
-          :style="{ borderColor: C.border, background: C.panel, color: C.textDim }"
-        >
-          <span v-if="!isWincodeTab" class="flex items-center gap-1">
-            <Zap :size="10" /> 技能 {{ localSkills.length }}
-          </span>
-          <span v-else class="flex items-center gap-1">
-            <Zap :size="10" /> WinCode {{ wincodeTotal }}
-          </span>
-          <template v-if="!isWincodeTab">
+    <div class="mb-6 flex items-start justify-between gap-4">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2
+            class="shrink-0 text-[22px] font-semibold"
+            :style="{ color: C.text }"
+          >
+            技能
+          </h2>
+          <div
+            v-if="!isWincodeTab"
+            class="flex flex-wrap items-center gap-2.5 rounded-full border px-2.5 py-1 text-[11px]"
+            :style="{ borderColor: C.border, background: C.panel, color: C.textDim }"
+          >
+            <span class="flex items-center gap-1">
+              <Globe :size="10" /> 公共 {{ countLocalByScope('公共技能') }}
+            </span>
             <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
             <span class="flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full" :style="{ background: '#28C840' }" />
-              已启用 {{ enabledCount }}
+              <Share2 :size="10" /> 个人 {{ countLocalByScope(SHARED_SKILL_SCOPE) }}
             </span>
-            <span class="flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full" :style="{ background: '#FEBC2E' }" />
-              试运行 {{ trialCount }}
-            </span>
-          </template>
-          <template v-else>
             <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
-            <span>已绑定 {{ installedRemoteUrls.size }}</span>
-          </template>
+            <span class="flex items-center gap-1">
+              <Bot :size="10" /> 智能体 {{ countLocalByScope('智能体技能') }}
+            </span>
+            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+            <span class="flex items-center gap-1">
+              <User :size="10" /> 分身 {{ countLocalByScope('分身技能') }}
+            </span>
+          </div>
+          <div
+            v-else
+            class="flex flex-wrap items-center gap-2.5 rounded-full border px-2.5 py-1 text-[11px]"
+            :style="{ borderColor: C.border, background: C.panel, color: C.textDim }"
+          >
+            <span class="flex items-center gap-1">
+              <Store :size="10" /> 目录 {{ wincodeTotal }}
+            </span>
+            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+            <span class="flex items-center gap-1">
+              <Link2 :size="10" /> 已绑 {{ installedRemoteUrls.size }}
+            </span>
+          </div>
         </div>
       </div>
-      <div v-if="!isWincodeTab" class="flex gap-2">
+      <div v-if="!isWincodeTab" class="flex shrink-0 gap-2">
         <button
-          class="rounded-xl px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
-          :style="{ background: C.text, color: C.onDark }"
+          class="rounded-xl border px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
+          :style="{ borderColor: C.accent, background: C.accentSoft, color: C.accentStrong }"
         >
           新增技能
         </button>
@@ -227,30 +428,106 @@ onMounted(() => {
       />
     </div>
 
-    <!-- Search + status filter -->
-    <div class="mb-4 flex items-center gap-3">
-      <div class="w-64" @keyup.enter="isWincodeTab ? handleWincodeSearch() : undefined">
+    <!-- Filters + search -->
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <div v-if="!isWincodeTab" class="flex flex-wrap items-center gap-1.5">
+        <button
+          v-for="option in localScopeOptions"
+          :key="option.id"
+          type="button"
+          class="inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-all"
+          :style="localScopeFilter === option.id
+            ? { borderColor: C.accent, background: C.accentSoft, color: C.accent }
+            : { borderColor: C.border, background: C.panel, color: C.textDim }"
+          @click="localScopeFilter = option.id"
+        >
+          <component :is="option.icon" :size="10" />
+          {{ option.label }}
+          <span
+            class="rounded-full px-1 text-[10px]"
+            :style="localScopeFilter === option.id
+              ? { color: C.accentStrong }
+              : { color: C.textMute }"
+          >
+            {{ option.count }}
+          </span>
+        </button>
+
+        <ElSelect
+          v-if="localScopeFilter === '智能体'"
+          v-model="localAgentFilterId"
+          class="ep-field-sm scope-target-filter"
+          popper-class="ep-popper"
+          clearable
+          filterable
+          placeholder="全部智能体"
+        >
+          <ElOption
+            v-for="agent in agentFilterOptions"
+            :key="agent.id"
+            :label="agent.name"
+            :value="agent.id"
+          />
+        </ElSelect>
+
+        <ElSelect
+          v-if="localScopeFilter === '分身'"
+          v-model="localAvatarFilterId"
+          class="ep-field-sm scope-target-filter"
+          popper-class="ep-popper"
+          clearable
+          filterable
+          placeholder="全部分身"
+        >
+          <ElOption
+            v-for="avatar in avatarFilterOptions"
+            :key="avatar.id"
+            :label="avatar.name"
+            :value="avatar.id"
+          />
+        </ElSelect>
+      </div>
+
+      <div v-else class="flex flex-wrap items-center gap-1.5">
+        <button
+          v-for="option in wincodeBindOptions"
+          :key="option.id"
+          type="button"
+          class="inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-all"
+          :style="wincodeBindFilter === option.id
+            ? { borderColor: C.accent, background: C.accentSoft, color: C.accent }
+            : { borderColor: C.border, background: C.panel, color: C.textDim }"
+          @click="wincodeBindFilter = option.id"
+        >
+          {{ option.label }}
+          <span
+            class="rounded-full px-1 text-[10px]"
+            :style="wincodeBindFilter === option.id
+              ? { color: C.accentStrong }
+              : { color: C.textMute }"
+          >
+            {{ option.count }}
+          </span>
+        </button>
+      </div>
+
+      <div
+        class="w-56 min-w-[12rem]"
+        @keyup.enter="isWincodeTab ? handleWincodeSearch() : undefined"
+      >
         <SearchBar
           v-model="query"
-          :placeholder="isWincodeTab ? '搜索 WinCode 技能名称 / 编码' : undefined"
+          :placeholder="isWincodeTab ? '搜索 WinCode 技能名称 / 编码' : '搜索技能名 / 描述 / 调用方'"
         />
       </div>
       <button
         v-if="isWincodeTab"
-        class="flex h-8 items-center rounded-md border px-3 text-[13px] transition-all hover:bg-black/5 disabled:opacity-50"
-        :style="{ borderColor: C.border, color: C.textDim }"
+        class="flex h-9 items-center rounded-xl border px-3 text-[13px] transition-all hover:opacity-90 disabled:opacity-50"
+        :style="{ borderColor: C.accent, background: C.accentSoft, color: C.accentStrong }"
         :disabled="wincodeLoading"
         @click="handleWincodeSearch"
       >
         {{ wincodeLoading ? '加载中…' : '搜索' }}
-      </button>
-      <button
-        v-else
-        class="flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px] transition-all hover:bg-black/5"
-        :style="{ borderColor: C.border, color: C.textDim }"
-      >
-        全部状态
-        <ChevronDown :size="13" class="ml-0.5 opacity-50" />
       </button>
     </div>
 
@@ -270,18 +547,19 @@ onMounted(() => {
         style="scrollbar-width: none"
       >
         <div
-          v-if="!wincodeLoading && wincodeItems.length === 0"
+          v-if="!wincodeLoading && filteredWincodeItems.length === 0"
           class="flex h-40 items-center justify-center text-[13px]"
           :style="{ color: C.textMute }"
         >
-          暂无 WinCode 技能
+          {{ wincodeBindFilter === 'all' ? '暂无 WinCode 技能' : '当前筛选下暂无技能' }}
         </div>
         <div v-else class="grid grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
           <WincodeSkillCard
-            v-for="item in wincodeItems"
+            v-for="item in filteredWincodeItems"
             :key="item.id"
             :item="item"
             :bound="isWincodeBound(item)"
+            :binding-labels="bindingLabelsFor(item.remoteUrl)"
             :installing="installingRemoteUrl === item.remoteUrl"
             @install="openWincodeInstallModal"
           />
@@ -289,7 +567,7 @@ onMounted(() => {
       </div>
 
       <div
-        v-if="wincodeTotal > 0"
+        v-if="wincodeTotal > 0 && wincodeBindFilter === 'all'"
         class="mt-4 flex justify-end border-t pt-4"
         :style="{ borderColor: C.border }"
       >
@@ -307,7 +585,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Default skill tabs -->
+    <!-- Local skills tab -->
     <div v-else class="flex flex-1 flex-col min-h-0">
       <div
         v-if="localMessage"
@@ -327,7 +605,11 @@ onMounted(() => {
           class="flex h-40 items-center justify-center text-[13px]"
           :style="{ color: C.textMute }"
         >
-          暂无技能
+          {{
+            localScopeFilter === 'all' && !query.trim() && !localAgentFilterId && !localAvatarFilterId
+              ? '暂无本地技能'
+              : '当前筛选下暂无技能'
+          }}
         </div>
         <div v-else class="grid grid-cols-3 xl:grid-cols-4 gap-4 pb-8">
           <SkillCard
@@ -336,10 +618,11 @@ onMounted(() => {
             :name="item.name"
             :desc="item.desc"
             :status="item.status"
-            :scope="item.scope"
+            :scope="scopeDisplayLabel(item.scope)"
             :scenes="item.scenes"
             :used-by="item.usedBy"
             :recent="item.recent"
+            :loaded="item.loaded"
           />
         </div>
       </div>
@@ -364,5 +647,10 @@ onMounted(() => {
   height: 100%;
   background: var(--lx-main-bg);
   padding: 24px 32px;
+}
+
+.scope-target-filter {
+  width: 9.5rem;
+  min-width: 9.5rem;
 }
 </style>
