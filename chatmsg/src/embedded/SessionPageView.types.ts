@@ -34,6 +34,8 @@ export interface SessionPageViewProps {
   defaultAgent?: string
   /** 当前用户 ID，用于数字分身（写入 X-Agentrt-User-Id header） */
   userId?: string
+  /** doppel 仓 userCode（写入 X-Agentrt-User-Code，numeric userId 映射到 material/doppel/{userCode}/） */
+  userCode?: string
   /** 默认模型配置 */
   defaultModel?: { providerID: string; modelID: string }
 

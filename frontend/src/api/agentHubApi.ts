@@ -24,12 +24,12 @@ export interface Bindings {
 
 /** 统一卡片数据形状 — 中心与本地共用 */
 export interface AgentCardData {
-  /** 唯一标识（中心用 code，本地用 id） */
+  /** 唯一标识 — 中心分身取 avatarInstanceId（与 agentrt 注册的 name=instance_id 对齐） */
   id: string
   /** 显示名 */
   name: string
   description: string
-  /** 编码副标题 */
+  /** 目录编码（git_dspace 中的目录名，syncAgent/syncAvatar 用此值查找源目录） */
   code?: string
   /** 自定义图标 URL（data URL 或 http） */
   iconUrl?: string
@@ -254,8 +254,9 @@ function resolveAgentActivity(item: Record<string, any>): string {
 }
 
 function normalizeCenterAgent(item: Record<string, any>): AgentCardData {
-  const code = pick(item, ['agentCode', 'appAgentId', 'code', 'id']) ?? ''
-  const name = pick(item, ['agentName', 'name']) ?? code
+  const agentCode = pick(item, ['agentCode', 'code']) ?? ''
+  const appAgentId = pick(item, ['appAgentId']) ?? ''
+  const name = pick(item, ['agentName', 'name']) ?? agentCode
   const desc =
     pick(item, ['agentDesc', 'description', 'desc'])
     || pick(item, ['welcomeMessage'])
@@ -265,9 +266,9 @@ function normalizeCenterAgent(item: Record<string, any>): AgentCardData {
   const activity = resolveAgentActivity(item)
   const versionNo = formatVersionNo(pick(item, ['versionNo']))
   return {
-    id: String(code),
-    code: String(code),
-    resourceId: String(pick(item, ['appAgentId']) ?? code),
+    id: appAgentId || agentCode,
+    code: agentCode,
+    resourceId: appAgentId || agentCode,
     name: String(name),
     description: String(desc),
     iconUrl: resolveCatalogIconUrl(iconConfig),
@@ -289,17 +290,18 @@ function normalizeCenterAgent(item: Record<string, any>): AgentCardData {
 }
 
 function normalizeCenterAvatar(item: Record<string, any>): AgentCardData {
-  const code = pick(item, ['avatarCode', 'avatarInstanceId', 'code', 'id']) ?? ''
-  const name = pick(item, ['instanceName', 'agentName', 'name']) ?? code
+  const avatarCode = pick(item, ['avatarCode', 'code']) ?? ''
+  const avatarInstanceId = pick(item, ['avatarInstanceId']) ?? ''
+  const name = pick(item, ['instanceName', 'agentName', 'name']) ?? avatarCode
   const desc = pick(item, ['instanceDesc', 'description', 'desc']) ?? ''
   const iconConfig = item.iconConfig as Record<string, unknown> | undefined
   const capability = buildCapabilityFields(item)
   const templateName = pick(item, ['templateName'])
   const modelId = pick(item, ['modelId'])
   return {
-    id: String(code),
-    code: String(code),
-    resourceId: String(pick(item, ['avatarInstanceId']) ?? code),
+    id: avatarInstanceId || avatarCode,
+    code: avatarCode,
+    resourceId: avatarInstanceId || avatarCode,
     name: String(name),
     description: String(desc),
     iconUrl: resolveCatalogIconUrl(iconConfig),
@@ -375,17 +377,18 @@ export interface SyncResult {
 
 export async function syncAgent(card: AgentCardData): Promise<SyncResult> {
   return postJson<SyncResult>(`${BACKEND_BASE}/git-dspace/sync-agent`, {
-    code: card.id,
+    code: card.code || card.id,
     name: card.name,
     ...card.bindings,
   })
 }
 
-export async function syncAvatar(card: AgentCardData, userCode: string): Promise<SyncResult> {
+export async function syncAvatar(card: AgentCardData, userCode: string, userId?: string): Promise<SyncResult> {
   return postJson<SyncResult>(`${BACKEND_BASE}/git-dspace/sync-avatar`, {
-    code: card.id,
+    code: card.code || card.id,
     name: card.name,
     userCode,
+    userId: userId?.trim() || undefined,
     ...card.bindings,
   })
 }

@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.asset.policy.McpPolicy;
 import com.winning.ihs.agentrt.asset.policy.SkillsPolicy;
 import com.winning.ihs.agentrt.asset.policy.ToolsPolicy;
 import com.winning.ihs.agentrt.asset.space.GitCommandRunner;
+import com.winning.ihs.agentrt.asset.space.UserCodeResolver;
 import com.winning.ihs.agentrt.core.config.AvatarAuthConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -175,6 +176,15 @@ public class GitDspaceSyncService {
         log.info("syncAvatar done: {} -> {} (matchedBy={}, resources={})",
                 resolved.dir, targetDir, resolved.matchedBy, copied.size());
         return new SyncResult(true, targetDir.toString(), resolved.matchedBy, copied);
+    }
+
+    /** 写入 doppel/{userCode}/.avatar-health，供 AgentRT 将 numeric userId 映射到 userCode。 */
+    public void writeDoppelUserHealth(String userCode, String userId) {
+        if (userCode == null || userCode.isBlank() || userId == null || userId.isBlank()) {
+            return;
+        }
+        Path userRoot = dgspaceRepoRoot.resolve(props.getUser().getLocal()).resolve(userCode.trim());
+        UserCodeResolver.writeRepoHealth(userRoot, userId.trim());
     }
 
     /** 绑定资源（来自 8087，前端透传）。 */

@@ -16,6 +16,9 @@ public class GitDspaceSyncAgentRequest {
     /** 分身所属 userCode（sync-avatar 必填） */
     private String userCode;
 
+    /** 平台 numeric userId（写入 doppel/.avatar-health，供 AgentRT 映射 userId→userCode） */
+    private String userId;
+
     /** 关联资源（来自 8087 boundSkills/boundTools/boundMcp/boundA2ui） */
     private List<ItemRef> skills;
     private List<ItemRef> tools;

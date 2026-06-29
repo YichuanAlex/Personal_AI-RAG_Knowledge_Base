@@ -117,6 +117,8 @@ public final class AvatarAgentLoader {
     }
 
     private static String stringVal(Object value) {
-        return value instanceof String s && !s.isBlank() ? s.trim() : null;
+        if (value instanceof String s && !s.isBlank()) return s.trim();
+        if (value instanceof Number n) return String.valueOf(n);
+        return null;
     }
 }

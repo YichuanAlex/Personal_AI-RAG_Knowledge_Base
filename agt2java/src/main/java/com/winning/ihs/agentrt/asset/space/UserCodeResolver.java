@@ -5,6 +5,10 @@ import com.winning.ihs.agentrt.base.mapper.UserMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.asset.space.DgSpacePaths;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,8 +43,48 @@ public final class UserCodeResolver {
                 log.debug("Resolve user_code failed for {}: {}", userId, e.getMessage());
             }
         }
+        String fromCtx = RequestCtx.currentUserCode();
+        if (fromCtx != null && !fromCtx.isBlank()) {
+            return fromCtx.trim();
+        }
+        String fromHealth = resolveUserCodeFromDoppelHealth(userId.trim());
+        if (fromHealth != null && !fromHealth.isBlank()) {
+            return fromHealth.trim();
+        }
         log.debug("user_code not found for userId {}, fallback to raw id for Git/path", userId);
         return userId.trim();
+    }
+
+    /** 扫描 doppel/{userCode}/.avatar-health，按 userId 反查 userCode（DB 未配置时的兜底）。 */
+    static String resolveUserCodeFromDoppelHealth(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
+        try {
+            AgentRTProp prop = AgentRTProp.INSTANCE;
+            if (prop == null || !prop.getDgSpace().isConfigured()) {
+                return null;
+            }
+            Path doppelRoot = DgSpacePaths.doppelRoot(prop);
+            if (!Files.isDirectory(doppelRoot)) {
+                return null;
+            }
+            try (var stream = Files.list(doppelRoot)) {
+                for (Path userDir : stream.filter(Files::isDirectory).toList()) {
+                    String dirName = userDir.getFileName().toString();
+                    if (DgSpacePaths.isHiddenOrSharedDir(dirName)) {
+                        continue;
+                    }
+                    String healthUserId = resolveUserIdFromRepoDir(userDir);
+                    if (userId.equals(healthUserId)) {
+                        return userCodeFromRepoDirName(dirName);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("Doppel health scan failed for userId {}: {}", userId, e.getMessage());
+        }
+        return null;
     }
 
     public static String localDirKey(String userId) {
@@ -69,7 +113,7 @@ public final class UserCodeResolver {
         return userCodeFromRepoDirName(repoDir.getFileName().toString());
     }
 
-    static void writeRepoHealth(Path repoRoot, String userId) {
+    public static void writeRepoHealth(Path repoRoot, String userId) {
         if (repoRoot == null || userId == null || userId.isBlank()) {
             return;
         }

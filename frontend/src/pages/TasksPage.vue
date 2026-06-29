@@ -50,6 +50,10 @@ const topBarTitle = computed(() => {
 
 const workspaceInlineTriggers = createWorkspaceInlineTriggers()
 
+/** 首帧即初始化 userId / userCode，保证 /agent 请求能加载 doppel 分身 */
+const sessionUserId = computed(() => userStore.requireUserId())
+const sessionUserCode = computed(() => userStore.requireUserCode())
+
 function navigateToSession(path: string) {
   const match = path.match(/\/session\/([^/?#]+)/)
   if (match) {
@@ -220,7 +224,8 @@ function onTasksPageMarginWheel(e: WheelEvent) {
       placeholder="随便问点什么..."
       :on-session-created="onSessionCreated"
       :new-session-view="TasksWelcome"
-      :user-id="userStore.userId"
+      :user-id="sessionUserId"
+      :user-code="sessionUserCode"
       :on-prompt-start="onPromptStart"
       :on-prompt-stop="onPromptStop"
       :on-file-created="onFileCreated"

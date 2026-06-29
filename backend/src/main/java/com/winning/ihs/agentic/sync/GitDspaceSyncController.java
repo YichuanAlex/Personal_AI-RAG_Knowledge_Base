@@ -51,7 +51,12 @@ public class GitDspaceSyncController {
         boolean syncTriggered = false;
         if (firstRegister && props.isEnabled()) {
             syncTriggered = true;
-            executor.submit(() -> syncService.syncUserRepo(userCode));
+            executor.submit(() -> {
+                syncService.syncUserRepo(userCode);
+                if (req.getUserId() != null && !req.getUserId().isBlank()) {
+                    syncService.writeDoppelUserHealth(userCode, req.getUserId());
+                }
+            });
         }
         return ApiResponse.ok(new GitDspaceRegisterUserView(userCode, firstRegister, syncTriggered));
     }
@@ -93,6 +98,9 @@ public class GitDspaceSyncController {
 
             GitDspaceSyncService.SyncResult result = syncService.syncAvatar(
                     req.getCode(), req.getName(), req.getUserCode(), toBindings(req));
+            if (result.synced && req.getUserId() != null && !req.getUserId().isBlank()) {
+                syncService.writeDoppelUserHealth(req.getUserCode(), req.getUserId());
+            }
             boolean reloaded = result.synced && triggerDgspaceReload();
             return ApiResponse.ok(new GitDspaceSyncAgentView(
                     result.synced, result.localPath, result.matchedBy, result.resourcesCopied, reloaded));

@@ -13,6 +13,7 @@ import { provideAgentrtSessionDirectory } from "../session/AgentrtSessionDirecto
 import {
   readAgentrtDefaultsFromEnv,
   readAgentrtUserIdFromEnv,
+  readAgentrtUserCodeFromEnv,
   getAgentrtHttpPrefix,
   setAgentrtHttpPrefix,
   withDirectory,
@@ -29,7 +30,7 @@ import {
   postQuestionReject,
   fetchPendingInteracts,
   fetchAllSessionStatus,
-  fetchSessionTodos, setUserId,
+  fetchSessionTodos, setUserId, setUserCode,
   ensureGroupBoundForSession,
   startGroup,
   stopGroupSession,
@@ -80,8 +81,14 @@ const props = withDefaults(defineProps<SessionPageViewProps>(), {
 })
 
 watch(
-  () => (props.userId ?? readAgentrtUserIdFromEnv()) || null,
+  () => props.userId?.trim() || readAgentrtUserIdFromEnv() || null,
   (uid) => setUserId(uid ? String(uid) : null),
+  { immediate: true },
+)
+
+watch(
+  () => props.userCode?.trim() || readAgentrtUserCodeFromEnv() || null,
+  (code) => setUserCode(code ? String(code) : null),
   { immediate: true },
 )
 

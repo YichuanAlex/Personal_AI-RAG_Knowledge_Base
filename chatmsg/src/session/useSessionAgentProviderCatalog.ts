@@ -1,18 +1,24 @@
 import { computed, ref, watch, type ComputedRef } from "vue"
-import { fetchAgents, fetchProviders } from "./SessionApi"
+import { fetchAgents, fetchProviders, agentrtUserIdRef, agentrtUserCodeRef, getAgentrtUserId } from "./SessionApi"
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
 
 /** 模块级缓存：同一 directory 的 catalog 数据供新组件实例立即使用，避免渲染时序竞争导致显示原始名称 */
 const catalogCache = new Map<string, { agentsAll: AgentOption[]; providers: ProviderOption[] }>()
 
+function catalogCacheKey(dir: string, userId: string | null, userCode: string | null): string {
+  return `${dir}|${userId ?? ""}|uc:${userCode ?? ""}`
+}
+
 function catalogWatchSignature(
   dir: string,
+  userId: string | null,
+  userCode: string | null,
   agents: AgentOption[] | undefined,
   providers: ProviderOption[] | undefined,
 ): string {
   const a = agents === undefined ? "fetch" : `override:${agents.length}`
   const p = providers === undefined ? "fetch" : `override:${providers.length}`
-  return `${dir}|${a}|${p}`
+  return `${catalogCacheKey(dir, userId, userCode)}|${a}|${p}`
 }
 
 function sameAgentCatalog(a: AgentOption[], b: AgentOption[]): boolean {
@@ -62,7 +68,7 @@ export function useSessionAgentProviderCatalog(
 
   // 创建时立即从缓存填充，保证首帧渲染有正确的显示名称
   const initDir = getDirectory()
-  const cached = initDir ? catalogCache.get(initDir) : undefined
+  const cached = initDir ? catalogCache.get(catalogCacheKey(initDir, getAgentrtUserId(), agentrtUserCodeRef.value)) : undefined
   if (cached) {
     fetchedAgentsAll.value = cached.agentsAll
     fetchedAgents.value = cached.agentsAll.filter((a) => !a.hidden && a.mode !== "subagent")
@@ -90,10 +96,13 @@ export function useSessionAgentProviderCatalog(
         const next = providers.all as ProviderOption[]
         if (!sameProviderCatalog(fetchedProviders.value, next)) fetchedProviders.value = next
       }
-      catalogCache.set(dir, { agentsAll: fetchedAgentsAll.value, providers: fetchedProviders.value })
+      catalogCache.set(catalogCacheKey(dir, getAgentrtUserId(), agentrtUserCodeRef.value), {
+        agentsAll: fetchedAgentsAll.value,
+        providers: fetchedProviders.value,
+      })
     } catch {
       if (seq !== loadSeq) return
-      const fallback = catalogCache.get(dir)
+      const fallback = catalogCache.get(catalogCacheKey(dir, getAgentrtUserId(), agentrtUserCodeRef.value))
       if (needAgents && fetchedAgents.value.length === 0 && fallback?.agentsAll.length) {
         fetchedAgentsAll.value = fallback.agentsAll
         fetchedAgents.value = fallback.agentsAll.filter((a) => !a.hidden && a.mode !== "subagent")
@@ -107,13 +116,15 @@ export function useSessionAgentProviderCatalog(
   watch(
     () => {
       const dir = getDirectory()
-      return catalogWatchSignature(dir, getPropsAgents(), getPropsProviders())
+      void agentrtUserIdRef.value
+      void agentrtUserCodeRef.value
+      return catalogWatchSignature(dir, getAgentrtUserId(), agentrtUserCodeRef.value, getPropsAgents(), getPropsProviders())
     },
     (sig) => {
       if (sig === lastWatchSig) return
       lastWatchSig = sig
       const dir = getDirectory()
-      const cachedNow = dir ? catalogCache.get(dir) : undefined
+      const cachedNow = dir ? catalogCache.get(catalogCacheKey(dir, getAgentrtUserId(), agentrtUserCodeRef.value)) : undefined
       if (cachedNow && getPropsAgents() === undefined) {
         fetchedAgentsAll.value = cachedNow.agentsAll
         fetchedAgents.value = cachedNow.agentsAll.filter((a) => !a.hidden && a.mode !== "subagent")

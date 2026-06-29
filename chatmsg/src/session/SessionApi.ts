@@ -1,4 +1,5 @@
 import type { SessionStatus, Todo } from "../shared/sdk"
+import { ref } from "vue"
 import {
   getAgentrtHttpPrefix,
   isCookieRestAuthMode,
@@ -16,15 +17,32 @@ import type { RestAuthDefaults } from "./AgentrtHttp"
 import type { RestAuthBootstrap } from "./restAuth.types"
 
 let currentUserId: string | null = null
+let currentUserCode: string | null = null
+/** 供 catalog 等模块 watch：userId 就绪后重拉 /agent 以加载 doppel 分身 */
+export const agentrtUserIdRef = ref<string | null>(null)
+export const agentrtUserCodeRef = ref<string | null>(null)
 
 /** 设置当前用户 ID，后续请求自动注入 X-Agentrt-User-Id（数字分身 Git 与列表依赖此头） */
 export function setUserId(userId: string | null): void {
   currentUserId = userId
+  agentrtUserIdRef.value = userId
+}
+
+/** doppel 仓目录名（userCode），映射 numeric userId → material/doppel/{userCode}/ */
+export function setUserCode(userCode: string | null): void {
+  currentUserCode = userCode?.trim() || null
+  agentrtUserCodeRef.value = currentUserCode
+}
+
+/** 当前注入到 X-Agentrt-User-Id 的用户 ID（catalog 拉取分身列表依赖此值） */
+export function getAgentrtUserId(): string | null {
+  return currentUserId
 }
 
 function getHeaders(): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json" }
   if (currentUserId) h["X-Agentrt-User-Id"] = currentUserId
+  if (currentUserCode) h["X-Agentrt-User-Code"] = currentUserCode
   if (isCookieRestAuthMode()) {
     appendWinexIngressHeaders(h)
   }

@@ -72,7 +72,7 @@ export const useAgentHubStore = defineStore('agentHub', () => {
       summonPhase.value = 'copying'
       const result =
         card.kind === 'avatar'
-          ? await syncAvatar(card, userCode())
+          ? await syncAvatar(card, userCode(), useUserStore().requireUserId())
           : await syncAgent(card)
 
       if (!result.synced) {
