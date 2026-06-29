@@ -1,14 +1,16 @@
 # 数字空间系统级 MCP 目录
 #
-# img / tfs 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp），
-# mdt-clinical 已迁移至 agents/mdtms/.agent/mcp/mcp.yaml（MDT秘书专用）。
+# img / mail 为 AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp），
+# tfs 下沉到 agents/tfszs/.agent/mcp/mcp.yaml，mdt-clinical 在 agents/mdtms。
 # 由同一进程在 server.port=5700 上通过 Streamable HTTP 分别暴露端点。
 # mcp.yaml 此处为 McpClientService 自连配置；environment 为连接器 UI 默认凭据（会话可覆盖）。
 #
 # 字段说明（与 BundleMcpLoader / McpConfig 对齐）：
-#   type            local | remote
+#   type            local | remote | builtin
+#                       builtin —— AgentRT 内置 Java MCP，进程内直连（不走 HTTP），
+#                                  仅对 BuiltinMcpIds.ALL（img/mail/tdx/tfs）生效
 #   enabled         是否注册并尝试连接
-#   url             remote 时 MCP Streamable HTTP 端点（5700 内置服务）
+#   url             remote 时 MCP Streamable HTTP 端点；builtin 时仅作 UI 展示，不参与建连
 #   environment     连接器默认凭据 / 内置服务配置项（非 stdio 子进程）
 #   toolTimeoutMs   单次工具调用超时（毫秒）
 #   timeout         连接/握手超时（毫秒）
@@ -16,11 +18,13 @@
 mcp:
   # ── 内置：图片识别 MCP（Java，wxp_mcp ImgRecognizeTool 迁移）──────
   # 实现：com.winning.ihs.agentrt.mcp.img
-  # 端点：http://127.0.0.1:5700/mcp/img
+  # 进程内直连：BuiltinMcpSvrRegistry 持有 handler，BuiltinMcpToolBridge 直接调用
   img:
-    type: remote
+    type: builtin
     enabled: true
-    url: http://127.0.0.1:5700/mcp/img
+    url: builtin://img
+    name: 图片识别
+    description: 图片/截图识别内置 MCP（多模态视觉理解）
     environment:
       IMG_MCP_API_KEY: "sk-9510245202fortdxzx"
       IMG_MCP_BASE_URL: "http://localhost:1235"
@@ -36,3 +40,36 @@ mcp:
   # TFS MCP 已下沉到 agents/tfszs/.agent/mcp/mcp.yaml（仅 tfszs 使用），
   # 此处不再保留系统级 tfs 条目，避免与 agent 级 PAT/集合配置互相干扰。
   # 其它 agent（mdtms 等）已在各自 agent.md 中 deny system_tfs*，不依赖此条目。
+
+  # ── 内置：邮件 MCP（Java，Jakarta Mail；替代原 system_mail CLI）────
+  # 实现：com.winning.ihs.agentrt.mcp.mail
+  # 进程内直连：BuiltinMcpSvrRegistry 持有 handler，BuiltinMcpToolBridge 直接调用
+  # 协议层 provider（IMAP/SMTP）；QQ 邮箱 OAuth API provider 后续按连接器族扩展。
+  # 凭据：QQ 邮箱需用「授权码」而非登录密码；password 为空时走连接器会话覆盖。
+  mail:
+    type: builtin
+    enabled: true
+    url: builtin://mail
+    name: 邮件收发
+    description: 邮件收发内置 MCP（IMAP/SMTP）
+    environment:
+      MAIL_SMTP_HOST: "smtp.qq.com"
+      MAIL_SMTP_PORT: "465"
+      MAIL_SMTP_SECURE: "true"
+      MAIL_SMTP_USER: "303240304@qq.com"
+      MAIL_SMTP_PASSWORD: "azslvylszbxqcaii"
+      MAIL_SMTP_FROM: "303240304@qq.com"
+      MAIL_TLS_REJECT_UNAUTHORIZED: "true"
+      MAIL_IMAP_HOST: "imap.qq.com"
+      MAIL_IMAP_PORT: "993"
+      MAIL_IMAP_SECURE: "true"
+      MAIL_IMAP_USER: "303240304@qq.com"
+      MAIL_IMAP_PASSWORD: "azslvylszbxqcaii"
+      MAIL_DEBUG: "false"
+    timeout: 30000
+    toolTimeoutMs: 120000
+
+  # ── 外接 SaaS 连接器（OAuth 编排层）─────────────────────────────────
+  # QQ 邮箱 / ima / WPS / 金山文档 / 腾讯会议 等 OAuth 类 SaaS 连接器
+  # 已下沉到 agents/tfszs/.agent/mcp/mcp.yaml（仅 tfszs 使用），此处不保留，
+  # 避免与 agent 级 clientId/secret 配置互相干扰，也与 tfs 下沉同一思路。

@@ -4,7 +4,7 @@ description: "在当前智能体/分身自己 .agent/mcp/mcp.yaml 中追加 MCP 
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建 MCP 服务配置（mcp_create）

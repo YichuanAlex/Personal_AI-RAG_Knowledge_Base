@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  *   <li>{@link #fmtBrief} — Markdown 列表格式，仅 name + description，用于简洁展示</li>
  *   <li>{@link #fmtByCategory} — XML 分类分组格式，按 category 分组展示</li>
  *   <li>{@link #fmtSearchResult} — XML 搜索结果格式，包含 relevance-score 评分</li>
- *   <li>{@link #filterByAgent} — 声明层：hidden + SKILL.md agents 白名单</li>
+ *   <li>{@link #filterByAgent} — 声明层：enabled + SKILL.md agents 白名单</li>
  *   <li>{@link #filterForAgent} — 声明层 + AgentInfo.skills allow/deny/ask 策略层</li>
  * </ul>
  * <p>
@@ -181,8 +181,8 @@ public class SkillFmt {
      */
     public static List<SkillInfo> filterByAgent(List<SkillInfo> skills, String agentName) {
         return skills.stream()
-                // 过滤 1：排除隐藏技能
-                .filter(s -> !s.isHidden())
+                // 过滤 1：排除未启用技能（enabled=false 时系统提示/slash 注册不注入）
+                .filter(SkillInfo::isEnabled)
                 // 过滤 2：agents 为空（所有代理可用）或包含当前代理名
                 .filter(s -> s.getMetadata().getAgents().isEmpty()
                         || s.getMetadata().getAgents().contains(agentName))

@@ -531,7 +531,7 @@ watch(
 
 function getPromptPayload() {
   const el = promptInputEl.value
-  if (!el) return { text: "", skills: [] as AgentSkillItem[] }
+  if (!el) return { text: "", skills: [] as AgentSkillItem[], wsChips: [] as import("../prompt/workspace-file-chip").WorkspaceFileMention[] }
   return parseComposerForSubmit(el, props.deps.serializePromptForSubmit)
 }
 
@@ -557,7 +557,7 @@ function onPromptSubmit() {
     props.deps.promptSubmitHandler.clearWatchdog()
   }
 
-  const { text: rawText, skills } = getPromptPayload()
+  const { text: rawText, skills, wsChips } = getPromptPayload()
   const text = applySelectedSkillsToPrompt(rawText, skills)
   const hasFiles = props.state.store.pendingPromptFiles.length > 0
 
@@ -596,7 +596,7 @@ function onPromptSubmit() {
   if (props.welcomePromptMode && props.welcomeSubmit) {
     void props.welcomeSubmit(text)
   } else {
-    void props.handlers.submitPrompt(text)
+    void props.handlers.submitPrompt(text, wsChips)
   }
   props.handlers.resumeScroll()
 }

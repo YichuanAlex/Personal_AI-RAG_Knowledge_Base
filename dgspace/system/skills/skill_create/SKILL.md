@@ -4,7 +4,7 @@ description: "创建或更新当前智能体/分身自己 .agent bundle 下的�
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建技能（skill_create）

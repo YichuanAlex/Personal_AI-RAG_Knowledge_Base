@@ -1,12 +1,12 @@
 # 说明：MCP 连接 endpoint；各席可用哪些服务见 seats/{id}/seat.yaml 的 mcp.allow（服务名列表，不管控服务内工具）
-# tdx       — AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp.tdx）
+# tdx       — AgentRT 内置 Java MCP（com.winning.ihs.agentrt.mcp.tdx），进程内直连（type: builtin）
 # tushare — Tushare 官方远程 MCP
 
 mcp:
   tdx:
-    type: remote
+    type: builtin
     enabled: true
-    url: http://127.0.0.1:5700/mcp/tdx
+    url: builtin://tdx
     environment:
       TDX_API_KEY: "sk-tdx-api-key-trial-688318"
       WENDA_TDX_AUTH: "sk-9510245202fortdxzx"

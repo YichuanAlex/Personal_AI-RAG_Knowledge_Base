@@ -1,6 +1,11 @@
 import type { AgentSkillItem } from "../session/SkillSessionApi"
 import { isGroupMemberChip, materializeGroupMemberChipsInClone } from "./group-member-chip"
-import { isWorkspaceFileChip, materializeWorkspaceFileChipsInClone } from "./workspace-file-chip"
+import {
+  isWorkspaceFileChip,
+  materializeWorkspaceFileChipsInClone,
+  readWorkspaceFileChips,
+  type WorkspaceFileMention,
+} from "./workspace-file-chip"
 import { isMentionChip, tagMentionChipsInSubtree } from "./mention-chip"
 import { recoverSkillsFromLeakedText } from "./skillMessageDisplay"
 
@@ -216,9 +221,11 @@ function removeSkillChipNodesFromClone(root: ParentNode): void {
 export function parseComposerForSubmit(
   el: HTMLElement,
   serialize?: (inputEl: HTMLDivElement) => string,
-): { text: string; skills: AgentSkillItem[] } {
+): { text: string; skills: AgentSkillItem[]; wsChips: WorkspaceFileMention[] } {
+  // 在 materialize（clone）前从原 DOM 读取工作区文件 chip，供提交时生成带 source.text 区间的 file part
+  const wsChips = readWorkspaceFileChips(el)
   let text = getComposerPlainText(el, serialize)
   let skills = readSkillsFromComposer(el)
   ;({ text, skills } = recoverSkillsFromLeakedText(text, skills))
-  return { text, skills }
+  return { text, skills, wsChips }
 }

@@ -1,6 +1,7 @@
 package com.winning.ihs.agentrt.tools.agent;
 
 import com.winning.ihs.agentrt.asset.space.SystemWriteScope;
+import com.winning.ihs.agentrt.mcp.conn.BuiltinMcpIds;
 import com.winning.ihs.agentrt.tools.base.ToolDefintion;
 import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
@@ -38,14 +39,14 @@ public class McpCreateTool extends CreateToolBase {
                   "type": "object",
                   "properties": {
                     "name": {"type": "string", "description": "MCP service name (key under mcp:)."},
-                    "type": {"type": "string", "description": "local | remote"},
-                    "url": {"type": "string", "description": "Streamable HTTP endpoint for remote type."},
+                    "type": {"type": "string", "description": "local | remote | builtin. builtin = AgentRT 内置 Java MCP，进程内直连，仅对 img/mail/tdx/tfs 等内置 id 生效。"},
+                    "url": {"type": "string", "description": "remote 时必填（Streamable HTTP 端点）；builtin 时可选，仅作 UI 展示；local 时忽略。"},
                     "enabled": {"type": "boolean", "description": "Default true.", "required": false},
                     "environmentYaml": {"type": "string", "description": "Optional YAML fragment for environment block (indented lines).", "required": false},
                     "toolTimeoutMs": {"type": "integer", "description": "Per-call timeout ms. Default 60000.", "required": false},
                     "timeout": {"type": "integer", "description": "Connect/handshake timeout ms. Default 10000.", "required": false}
                   },
-                  "required": ["name", "type", "url"]
+                  "required": ["name", "type"]
                 }
                 """);
     }
@@ -53,8 +54,8 @@ public class McpCreateTool extends CreateToolBase {
     @Tool(name = "mcp_create", description = "Append a new MCP service entry to your own .agent/mcp/mcp.yaml and hot-reload.")
     public Map<String, Object> execute(
             @ToolParam(description = "MCP service name (key under mcp:)") String name,
-            @ToolParam(description = "local | remote") String type,
-            @ToolParam(description = "Streamable HTTP endpoint for remote type") String url,
+            @ToolParam(description = "local | remote | builtin") String type,
+            @ToolParam(description = "remote 必填（HTTP 端点）；builtin 可选（仅 UI 展示）；local 忽略", required = false) String url,
             @ToolParam(description = "Default true", required = false) Boolean enabled,
             @ToolParam(description = "Optional YAML fragment for environment block (indented lines)", required = false) String environmentYaml,
             @ToolParam(description = "Per-call timeout ms. Default 60000", required = false) Integer toolTimeoutMs,
@@ -67,10 +68,17 @@ public class McpCreateTool extends CreateToolBase {
         if (isBlank(name) || isBlank(type)) {
             return fail("name/type 不能为空");
         }
+        String t = type.trim();
+        if ("remote".equals(t) && isBlank(url)) {
+            return fail("remote 类型必须提供 url（Streamable HTTP 端点）");
+        }
+        if ("builtin".equals(t) && !BuiltinMcpIds.isBuiltin(name.trim())) {
+            return fail("builtin 类型仅对内置 id 生效（img/mail/tdx/tfs），" + name + " 不是内置 MCP id");
+        }
         Map<String, Object> idErr = validateId(name);
         if (idErr != null) return idErr;
 
-        String entry = renderEntry(name.trim(), type.trim(), url,
+        String entry = renderEntry(name.trim(), t, url,
                 enabled == null || enabled, environmentYaml, toolTimeoutMs, timeout);
 
         String relPath = "mcp/mcp.yaml";

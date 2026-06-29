@@ -29,6 +29,7 @@ import java.util.Map;
  *   requires_mcp: [chrome-devtools]
  *   requires_skill: [base-tool]
  *   hidden: false
+ *   enabled: true
  *   agents: [coordinator, planner]
  * ---
  * # 技能正文 Markdown 内容
@@ -204,7 +205,7 @@ public class SkillFileParser {
             builder.requiresMcp(getList(metaMap, "requires_mcp"));
             builder.requiresSkill(getList(metaMap, "requires_skill"));
             builder.hidden(getBoolean(metaMap, "hidden"));
-            builder.uiHidden(getBoolean(metaMap, "ui_hidden"));
+            builder.enabled(getBoolean(metaMap, "enabled", true));
             builder.agents(getList(metaMap, "agents"));
             builder.version(getString(metaMap, "version"));
             builder.systemPrompt(getString(metaMap, "system_prompt"));
@@ -213,6 +214,7 @@ public class SkillFileParser {
             // 旧格式只支持 category/hidden/agents 三个扩展字段在顶层
             builder.category(getString(data, "category"));
             builder.hidden(getBoolean(data, "hidden"));
+            builder.enabled(getBoolean(data, "enabled", true));
             builder.agents(getList(data, "agents"));
             // 其余扩展字段（trigger/tags/priority/model 等）在旧格式中不存在，使用默认值
         }
@@ -274,8 +276,13 @@ public class SkillFileParser {
 
     /** 从 Map 中提取 boolean 值，支持 Boolean 和 String "true"/"false"，默认 false */
     private static boolean getBoolean(Map<String, Object> data, String key) {
+        return getBoolean(data, key, false);
+    }
+
+    /** 从 Map 中提取 boolean 值，支持 Boolean 和 String "true"/"false"，缺失时返回 defaultVal */
+    private static boolean getBoolean(Map<String, Object> data, String key, boolean defaultVal) {
         Object v = data.get(key);
-        if (v == null) return false;
+        if (v == null) return defaultVal;
         if (v instanceof Boolean) return (Boolean) v;
         return "true".equalsIgnoreCase(v.toString());
     }

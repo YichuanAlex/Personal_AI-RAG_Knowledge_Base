@@ -33,6 +33,11 @@ public final class BuiltinMcpSvrRegistry {
         return SERVERS.containsKey(serverId);
     }
 
+    /** 返回某内置 MCP 的全部工具规格（按工具名索引，不可变视图）。 */
+    public static Map<String, McpStatelessServerFeatures.SyncToolSpecification> toolsOf(String serverId) {
+        return TOOLS.getOrDefault(serverId, Map.of());
+    }
+
     public static McpSchema.CallToolResult callTool(String serverId, String toolName, Map<String, Object> arguments) {
         Map<String, McpStatelessServerFeatures.SyncToolSpecification> byName = TOOLS.get(serverId);
         if (byName == null) {

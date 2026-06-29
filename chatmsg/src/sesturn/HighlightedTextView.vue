@@ -16,8 +16,9 @@ import { splitSkillMessageTokens, normalizeSkillMessageForDisplay } from "../pro
 
 type Seg = { text: string; type?: "file" | "query" | "agent" | "patient" | "skill" | "group-member" }
 
-/** 用户消息中的 @群组成员（与 composer chip 序列化结果一致） */
-const GROUP_MEMBER_AT_RE = /(^|\s)(@[^\s@]+)/g
+/** 用户消息中的 @群组成员（与 composer chip 序列化结果一致）。
+ *  排除 `@/` 开头：工作区文件 mention 现为 `@/绝对路径`，不应被误识别为群组成员。 */
+const GROUP_MEMBER_AT_RE = /(^|\s)(@[^\s@/]+)/g
 
 /** 提交态纯文本里的患者占位（与 chip 序列化结果一致），在气泡中与 @文件/@agent 同类高亮 */
 const PATIENT_RE = /@patient:\d+/g
@@ -87,6 +88,10 @@ const segments = computed((): Seg[] => {
       .filter((a) => a.source?.start !== undefined && a.source?.end !== undefined)
       .map((a) => ({ start: a.source!.start, end: a.source!.end, type: "agent" as const })),
   ].sort((a, b) => a.start - b.start)
+  if (t.includes("@/Users")) {
+    console.log("[HighlightedTextView] text=", t.slice(0, 80), "refs=", props.references.length, "allRefs=", allRefs.length, "agents=", props.agents.length)
+    ;(window as unknown as { __htv?: unknown }).__htv = { text: t, refs: props.references, allRefs }
+  }
 
   const result: Seg[] = []
   let last = 0

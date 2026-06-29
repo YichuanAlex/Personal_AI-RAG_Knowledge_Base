@@ -463,6 +463,7 @@ function optimisticPartsFromPromptBodies(parts: PromptPartBody[], oid: string, s
       mime: p.mime,
       url: p.url,
       filename: p.filename,
+      source: p.source,
     }
   })
 }

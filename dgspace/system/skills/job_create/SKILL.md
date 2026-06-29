@@ -4,7 +4,7 @@ description: "在当前智能体/分身自己 .agent/jobs/jobs.json 中追加定
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建定时任务（job_create）

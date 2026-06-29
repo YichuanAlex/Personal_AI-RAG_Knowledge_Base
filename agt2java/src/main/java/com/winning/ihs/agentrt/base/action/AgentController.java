@@ -138,7 +138,7 @@ public class AgentController {
             skills = SkillService.INSTANCE.listSkills();
         }
         List<Map<String, Object>> result = skills.stream()
-                .filter(s -> !s.isUiHidden())   // ui_hidden 技能不在前端下拉框/列表显示（系统提示仍注入，AI 可用）
+                .filter(s -> !s.isHidden())   // hidden 技能不在前端下拉框/列表显示（系统提示仍注入，AI 可用）
                 .map(AgentController::skillToMap)
                 .toList();
         return Result.success(result);

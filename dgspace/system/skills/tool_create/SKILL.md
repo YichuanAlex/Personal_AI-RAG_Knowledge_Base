@@ -4,7 +4,7 @@ description: "在当前智能体/分身自己 .agent/tools/ 下创建自定义�
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建自定义工具（tool_create）

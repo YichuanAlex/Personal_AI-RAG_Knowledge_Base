@@ -1,14 +1,16 @@
 ---
-name: stkhds
-description: 短线操盘总管 — 听用户意图、动态 relay_queue 点将、主持器推进、读讨论汇总；不做具体分析
+instance_id: "stkhds"
+instance_name: 操盘总管
 display_name: 操盘总管
+description: 短线操盘总管 — 听用户意图、动态 relay_queue 点将、主持器推进、读讨论汇总；不做具体分析
 mode: coordinator
 hidden: true
 model: wxp-dashscope/glm-5.1
 steps: 20
+# skills / mcp → groups/stock-team/.agent/seats/stkhds/seat.yaml；协议 → groups/stock-team/.agent/group.md
 tools:
   allow: ["*"]
-  deny: [skill, tool_search, mcp_call, mcp_search, bash, apply_patch, todowrite, batch, write, edit]
+  deny: []
   ask: []
 skills:
   allow: []

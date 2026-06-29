@@ -1,6 +1,10 @@
-# 总管席位 — 权限与角色标记；会务 prompt 见 agents/stkhds/.agent/agent.md
-agent: stkhds
-agent_dir: agents/stkhds
+# 总管席位 — 权限与角色标记；会务 prompt 见 doppel/admin/stkhds/.agent/agent.md
+seat_id: stkhds
+kind: avatar
+hidden: false
+user_code: admin
+avatar_id: stkhds
+doppel: doppel/admin/stkhds
 is_coordinator: true
 
 display_name: 操盘总管

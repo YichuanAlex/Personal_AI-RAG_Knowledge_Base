@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================
 # devctl.sh - AgentRT 开发环境控制脚本
-# 仅覆盖 agt2java (后端) + chatmsg (前端)
+# 覆盖 backend (后端, 5800) + frontend (前端, 5173)
 # ihsmdt 由 ../ihsmdt/devctl.sh 管理，本脚本不涉及
 # ============================================================
 
@@ -10,12 +10,12 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 RUN_ROOT="${AGENTRT_RUN_ROOT:-$SCRIPT_DIR/.run}"
 PID_DIR="$RUN_ROOT/hup"
-AGT2JAVA_DIR="$SCRIPT_DIR/agt2java"
-CHATMSG_DIR="$SCRIPT_DIR/chatmsg"
+BACKEND_DIR="$SCRIPT_DIR/backend"
+FRONTEND_DIR="$SCRIPT_DIR/frontend"
 
 # 端口与 application.properties / vite.config.ts 保持一致
-AGT2JAVA_PORT=5700
-CHATMSG_PORT=3700
+BACKEND_PORT=5800
+FRONTEND_PORT=5173
 
 mkdir -p "$PID_DIR"
 
@@ -253,10 +253,11 @@ start_process() {
     cd "$work_dir"
     # macOS 无 setsid，用 perl 调 POSIX::setsid 让进程脱离终端会话，
     # 避免 nohup 仍被 shell 进程组清理（Cursor shell 命令结束时杀整个进程组）。
+    # 用 bash -c 包裹 cmd，支持 && 串联等多语句命令。
     if command -v perl >/dev/null 2>&1; then
-        nohup perl -e 'use POSIX qw(setsid); setsid(); exec @ARGV' $cmd > "$log_file" 2>&1 &
+        nohup perl -e 'use POSIX qw(setsid); setsid(); exec @ARGV' bash -c "$cmd" > "$log_file" 2>&1 &
     else
-        nohup $cmd > "$log_file" 2>&1 &
+        nohup bash -c "$cmd" > "$log_file" 2>&1 &
     fi
     local pid=$!
     echo "$pid" > "$pid_file"
@@ -307,20 +308,20 @@ show_status() {
     echo " AgentRT 开发环境状态"
     echo "=============================="
 
-    if is_running "$PID_DIR/agt2java.pid"; then
+    if is_running "$PID_DIR/backend.pid"; then
         local pid
-        pid=$(cat "$PID_DIR/agt2java.pid")
-        echo -e "  agt2java  (端口 ${AGT2JAVA_PORT}): ${GREEN}运行中${NC}  PID: $pid"
+        pid=$(cat "$PID_DIR/backend.pid")
+        echo -e "  backend   (端口 ${BACKEND_PORT}): ${GREEN}运行中${NC}  PID: $pid"
     else
-        echo -e "  agt2java  (端口 ${AGT2JAVA_PORT}): ${RED}已停止${NC}"
+        echo -e "  backend   (端口 ${BACKEND_PORT}): ${RED}已停止${NC}"
     fi
 
-    if is_running "$PID_DIR/chatmsg.pid"; then
+    if is_running "$PID_DIR/frontend.pid"; then
         local pid
-        pid=$(cat "$PID_DIR/chatmsg.pid")
-        echo -e "  chatmsg   (端口 ${CHATMSG_PORT}): ${GREEN}运行中${NC}  PID: $pid"
+        pid=$(cat "$PID_DIR/frontend.pid")
+        echo -e "  frontend  (端口 ${FRONTEND_PORT}): ${GREEN}运行中${NC}  PID: $pid"
     else
-        echo -e "  chatmsg   (端口 ${CHATMSG_PORT}): ${RED}已停止${NC}"
+        echo -e "  frontend  (端口 ${FRONTEND_PORT}): ${RED}已停止${NC}"
     fi
 
     echo "=============================="
@@ -331,27 +332,28 @@ show_status() {
 # ----------------------------------------------------------
 cmd_start() {
     case "$1" in
-        agt2java)
-            start_process "agt2java" \
-                "$PID_DIR/agt2java.pid" \
-                "$AGT2JAVA_PORT" \
-                "$AGT2JAVA_DIR" \
-                mvn spring-boot:run -Dmaven.test.skip=true \
-                -Dspring-boot.run.arguments="--spring.profiles.active=local"
+        backend)
+            # 先 install agt2java（更新 target/classes + jar），再只在 backend 跑 spring-boot:run
+            start_process "backend" \
+                "$PID_DIR/backend.pid" \
+                "$BACKEND_PORT" \
+                "$SCRIPT_DIR" \
+                "mvn -pl agt2java -am -DskipTests install -q && mvn -pl backend -DskipTests spring-boot:run"
             ;;
-        chatmsg)
-            start_process "chatmsg" \
-                "$PID_DIR/chatmsg.pid" \
-                "$CHATMSG_PORT" \
-                "$CHATMSG_DIR" \
-                npx vite --port "$CHATMSG_PORT"
+        frontend)
+            # frontend 宿主应用（agentrt/frontend）+ 代理到 backend(5800)；端口 5173
+            start_process "frontend" \
+                "$PID_DIR/frontend.pid" \
+                "$FRONTEND_PORT" \
+                "$FRONTEND_DIR" \
+                npx vite
             ;;
         all|"")
-            cmd_start agt2java
-            cmd_start chatmsg
+            cmd_start backend
+            cmd_start frontend
             ;;
         *)
-            log_error "未知模块: $1 (可用: agt2java, chatmsg, all)"
+            log_error "未知模块: $1 (可用: backend, frontend, all)"
             exit 1
             ;;
     esac
@@ -359,18 +361,18 @@ cmd_start() {
 
 cmd_stop() {
     case "$1" in
-        agt2java)
-            stop_process "agt2java" "$PID_DIR/agt2java.pid" "$AGT2JAVA_PORT" "$AGT2JAVA_DIR" "mvn|spring-boot|agt2java"
+        backend)
+            stop_process "backend" "$PID_DIR/backend.pid" "$BACKEND_PORT" "$SCRIPT_DIR" "mvn|spring-boot|backend|AgentRTApplication"
             ;;
-        chatmsg)
-            stop_process "chatmsg" "$PID_DIR/chatmsg.pid" "$CHATMSG_PORT" "$CHATMSG_DIR" "vite|npx|node"
+        frontend)
+            stop_process "frontend" "$PID_DIR/frontend.pid" "$FRONTEND_PORT" "$FRONTEND_DIR" "vite|npx|node"
             ;;
         all|"")
-            cmd_stop chatmsg
-            cmd_stop agt2java
+            cmd_stop frontend
+            cmd_stop backend
             ;;
         *)
-            log_error "未知模块: $1 (可用: agt2java, chatmsg, all)"
+            log_error "未知模块: $1 (可用: backend, frontend, all)"
             exit 1
             ;;
     esac
@@ -378,15 +380,15 @@ cmd_stop() {
 
 cmd_restart() {
     case "$1" in
-        agt2java)
-            cmd_stop agt2java
+        backend)
+            cmd_stop backend
             sleep 2
-            cmd_start agt2java
+            cmd_start backend
             ;;
-        chatmsg)
-            cmd_stop chatmsg
+        frontend)
+            cmd_stop frontend
             sleep 2
-            cmd_start chatmsg
+            cmd_start frontend
             ;;
         all|"")
             cmd_stop all
@@ -394,7 +396,7 @@ cmd_restart() {
             cmd_start all
             ;;
         *)
-            log_error "未知模块: $1 (可用: agt2java, chatmsg, all)"
+            log_error "未知模块: $1 (可用: backend, frontend, all)"
             exit 1
             ;;
     esac
@@ -402,14 +404,14 @@ cmd_restart() {
 
 cmd_log() {
     case "$1" in
-        agt2java)
-            tail -f "$PID_DIR/agt2java.log"
+        backend)
+            tail -f "$PID_DIR/backend.log"
             ;;
-        chatmsg)
-            tail -f "$PID_DIR/chatmsg.log"
+        frontend)
+            tail -f "$PID_DIR/frontend.log"
             ;;
         *)
-            log_error "请指定模块: agt2java 或 chatmsg"
+            log_error "请指定模块: backend 或 frontend"
             exit 1
             ;;
     esac
@@ -429,18 +431,18 @@ show_help() {
     echo "  log      <模块>   查看日志 (tail -f)"
     echo ""
     echo "模块:"
-    echo "  agt2java          Java 后端 (端口 ${AGT2JAVA_PORT})"
-    echo "  chatmsg           Vue 前端 (端口 ${CHATMSG_PORT})"
-    echo "  all               前端+后端"
+    echo "  backend           Java 后端 (端口 ${BACKEND_PORT}, reactor 源码依赖 agt2java)"
+    echo "  frontend          Vue 前端 (端口 ${FRONTEND_PORT}, 代理到 backend ${BACKEND_PORT})"
+    echo "  all               前端+后端 (backend + frontend)"
     echo ""
     echo "ihsmdt 服务请使用: ../ihsmdt/devctl.sh start-ihsmdt"
     echo ""
     echo "示例:"
-    echo "  ./devctl.sh start                # 一键启动前后端"
-    echo "  ./devctl.sh start agt2java       # 只启动后端"
-    echo "  ./devctl.sh restart chatmsg      # 只重启前端"
+    echo "  ./devctl.sh start                # 一键启动 backend + frontend"
+    echo "  ./devctl.sh start backend        # 只启动后端"
+    echo "  ./devctl.sh restart frontend     # 只重启前端"
     echo "  ./devctl.sh status               # 查看状态"
-    echo "  ./devctl.sh log agt2java         # 查看后端日志"
+    echo "  ./devctl.sh log backend          # 查看后端日志"
 }
 
 # ----------------------------------------------------------

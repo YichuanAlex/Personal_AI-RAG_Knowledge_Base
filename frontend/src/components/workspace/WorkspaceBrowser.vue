@@ -228,12 +228,20 @@ function onFileClick(node: FileNode) {
   rightWorkspace.openViewer({ path: node.path, name: node.name })
 }
 
+/** 工作空间内相对路径 → 绝对路径（拖拽 payload 用绝对路径，AI 无歧义）。 */
+function absolutePath(node: FileNode): string {
+  const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+  if (!dir) return node.path
+  const base = dir.endsWith('/') ? dir.slice(0, -1) : dir
+  return node.path ? `${base}/${node.path}` : base
+}
+
 function onNodeDragStart(e: DragEvent, node: FileNode) {
   if (!e.dataTransfer) return
   e.dataTransfer.effectAllowed = 'copy'
   e.dataTransfer.setData(
     WORKSPACE_NODE_DRAG_MIME,
-    buildWorkspaceDragPayload({ path: node.path, name: node.name, type: node.type }),
+    buildWorkspaceDragPayload({ path: absolutePath(node), name: node.name, type: node.type }),
   )
 }
 

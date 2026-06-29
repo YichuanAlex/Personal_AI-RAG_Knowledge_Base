@@ -45,9 +45,8 @@ export function useSessionConnectors(options: UseSessionConnectorsOptions) {
       return
     }
     const data = await fetchAgentConnectors(dir, agent, options.sessionId())
-    if (data?.items) {
-      items.value = data.items
-    }
+    // 总是用最新结果更新（含空列表），避免切换 agent 时残留旧 agent 的连接器
+    items.value = data?.items ?? []
   }
 
   function calcDropdownStyle(trigger: HTMLElement | null): Record<string, string> {

@@ -2,6 +2,7 @@ package com.winning.ihs.agentrt.core.mcpsdk;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.mcp.server.BuiltinMcpSvrRegistry;
 import io.modelcontextprotocol.client.McpSyncClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -241,6 +242,10 @@ final class McpConnectionCoordinator {
     }
 
     boolean probeServerHealth(String name) {
+        // builtin —— 进程内直连，健康度等于 registry 是否已注册
+        if (BuiltinMcpSvrRegistry.isRegistered(name)) {
+            return true;
+        }
         McpSyncClient client = store.client(name);
         if (client == null) {
             return false;
@@ -254,6 +259,11 @@ final class McpConnectionCoordinator {
     }
 
     private void syncConnectedServer(String name) {
+        // builtin —— 进程内直连，无 HTTP transport，client=null 为预期状态；
+        // 工具集由 BuiltinMcpSvrRegistry 静态持有，无需 listTools 探测，缓存保持有效。
+        if (BuiltinMcpSvrRegistry.isRegistered(name)) {
+            return;
+        }
         McpSyncClient client = store.client(name);
         if (client == null) {
             store.dropClient(name);
@@ -369,6 +379,16 @@ final class McpConnectionCoordinator {
     }
 
     McpSyncClient establishTransport(String name, McpConfig config) {
+        if ("builtin".equals(config.getType())) {
+            // 内置 Java MCP —— 进程内直连，不建 HTTP/stdio transport。
+            // 工具由 BuiltinMcpSvrRegistry 持有，连接握手即视为成功（返回 null client）。
+            if (!BuiltinMcpSvrRegistry.isRegistered(name)) {
+                throw new IllegalStateException(
+                        "Builtin MCP server not registered: " + name
+                                + " (BuiltinMcpSvrConfigure 未注册该 id，检查 BuiltinMcpIds.ALL 与启动顺序)");
+            }
+            return null;
+        }
         if ("local".equals(config.getType())) {
             return connectionManager.connectLocal(name, config);
         }

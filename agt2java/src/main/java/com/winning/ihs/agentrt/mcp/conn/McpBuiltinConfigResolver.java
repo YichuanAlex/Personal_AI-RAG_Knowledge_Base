@@ -3,6 +3,7 @@ package com.winning.ihs.agentrt.mcp.conn;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
 import com.winning.ihs.agentrt.mcp.img.ImgRuntimeConfig;
+import com.winning.ihs.agentrt.mcp.mail.MailRuntimeConfig;
 import com.winning.ihs.agentrt.mcp.server.BuiltinMcpReqtContext;
 import com.winning.ihs.agentrt.mcp.tdx.TdxRuntimeConfig;
 import com.winning.ihs.agentrt.mcp.tfs.TfsRuntimeConfig;
@@ -51,5 +52,9 @@ public final class McpBuiltinConfigResolver {
 
     public static TfsRuntimeConfig tfs() {
         return TfsRuntimeConfig.from(resolveEnv(BuiltinMcpIds.TFS));
+    }
+
+    public static MailRuntimeConfig mail() {
+        return MailRuntimeConfig.from(resolveEnv(BuiltinMcpIds.MAIL));
     }
 }

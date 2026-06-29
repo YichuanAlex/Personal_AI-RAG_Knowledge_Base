@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.mcp.server.BuiltinMcpToolBridge;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.slf4j.Logger;
@@ -93,6 +94,31 @@ class McpToolCallback implements org.springframework.ai.tool.ToolCallback {
 
     @Override
     public String call(String toolInput) {
+        // builtin —— 进程内直连，无 McpSyncClient，走 BuiltinMcpToolBridge 直接调 handler
+        if (BuiltinMcpToolBridge.handles(clientName)) {
+            try {
+                Map<String, Object> arguments = parseToolInput(toolInput);
+                McpSchema.CallToolResult result =
+                        BuiltinMcpToolBridge.callTool(clientName, tool.name(), arguments);
+                StringBuilder sb = new StringBuilder();
+                if (result.content() != null) {
+                    for (McpSchema.Content content : result.content()) {
+                        if (content instanceof McpSchema.TextContent text) {
+                            sb.append(text.text());
+                        }
+                    }
+                }
+                String out = sb.toString();
+                return out.isEmpty()
+                        ? "[MCP tool " + runtimeToolName + " executed successfully, no text output]"
+                        : out;
+            } catch (Exception e) {
+                log.warn("Builtin MCP tool {} call failed on server {}: {}",
+                        tool.name(), clientName, e.getMessage());
+                return "Error calling MCP tool " + runtimeToolName + ": " + e.getMessage();
+            }
+        }
+
         McpCircuitBreaker breaker = McpClientService.INSTANCE.getCircuitBreaker(clientName);
         if (breaker != null && !breaker.allowCall()) {
             return breaker.getFailureMessage();

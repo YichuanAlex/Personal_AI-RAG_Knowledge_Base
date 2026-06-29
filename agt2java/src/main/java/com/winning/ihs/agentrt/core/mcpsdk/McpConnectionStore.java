@@ -2,7 +2,10 @@ package com.winning.ihs.agentrt.core.mcpsdk;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.config.McpConfig;
+import com.winning.ihs.agentrt.mcp.conn.BuiltinMcpIds;
+import com.winning.ihs.agentrt.mcp.server.BuiltinMcpSvrRegistry;
 import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.server.McpStatelessServerFeatures;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,7 +77,13 @@ final class McpConnectionStore {
     }
 
     void setConnected(String name, McpSyncClient client) {
-        clients.put(name, client);
+        // ConcurrentHashMap 不允许 null value；builtin 进程内直连无 McpSyncClient，
+        // 不 put（client(name) 返回 null 由各调用方 builtin 分支处理），仅置 connected 状态。
+        if (client != null) {
+            clients.put(name, client);
+        } else {
+            clients.remove(name);
+        }
         status.put(name, "connected");
     }
 
@@ -287,6 +296,10 @@ final class McpConnectionStore {
         if (!isConnected(name)) {
             return List.of();
         }
+        // builtin —— 进程内直连，无 McpSyncClient，工具定义从 BuiltinMcpSvrRegistry 加载
+        if (BuiltinMcpIds.isBuiltin(name) && BuiltinMcpSvrRegistry.isRegistered(name)) {
+            return loadBuiltinToolCallbacks(name);
+        }
         McpSyncClient mcpClient = client(name);
         if (mcpClient == null) {
             return List.of();
@@ -300,6 +313,22 @@ final class McpConnectionStore {
             }
         } catch (Exception e) {
             log.warn("Failed to load tools for MCP server {}: {}", name, e.getMessage());
+        }
+        return List.copyOf(result);
+    }
+
+    /**
+     * builtin MCP 工具加载 —— 从 {@link BuiltinMcpSvrRegistry} 拿工具规格，
+     * 构造 {@link McpToolCallback}（client 传 null，因 McpClientService.callTool 已先走
+     * BuiltinMcpToolBridge 进程内直连短路，不会用到 client）。
+     */
+    private List<org.springframework.ai.tool.ToolCallback> loadBuiltinToolCallbacks(String name) {
+        List<org.springframework.ai.tool.ToolCallback> result = new ArrayList<>();
+        for (McpStatelessServerFeatures.SyncToolSpecification spec : BuiltinMcpSvrRegistry.toolsOf(name).values()) {
+            McpSchema.Tool tool = spec.tool();
+            String rtName = sanitize(name) + "_" + sanitize(tool.name());
+            result.add(new McpToolCallback(
+                    name, null, tool, rtName, clientsView(), onTransportFailure));
         }
         return List.copyOf(result);
     }

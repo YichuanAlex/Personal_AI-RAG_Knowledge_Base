@@ -146,6 +146,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Jakarta Mail（SMTP 发信 + IMAP 收信）— 内置 mail MCP 用 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

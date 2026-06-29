@@ -108,6 +108,13 @@ public class McpClientService {
         if ("local".equals(type)) {
             mcpConfig.setCommand((List<String>) config.getOrDefault("command", List.of()));
             mcpConfig.setEnvironment((Map<String, String>) config.getOrDefault("environment", Map.of()));
+        } else if ("builtin".equals(type)) {
+            // 内置 Java MCP —— 进程内直连，无需 url/command；environment 可选（内置 handler 运行时读）
+            mcpConfig.setEnvironment((Map<String, String>) config.getOrDefault("environment", Map.of()));
+            Object url = config.get("url");
+            if (url instanceof String s && !s.isBlank()) {
+                mcpConfig.setUrl(s);
+            }
         } else {
             mcpConfig.setUrl((String) config.get("url"));
             mcpConfig.setHeaders((Map<String, String>) config.getOrDefault("headers", Map.of()));

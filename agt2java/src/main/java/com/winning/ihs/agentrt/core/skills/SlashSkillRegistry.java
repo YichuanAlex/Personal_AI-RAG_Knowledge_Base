@@ -61,7 +61,7 @@ public class SlashSkillRegistry {
     public void register(List<SkillInfo> skills) {
         slashCommands.clear();  // 全量重建，先清空
         for (SkillInfo skill : skills) {
-            if (!skill.isHidden()) {
+            if (skill.isEnabled()) {
                 // 主命令："/技能名称"
                 slashCommands.put("/" + skill.getName(), skill);
                 // trigger 别名注册

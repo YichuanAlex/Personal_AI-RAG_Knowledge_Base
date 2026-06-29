@@ -131,7 +131,11 @@ const effectiveSelectedModelId = computed(
 )
 
 const pickerAgentName = computed(() =>
-  resolveGroupPickerAgent(focusMemberSeatId.value, effectiveSelectedAgentName.value),
+  resolveGroupPickerAgent(
+    focusMemberSeatId.value,
+    effectiveSelectedAgentName.value,
+    groupCoordinatorId.value,
+  ),
 )
 
 function agentNameForPickers(): string | undefined {

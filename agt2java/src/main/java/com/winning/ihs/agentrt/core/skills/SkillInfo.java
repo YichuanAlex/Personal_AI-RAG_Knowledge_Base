@@ -51,11 +51,11 @@ public final class SkillInfo {
     public String getCategory() { return metadata.getCategory(); }
     /** 获取斜杠命令触发别名，等价于 metadata.getTrigger() */
     public String getTrigger() { return metadata.getTrigger(); }
-    /** 判断技能是否隐藏，等价于 metadata.isHidden() */
+    /** 判断技能是否在前端下拉框隐藏（系统提示仍注入），等价于 metadata.isHidden() */
     public boolean isHidden() { return metadata.isHidden(); }
 
-    /** 判断技能是否在前端下拉框隐藏（系统提示仍注入），等价于 metadata.isUiHidden() */
-    public boolean isUiHidden() { return metadata.isUiHidden(); }
+    /** 判断技能是否启用（false 时系统提示/slash 注册不注入），等价于 metadata.isEnabled() */
+    public boolean isEnabled() { return metadata.isEnabled(); }
     /** 获取技能优先级（1~100），等价于 metadata.getPriority() */
     public int getPriority() { return metadata.getPriority(); }
 
@@ -83,6 +83,7 @@ public final class SkillInfo {
                 + ", category=" + metadata.getCategory()
                 + ", trigger=" + metadata.getTrigger()
                 + ", hidden=" + metadata.isHidden()
+                + ", enabled=" + metadata.isEnabled()
                 + ", priority=" + metadata.getPriority()
                 + "}";
     }

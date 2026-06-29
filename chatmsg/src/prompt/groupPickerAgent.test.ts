@@ -11,8 +11,19 @@ describe("groupPickerAgent", () => {
     expect(resolveGroupPickerAgent("fundfl", "build")).toBe("seat-fundfl")
   })
 
-  it("uses selected agent when no @ member focus", () => {
+  it("uses coordinator when group bound and no @ member focus", () => {
+    expect(resolveGroupPickerAgent(null, "emrqc", "stkhds")).toBe("stkhds")
+    expect(resolveGroupPickerAgent(undefined, "build", "stkhds")).toBe("stkhds")
+  })
+
+  it("focus seat takes precedence over group coordinator", () => {
+    expect(resolveGroupPickerAgent("fundfl", "emrqc", "stkhds")).toBe("seat-fundfl")
+  })
+
+  it("uses selected agent when no @ member focus and no group coordinator", () => {
     expect(resolveGroupPickerAgent(null, "build")).toBe("build")
     expect(resolveGroupPickerAgent(undefined, "mdtms")).toBe("mdtms")
+    expect(resolveGroupPickerAgent(null, "build", undefined)).toBe("build")
+    expect(resolveGroupPickerAgent(null, "build", "")).toBe("build")
   })
 })

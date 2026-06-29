@@ -3,6 +3,8 @@ package com.winning.ihs.agentrt.core.connect;
 import com.winning.ihs.agentrt.asset.agent.Agent;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.asset.avatar.Avatar;
+import com.winning.ihs.agentrt.asset.bundle.McpResource;
+import com.winning.ihs.agentrt.asset.bundle.RuntimeAssetsLoader;
 import com.winning.ihs.agentrt.asset.policy.AgentResourceAllow;
 import com.winning.ihs.agentrt.asset.policy.McpPolicy;
 import com.winning.ihs.agentrt.asset.space.DgspaceService;
@@ -20,6 +22,7 @@ import com.winning.ihs.agentrt.mcp.conn.SessionMcpAuthService;
 import com.winning.ihs.agentrt.rest.model.RestConnectorProfile;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +36,8 @@ public final class ConnectorService {
     private ConnectorService() {}
 
     public static Map<String, Object> listForAgent(AgentInfo agentInfo, String sessionId) {
+        // 列出连接器前先触发该 scope 的 MCP 注册+连接，避免必须先发消息才看到真实状态
+        RuntimeAssetsLoader.ensureScopeMcpsConnectedFor(agentInfo);
         Agent agent = agentInfo != null ? Agent.of(agentInfo) : null;
         return listForAgent(agent, sessionId);
     }
@@ -65,6 +70,7 @@ public final class ConnectorService {
         if (candidates.isEmpty()) {
             return List.of();
         }
+        Map<String, McpResource> resourceMap = resolveAgentMcpResourceMap(agent);
         Map<String, McpClientInfo> clientByName = new LinkedHashMap<>();
         if (McpClientService.INSTANCE != null) {
             for (McpClientInfo client : McpClientService.INSTANCE.listClients()) {
@@ -81,8 +87,9 @@ public final class ConnectorService {
                 continue;
             }
             McpClientInfo client = clientByName.get(server);
+            McpResource resource = resourceMap.get(server);
             McpConnectorProfile profile = catalog != null
-                    ? catalog.profile(server).orElse(null) : null;
+                    ? catalog.profile(server, resource != null ? resource.config() : null).orElse(null) : null;
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("kind", "mcp");
             row.put("id", server);
@@ -97,7 +104,46 @@ public final class ConnectorService {
             }
             rows.add(row);
         }
+        // 按来源 bundleId 分层排序：自有/席位(agent) → 群组(group) → 分身专属(doppel-avatar)
+        // → 个人共享(doppel-shared) → 系统内置(system/其它)；同层内按 id 稳定排序
+        rows.sort(Comparator
+                .comparingInt((Map<String, Object> r) -> scopeRank(resourceMap.getOrDefault((String) r.get("id"), EMPTY_MCP).bundleId()))
+                .thenComparing(r -> String.valueOf(r.get("id")), Comparator.naturalOrder()));
         return rows;
+    }
+
+    private static final McpResource EMPTY_MCP = new McpResource("", null, "", 0);
+
+    /** 当前 scope 内每个 MCP 名 → McpResource（含 config + bundleId，来自 Avatar.assetsFor）。 */
+    private static Map<String, McpResource> resolveAgentMcpResourceMap(AgentInfo agent) {
+        if (!DgspaceService.isEnabled() || agent == null) {
+            return Map.of();
+        }
+        Map<String, McpResource> map = new LinkedHashMap<>();
+        for (McpResource r : Avatar.assetsFor(agent).mcps()) {
+            map.putIfAbsent(r.name(), r);
+        }
+        return map;
+    }
+
+    /** 连接器显示层级：数字越小越靠前。 */
+    private static int scopeRank(String bundleId) {
+        if (bundleId == null || bundleId.isBlank()) {
+            return 5;
+        }
+        if (bundleId.startsWith("agent-")) {
+            return 1;
+        }
+        if (bundleId.startsWith("group-")) {
+            return 2;
+        }
+        if (bundleId.startsWith("doppel-avatar-")) {
+            return 3;
+        }
+        if (bundleId.startsWith("doppel-shared-")) {
+            return 4;
+        }
+        return 5;
     }
 
     private static List<Map<String, Object>> listRestConnectors(

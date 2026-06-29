@@ -53,6 +53,40 @@ export function buildDataTextPlainUrl(utf8: string): string {
 export type PromptPartBody =
   | { type: "text"; text: string }
   | { type: "file"; mime: string; filename: string; url: string }
+  | {
+      type: "file"
+      mime: string
+      filename: string
+      /** 工作区行内文件引用：source.text 区间覆盖 text part 里 `@绝对路径` 全串 */
+      source: { text: { start: number; end: number }; path: string }
+    }
+
+/**
+ * 为工作区文件 chip 生成带 source.text 区间的 file part。
+ * 区间是相对于 text part 的纯文本（materialize 后 `@绝对路径` 在文本里的字符位置），
+ * 渲染端 HighlightedTextView 用该区间把整段（含空格）高亮为 file chip。
+ */
+export function buildWorkspaceFileRefParts(
+  chips: { path: string; name: string; type: "dir" | "file" }[],
+  text: string,
+): PromptPartBody[] {
+  const parts: PromptPartBody[] = []
+  let searchFrom = 0
+  for (const chip of chips) {
+    const mention = chip.type === "dir" ? `@${chip.path}/` : `@${chip.path}`
+    const start = text.indexOf(mention, searchFrom)
+    if (start < 0) continue
+    const end = start + mention.length
+    parts.push({
+      type: "file",
+      mime: chip.type === "dir" ? "text/directory" : "text/plain",
+      filename: chip.name,
+      source: { text: { start, end }, path: chip.path },
+    })
+    searchFrom = end
+  }
+  return parts
+}
 
 export async function buildPromptPartsForUpload(
   files: File[],

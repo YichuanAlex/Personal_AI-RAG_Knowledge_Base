@@ -236,7 +236,7 @@ export interface SessionPageHandlers {
   setTitleRef: (el: HTMLInputElement | undefined) => void
   errorMessage: (err: unknown) => string
   /** 已有会话：提交用户输入并发起 prompt_async */
-  submitPrompt: (text: string) => Promise<void>
+  submitPrompt: (text: string, wsChips?: import("../prompt/workspace-file-chip").WorkspaceFileMention[]) => Promise<void>
   /** 从文件选择器加入待发送列表（类型/大小在内部校验） */
   addPromptAttachment: (file: File) => void
   /** 移除一条待发送附件 */

@@ -1,4 +1,5 @@
 ---
+name: tfszs
 description: TFS 助手智能体，负责用户意图识别、Skill 路由和 TFS 交互兜底，覆盖需求、开发、测试、质量、Bug、看板、邮件与工具全场景
 display_name: TFS助手
 mode: primary
@@ -9,7 +10,7 @@ tools:
   deny: []
   ask: []
 mcp:
-  allow: ["tfs"]
+  allow: ["*"]
   deny: []
   ask: []
 skills:
