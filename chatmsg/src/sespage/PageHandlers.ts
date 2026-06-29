@@ -376,9 +376,7 @@ function createSessionPageHandlers(
           | { type: "text"; text: string }
           | undefined
         const refText = textPart?.text ?? submitText
-        const refParts = buildWorkspaceFileRefParts(wsChips, refText)
-        console.log("[submitPrompt] wsChips=", wsChips.length, "refParts=", refParts.length, "refText=", refText.slice(0, 80))
-        parts.push(...refParts)
+        parts.push(...buildWorkspaceFileRefParts(wsChips, refText))
       }
 
       const restorePending = () => {

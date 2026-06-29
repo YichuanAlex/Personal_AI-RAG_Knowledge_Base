@@ -326,7 +326,7 @@ public class ChatController {
             PromptInternalExecutor.applyGroupContext(sessionID, request.getGroup());
             ChatService.INSTANCE.prompt(
                     sessionID, request.getContent(), request.getAgent(), resolvedModelId,
-                    request.getSystem(), resolveRouting(request));
+                    request.getSystem(), resolveRouting(request), request.getInlineFileParts());
         } catch (GroupQueuedException e) {
             log.info("User message queued (async) for session {} depth={}", sessionID, e.getDepth());
         } catch (Exception e) {

@@ -89,9 +89,16 @@ public class ChatService {
     public ChatMessage prompt(String sessionId, String userContent,
                               String agentName, String modelId, String extraSystemPrompt,
                               GroupRouting groupRouting) {
+        return prompt(sessionId, userContent, agentName, modelId, extraSystemPrompt, groupRouting, null);
+    }
+
+    public ChatMessage prompt(String sessionId, String userContent,
+                              String agentName, String modelId, String extraSystemPrompt,
+                              GroupRouting groupRouting,
+                              List<Map<String, Object>> inlineFileParts) {
         log.info("=== PromptEntry for session {} === agent={}, model={}", sessionId, agentName, modelId);
         return promptInternal(sessionId, userContent, agentName, modelId, extraSystemPrompt,
-                false, groupRouting, null);
+                false, groupRouting, null, inlineFileParts);
     }
 
     /**
@@ -139,6 +146,20 @@ public class ChatService {
             boolean syntheticUserText,
             GroupRouting groupRouting,
             Map<String, Object> syntheticPartMetadata) {
+        return promptInternal(sessionId, userContent, agentName, modelId, extraSystemPrompt,
+                syntheticUserText, groupRouting, syntheticPartMetadata, null);
+    }
+
+    private ChatMessage promptInternal(
+            String sessionId,
+            String userContent,
+            String agentName,
+            String modelId,
+            String extraSystemPrompt,
+            boolean syntheticUserText,
+            GroupRouting groupRouting,
+            Map<String, Object> syntheticPartMetadata,
+            List<Map<String, Object>> inlineFileParts) {
         return PromptInternalExecutor.execute(
                 mainLoopRunner,
                 sessionId,
@@ -149,6 +170,7 @@ public class ChatService {
                 syntheticUserText,
                 groupRouting,
                 syntheticPartMetadata,
+                inlineFileParts,
                 this::emitMessageUpdatedEvent,
                 this::emitPartUpdatedEvent);
     }

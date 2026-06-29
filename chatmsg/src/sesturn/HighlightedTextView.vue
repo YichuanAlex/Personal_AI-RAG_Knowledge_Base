@@ -3,7 +3,7 @@
     <span
       v-for="(s, i) in segments"
       :key="i"
-      :class="s.type === 'skill' ? 'user-message-skill-chip' : undefined"
+      :class="s.type === 'skill' ? 'user-message-skill-chip' : s.type === 'file' ? 'user-message-file-chip' : undefined"
       :data-highlight="s.type === 'group-member' ? 'group-member' : s.type || undefined"
     >{{ s.text }}</span>
   </span>
@@ -72,7 +72,7 @@ const props = defineProps<{
 
 const segments = computed((): Seg[] => {
   const t = normalizeSkillMessageForDisplay(props.text)
-  const allRefs: { start: number; end: number; type: "file" | "query" | "agent" }[] = [
+  const allRefs: { start: number; end: number; type: "file" | "query" | "agent"; label?: string }[] = [
     ...props.references
       .filter((r) => r.source?.text?.start !== undefined && r.source?.text?.end !== undefined)
       .map((r) => {
@@ -82,23 +82,21 @@ const segments = computed((): Seg[] => {
           start: r.source!.text!.start,
           end: r.source!.text!.end,
           type: (isQuery ? "query" : "file") as "file" | "query",
+          label: r.filename ? `@${r.filename}` : undefined,
         }
       }),
     ...props.agents
       .filter((a) => a.source?.start !== undefined && a.source?.end !== undefined)
       .map((a) => ({ start: a.source!.start, end: a.source!.end, type: "agent" as const })),
   ].sort((a, b) => a.start - b.start)
-  if (t.includes("@/Users")) {
-    console.log("[HighlightedTextView] text=", t.slice(0, 80), "refs=", props.references.length, "allRefs=", allRefs.length, "agents=", props.agents.length)
-    ;(window as unknown as { __htv?: unknown }).__htv = { text: t, refs: props.references, allRefs }
-  }
 
   const result: Seg[] = []
   let last = 0
   for (const ref of allRefs) {
     if (ref.start < last) continue
     if (ref.start > last) result.push({ text: t.slice(last, ref.start) })
-    result.push({ text: t.slice(ref.start, ref.end), type: ref.type })
+    // file 区间用 `@文件名` 显示（label），而非原始 `@绝对路径`，与输入框 chip 一致
+    result.push({ text: ref.label ?? t.slice(ref.start, ref.end), type: ref.type })
     last = ref.end
   }
   if (last < t.length) result.push({ text: t.slice(last) })

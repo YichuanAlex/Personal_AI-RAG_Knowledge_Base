@@ -58,7 +58,11 @@ export type PromptPartBody =
       mime: string
       filename: string
       /** 工作区行内文件引用：source.text 区间覆盖 text part 里 `@绝对路径` 全串 */
-      source: { text: { start: number; end: number }; path: string }
+      source: {
+        type: "file"
+        path: string
+        text: { value: string; start: number; end: number }
+      }
     }
 
 /**
@@ -81,7 +85,11 @@ export function buildWorkspaceFileRefParts(
       type: "file",
       mime: chip.type === "dir" ? "text/directory" : "text/plain",
       filename: chip.name,
-      source: { text: { start, end }, path: chip.path },
+      source: {
+        type: "file",
+        path: chip.path,
+        text: { value: mention, start, end },
+      },
     })
     searchFrom = end
   }

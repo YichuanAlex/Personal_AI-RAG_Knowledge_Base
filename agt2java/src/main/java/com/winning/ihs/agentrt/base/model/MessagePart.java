@@ -98,6 +98,14 @@ public class MessagePart {
     private Long startTime;
     @Transient
     private Long endTime;
+    @Transient
+    private String mime;
+    @Transient
+    private String filename;
+    @Transient
+    private String url;
+    @Transient
+    private Map<String, Object> source;
 
     public MessagePart() {
     }
@@ -107,6 +115,17 @@ public class MessagePart {
                        Map<String, Object> metadata, String reasoning, String reasoningId, String reason,
                        String snapshot, Double cost, TokenUsage tokens, String hash, List<String> files,
                        Integer attempt, String agentName, Long startTime, Long endTime) {
+        this(type, id, messageID, sessionID, text, synthetic, ignored, callID, tool, state,
+                metadata, reasoning, reasoningId, reason, snapshot, cost, tokens, hash, files,
+                attempt, agentName, startTime, endTime, null, null, null, null);
+    }
+
+    public MessagePart(MsgPartType type, String id, String messageID, String sessionID, String text,
+                       Boolean synthetic, Boolean ignored, String callID, String tool, ToolState state,
+                       Map<String, Object> metadata, String reasoning, String reasoningId, String reason,
+                       String snapshot, Double cost, TokenUsage tokens, String hash, List<String> files,
+                       Integer attempt, String agentName, Long startTime, Long endTime,
+                       String mime, String filename, String url, Map<String, Object> source) {
         this.type = type;
         this.id = id;
         this.messageID = messageID;
@@ -130,6 +149,10 @@ public class MessagePart {
         this.agentName = agentName;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.mime = mime;
+        this.filename = filename;
+        this.url = url;
+        this.source = source;
     }
 
     public MsgPartType getType() {
@@ -343,6 +366,38 @@ public class MessagePart {
 
     public void setEndTime(Long endTime) {
         this.endTime = endTime;
+    }
+
+    public String getMime() {
+        return mime;
+    }
+
+    public void setMime(String mime) {
+        this.mime = mime;
+    }
+
+    public String getFilename() {
+        return filename;
+    }
+
+    public void setFilename(String filename) {
+        this.filename = filename;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public Map<String, Object> getSource() {
+        return source;
+    }
+
+    public void setSource(Map<String, Object> source) {
+        this.source = source;
     }
 
     @JsonProperty("time")

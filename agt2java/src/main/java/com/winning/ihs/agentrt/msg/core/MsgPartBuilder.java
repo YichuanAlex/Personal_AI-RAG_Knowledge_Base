@@ -33,6 +33,10 @@ public class MsgPartBuilder {
     private String agentName;
     private Long startTime;
     private Long endTime;
+    private String mime;
+    private String filename;
+    private String url;
+    private Map<String, Object> source;
 
     public MsgPartBuilder type(MsgPartType type) {
         this.type = type;
@@ -149,9 +153,29 @@ public class MsgPartBuilder {
         return this;
     }
 
+    public MsgPartBuilder mime(String mime) {
+        this.mime = mime;
+        return this;
+    }
+
+    public MsgPartBuilder filename(String filename) {
+        this.filename = filename;
+        return this;
+    }
+
+    public MsgPartBuilder url(String url) {
+        this.url = url;
+        return this;
+    }
+
+    public MsgPartBuilder source(Map<String, Object> source) {
+        this.source = source;
+        return this;
+    }
+
     public MessagePart build() {
         return new MessagePart(type, id, messageID, sessionID, text, synthetic, ignored, callID, tool,
                 state, metadata, reasoning, reasoningId, reason, snapshot, cost, tokens, hash,
-                files, attempt, agentName, startTime, endTime);
+                files, attempt, agentName, startTime, endTime, mime, filename, url, source);
     }
 }
