@@ -41,7 +41,29 @@ public final class JobPrompt {
     private static final String BUILTIN_SCOPE = "global";
     private static final String SYSTEM_SCOPE = "workspace:system";
 
+    /** 内置 job 中文名映射（英文 name → 中文显示名）。未命中的内置 job 回退到英文名。 */
+    private static final java.util.Map<String, String> BUILTIN_ZH_NAMES = java.util.Map.of(
+            "memory.maintain", "记忆维护",
+            "memory.consolidate", "记忆整合",
+            "memory.extract", "记忆抽取",
+            "internal.todo-cleanup", "待办清理",
+            "internal.dgspace-watch", "数字空间监听",
+            "internal.bundle-pull", "资源包拉取",
+            "internal.token-refresh", "令牌刷新",
+            "internal.mcp-sync", "MCP状态同步"
+    );
+
     private JobPrompt() {}
+
+    /** 内置 job 显示名：优先中文映射，回退英文名。 */
+    private static String builtinDisplayName(String name, boolean zh) {
+        if (name == null) return "";
+        if (zh) {
+            String zhName = BUILTIN_ZH_NAMES.get(name);
+            if (zhName != null) return zhName;
+        }
+        return name;
+    }
 
     // ==================== 缓存 ====================
 
@@ -108,7 +130,8 @@ public final class JobPrompt {
                 "你当前已注册若干定时任务（cron job），定义见下方 <job-catalog>。",
                 "",
                 "字段含义：",
-                "  - name        任务名",
+                "  - name        任务名（内置任务显示中文名；自定义任务显示用户命名）",
+                "  - 标识        内置任务的英文标识（如 memory.maintain），仅供引用/日志检索，内置任务不能用 job_pause/resume/cancel 控制",
                 "  - 归属        自己专属 / 继承自 system / 继承自 shared / 系统内置",
                 "  - 状态        启用 / 暂停 / 运行中（enabled=0 显示暂停；有正在执行的 Todo 显示运行中）",
                 "  - handler     处理器名（prompt.run / noop / memory.* / internal.* 等）",
@@ -116,7 +139,7 @@ public final class JobPrompt {
                 "  - 下次运行     下次触发时间（ISO 时间）；暂停显示\"已暂停\"；事件触发显示\"事件触发\"；内置 fixed_delay scheduler 显示\"持续运行\"；未排程显示\"未排程\"",
                 "",
                 "回答规则：",
-                "1. 用户问\"我有多少 job / 有哪些定时任务 / 任务状态如何\"时，直接基于 <job-catalog> 回答，不要调 job_list 工具。",
+                "1. 用户问\"我有多少 job / 有哪些定时任务 / 任务状态如何\"时，直接基于 <job-catalog> 回答，不要调 job_list 工具。必须列出 <job-catalog> 中的全部任务，包括\"暂停\"状态的任务，不得因状态为暂停而漏列或自行过滤。",
                 "2. <job-catalog> 是唯一权威清单，不要凭记忆报数量或字段值。",
                 "3. 用户要\"暂停\"→ 调 job_pause；\"恢复\"→ 调 job_resume；\"删除\"→ 调 job_cancel(deleteDef=true)。",
                 "4. 用户要\"新建\"→ 调 job_create。",
@@ -140,7 +163,8 @@ public final class JobPrompt {
                 "You have registered cron jobs — definitions are in <job-catalog> below.",
                 "",
                 "Field semantics:",
-                "  - name        Job name",
+                "  - name        Job name (builtin jobs show a localized display name; custom jobs show user-given name)",
+                "  - key         English identifier for builtin jobs (e.g. memory.maintain), for reference/log only; builtin jobs cannot be controlled via job_pause/resume/cancel",
                 "  - ownership   self / inherited-from-system / inherited-from-shared / builtin",
                 "  - status      enabled / paused / running (enabled=0 → paused; running Todo → running)",
                 "  - handler     Handler name (prompt.run / noop / memory.* / internal.* etc.)",
@@ -148,7 +172,7 @@ public final class JobPrompt {
                 "  - nextRun     Next fire time (ISO); paused → \"paused\"; event-triggered → \"event-triggered\"; builtin fixed_delay scheduler → \"continuous\"; unscheduled → \"(unscheduled)\"",
                 "",
                 "Rules:",
-                "1. When user asks \"how many jobs / what jobs / job status\", answer from <job-catalog> directly — do NOT call job_list.",
+                "1. When user asks \"how many jobs / what jobs / job status\", answer from <job-catalog> directly — do NOT call job_list. You MUST list EVERY job in <job-catalog>, including those in \"paused\" status; never omit a job because it is paused.",
                 "2. <job-catalog> is the authoritative list — never report counts or fields from memory.",
                 "3. To pause → job_pause; resume → job_resume; delete → job_cancel(deleteDef=true).",
                 "4. To create → job_create.",
@@ -234,8 +258,14 @@ public final class JobPrompt {
         lines.add(zh
                 ? "用户问\"我有多少 job / 有哪些定时任务\"时，直接基于本 catalog 回答，不要调工具。"
                 : "When user asks about job count/list, answer from this catalog directly.");
+        // 显式总数，防止模型凭历史记忆报错数量或漏列
+        int total = visible.size();
+        lines.add(zh
+                ? "以上共 " + total + " 个任务，必须全部列出（含暂停状态），不得遗漏或自行增减。"
+                : "Total " + total + " jobs above; list ALL of them (including paused), do not omit or add.");
         lines.add("</job-catalog>");
-        return String.join("\n", lines);
+        String catalog = String.join("\n", lines);
+        return catalog;
     }
 
     private static String renderJobLine(JobDef def, String ownResourceScope, String ownDialogScope,
@@ -244,8 +274,14 @@ public final class JobPrompt {
         String status = computeStatus(def, runningKeys, zh);
         String trigger = renderTrigger(def);
         String nextFire = renderNextFire(def);
+        boolean isBuiltin = BUILTIN_SOURCE.equals(def.getSource()) && BUILTIN_SCOPE.equals(def.getScope());
+        String displayName = isBuiltin ? builtinDisplayName(def.getName(), zh) : def.getName();
         List<String> lines = new ArrayList<>();
-        lines.add("- name=\"" + def.getName() + "\"");
+        lines.add("- name=\"" + displayName + "\"");
+        // 内置 job 保留英文标识，便于日志检索与规则段引用（内置 job 不可用 job_pause/resume/cancel 控制）
+        if (isBuiltin) {
+            lines.add("    " + (zh ? "标识" : "key") + ": " + def.getName());
+        }
         lines.add("    " + (zh ? "归属" : "ownership") + ": " + ownership);
         lines.add("    " + (zh ? "状态" : "status") + ": " + status);
         lines.add("    handler: " + def.getHandler());
