@@ -7,6 +7,10 @@ import { C } from '@/theme/colors'
 import { type AgentTab } from '@/stores/shell'
 import { useAgentHubStore } from '@/stores/agentHub'
 import { useWorkspaceStore } from '@/stores/workspace'
+import {
+  prepareCreateSession,
+  type CreateAssetKind,
+} from '@/utils/createAgentSessionBootstrap'
 import { useUserStore } from '@/stores/user'
 import { type AgentCardData, deleteLocal } from '@/api/agentHubApi'
 import TabBar from '@/components/shared/TabBar.vue'
@@ -129,9 +133,11 @@ async function onDelete(card: AgentCardData) {
   }
 }
 
-/** 本地创建：跳转会话页打开对话组件（本期最小可用，后续 skill 接管创建） */
-function startCreate(kind: 'agent' | 'avatar') {
-  void router.push({ path: '/session', query: { create: kind } })
+/** 本地创建：打开欢迎页会话，预选 BuildAgent 并注入 agent_create / avatar_create 技能 */
+function startCreate(kind: CreateAssetKind) {
+  const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
+  prepareCreateSession(directory, kind)
+  void router.push('/session')
 }
 
 onMounted(() => {

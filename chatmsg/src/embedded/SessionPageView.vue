@@ -95,6 +95,7 @@ watch(
 const emit = defineEmits<{
   shortcutClick: [shortcut: ShortcutItem]
   bootstrapPromptConsumed: []
+  bootstrapSkillsConsumed: []
 }>()
 
 function pendingSessionKey(): string {
@@ -278,6 +279,18 @@ watch(
     if (m?.modelID && m?.providerID) persistPickerModel(m)
   },
   { deep: true },
+)
+
+watch(
+  () => [props.bootstrapAgentName, props.directory, props.sessionId] as const,
+  ([agentName, dir, sid]) => {
+    const agent = agentName?.trim()
+    if (!agent || !isWelcomeSessionContext(sid)) return
+    selectedAgent.value = agent
+    const preKey = pickerStorageKey(undefined, dir)
+    writePickerAgent(preKey, agent)
+  },
+  { immediate: true },
 )
 
 watch(() => props.sessionId, (id) => {
@@ -551,6 +564,8 @@ provide("welcome-context", {
   showSkillPicker: props.showSkillPicker ?? false,
   showConnectorPicker: props.showConnectorPicker ?? false,
   showDatasourcePicker: props.showDatasourcePicker ?? false,
+  bootstrapSkillNames: () => props.bootstrapSkillNames ?? [],
+  onBootstrapSkillsConsumed: () => emit("bootstrapSkillsConsumed"),
 })
 
 // ===== Context provides =====

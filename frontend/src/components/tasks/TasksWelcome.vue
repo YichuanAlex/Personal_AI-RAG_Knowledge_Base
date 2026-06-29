@@ -1,10 +1,24 @@
 <script setup lang="ts">
-import { inject, ref, computed, nextTick, watch } from 'vue'
+import { inject, ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 import { ChevronDown, FolderOpen } from 'lucide-vue-next'
-import { PromptArea, resolveQueryFileContent } from 'agentrt-chat'
+import {
+  PromptArea,
+  resolveQueryFileContent,
+  parseComposerForSubmit,
+  insertSkillChip,
+  applySelectedSkillsToPrompt,
+  fetchAgentSkills,
+  type AgentSkillItem,
+} from 'agentrt-chat'
 import { C } from '@/theme/colors'
 import { useWorkspaceStore } from '@/stores/workspace'
+import {
+  BUILD_AGENT,
+  peekBootstrapSkillNames,
+  peekBootstrapAgentName,
+  clearCreateSessionBootstrap,
+} from '@/utils/createAgentSessionBootstrap'
 
 const workspace = useWorkspaceStore()
 
@@ -18,6 +32,8 @@ interface WelcomeContext {
   showSkillPicker?: boolean
   showConnectorPicker?: boolean
   showDatasourcePicker?: boolean
+  bootstrapSkillNames?: () => string[]
+  onBootstrapSkillsConsumed?: () => void
 }
 
 const ctx = inject('welcome-context') as WelcomeContext
@@ -25,28 +41,133 @@ const ctx = inject('welcome-context') as WelcomeContext
 // ===== PromptArea 输入区相关 =====
 const promptInputEl = ref<HTMLDivElement | null>(null)
 
-function setPromptInputRef(el: HTMLDivElement) {
-  promptInputEl.value = el
-  ctx.handlers.setInputRef(el)
-}
-
-function onWelcomePromptSubmit() {
-  if (ctx.sending.value) return
-  const el = promptInputEl.value
-  const text = el?.innerText?.trim() ?? ''
-  const hasFiles = ctx.state.store.pendingPromptFiles?.length > 0
-  if (!text && !hasFiles) return
-  if (el) el.textContent = ''
-  void ctx.onPromptSubmit(text)
-  ctx.handlers.resumeScroll()
-}
-
-// PromptArea computed helpers
 const promptLanguage = computed(() => ctx.deps.language as unknown as { t: (key: string) => string })
 const selectedAgent = computed(() => ctx.deps.local.agent.current())
 const selectedModel = computed(() => ctx.deps.local.model.current())
 const contentColumnCentered = computed(() => ctx.state.centered())
 const sendCircleStop = computed(() => ctx.sending.value)
+
+function setPromptInputRef(el: HTMLDivElement) {
+  promptInputEl.value = el
+  ctx.handlers.setInputRef(el)
+  void applyBootstrapSkills()
+}
+
+function workspaceDirectory(): string {
+  return (
+    ctx.deps.params?.dir ??
+    ctx.deps.sync.directory ??
+    (workspace.activeWorkspace || workspace.defaultWorkspace || '')
+  )
+}
+
+function pendingBootstrapSkillNames(): string[] {
+  const fromProps = ctx.bootstrapSkillNames?.() ?? []
+  if (fromProps.length) return fromProps
+  return peekBootstrapSkillNames(workspaceDirectory())
+}
+
+function resolveBootstrapAgentName(): string {
+  const fromProps = ctx.bootstrapSkillNames?.()?.length ? BUILD_AGENT : null
+  if (fromProps) return fromProps
+  return peekBootstrapAgentName(workspaceDirectory()) || BUILD_AGENT
+}
+
+function getPromptPayload(): { text: string; skills: AgentSkillItem[] } {
+  const el = promptInputEl.value
+  if (!el) return { text: '', skills: [] }
+  return parseComposerForSubmit(el, ctx.deps.serializePromptForSubmit)
+}
+
+function clearPromptInput() {
+  if (promptInputEl.value) promptInputEl.value.textContent = ''
+}
+
+const SKILL_STUBS: Record<string, AgentSkillItem> = {
+  agent_create: {
+    name: 'agent_create',
+    description: '创建新的数字空间智能体（agent）',
+  },
+  avatar_create: {
+    name: 'avatar_create',
+    description: '创建新的数字分身（avatar）',
+  },
+}
+
+function resolveSkillItem(name: string, list: AgentSkillItem[]): AgentSkillItem {
+  return list.find((s) => s.name === name) ?? SKILL_STUBS[name] ?? { name }
+}
+
+let bootstrapSkillsApplied = false
+
+async function applyBootstrapSkills() {
+  if (bootstrapSkillsApplied) return
+  const names = pendingBootstrapSkillNames()
+  if (!names.length) return
+
+  const agent = resolveBootstrapAgentName()
+  if (selectedAgent.value?.name !== agent) {
+    ctx.deps.local.agent.set(agent)
+  }
+
+  await nextTick()
+  const el = promptInputEl.value
+  if (!el) return
+  const dir = workspaceDirectory()
+  if (!dir) return
+
+  const list = (await fetchAgentSkills(dir, agent)) ?? []
+  let inserted = false
+  for (const name of names) {
+    insertSkillChip(el, resolveSkillItem(name, list))
+    inserted = true
+  }
+  if (inserted) {
+    bootstrapSkillsApplied = true
+    clearCreateSessionBootstrap(dir)
+    ctx.onBootstrapSkillsConsumed?.()
+  }
+}
+
+watch(
+  () => [workspaceDirectory(), selectedAgent.value?.name, pendingBootstrapSkillNames().join(',')] as const,
+  () => {
+    if (bootstrapSkillsApplied) return
+    void applyBootstrapSkills()
+  },
+  { immediate: true },
+)
+
+let bootstrapRetryTimers: ReturnType<typeof setTimeout>[] = []
+
+onMounted(() => {
+  for (const delay of [0, 80, 300, 800]) {
+    bootstrapRetryTimers.push(
+      setTimeout(() => {
+        if (!bootstrapSkillsApplied) void applyBootstrapSkills()
+      }, delay),
+    )
+  }
+})
+
+onBeforeUnmount(() => {
+  for (const t of bootstrapRetryTimers) clearTimeout(t)
+  bootstrapRetryTimers = []
+})
+
+function onWelcomePromptSubmit() {
+  if (ctx.sending.value) return
+  const { text: rawText, skills } = getPromptPayload()
+  const text = applySelectedSkillsToPrompt(rawText, skills)
+  const hasFiles = ctx.state.store.pendingPromptFiles?.length > 0
+  if (!text && !hasFiles) return
+  clearPromptInput()
+  bootstrapSkillsApplied = true
+  clearCreateSessionBootstrap(workspaceDirectory())
+  ctx.onBootstrapSkillsConsumed?.()
+  void ctx.onPromptSubmit(text)
+  ctx.handlers.resumeScroll()
+}
 
 const promptPendingFilesForUi = computed(() =>
   (ctx.state.store.pendingPromptFiles ?? []).map(({ id, file }: { id: string; file: File }) => ({

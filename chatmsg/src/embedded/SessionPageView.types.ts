@@ -91,6 +91,13 @@ export interface SessionPageViewProps {
   /** 无会话时的欢迎视图组件 */
   newSessionView?: Component
   /**
+   * 欢迎页预填技能 chip（如从「新建智能体」跳入时注入 agent_create）。
+   * 成功注入或用户提交后由组件 emit bootstrapSkillsConsumed。
+   */
+  bootstrapSkillNames?: string[]
+  /** 欢迎页默认智能体（如 build）；与 bootstrapSkillNames 配套 */
+  bootstrapAgentName?: string
+  /**
    * 欢迎页（与 `newSessionView` 配套，如 demo WelcomeView）首条消息提交。
    * 不传时内置：创建会话、乐观写入 store、发起 prompt、跳转 `/session/{id}`。
    */

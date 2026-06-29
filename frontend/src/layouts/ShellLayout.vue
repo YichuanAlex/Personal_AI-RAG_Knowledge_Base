@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
           <div class="shell-content">
             <RouterView v-slot="{ Component, route }">
               <Transition name="section-switch" mode="out-in">
-                <div :key="route.fullPath" class="section-page">
+                <div :key="route.path" class="section-page">
                   <component :is="Component" />
                 </div>
               </Transition>
