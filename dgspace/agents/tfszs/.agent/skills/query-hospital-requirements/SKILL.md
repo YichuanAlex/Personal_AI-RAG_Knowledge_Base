@@ -5,57 +5,41 @@ description: 根据医院/客户名称查询TFS需求，支持模糊匹配、跨
 
 # 按医院查询需求
 
-# 按医院查询需求
+根据医院名称查询 TFS 需求，自动处理客户名称变体和跨集合分布。
 
-根据医院名称（客户名称）查询 TFS 中的需求工作项，自动处理客户名称变体、跨集合分布和状态统计。
+## 执行流程（一步到位）
 
-## 使用场景
+### 1. 生成客户名称变体并批量查询
 
-用户说"查XX医院的需求"、"XX医院有多少需求"、"XX医院未关闭的需求"等，触发本技能。
+根据用户输入的医院名称，自动生成可能的变体，对每个变体调用 `tfs_get_work_items_by_customer` 跨集合查询，然后汇总输出。
 
-## 执行流程
+**变体生成规则**（按优先级依次生成，去重）：
 
-### 第一步：模糊搜索确认客户名称
+| 用户输入 | 自动生成的变体 |
+|---|---|
+| XX医院 | XX医院、XX市XX医院、XX省XX医院 |
+| XX市XX医院 | XX市XX医院、XX医院、XX省XX医院 |
+| XX医科大学XX医院 | XX医科大学XX医院、XX医院、XX市XX医院 |
 
-TFS 中客户名称（`Winning.Custom.Name`）可能有多种写法，必须先模糊搜索确认实际写法。
+**通用规则**：
+- 去掉"市"或加上"市"
+- 去掉"省"或加上"省"  
+- 去掉"大学"/"医科大学"前缀
+- 保留原始输入作为第一个变体
 
-**工具**：`tfs_custom_query`（WIQL 模糊搜索）
+**调用示例**（用户输入"白求恩医院"，生成3个变体，并行调用）：
 
-**WIQL 条件**：
 ```
-[Winning.Custom.Name] CONTAINS '关键词'
+mcp_call: tfs_get_work_items_by_customer(customerName="白求恩医院")
+mcp_call: tfs_get_work_items_by_customer(customerName="白求恩国际和平医院")
+mcp_call: tfs_get_work_items_by_customer(customerName="山西白求恩医院")
 ```
 
-**操作**：在 WINNING-6.0（主集合）执行模糊搜索，从返回结果中提取所有不同的 `Winning.Custom.Name` 值，确认客户名称的实际写法。
+**不需要先做 WIQL 模糊搜索**：`tfs_get_work_items_by_customer` 是精确匹配但跨集合，直接对每个变体调用即可。精确匹配返回 0 的变体说明 TFS 中不存在该写法，直接忽略。
 
-**常见变体自动补全规则**：
-- 加"市"：如"天津口腔医院" → 同时试"天津市口腔医院"
-- 加"医科大学"：如"天津口腔医院" → 同时试"天津医科大学口腔医院"
-- 去后缀：如"天津市口腔医院" → 同时试"天津口腔"
-- 加"省"：如"湖南人民医院" → 同时试"湖南省人民医院"
+### 2. 汇总输出
 
-**关键 Pitfall**：不可直接用 `tfs_get_work_items_by_customer` 精确匹配，差一个字就返回 0 条。必须先模糊搜索。
-
-### 第二步：精确查询各客户名称变体
-
-对第一步确认的每个客户名称变体，分别调用 `tfs_get_work_items_by_customer` 跨集合查询。
-
-**工具**：`tfs_get_work_items_by_customer`
-
-**参数**：
-- `customerName`：第一步确认的精确客户名称（每个变体分别调用）
-- `stateIn`：用户指定了状态过滤时传入（如"已建议,活动,已分析,已解决"）
-- `excludeStates`：用户要排除"已关闭"时传入（如"已关闭"）
-
-### 第三步：汇总统计并输出
-
-将所有变体的查询结果汇总，输出以下信息：
-
-1. **各客户名称变体的需求数量**（含集合分布）
-2. **状态分布统计**（已建议/活动/已分析/已解决/已关闭 各多少）
-3. **总计需求数**
-
-**输出格式**：
+汇总所有返回 totalCount > 0 的变体结果，输出格式：
 
 ```
 ### XX医院需求总览
@@ -65,44 +49,41 @@ TFS 中客户名称（`Winning.Custom.Name`）可能有多种写法，必须先�
 | XX市XX医院 | N | 集合A(n), 集合B(n) |
 | XX医院 | N | 集合C(n) |
 
-**状态分布**：
-- 已建议：N
-- 活动：N
-- 已分析：N
-- 已解决：N
-- 已关闭：N
-
 **合计：N 条需求**
 ```
 
-## 状态过滤规则
+返回 totalCount=0 的变体不展示。只有一个变体有结果时直接输出那一行，无需表格。
 
-| 用户意图 | 参数设置 |
+## 状态过滤
+
+根据用户意图自动设置参数：
+
+| 用户意图 | 参数 |
 |---|---|
-| 所有需求 | 不设 stateIn / excludeStates |
+| 所有需求（默认） | 不设过滤 |
 | 未关闭需求 | excludeStates="已关闭" |
 | 已关闭需求 | stateIn="已关闭" |
-| 进行中需求 | stateIn="活动,已分析" |
-| 待处理需求 | stateIn="已建议" |
-| 已解决需求 | stateIn="已解决" |
+| 进行中 | stateIn="活动,已分析" |
 
-## MCP 工具调用规范
+## MCP 调用规范
 
-1. **调用前必须先 `mcp_help`** 确认 inputSchema
-2. `tfs_custom_query` 参数：
-   - `where`：WIQL WHERE 条件字符串
-   - `collection`：集合名称（如 WINNING-6.0）
-   - `fields`：返回字段，如 `[System.Id],[System.Title],[System.State],[Winning.Custom.Name]`
-   - `top`：返回数量，默认 200
-3. `tfs_get_work_items_by_customer` 参数：
-   - `customerName`：精确客户名称（必须与 TFS 中完全一致）
-   - `stateIn` / `excludeStates`：可选状态过滤
-   - `outputDir`：可选 CSV 导出目录
+**只需用两个 MCP 工具，调用前必须先 mcp_help**：
 
-## 注意事项
+1. **`tfs_tfs_get_work_items_by_customer`**（主力查询）
+   - customerName：精确客户名称
+   - stateIn / excludeStates：可选状态过滤
+   - 多个变体时并行调用（batch）
 
-1. 模糊搜索只在主集合（WINNING-6.0）执行即可，因为主集合覆盖面最广
-2. `tfs_get_work_items_by_customer` 自身跨集合，无需逐集合调用
-3. 客户名称有多个变体时，必须分别查询每个变体，结果汇总后输出
-4. 不要只查一个变体就结束，否则会遗漏大量需求
-5. 查询结果导出的 CSV 文件路径可告知用户，方便进一步分析
+2. **`tfs_tfs_custom_query`**（仅在需要查看具体需求列表时使用）
+   - where：WIQL WHERE 条件
+   - collection：集合名
+   - fields：`[System.Id],[System.Title],[System.State],[Winning.Custom.Name],[Winning.Product.Name]`
+   - top：最大 500
+
+## 关键规则
+
+1. **不做 WIQL 模糊搜索作为前置步骤**，直接用 `tfs_get_work_items_by_customer` 对变体并行查询
+2. **变体去重**：相同字符串只调用一次
+3. **totalCount=0 的变体直接忽略**，不展示
+4. **汇总只输出有结果的变体**，格式简洁
+5. **用户要看具体需求列表时**，再用 WIQL 查详情（第二步可选）

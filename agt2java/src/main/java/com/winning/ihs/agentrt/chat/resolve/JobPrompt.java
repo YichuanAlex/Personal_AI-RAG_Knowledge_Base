@@ -180,7 +180,6 @@ public final class JobPrompt {
         Set<String> runningKeys = cachedRunningJobKeys;
 
         String agentName = agent.getName();
-        boolean isBuildAgent = "build".equals(agentName);
         // resource job (来自 .agent/jobs/*.job.yaml) 的 scope 形如 "workspace:agent-<id>"；
         // dialog job (来自 job_schedule) 的 scope 是 agent workspace_root 路径。
         String ownResourceScope = "workspace:agent-" + agentName;
@@ -195,18 +194,8 @@ public final class JobPrompt {
             boolean isBuiltin = BUILTIN_SOURCE.equals(source) && BUILTIN_SCOPE.equals(scope);
 
             if (isBuiltin) {
-                // builtin job 始终参与 catalog（不受 agentrt.job.enabled 限制）
-                // memory.* 对所有 agent 可见；internal.* 只对 build 可见
-                boolean isInternal = def.getHandler() != null
-                        && def.getHandler().startsWith(BuiltinJobRegistry.INTERNAL_HANDLER_PREFIX);
-                if (isInternal) {
-                    if (isBuildAgent) {
-                        visible.add(def);
-                    }
-                } else {
-                    // memory.* 等其他 builtin — 所有 agent 可见
-                    visible.add(def);
-                }
+                // builtin job（memory.* / internal.*）始终对所有智能体可见，不随智能体变化
+                visible.add(def);
                 continue;
             }
 
