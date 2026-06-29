@@ -196,9 +196,20 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
             <span id="fvp-expand-title" class="fvp-expand-title" :style="{ color: C.text }" :title="fileName">
               {{ fileName }}
             </span>
-            <button type="button" class="fvp-icon-btn" title="关闭" @click="closeExpand">
-              <X :size="16" :style="{ color: C.textMute }" />
-            </button>
+            <div class="fvp-expand-header-actions">
+              <button
+                type="button"
+                class="fvp-icon-btn"
+                title="复制文件文本"
+                :disabled="!canCopy"
+                @click="copyFileText"
+              >
+                <Copy :size="16" :style="{ color: canCopy ? C.textMute : C.textFaint }" />
+              </button>
+              <button type="button" class="fvp-icon-btn" title="关闭" @click="closeExpand">
+                <X :size="16" :style="{ color: C.textMute }" />
+              </button>
+            </div>
           </div>
           <div class="fvp-expand-body">
             <Suspense>
@@ -351,6 +362,12 @@ watch(() => props.file?.path, fetchFileContent, { immediate: true })
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.fvp-expand-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 .fvp-expand-body {
   flex: 1;

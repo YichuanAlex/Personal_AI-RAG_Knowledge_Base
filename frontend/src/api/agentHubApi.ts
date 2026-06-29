@@ -352,6 +352,19 @@ export async function fetchSyncedCodes(userCode: string): Promise<SyncedCodes> {
 
 // ── 同步操作 ──
 
+export interface PullResult {
+  pulled: boolean
+  scope: string
+}
+
+/** 前端进度条分步调用：先 git pull 再 sync。 */
+export async function gitPull(scope: 'platform' | 'user' | 'all', userCode?: string): Promise<PullResult> {
+  return postJson<PullResult>(`${BACKEND_BASE}/git-dspace/pull`, {
+    scope,
+    userCode,
+  })
+}
+
 export interface SyncResult {
   synced: boolean
   localPath: string

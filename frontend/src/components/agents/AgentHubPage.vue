@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bot, User, Plus } from 'lucide-vue-next'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, ElDialog } from 'element-plus'
 import { C } from '@/theme/colors'
 import { type AgentTab } from '@/stores/shell'
 import { useAgentHubStore } from '@/stores/agentHub'
@@ -12,6 +12,7 @@ import { type AgentCardData, deleteLocal } from '@/api/agentHubApi'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import AgentCard from './AgentCard.vue'
+import SummonProgressBar from './SummonProgressBar.vue'
 
 const router = useRouter()
 const hub = useAgentHubStore()
@@ -71,15 +72,36 @@ function openSessionWithAgent(agentCode: string) {
 }
 
 /**
- * 召唤：文件迁移到本地 dgspace 后，跳会话主页并默认选中该智能体/分身。
- * 可反复召唤，不改变卡片状态。
+ * 召唤：分步执行 git pull → 复制 → reload，进度对话框展示各阶段。
+ * 完成后自动关闭对话框并跳转 /session。
  */
 async function onSummon(card: AgentCardData) {
   const ok = await hub.summonOne(card)
-  if (!ok) return
+  if (!ok) {
+    hub.resetSummonState()
+    return
+  }
+  // 等进度条展示完成状态后再跳转
+  await waitPhaseDone()
+  hub.resetSummonState()
   ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
   openSessionWithAgent(card.id)
 }
+
+/** 等 summonPhase 变为 done 后短暂停留，让用户看到完成状态。 */
+async function waitPhaseDone() {
+  while (hub.summonPhase !== 'done' && hub.summonPhase !== 'failed') {
+    await new Promise(r => setTimeout(r, 80))
+  }
+  if (hub.summonPhase === 'done') {
+    await new Promise(r => setTimeout(r, 800))
+  }
+}
+
+/** 进度对话框是否可见。 */
+const showSummonProgress = computed(() =>
+  hub.summonPhase !== 'idle' && hub.summoningCard !== null
+)
 
 /** 立即使用：本地已有智能体/分身，直接跳会话主页并默认选中（不做文件迁移） */
 function onUse(card: AgentCardData) {
@@ -216,6 +238,19 @@ watch(tab, (t) => {
         />
       </div>
     </div>
+
+    <!-- 召唤进度对话框 -->
+    <ElDialog
+      v-model="showSummonProgress"
+      :title="`召唤「${hub.summoningCard?.name ?? ''}」`"
+      width="400px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+      align-center
+    >
+      <SummonProgressBar :phase="hub.summonPhase" />
+    </ElDialog>
   </div>
 </template>
 

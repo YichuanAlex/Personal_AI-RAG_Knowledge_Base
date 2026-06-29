@@ -56,13 +56,16 @@ public class GitDspaceSyncController {
         return ApiResponse.ok(new GitDspaceRegisterUserView(userCode, firstRegister, syncTriggered));
     }
 
-    /** 把中心智能体同步到本地 dgspace。 */
+    /** 把中心智能体同步到本地 dgspace（召唤前先 git pull 确保最新）。 */
     @PostMapping("/sync-agent")
     public ApiResponse<GitDspaceSyncAgentView> syncAgent(@RequestBody GitDspaceSyncAgentRequest req) {
         if (!props.isEnabled()) {
             return ApiResponse.fail("Git dspace sync disabled");
         }
         try {
+            // 召唤前先拉取最新 platform 仓（agents + system）
+            syncService.syncPlatformRepos();
+
             GitDspaceSyncService.SyncResult result = syncService.syncAgent(
                     req.getCode(), req.getName(), toBindings(req));
             boolean reloaded = result.synced && triggerDgspaceReload();
@@ -74,7 +77,7 @@ public class GitDspaceSyncController {
         }
     }
 
-    /** 把中心分身同步到本地 dgspace。 */
+    /** 把中心分身同步到本地 dgspace（召唤前先 git pull 确保最新）。 */
     @PostMapping("/sync-avatar")
     public ApiResponse<GitDspaceSyncAgentView> syncAvatar(@RequestBody GitDspaceSyncAgentRequest req) {
         if (!props.isEnabled()) {
@@ -84,6 +87,10 @@ public class GitDspaceSyncController {
             return ApiResponse.fail("userCode 必填");
         }
         try {
+            // 召唤分身前先拉取最新 platform 仓 + 用户 doppel 仓
+            syncService.syncPlatformRepos();
+            syncService.syncUserRepo(req.getUserCode());
+
             GitDspaceSyncService.SyncResult result = syncService.syncAvatar(
                     req.getCode(), req.getName(), req.getUserCode(), toBindings(req));
             boolean reloaded = result.synced && triggerDgspaceReload();
@@ -92,6 +99,30 @@ public class GitDspaceSyncController {
         } catch (Exception e) {
             log.warn("sync-avatar failed: {}", e.getMessage());
             return ApiResponse.fail("同步失败: " + e.getMessage());
+        }
+    }
+
+    /** 单独 git pull 接口，供前端进度条分步调用。 */
+    @PostMapping("/pull")
+    public ApiResponse<GitDspacePullView> pull(@RequestBody GitDspacePullRequest req) {
+        if (!props.isEnabled()) {
+            return ApiResponse.fail("Git dspace sync disabled");
+        }
+        try {
+            String scope = req.getScope(); // "platform" | "user" | "all"
+            if ("platform".equals(scope) || "all".equals(scope)) {
+                syncService.syncPlatformRepos();
+            }
+            if ("user".equals(scope) || "all".equals(scope)) {
+                String userCode = req.getUserCode();
+                if (userCode != null && !userCode.isBlank()) {
+                    syncService.syncUserRepo(userCode);
+                }
+            }
+            return ApiResponse.ok(new GitDspacePullView(true, scope));
+        } catch (Exception e) {
+            log.warn("pull failed: {}", e.getMessage());
+            return ApiResponse.fail("拉取失败: " + e.getMessage());
         }
     }
 
