@@ -9,7 +9,9 @@ import {
   resolveTurnEndMs,
   resolveTurnStartMs,
   coerceEpochMs,
+  computePartWallClockSeconds,
 } from "./turnTimeUtils"
+import { computeUserInteractionWaitSeconds } from "./turnProcessInteraction"
 import { computeTurnPhaseStats, buildPhaseStatSegments, FOOTER_PHASE_SEGMENT_OPTIONS, hasStreamingProcessContent, resolveAwaitingFirstFrameSubtitle } from "./turnPhaseStats"
 import { resolveProcessHeaderState } from "./turnProcessHeader"
 
@@ -308,6 +310,51 @@ export function computeTurnTotalWallClockSeconds(
     return Math.max(1, Math.ceil((nowEnd - startMs) / 1000))
   }
   return Math.max(1, Math.ceil((endMs - startMs) / 1000))
+}
+
+export type TurnActiveWallClockOptions = {
+  useNowIfIncomplete?: boolean
+  now?: number
+  flatItems?: { part: PartType }[]
+  store?: import("../session/SessionDataContext").SessionDataStore
+  sessionID?: string
+  /** 流式中尚未写入 tool end 的等待段（毫秒）；结算时保留 permission 等无 tool.end 的扣除 */
+  additionalExcludedWaitMs?: number
+}
+
+/** 整轮有效耗时：墙钟减去等待用户交互（表单/问答）的时间 */
+export function computeTurnActiveWallClockSeconds(
+  userMessageCreated: unknown,
+  messages: AssistantMessage[],
+  options?: TurnActiveWallClockOptions,
+): number {
+  const total = computeTurnTotalWallClockSeconds(userMessageCreated, messages, options)
+  if (total <= 0) return 0
+
+  const toolWaitSeconds = options?.flatItems?.length
+    ? computeUserInteractionWaitSeconds(options.flatItems, {
+        store: options.store,
+        sessionID: options.sessionID,
+        useNowIfIncomplete: options.useNowIfIncomplete,
+        now: options.now,
+      })
+    : 0
+  const additionalSeconds = options?.additionalExcludedWaitMs && options.additionalExcludedWaitMs > 0
+    ? Math.ceil(options.additionalExcludedWaitMs / 1000)
+    : 0
+  const excludedSeconds = Math.max(toolWaitSeconds, additionalSeconds)
+  if (excludedSeconds <= 0) return total
+
+  const active = total - excludedSeconds
+  if (active > 0) return Math.max(1, active)
+
+  const partSeconds = options?.flatItems?.length
+    ? computePartWallClockSeconds(options.flatItems, {
+        useNowIfIncomplete: options.useNowIfIncomplete,
+        now: options.now,
+      })
+    : 0
+  return partSeconds > 0 ? partSeconds : Math.max(1, total)
 }
 
 export type ProcessSummaryOptions = {

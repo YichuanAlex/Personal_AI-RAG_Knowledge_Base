@@ -8,7 +8,7 @@ import {
   normalizeEpochMs,
   resolveTurnEndMs,
 } from "../src/sesturn/turnTimeUtils"
-import { computeTurnTotalWallClockSeconds } from "../src/sesturn/turnActivitySummary"
+import { computeTurnTotalWallClockSeconds, computeTurnActiveWallClockSeconds } from "../src/sesturn/turnActivitySummary"
 import type { AssistantMessage } from "../src/shared/sdk/client"
 
 describe("turnTimeUtils", () => {
@@ -210,5 +210,68 @@ describe("computeTurnTotalWallClockSeconds", () => {
         now: 120_000,
       }),
     ).toBe(23)
+  })
+
+  test("computeTurnActiveWallClockSeconds excludes user interaction wait", () => {
+    const userCreated = 1_000
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "end-turn",
+        time: { created: 2_000, completed: 321_000 },
+      },
+    ] as AssistantMessage[]
+
+    const flatItems = [
+      {
+        part: {
+          id: "r1",
+          type: "reasoning",
+          time: { start: 2_000, end: 12_000 },
+        },
+      },
+      {
+        part: {
+          id: "s1",
+          type: "tool",
+          tool: "await_surface",
+          state: { status: "completed", time: { start: 12_000, end: 312_000 } },
+        },
+      },
+      {
+        part: {
+          id: "r2",
+          type: "reasoning",
+          time: { start: 312_000, end: 320_000 },
+        },
+      },
+    ]
+
+    expect(computeTurnTotalWallClockSeconds(userCreated, messages)).toBe(320)
+    expect(
+      computeTurnActiveWallClockSeconds(userCreated, messages, { flatItems }),
+    ).toBe(20)
+  })
+
+  test("computeTurnActiveWallClockSeconds keeps sessionExcluded through settle", () => {
+    const userCreated = 1_000
+    const messages = [
+      {
+        id: "a1",
+        sessionID: "s1",
+        role: "assistant",
+        finish: "end-turn",
+        time: { created: 2_000, completed: 321_000 },
+      },
+    ] as AssistantMessage[]
+
+    expect(
+      computeTurnActiveWallClockSeconds(userCreated, messages, {
+        flatItems: [],
+        additionalExcludedWaitMs: 300_000,
+      }),
+    ).toBe(20)
   })
 })
