@@ -4,10 +4,12 @@ import { ref, computed } from 'vue'
 export type PanelType = 'browser' | 'viewer'
 
 export interface ViewerFile {
-  /** 相对工作空间根的路径（subPath） */
+  /** 相对工作空间根的路径（subPath）；也可能是绝对路径（由后端解析） */
   path: string
   /** 文件名 */
   name: string
+  /** 工作空间根目录；缺省时由 FileViewerPanel 回退到会话/当前工作空间 */
+  directory?: string
 }
 
 const WIDTH_LS_KEY = 'lx-right-workspace-width'

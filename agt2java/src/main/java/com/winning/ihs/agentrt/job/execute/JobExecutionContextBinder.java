@@ -33,9 +33,14 @@ public final class JobExecutionContextBinder {
     }
 
     /**
-     * prompt.run 等工作目录：数字空间 agent 优先用 {@code workspace_root}，否则 def.scope，最后 Instance。
+     * prompt.run 等工作目录：job 创建时写入的 params.workspace 优先，
+     * 其次数字空间 agent 的 workspace_root，否则 def.scope，最后 Instance。
      */
     public static String resolveWorkspaceDirectory(JobDef def, String agentName) {
+        String fromJob = JobToolSupport.workspaceFromJobDef(def);
+        if (fromJob != null && !fromJob.isBlank()) {
+            return fromJob;
+        }
         if (agentName != null && !agentName.isBlank()) {
             Agent runtime = EffectiveAgentResolver.resolveRuntime(agentName);
             String agentDir = JobToolSupport.agentWorkspaceDirectory(runtime != null ? runtime.info() : null);
@@ -61,6 +66,7 @@ public final class JobExecutionContextBinder {
             RequestCtx.setCurrent(sessionId, "usr_system", null);
             RequestCtx.setAllowSuspend(false);
             InstanceContext.set(workspace);
+            RequestCtx.captureSessionDirectory();
             Agent runtime = agentName != null && !agentName.isBlank()
                     ? EffectiveAgentResolver.resolveRuntime(agentName) : null;
             AgentInfo agent = runtime != null ? runtime.info() : null;

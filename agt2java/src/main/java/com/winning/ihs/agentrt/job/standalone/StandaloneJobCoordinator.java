@@ -217,6 +217,7 @@ public class StandaloneJobCoordinator {
             def.setVersion(nextVersion);
             if (existing != null) {
                 def.setCreatedAt(existing.getCreatedAt());
+                JobDialogOperations.preserveExecutionHistory(def, existing);
             } else {
                 def.setCreatedAt(System.currentTimeMillis());
             }
@@ -270,11 +271,9 @@ public class StandaloneJobCoordinator {
                 store.deleteTodo(todo.getId());
                 continue;
             }
-            if (JobDialogOperations.isDialog(def)) {
-                JobTodo claimed = store.getTodoById(todo.getId());
-                JobDialogOperations.beginExecution(def, claimed != null ? claimed : todo);
-                store.upsertDef(def);
-            }
+            JobTodo claimed = store.getTodoById(todo.getId());
+            JobDialogOperations.beginExecution(def, claimed != null ? claimed : todo);
+            store.upsertDef(def);
             String todoId = todo.getId();
             jobRunThreadPool.submit(() -> executeClaimed(store, todoId, now));
         }
@@ -315,14 +314,12 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), status, result.summary());
             log.info("standalone job {} -> {} ({}ms)", def.getJobKey(), status, durationMs);
 
-            if (JobDialogOperations.isDialog(def)) {
-                JobTodo finished = store.getTodoById(todo.getId());
-                JobDialogOperations.recordExecution(def, finished != null ? finished : todo, status,
-                        System.currentTimeMillis(), result.summary());
-                store.upsertDef(def);
-            }
+            JobTodo finished = store.getTodoById(todo.getId());
+            JobDialogOperations.recordExecution(def, finished != null ? finished : todo, status,
+                    System.currentTimeMillis(), result.summary());
+            store.upsertDef(def);
 
-            // 终态 Todo 已记录到 JobLog，删除文件避免累积
+            // 终态 Todo 已写入 JobDef._runHistory，删除文件避免累积
             store.deleteTodo(todo.getId());
 
         } catch (Exception e) {
@@ -332,14 +329,12 @@ public class StandaloneJobCoordinator {
             appendJobLog(def.getJobKey(), "FAIL", e.getMessage());
             log.warn("standalone job {} failed: {}", def.getJobKey(), e.getMessage());
 
-            if (JobDialogOperations.isDialog(def)) {
-                JobTodo finished = store.getTodoById(todo.getId());
-                JobDialogOperations.recordExecution(def, finished != null ? finished : todo, "failed",
-                        System.currentTimeMillis(), e.getMessage());
-                store.upsertDef(def);
-            }
+            JobTodo finished = store.getTodoById(todo.getId());
+            JobDialogOperations.recordExecution(def, finished != null ? finished : todo, "failed",
+                    System.currentTimeMillis(), e.getMessage());
+            store.upsertDef(def);
 
-            // 失败的 Todo 也删除文件（结果已记录到 JobLog）
+            // 失败的 Todo 已写入 JobDef._runHistory，删除文件避免累积
             store.deleteTodo(todo.getId());
         }
     }

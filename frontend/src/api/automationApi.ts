@@ -24,8 +24,8 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return json.data
 }
 
-export async function listAutomations(directory: string): Promise<AutomationView[]> {
-  return post<AutomationView[]>('/list', { directory })
+export async function listAutomations(directory?: string): Promise<AutomationView[]> {
+  return post<AutomationView[]>('/list', directory ? { directory } : {})
 }
 
 export async function getAutomationDetail(jobKey: string, directory: string): Promise<AutomationView> {
@@ -34,6 +34,21 @@ export async function getAutomationDetail(jobKey: string, directory: string): Pr
 
 export async function upsertAutomation(payload: AutomationUpsertPayload): Promise<AutomationView> {
   return post<AutomationView>('/upsert', payload)
+}
+
+export interface AutomationYamlUpdatePayload {
+  jobKey: string
+  displayName: string
+  prompt: string
+  scheduleMode: string
+  cronExpr?: string
+  intervalExpr?: string
+  onceAtMs?: number
+  enabled?: boolean
+}
+
+export async function updateYamlAutomation(payload: AutomationYamlUpdatePayload): Promise<AutomationView> {
+  return post<AutomationView>('/update-yaml', payload)
 }
 
 export async function enableAutomation(jobKey: string, enabled: boolean, directory: string): Promise<void> {

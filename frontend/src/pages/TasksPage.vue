@@ -27,6 +27,7 @@ import {
   peekBootstrapSkillNames,
   peekBootstrapAgentName,
 } from '@/utils/createAgentSessionBootstrap'
+import { resolveFilePreviewTarget } from '@/utils/resolveFilePreview'
 
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
@@ -137,32 +138,34 @@ function onPromptStop(info: { sessionId: string }) {
   void refreshSessionTitle()
 }
 
-/** 把 write_begin 工具入参的文件路径转为相对工作空间根的 subPath */
-function toWorkspaceSubPath(rawPath: string): string {
-  const p = (rawPath || '').trim()
-  if (!p) return ''
-  const root = (workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || '').replace(/\/+$/, '')
-  if (p.startsWith('/')) {
-    if (!root) return p
-    if (p === root) return ''
-    const rootWithSlash = root + '/'
-    if (p.startsWith(rootWithSlash)) return p.slice(rootWithSlash.length)
-    return p
-  }
-  return p.replace(/^\.\//, '')
-}
-
 /** 文件创建完成：打开工作空间浏览面板并刷新文件树，让新文件显示出来 */
-function onFileCreated(info: { path: string; fileName: string }) {
+function onFileCreated(_info: { path: string; fileName: string }) {
   rightWorkspaceStore.openBrowser()
   rightWorkspaceStore.refreshBrowser()
 }
 
 /** 点击文件名 chip：在右侧打开文件查看面板，展示该文件 */
 function onFileOpen(info: { path: string; fileName: string }) {
-  const subPath = toWorkspaceSubPath(info.path)
-  if (!subPath) return
-  rightWorkspaceStore.openViewer({ path: subPath, name: info.fileName })
+  const target = resolveFilePreviewTarget(
+    info.path,
+    directory.value,
+    workspaceStore.activeWorkspace,
+    workspaceStore.defaultWorkspace,
+  )
+  if (!target) return
+  rightWorkspaceStore.openViewer({
+    path: target.subPath,
+    name: info.fileName,
+    directory: target.directory,
+  })
+}
+
+function toggleWorkspaceBrowser() {
+  if (rightWorkspaceStore.hasBrowser) {
+    rightWorkspaceStore.closeBrowser()
+  } else {
+    rightWorkspaceStore.openBrowser()
+  }
 }
 
 /** 居中列左右空白处滚轮：转发到会话正文滚动区 */
@@ -206,6 +209,20 @@ function onTasksPageMarginWheel(e: WheelEvent) {
         返回自动化
       </button>
       <span class="top-bar-title" :style="{ color: C.text }">{{ automationTitle }}</span>
+      <div class="session-top-bar__tools" aria-label="会话工具区">
+        <button
+          type="button"
+          class="top-bar-tool-btn"
+          :style="{
+            color: C.textMute,
+            borderColor: C.borderStrong,
+          }"
+          :title="rightWorkspaceStore.hasBrowser ? '关闭工作空间浏览' : '打开工作空间浏览'"
+          @click="toggleWorkspaceBrowser"
+        >
+          <FolderOpen :size="16" />
+        </button>
+      </div>
     </div>
     <div
       v-else-if="showSessionTopBar"
@@ -221,7 +238,7 @@ function onTasksPageMarginWheel(e: WheelEvent) {
             borderColor: C.borderStrong,
           }"
           :title="rightWorkspaceStore.hasBrowser ? '关闭工作空间浏览' : '打开工作空间浏览'"
-          @click="rightWorkspaceStore.hasBrowser ? rightWorkspaceStore.closeBrowser() : rightWorkspaceStore.openBrowser()"
+          @click="toggleWorkspaceBrowser"
         >
           <FolderOpen :size="16" />
         </button>

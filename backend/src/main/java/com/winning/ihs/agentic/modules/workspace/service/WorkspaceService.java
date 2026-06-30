@@ -3,6 +3,7 @@ package com.winning.ihs.agentic.modules.workspace.service;
 import com.winning.ihs.agentic.common.exception.AppException;
 import com.winning.ihs.agentic.modules.workspace.mapper.AgenticWorkspaceMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -31,7 +32,12 @@ public class WorkspaceService {
 
     private final AgenticWorkspaceMapper workspaceMapper;
 
+    @Value("${agentrt.dgspace.repo-root:}")
+    private String dgspaceRepoRootConfig;
+
     private static final String LOCAL_USER = "local-user";
+    private static final String AGENT_SCOPE_PREFIX = "agent-";
+    private static final String USER_SCOPE_PREFIX = "user-";
 
     // ── CRUD ──
 
@@ -168,6 +174,15 @@ public class WorkspaceService {
      * 返回 { name, content, encoding, mimeType, size }，文本类 encoding=text，二进制 encoding=base64。
      */
     public Map<String, Object> readFileContent(String directory, String subPath) {
+        if (subPath == null || subPath.isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "subPath 不能为空");
+        }
+        Path sub = Paths.get(subPath);
+        if (sub.isAbsolute()) {
+            Path target = sub.normalize();
+            assertAllowedReadTarget(target);
+            return doReadFileAt(target);
+        }
         Path root = (directory == null || directory.isBlank() || "default".equals(directory))
                 ? resolveDefaultRoot() : resolveWorkspaceRoot(directory);
         return doReadFileContent(root, subPath);
@@ -288,11 +303,15 @@ public class WorkspaceService {
         if (!target.startsWith(root.normalize())) {
             throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
         }
+        return doReadFileAt(target);
+    }
+
+    private Map<String, Object> doReadFileAt(Path target) {
         if (!Files.exists(target)) {
-            throw new AppException(HttpStatus.NOT_FOUND, "文件不存在: " + subPath);
+            throw new AppException(HttpStatus.NOT_FOUND, "文件不存在: " + target);
         }
         if (Files.isDirectory(target)) {
-            throw new AppException(HttpStatus.BAD_REQUEST, "目标是一个目录，无法预览: " + subPath);
+            throw new AppException(HttpStatus.BAD_REQUEST, "目标是一个目录，无法预览: " + target);
         }
         try {
             long size = Files.size(target);
@@ -336,16 +355,84 @@ public class WorkspaceService {
     }
 
     private Path resolveWorkspaceRoot(String directory) {
-        Path root = Paths.get(directory);
-        if (!Files.exists(root) || !Files.isDirectory(root)) {
-            throw new AppException(HttpStatus.NOT_FOUND, "工作空间目录不存在: " + directory);
+        if (directory == null || directory.isBlank() || "default".equals(directory)) {
+            return resolveDefaultRoot();
         }
-        return root.normalize();
+        Path asPath = Paths.get(directory);
+        if (Files.exists(asPath) && Files.isDirectory(asPath)) {
+            return asPath.normalize();
+        }
+        Path alias = resolveScopeAliasRoot(directory);
+        if (alias != null) {
+            return alias;
+        }
+        throw new AppException(HttpStatus.NOT_FOUND, "工作空间目录不存在: " + directory);
+    }
+
+    /** 物料库 job scope 别名：agent-composer → {repo}/agents/composer */
+    private Path resolveScopeAliasRoot(String directory) {
+        Path repoRoot = resolveDefaultRoot();
+        if (directory.startsWith(AGENT_SCOPE_PREFIX)) {
+            String agentId = directory.substring(AGENT_SCOPE_PREFIX.length()).trim();
+            if (!agentId.isEmpty()) {
+                Path agentRoot = repoRoot.resolve("agents").resolve(agentId).normalize();
+                if (Files.exists(agentRoot) && Files.isDirectory(agentRoot)) {
+                    return agentRoot;
+                }
+            }
+        }
+        if ("system".equals(directory)) {
+            Path systemRoot = repoRoot.resolve("system").normalize();
+            if (Files.exists(systemRoot) && Files.isDirectory(systemRoot)) {
+                return systemRoot;
+            }
+        }
+        if (directory.startsWith(USER_SCOPE_PREFIX)) {
+            String userCode = directory.substring(USER_SCOPE_PREFIX.length()).trim();
+            if (!userCode.isEmpty()) {
+                Path userRoot = repoRoot.resolve("doppel").resolve(userCode).normalize();
+                if (Files.exists(userRoot) && Files.isDirectory(userRoot)) {
+                    return userRoot;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void assertAllowedReadTarget(Path target) {
+        if (!Files.exists(target)) {
+            throw new AppException(HttpStatus.NOT_FOUND, "文件不存在: " + target);
+        }
+        Path normalized = target.normalize();
+        Path defaultRoot = resolveDefaultRoot().normalize();
+        if (normalized.startsWith(defaultRoot)) {
+            return;
+        }
+        for (Map<String, Object> ws : workspaceMapper.listAll()) {
+            Object dirObj = ws.get("directory");
+            if (dirObj == null) {
+                continue;
+            }
+            String dir = String.valueOf(dirObj).trim();
+            if (dir.isEmpty()) {
+                continue;
+            }
+            Path wsRoot = Paths.get(dir).toAbsolutePath().normalize();
+            if (Files.exists(wsRoot) && normalized.startsWith(wsRoot)) {
+                return;
+            }
+        }
+        throw new AppException(HttpStatus.BAD_REQUEST, "非法路径");
     }
 
     private Path resolveDefaultRoot() {
         // default 工作空间 = dgspace 数据目录（agentrt 空间根目录）
-        // 优先查找 dgspace.repo-root 配置，再尝试项目根下的 dgspace 子目录，再 .run/dgspace
+        if (dgspaceRepoRootConfig != null && !dgspaceRepoRootConfig.isBlank()) {
+            Path root = Paths.get(dgspaceRepoRootConfig).toAbsolutePath().normalize();
+            if (Files.exists(root) && Files.isDirectory(root)) {
+                return root;
+            }
+        }
         String repoRoot = System.getProperty("agentrt.dgspace.repo-root", "");
         if (!repoRoot.isBlank()) {
             Path root = Paths.get(repoRoot).normalize();

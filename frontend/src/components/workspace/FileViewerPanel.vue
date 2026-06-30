@@ -3,7 +3,8 @@ import { ref, watch, computed, defineAsyncComponent } from 'vue'
 import { X, FolderOpen, Copy, Maximize2 } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { useWorkspaceStore } from '@/stores/workspace'
-import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
+import { useRightWorkspaceStore, type ViewerFile } from '@/stores/rightWorkspace'
+import { useSessionViewDirectory } from '@/composables/useActiveSessionId'
 import { C } from '@/theme/colors'
 
 // file-viewer v2：CSS 静态导入，组件按需加载；通过 options.theme='light' 控制主题
@@ -21,8 +22,9 @@ const viewerOptions = {
 
 const workspaceStore = useWorkspaceStore()
 const rightWorkspace = useRightWorkspaceStore()
+const viewDirectory = useSessionViewDirectory()
 
-const props = defineProps<{ file: { path: string; name: string } }>()
+const props = defineProps<{ file: ViewerFile }>()
 
 const loading = ref(false)
 const errorMsg = ref('')
@@ -68,7 +70,11 @@ async function fetchFileContent(): Promise<void> {
   fileObj.value = null
   fileText.value = null
   try {
-    const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+    const dir =
+      props.file?.directory
+      || viewDirectory.value
+      || workspaceStore.activeWorkspace
+      || workspaceStore.defaultWorkspace
     const res = await fetch('/api/workspace/file-content', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

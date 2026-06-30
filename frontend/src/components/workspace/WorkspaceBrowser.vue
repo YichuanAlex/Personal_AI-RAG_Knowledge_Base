@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   ChevronDown,
   ChevronRight,
@@ -16,11 +17,78 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useRightWorkspaceStore } from '@/stores/rightWorkspace'
+import { useSessionViewDirectory } from '@/composables/useActiveSessionId'
 import { C } from '@/theme/colors'
 import { buildWorkspaceDragPayload, WORKSPACE_NODE_DRAG_MIME } from 'agentrt-chat'
 
 const workspaceStore = useWorkspaceStore()
 const rightWorkspace = useRightWorkspaceStore()
+const route = useRoute()
+const viewDirectory = useSessionViewDirectory()
+
+interface WorkspaceBrowseOption {
+  directory: string
+  label: string
+}
+
+function labelForDirectory(dir: string): string {
+  if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
+  const ws = workspaceStore.workspaces.find((w) => w.directory === dir)
+  if (ws?.name) return ws.name
+  if (dir.startsWith('agent-')) return dir.slice('agent-'.length)
+  return dir.split('/').pop() || dir
+}
+
+/** 会话页默认目录；非会话页用 sidebar 当前工作空间 */
+const defaultBrowseDirectory = computed(() => {
+  if (route.path.startsWith('/session') && viewDirectory.value) {
+    return viewDirectory.value
+  }
+  return workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+})
+
+/** 浏览面板内可选的工作空间列表（去重） */
+const workspaceBrowseOptions = computed<WorkspaceBrowseOption[]>(() => {
+  const seen = new Set<string>()
+  const options: WorkspaceBrowseOption[] = []
+  const push = (directory: string | undefined | null) => {
+    const dir = (directory || '').trim()
+    if (!dir || seen.has(dir)) return
+    seen.add(dir)
+    options.push({ directory: dir, label: labelForDirectory(dir) })
+  }
+  if (route.path.startsWith('/session') && viewDirectory.value) {
+    push(viewDirectory.value)
+  }
+  push(workspaceStore.defaultWorkspace)
+  for (const ws of workspaceStore.workspaces) {
+    push(ws.directory)
+  }
+  push(workspaceStore.activeWorkspace)
+  return options
+})
+
+const showWorkspacePicker = computed(() => workspaceBrowseOptions.value.length > 1)
+
+/** 用户在浏览面板内手动切换的工作空间；会话切换时重置 */
+const browseDirectoryOverride = ref<string | null>(null)
+const workspaceMenuOpen = ref(false)
+const workspaceMenuWrapRef = ref<HTMLElement | null>(null)
+
+const browseDirectory = computed(
+  () => browseDirectoryOverride.value ?? defaultBrowseDirectory.value,
+)
+
+watch(defaultBrowseDirectory, () => {
+  browseDirectoryOverride.value = null
+})
+
+const workspaceName = computed(() => labelForDirectory(browseDirectory.value))
+
+function selectBrowseDirectory(directory: string) {
+  browseDirectoryOverride.value = directory
+  workspaceMenuOpen.value = false
+}
 
 interface FileNode {
   name: string
@@ -62,15 +130,8 @@ const filterText = ref('')
 const sortMode = ref<SortMode>(loadSortMode())
 const sortMenuOpen = ref(false)
 
-const workspaceName = computed(() => {
-  const dir = workspaceStore.activeWorkspace
-  if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
-  const ws = workspaceStore.workspaces.find((w) => w.directory === dir)
-  return ws ? ws.name : dir.split('/').pop() || dir
-})
-
 async function loadChildren(parentPath: string): Promise<FileNode[]> {
-  const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+  const dir = browseDirectory.value
   const res = await fetch('/api/workspace/file-tree', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -225,12 +286,16 @@ async function toggleDir(node: FileNode) {
 
 function onFileClick(node: FileNode) {
   if (node.type !== 'file') return
-  rightWorkspace.openViewer({ path: node.path, name: node.name })
+  rightWorkspace.openViewer({
+    path: node.path,
+    name: node.name,
+    directory: browseDirectory.value,
+  })
 }
 
 /** 工作空间内相对路径 → 绝对路径（拖拽 payload 用绝对路径，AI 无歧义）。 */
 function absolutePath(node: FileNode): string {
-  const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+  const dir = browseDirectory.value
   if (!dir) return node.path
   const base = dir.endsWith('/') ? dir.slice(0, -1) : dir
   return node.path ? `${base}/${node.path}` : base
@@ -320,7 +385,7 @@ async function confirmRename(node: FileNode) {
   }
   renamingPath.value = node.path
   try {
-    const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+    const dir = browseDirectory.value
     const res = await fetch('/api/workspace/file-rename', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -334,7 +399,7 @@ async function confirmRename(node: FileNode) {
     const nextPath = typeof data.path === 'string' ? data.path : node.path
     const nextName = typeof data.name === 'string' ? data.name : newName
     if (rightWorkspace.viewerFile?.path === node.path) {
-      rightWorkspace.openViewer({ path: nextPath, name: nextName })
+      rightWorkspace.openViewer({ path: nextPath, name: nextName, directory: dir })
     }
     await refreshTree()
     ElMessage.success(`已重命名为「${nextName}」`)
@@ -358,7 +423,7 @@ async function confirmDelete(node: FileNode) {
   }
   deletingPath.value = node.path
   try {
-    const dir = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
+    const dir = browseDirectory.value
     const res = await fetch('/api/workspace/file-delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -380,7 +445,7 @@ async function confirmDelete(node: FileNode) {
   }
 }
 
-watch(() => workspaceStore.activeWorkspace, () => loadRoot())
+watch(browseDirectory, () => loadRoot())
 onMounted(() => loadRoot())
 
 // 外部（如 write_begin 文件创建回调）通过 store.refreshBrowser() 触发刷新
@@ -391,16 +456,20 @@ watch(
   },
 )
 
-// 排序菜单点击外部关闭
+// 排序 / 工作空间菜单：点击外部关闭
 const sortWrapRef = ref<HTMLElement | null>(null)
 function onWindowPointerDown(e: PointerEvent) {
-  if (!sortMenuOpen.value) return
-  if (sortWrapRef.value && e.target instanceof Node && !sortWrapRef.value.contains(e.target)) {
+  const target = e.target
+  if (!(target instanceof Node)) return
+  if (sortMenuOpen.value && sortWrapRef.value && !sortWrapRef.value.contains(target)) {
     sortMenuOpen.value = false
   }
+  if (workspaceMenuOpen.value && workspaceMenuWrapRef.value && !workspaceMenuWrapRef.value.contains(target)) {
+    workspaceMenuOpen.value = false
+  }
 }
-watch(sortMenuOpen, (open) => {
-  if (open) window.addEventListener('pointerdown', onWindowPointerDown)
+watch([sortMenuOpen, workspaceMenuOpen], ([sortOpen, wsOpen]) => {
+  if (sortOpen || wsOpen) window.addEventListener('pointerdown', onWindowPointerDown)
   else window.removeEventListener('pointerdown', onWindowPointerDown)
 })
 onBeforeUnmount(() => window.removeEventListener('pointerdown', onWindowPointerDown))
@@ -480,7 +549,46 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
     <!-- Header -->
     <div class="wb-header">
       <span class="wb-title" :style="{ color: C.text }">工作空间</span>
-      <span class="wb-sub" :style="{ color: C.textFaint }">{{ workspaceName }}</span>
+      <div
+        v-if="showWorkspacePicker"
+        ref="workspaceMenuWrapRef"
+        class="wb-workspace-picker"
+      >
+        <button
+          type="button"
+          class="wb-sub-btn"
+          :style="{ color: C.textFaint }"
+          :title="'切换工作空间：' + workspaceName"
+          @click="workspaceMenuOpen = !workspaceMenuOpen"
+        >
+          <span class="wb-sub">{{ workspaceName }}</span>
+          <ChevronDown
+            :size="12"
+            class="wb-sub-chevron"
+            :class="{ 'wb-sub-chevron--open': workspaceMenuOpen }"
+            :style="{ color: C.textFaint }"
+          />
+        </button>
+        <div
+          v-if="workspaceMenuOpen"
+          class="wb-sort-menu wb-workspace-menu"
+          :style="{ background: C.panel, borderColor: C.border }"
+        >
+          <button
+            v-for="opt in workspaceBrowseOptions"
+            :key="opt.directory"
+            type="button"
+            class="wb-sort-item"
+            :class="{ 'wb-sort-item--active': opt.directory === browseDirectory }"
+            :style="{ color: opt.directory === browseDirectory ? C.text : C.textDim }"
+            @click="selectBrowseDirectory(opt.directory)"
+          >
+            <span class="wb-sort-label">{{ opt.label }}</span>
+            <Check v-if="opt.directory === browseDirectory" :size="12" :style="{ color: C.accent }" />
+          </button>
+        </div>
+      </div>
+      <span v-else class="wb-sub" :style="{ color: C.textFaint }">{{ workspaceName }}</span>
       <div class="wb-actions">
         <div ref="sortWrapRef" class="wb-sort">
           <button
@@ -686,6 +794,43 @@ const selectedPath = computed(() => rightWorkspace.viewerFile?.path ?? '')
   white-space: nowrap;
   flex: 1;
   min-width: 0;
+}
+.wb-workspace-picker {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.wb-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+.wb-sub-btn:hover {
+  background: rgba(24, 33, 22, 0.06);
+}
+.wb-sub-chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.wb-sub-chevron--open {
+  transform: rotate(180deg);
+}
+.wb-workspace-menu {
+  left: 0;
+  right: auto;
+  min-width: 180px;
+  max-width: min(280px, 70vw);
 }
 .wb-actions {
   display: flex;

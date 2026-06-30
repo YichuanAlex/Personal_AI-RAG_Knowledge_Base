@@ -101,7 +101,8 @@ public class JobCreateTool extends CreateToolBase {
                     message,
                     description == null ? "" : description.trim(),
                     enabled == null || enabled,
-                    handlerName);
+                    handlerName,
+                    JobToolSupport.captureSessionWorkspaceDirectory());
             writeText(file, yaml);
             reload();
             int schedulerUpserts = notifyJobScheduler();
@@ -122,7 +123,7 @@ public class JobCreateTool extends CreateToolBase {
 
     private static String buildJobYaml(String name, String agentId, String cronExpr,
                                        String tz, String message, String description,
-                                       boolean enabled, String handler) {
+                                       boolean enabled, String handler, String workspace) {
         StringBuilder sb = new StringBuilder();
         sb.append("apiVersion: agentrt.io/job/v1\n");
         sb.append("kind: JobDefinition\n\n");
@@ -137,6 +138,9 @@ public class JobCreateTool extends CreateToolBase {
         sb.append("  enabled: ").append(enabled).append("\n");
         sb.append("  params:\n");
         sb.append("    agent: ").append(agentId).append("\n");
+        if (workspace != null && !workspace.isBlank()) {
+            sb.append("    workspace: ").append(escYaml(workspace)).append("\n");
+        }
         sb.append("    prompt: |\n");
         for (String line : message.split("\n", -1)) {
             sb.append("      ").append(line).append("\n");

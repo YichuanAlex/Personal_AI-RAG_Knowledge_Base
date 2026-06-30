@@ -1,5 +1,6 @@
-/** BuildAgent — 挂载 agent_create / avatar_create 技能 */
+/** BuildAgent — 挂载 agent_create / avatar_create / job_create 技能 */
 export const BUILD_AGENT = 'build'
+export const JOB_CREATE_SKILL = 'job_create'
 
 export type CreateAssetKind = 'agent' | 'avatar'
 
@@ -26,12 +27,21 @@ function parseSkillNames(raw: string | null): string[] {
 
 /** 写入欢迎页 pre-session 状态：默认 BuildAgent + 创建技能 chip */
 export function prepareCreateSession(directory: string, kind: CreateAssetKind): void {
-  const skill = skillNameForCreateKind(kind)
+  prepareBootstrapSession(directory, BUILD_AGENT, skillNameForCreateKind(kind))
+}
+
+/** 新建自动化：跳转会话并预挂载 job_create 技能与目标智能体/分身 */
+export function prepareJobCreateSession(directory: string, agentName: string): void {
+  const agent = agentName?.trim() || BUILD_AGENT
+  prepareBootstrapSession(directory, agent, JOB_CREATE_SKILL)
+}
+
+function prepareBootstrapSession(directory: string, agent: string, skill: string): void {
   try {
     sessionStorage.setItem(GLOBAL_BOOTSTRAP_SKILLS_KEY, skill)
-    sessionStorage.setItem(GLOBAL_BOOTSTRAP_AGENT_KEY, BUILD_AGENT)
+    sessionStorage.setItem(GLOBAL_BOOTSTRAP_AGENT_KEY, agent)
     if (directory) {
-      sessionStorage.setItem(preSessionAgentStorageKey(directory), BUILD_AGENT)
+      sessionStorage.setItem(preSessionAgentStorageKey(directory), agent)
       sessionStorage.setItem(preSessionBootstrapSkillsStorageKey(directory), skill)
     }
   } catch {

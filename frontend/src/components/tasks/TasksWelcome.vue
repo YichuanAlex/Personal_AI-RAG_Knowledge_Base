@@ -68,9 +68,15 @@ function pendingBootstrapSkillNames(): string[] {
 }
 
 function resolveBootstrapAgentName(): string {
-  const fromProps = ctx.bootstrapSkillNames?.()?.length ? BUILD_AGENT : null
-  if (fromProps) return fromProps
-  return peekBootstrapAgentName(workspaceDirectory()) || BUILD_AGENT
+  const fromStorage = peekBootstrapAgentName(workspaceDirectory())
+  if (fromStorage) return fromStorage
+  const current = selectedAgent.value?.name?.trim()
+  if (current) return current
+  const names = pendingBootstrapSkillNames()
+  if (names.some((n) => n === 'agent_create' || n === 'avatar_create')) {
+    return BUILD_AGENT
+  }
+  return BUILD_AGENT
 }
 
 function getPromptPayload(): { text: string; skills: AgentSkillItem[] } {
@@ -91,6 +97,10 @@ const SKILL_STUBS: Record<string, AgentSkillItem> = {
   avatar_create: {
     name: 'avatar_create',
     description: '创建新的数字分身（avatar）',
+  },
+  job_create: {
+    name: 'job_create',
+    description: '创建定时任务（.agent/jobs/*.job.yaml）',
   },
 }
 

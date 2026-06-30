@@ -22,6 +22,8 @@ export interface AutomationView {
   agent: string
   prompt: string
   scope: string
+  scopeLabel?: string
+  yamlPath?: string
   scheduleLabel: string
   triggerType?: string
   triggerExpr?: string
@@ -34,7 +36,7 @@ export interface AutomationView {
   /** 单次计划时间，nextFireAt 消费为 0 后仍可从后端读取 */
   onceAtMs?: number
   lastRun?: LastRunView
-  origin?: 'ui' | 'conversation'
+  origin?: 'ui' | 'conversation' | 'yaml'
 }
 
 export interface AutomationRunView {

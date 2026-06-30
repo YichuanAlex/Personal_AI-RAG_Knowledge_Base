@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { C } from '@/theme/colors'
 import { useAutomationList } from '@/composables/useAutomationList'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { type AgentCardData, agentrtPickerAgentName } from '@/api/agentHubApi'
+import { prepareJobCreateSession } from '@/utils/createAgentSessionBootstrap'
 import type { AutomationView } from '@/types/automation'
+import AutomationAgentPickerModal from './AutomationAgentPickerModal.vue'
 import AutomationCard from './AutomationCard.vue'
 import AutomationEditorModal from './AutomationEditorModal.vue'
 
+const router = useRouter()
 const { items, loading, error, load, refresh } = useAutomationList()
 const workspaceStore = useWorkspaceStore()
 
 const showModal = ref(false)
-const modalMode = ref<'create' | 'edit'>('create')
+const showAgentPicker = ref(false)
 const editingItem = ref<AutomationView | null>(null)
 const expandedJobKey = ref<string | null>(null)
 
@@ -21,13 +26,25 @@ onMounted(async () => {
 })
 
 function openCreate() {
-  modalMode.value = 'create'
-  editingItem.value = null
-  showModal.value = true
+  showAgentPicker.value = true
+}
+
+function closeAgentPicker() {
+  showAgentPicker.value = false
+}
+
+function onAgentPicked(card: AgentCardData) {
+  const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
+  const agentName = agentrtPickerAgentName(card)
+  prepareJobCreateSession(directory, agentName)
+  showAgentPicker.value = false
+  void router.push({
+    path: '/session',
+    query: directory ? { dir: encodeURIComponent(directory) } : undefined,
+  })
 }
 
 function openDetail(item: AutomationView) {
-  modalMode.value = 'edit'
   editingItem.value = item
   showModal.value = true
 }
@@ -121,10 +138,16 @@ function handleSaved() {
 
     <AutomationEditorModal
       :show="showModal"
-      :mode="modalMode"
+      mode="edit"
       :initial="editingItem"
       @close="closeModal"
       @saved="handleSaved"
+    />
+
+    <AutomationAgentPickerModal
+      :show="showAgentPicker"
+      @close="closeAgentPicker"
+      @confirm="onAgentPicked"
     />
   </div>
 </template>

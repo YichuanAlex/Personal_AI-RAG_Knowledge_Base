@@ -9,6 +9,7 @@ import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.asset.agent.AgentInfo;
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
+import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import com.winning.ihs.agentrt.job.definition.JobKey;
 import com.winning.ihs.agentrt.core.project.Instance;
 
@@ -26,6 +27,9 @@ public final class JobToolSupport {
 
     public static final Set<String> HANDLER_WHITELIST = Set.of(
             "prompt.run", "memory.extract", "memory.consolidate", "memory.maintain", "memory.flush", "noop");
+
+    /** job yaml/dialog params：创建时写入的前端工作空间，执行时产物落盘目录 */
+    public static final String PARAM_WORKSPACE = "workspace";
 
     /** 单元测试可强制视为已启用。 */
     private static volatile Boolean forceEnabled;
@@ -79,9 +83,43 @@ public final class JobToolSupport {
         }
         Object root = agent.getOptions().get("workspace_root");
         if (root instanceof String s && !s.isBlank()) {
-            return Path.of(s.trim()).toAbsolutePath().normalize().toString();
+            return normalizeWorkspacePath(s);
         }
         return null;
+    }
+
+    public static String normalizeWorkspacePath(String directory) {
+        if (directory == null || directory.isBlank()) {
+            return null;
+        }
+        return Path.of(directory.trim()).toAbsolutePath().normalize().toString();
+    }
+
+    public static String workspaceFromJobParams(Map<String, Object> params) {
+        if (params == null || params.isEmpty()) {
+            return null;
+        }
+        Object value = params.get(PARAM_WORKSPACE);
+        if (value instanceof String s && !s.isBlank()) {
+            return normalizeWorkspacePath(s);
+        }
+        return null;
+    }
+
+    public static String workspaceFromJobDef(JobDef def) {
+        if (def == null) {
+            return null;
+        }
+        return workspaceFromJobParams(HeadlessPromptRunner.parseParams(def));
+    }
+
+    /** 创建 job 时捕获当前会话的前端工作空间（?directory= / InstanceContext）。 */
+    public static String captureSessionWorkspaceDirectory() {
+        String dir = RequestCtx.capturedSessionDirectory();
+        if (dir == null || dir.isBlank()) {
+            dir = RequestCtx.sessionDirectory();
+        }
+        return normalizeWorkspacePath(dir);
     }
 
     /**

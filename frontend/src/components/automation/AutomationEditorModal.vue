@@ -7,6 +7,7 @@ import {
   deleteAutomation,
   enableAutomation,
   triggerAutomation,
+  updateYamlAutomation,
   upsertAutomation,
 } from '@/api/automationApi'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -82,6 +83,7 @@ const schedule = ref<ScheduleForm>(defaultScheduleForm())
 const title = computed(() => (props.mode === 'create' ? '新建自动化' : '编辑自动化'))
 const nameLocked = computed(() => props.mode === 'edit')
 const workspaceLocked = computed(() => props.mode === 'edit')
+const isYamlJob = computed(() => props.initial?.origin === 'yaml')
 
 watch(() => props.show, (visible) => {
   if (visible) void loadAgents()
@@ -150,19 +152,42 @@ async function handleSave() {
     ElMessage.warning('请填写名称和提示词')
     return
   }
+  const scheduleError = validateScheduleForm(schedule.value, {
+    allowPastOnce: props.mode === 'edit',
+  })
+  if (scheduleError) {
+    ElMessage.warning(scheduleError)
+    return
+  }
+
+  if (isYamlJob.value) {
+    if (!props.initial?.jobKey) return
+    saving.value = true
+    try {
+      await updateYamlAutomation({
+        jobKey: props.initial.jobKey,
+        displayName: displayName.value.trim(),
+        prompt: prompt.value.trim(),
+        enabled: enabled.value,
+        ...toUpsertSchedule(schedule.value),
+      })
+      ElMessage.success('已保存到物料库')
+      emit('saved')
+      emit('close')
+    } catch (e) {
+      ElMessage.error(e instanceof Error ? e.message : '保存失败')
+    } finally {
+      saving.value = false
+    }
+    return
+  }
+
   if (!selectedDirectory.value.trim()) {
     ElMessage.warning('请选择工作空间')
     return
   }
   if (!agent.value.trim()) {
     ElMessage.warning('请选择执行智能体')
-    return
-  }
-  const scheduleError = validateScheduleForm(schedule.value, {
-    allowPastOnce: props.mode === 'edit',
-  })
-  if (scheduleError) {
-    ElMessage.warning(scheduleError)
     return
   }
   const jobName = nameLocked.value ? name.value : slugifyName(displayName.value)
@@ -254,7 +279,7 @@ function formatDate(ms: number): string {
         @click.self="handleClose"
       >
         <div
-          class="modal-card flex max-h-[85vh] w-[680px] flex-col overflow-hidden rounded-2xl border shadow-2xl"
+          class="modal-card flex max-h-[85vh] min-h-0 w-[680px] flex-col overflow-hidden rounded-2xl border shadow-2xl"
           :style="{ borderColor: C.border, background: C.panel }"
           @click.stop
         >
@@ -274,6 +299,13 @@ function formatDate(ms: number): string {
                 创建于 {{ formatDate(initial.createdAt) }} · 已运行 {{ initial.runCount }} 次
                 · {{ enabled ? '运行中' : '已暂停' }}
               </p>
+              <p
+                v-if="isYamlJob && initial?.yamlPath"
+                class="mt-1 text-xs"
+                :style="{ color: C.textMute }"
+              >
+                物料库：{{ initial.yamlPath }} · 保存将直接更新该 yaml 文件
+              </p>
             </div>
             <button
               class="rounded-lg p-2 transition-all hover:bg-black/5"
@@ -284,7 +316,7 @@ function formatDate(ms: number): string {
             </button>
           </div>
 
-          <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+          <div class="modal-body flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-4">
             <div>
               <label class="mb-1 block text-xs font-medium" :style="{ color: C.textDim }">名称</label>
               <input
@@ -325,7 +357,7 @@ function formatDate(ms: number): string {
                 class="ep-field"
                 popper-class="ep-popper"
                 :loading="agentsLoading"
-                :disabled="agentsLoading"
+                :disabled="agentsLoading || isYamlJob"
                 placeholder="选择智能体"
               >
                 <ElOption
@@ -422,6 +454,20 @@ function formatDate(ms: number): string {
 </template>
 
 <style scoped>
+.modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(24, 33, 22, 0.25) transparent;
+}
+
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(24, 33, 22, 0.2);
+}
+
 .prompt-area {
   min-height: 160px;
 }

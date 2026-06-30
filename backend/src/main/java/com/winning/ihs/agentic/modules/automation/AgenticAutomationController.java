@@ -30,6 +30,11 @@ public class AgenticAutomationController {
         return ApiResponse.ok(automationService.upsert(req));
     }
 
+    @PostMapping("/update-yaml")
+    public ApiResponse<AutomationView> updateYaml(@RequestBody AutomationYamlUpdateRequest req) {
+        return ApiResponse.ok(automationService.updateYaml(req));
+    }
+
     @PostMapping("/enable")
     public ApiResponse<Void> enable(@RequestBody AutomationEnableRequest req) {
         automationService.enable(req.getJobKey(), req.isEnabled());

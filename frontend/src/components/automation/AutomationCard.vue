@@ -47,8 +47,9 @@ const iconColor = computed(() => {
 })
 
 const workspaceLabel = computed(() => {
+  if (props.item.scopeLabel) return props.item.scopeLabel
   const dir = scopeToDirectory(props.item.scope)
-  if (!dir) return ''
+  if (!dir) return props.item.scope || ''
   if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
   const ws = workspaceStore.workspaces.find((w) => w.directory === dir)
   return ws?.name || dir.split('/').pop() || dir
@@ -56,7 +57,8 @@ const workspaceLabel = computed(() => {
 
 const metaLine = computed(() => {
   const parts = [workspaceLabel.value, props.item.agent, props.item.scheduleLabel].filter(Boolean)
-  if (props.item.origin === 'conversation') parts.push('对话创建')
+  if (props.item.origin === 'yaml') parts.push('物料库')
+  else if (props.item.origin === 'conversation') parts.push('对话创建')
   return parts.join(' · ')
 })
 

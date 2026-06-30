@@ -9,6 +9,7 @@ import com.winning.ihs.agentrt.base.api.JobApi;
 import com.winning.ihs.agentrt.base.api.JobApiHolder;
 import com.winning.ihs.agentrt.base.model.JobDef;
 import com.winning.ihs.agentrt.base.model.JobTodo;
+import com.winning.ihs.agentic.modules.dgspace.DgspaceLocalJobService;
 import com.winning.ihs.agentrt.tools.job.JobDialogOperations;
 import com.winning.ihs.agentrt.job.execute.HeadlessPromptRunner;
 import lombok.RequiredArgsConstructor;
@@ -26,20 +27,18 @@ public class AutomationService {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    private final DgspaceLocalJobService localJobService;
+
     public List<AutomationView> list(String directory) {
-        requireDirectory(directory);
-        JobApi api = requireJobApi();
-        return api.listDialogDefs(directory).stream()
-                .sorted(Comparator.comparingLong(JobDef::getUpdatedAt).reversed())
-                .map(def -> toView(def, api))
+        JobApi api = optionalJobApi();
+        return localJobService.listAll().stream()
+                .map(item -> toViewFromYaml(item, api))
                 .toList();
     }
 
     public AutomationView detail(String jobKey, String directory) {
-        requireDirectory(directory);
-        JobApi api = requireJobApi();
-        JobDef def = requireDialogJob(api, jobKey, directory);
-        return toView(def, api);
+        DgspaceLocalJobService.LocalJobItem item = localJobService.requireByJobKey(jobKey);
+        return toViewFromYaml(item, optionalJobApi());
     }
 
     public AutomationView upsert(AutomationUpsertRequest req) {
@@ -58,20 +57,53 @@ public class AutomationService {
     }
 
     public void enable(String jobKey, boolean enabled) {
-        JobApi api = requireJobApi();
-        if (!api.enableDef(jobKey, enabled)) {
-            throw new AppException(HttpStatus.NOT_FOUND, "Job not found: " + jobKey);
+        try {
+            localJobService.setEnabled(jobKey, enabled);
+        } catch (IllegalArgumentException e) {
+            throw new AppException(HttpStatus.NOT_FOUND, e.getMessage());
+        } catch (Exception e) {
+            throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "更新任务状态失败: " + e.getMessage());
         }
     }
 
     public void delete(String jobKey) {
-        JobApi api = requireJobApi();
-        if (!api.removeDef(jobKey)) {
-            throw new AppException(HttpStatus.NOT_FOUND, "Job not found: " + jobKey);
+        try {
+            localJobService.deleteByJobKey(jobKey);
+        } catch (IllegalArgumentException e) {
+            throw new AppException(HttpStatus.NOT_FOUND, e.getMessage());
+        } catch (Exception e) {
+            throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "删除任务失败: " + e.getMessage());
         }
     }
 
+    public AutomationView updateYaml(AutomationYamlUpdateRequest req) {
+        requireJobKey(req.getJobKey());
+        if (req.getDisplayName() == null || req.getDisplayName().isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "displayName is required");
+        }
+        if (req.getPrompt() == null || req.getPrompt().isBlank()) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "prompt is required");
+        }
+        localJobService.requireByJobKey(req.getJobKey());
+        try {
+            localJobService.updateContent(req.getJobKey(), new DgspaceLocalJobService.YamlJobUpdate(
+                    req.getDisplayName().trim(),
+                    req.getPrompt().trim(),
+                    req.getScheduleMode(),
+                    req.getCronExpr(),
+                    req.getIntervalExpr(),
+                    req.getOnceAtMs(),
+                    req.getEnabled()));
+        } catch (IllegalArgumentException e) {
+            throw new AppException(HttpStatus.NOT_FOUND, e.getMessage());
+        } catch (Exception e) {
+            throw new AppException(HttpStatus.INTERNAL_SERVER_ERROR, "更新任务失败: " + e.getMessage());
+        }
+        return detail(req.getJobKey(), null);
+    }
+
     public String trigger(String jobKey) {
+        localJobService.requireByJobKey(jobKey);
         JobApi api = requireJobApi();
         try {
             return api.trigger(jobKey);
@@ -88,19 +120,25 @@ public class AutomationService {
 
     public List<AutomationRunView> listRuns(String jobKey, Integer limit) {
         requireJobKey(jobKey);
+        localJobService.requireByJobKey(jobKey);
         JobApi api = requireJobApi();
         JobDef def = api.getByKey(jobKey);
-        if (def == null || !JobDialogOperations.isDialog(def)) {
-            throw new AppException(HttpStatus.NOT_FOUND, "Job not found: " + jobKey);
-        }
         int max = limit != null && limit > 0 ? Math.min(limit, 200) : 50;
         Map<String, AutomationRunView> merged = new LinkedHashMap<>();
 
-        Map<String, Object> params = parseParams(def.getParamsJson());
-        for (Map<String, Object> entry : JobDialogOperations.runHistoryFromParams(params)) {
-            AutomationRunView view = runFromHistory(entry);
-            if (view.getTodoId() != null) {
-                merged.put(view.getTodoId(), view);
+        if (def != null) {
+            Map<String, Object> params = parseParams(def.getParamsJson());
+            for (Map<String, Object> entry : JobDialogOperations.runHistoryFromParams(params)) {
+                AutomationRunView view = runFromHistory(entry);
+                if (view.getTodoId() != null) {
+                    merged.put(view.getTodoId(), view);
+                }
+            }
+            if (merged.isEmpty()) {
+                Map<String, Object> lastRun = JobDialogOperations.lastRunFromParams(params);
+                if (lastRun != null && !lastRun.isEmpty()) {
+                    merged.put("legacy", legacyRunFromLastRun(lastRun));
+                }
             }
         }
 
@@ -108,17 +146,14 @@ public class AutomationService {
             merged.put(todo.getId(), runFromTodo(todo));
         }
 
-        if (merged.isEmpty()) {
-            Map<String, Object> lastRun = JobDialogOperations.lastRunFromParams(params);
-            if (lastRun != null && !lastRun.isEmpty()) {
-                merged.put("legacy", legacyRunFromLastRun(lastRun));
-            }
-        }
-
         return merged.values().stream()
                 .sorted(Comparator.comparingLong(this::runSortKey).reversed())
                 .limit(max)
                 .toList();
+    }
+
+    private JobApi optionalJobApi() {
+        return JobApiHolder.INSTANCE;
     }
 
     private JobApi requireJobApi() {
@@ -141,20 +176,57 @@ public class AutomationService {
         }
     }
 
-    private JobDef requireDialogJob(JobApi api, String jobKey, String directory) {
-        if (jobKey == null || jobKey.isBlank()) {
-            throw new AppException(HttpStatus.BAD_REQUEST, "jobKey is required");
+    private AutomationView toViewFromYaml(DgspaceLocalJobService.LocalJobItem item, JobApi api) {
+        JobDef scheduleDef = new JobDef();
+        scheduleDef.setTriggerType(item.triggerType());
+        scheduleDef.setTriggerExpr(item.triggerExpr());
+
+        AutomationView view = new AutomationView();
+        view.setJobKey(item.jobKey());
+        view.setName(item.name());
+        view.setDisplayName(item.displayName() != null ? item.displayName() : item.name());
+        view.setAgent(item.agent());
+        view.setPrompt(item.prompt());
+        view.setScope(item.scope());
+        view.setScopeLabel(item.scopeLabel());
+        view.setYamlPath(item.yamlRelativePath());
+        view.setTriggerType(item.triggerType());
+        view.setTriggerExpr(item.triggerExpr());
+        view.setScheduleLabel(ScheduleLabelFormatter.format(scheduleDef));
+        view.setEnabled(item.enabled());
+        view.setCreatedAt(item.updatedAt());
+        view.setUpdatedAt(item.updatedAt());
+        view.setOrigin("yaml");
+
+        if (api != null) {
+            JobDef runtime = api.getByKey(item.jobKey());
+            if (runtime != null) {
+                view.setEnabled(runtime.getEnabled() == 1);
+                view.setNextFireAt(runtime.getNextFireAt());
+                view.setRunCount(Math.max(api.countFinishedTodos(item.jobKey()), 0));
+                JobTodo latest = api.findLatestTodo(item.jobKey());
+                if (latest != null) {
+                    Long finishedAt = latest.getFinishedAt();
+                    view.setLastRun(toLastRunView(
+                            latest.getStatus(),
+                            finishedAt != null ? finishedAt : 0L,
+                            latest.getResultSummary()));
+                } else {
+                    Map<String, Object> params = parseParams(runtime.getParamsJson());
+                    Map<String, Object> storedLastRun = JobDialogOperations.lastRunFromParams(params);
+                    if (storedLastRun != null) {
+                        view.setLastRun(toLastRunView(
+                                stringParam(storedLastRun, "status", null),
+                                longParam(storedLastRun, "finishedAt", 0),
+                                stringParam(storedLastRun, "summary", null)));
+                    }
+                    view.setRunCount(Math.max(
+                            view.getRunCount(),
+                            JobDialogOperations.runCountFromParams(params)));
+                }
+            }
         }
-        JobDef def = api.getByKey(jobKey);
-        if (!JobDialogOperations.isDialog(def)) {
-            throw new AppException(HttpStatus.NOT_FOUND, "Job not found: " + jobKey);
-        }
-        boolean visible = api.listDialogDefs(directory).stream()
-                .anyMatch(d -> jobKey.equals(d.getJobKey()));
-        if (!visible) {
-            throw new AppException(HttpStatus.NOT_FOUND, "Job not found in workspace: " + jobKey);
-        }
-        return def;
+        return view;
     }
 
     private AutomationView toView(JobDef def, JobApi api) {

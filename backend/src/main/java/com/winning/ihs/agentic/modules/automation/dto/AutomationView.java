@@ -10,6 +10,10 @@ public class AutomationView {
     private String agent;
     private String prompt;
     private String scope;
+    /** 物料库 scope 展示标签，如 testbot / 公共 / 用户 admin */
+    private String scopeLabel;
+    /** 物料库内相对路径，如 dgspace/agents/testbot/.agent/jobs/foo.job.yaml */
+    private String yamlPath;
     private String scheduleLabel;
     private String triggerType;
     private String triggerExpr;

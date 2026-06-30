@@ -40,7 +40,23 @@ const { t } = useI18n()
 
 const toolEvents = inject(ChatmsgToolEventsKey, undefined)
 
+function extractOutputPath(output?: string): string | null {
+  if (!output?.trim()) return null
+  try {
+    const parsed = JSON.parse(output) as { path?: unknown }
+    if (typeof parsed.path === "string" && parsed.path.trim()) {
+      return parsed.path.trim()
+    }
+  } catch {
+    /* 非 JSON 或流式片段，忽略 */
+  }
+  return null
+}
+
 const filePath = computed(() => {
+  const resolved = extractOutputPath(props.output)
+  if (resolved) return resolved
+
   const input = props.input ?? {}
   const raw = props.raw ?? ""
   const path =
