@@ -9,10 +9,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,14 +38,20 @@ public class DgspaceLocalController {
     private final Path dgspaceRepoRoot;
     private final DgspaceLocalSkillService skillService;
     private final DgspaceLocalWincodeService wincodeService;
+    private final DgspaceLocalAgentConfigService agentConfigService;
+    private final DgspaceLocalResourceService resourceService;
 
     public DgspaceLocalController(GitDspaceSyncProperties props,
                                   DgspaceLocalSkillService skillService,
                                   DgspaceLocalWincodeService wincodeService,
+                                  DgspaceLocalAgentConfigService agentConfigService,
+                                  DgspaceLocalResourceService resourceService,
                                   @Value("${agentrt.dgspace.repo-root:./dgspace}") String dgspaceRepoRoot) {
         this.props = props;
         this.skillService = skillService;
         this.wincodeService = wincodeService;
+        this.agentConfigService = agentConfigService;
+        this.resourceService = resourceService;
         this.dgspaceRepoRoot = Path.of(dgspaceRepoRoot).toAbsolutePath().normalize();
     }
 
@@ -95,6 +104,118 @@ public class DgspaceLocalController {
             return ApiResponse.fail("技能不存在或路径无效");
         }
         return ApiResponse.ok(detail);
+    }
+
+    /** 读取本地智能体/分身配置（物料库 .agent 目录）。 */
+    @GetMapping("/agent-config")
+    public ApiResponse<DgspaceLocalAgentConfigService.AgentConfigDetail> agentConfig(
+            @RequestParam String kind,
+            @RequestParam String id,
+            @RequestParam(required = false) String userCode) {
+        DgspaceLocalAgentConfigService.AgentConfigDetail detail = agentConfigService.getConfig(kind, id, userCode);
+        if (detail == null) {
+            return ApiResponse.fail("配置不存在或路径无效");
+        }
+        return ApiResponse.ok(detail);
+    }
+
+    /** 保存本地智能体/分身配置到物料库文件。 */
+    @PutMapping("/agent-config")
+    public ApiResponse<Map<String, Object>> saveAgentConfig(
+            @RequestBody DgspaceLocalAgentConfigService.AgentConfigSaveRequest request) {
+        try {
+            agentConfigService.saveConfig(request);
+            boolean reloaded = triggerDgspaceReload();
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("saved", true);
+            data.put("reloaded", reloaded);
+            return ApiResponse.ok("配置已保存", data);
+        } catch (IllegalArgumentException error) {
+            return ApiResponse.fail(error.getMessage());
+        } catch (Exception error) {
+            log.warn("Save agent config failed: {}", error.getMessage());
+            return ApiResponse.fail("保存失败: " + error.getMessage());
+        }
+    }
+
+    /** 资源池 catalog — 已绑定 + 可绑定列表。 */
+    @GetMapping("/resource-catalog")
+    public ApiResponse<DgspaceLocalResourceService.ResourceCatalog> resourceCatalog(
+            @RequestParam String kind,
+            @RequestParam String id,
+            @RequestParam String resourceType,
+            @RequestParam(required = false) String userCode) {
+        try {
+            return ApiResponse.ok(resourceService.listCatalog(kind, id, userCode, resourceType));
+        } catch (IllegalArgumentException error) {
+            return ApiResponse.fail(error.getMessage());
+        } catch (Exception error) {
+            log.warn("List resource catalog failed: {}", error.getMessage());
+            return ApiResponse.fail("加载资源列表失败: " + error.getMessage());
+        }
+    }
+
+    /** 绑定资源 — 从资源池拷贝到 .agent 目录。 */
+    @PostMapping("/resource-bind")
+    public ApiResponse<Map<String, Object>> bindResource(
+            @RequestBody DgspaceLocalResourceService.ResourceBindRequest request) {
+        try {
+            List<String> bound = resourceService.bindResource(request);
+            boolean reloaded = triggerDgspaceReload();
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("bound", bound);
+            data.put("reloaded", reloaded);
+            return ApiResponse.ok("绑定成功", data);
+        } catch (IllegalArgumentException error) {
+            return ApiResponse.fail(error.getMessage());
+        } catch (Exception error) {
+            log.warn("Bind resource failed: {}", error.getMessage());
+            return ApiResponse.fail("绑定失败: " + error.getMessage());
+        }
+    }
+
+    /** 解绑资源 — 删除 .agent 下对应目录/文件。 */
+    @DeleteMapping("/resource-unbind")
+    public ApiResponse<Map<String, Object>> unbindResource(
+            @RequestParam String kind,
+            @RequestParam String id,
+            @RequestParam String resourceType,
+            @RequestParam String name,
+            @RequestParam(required = false) String userCode) {
+        try {
+            List<String> bound = resourceService.unbindResource(
+                    new DgspaceLocalResourceService.ResourceUnbindRequest(kind, id, userCode, resourceType, name));
+            boolean reloaded = triggerDgspaceReload();
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("bound", bound);
+            data.put("reloaded", reloaded);
+            return ApiResponse.ok("解绑成功", data);
+        } catch (IllegalArgumentException error) {
+            return ApiResponse.fail(error.getMessage());
+        } catch (Exception error) {
+            log.warn("Unbind resource failed: {}", error.getMessage());
+            return ApiResponse.fail("解绑失败: " + error.getMessage());
+        }
+    }
+
+    /** 上传分身头像 — 写入 .agent/person/avatar.* 并更新 agent.md appearance。 */
+    @PostMapping("/agent-config/avatar")
+    public ApiResponse<DgspaceLocalResourceService.AvatarUploadResult> uploadAvatar(
+            @RequestParam String kind,
+            @RequestParam String id,
+            @RequestParam(required = false) String userCode,
+            @RequestPart("file") MultipartFile file) {
+        try {
+            DgspaceLocalResourceService.AvatarUploadResult result =
+                    resourceService.uploadAvatar(kind, id, userCode, file);
+            triggerDgspaceReload();
+            return ApiResponse.ok("头像已上传", result);
+        } catch (IllegalArgumentException error) {
+            return ApiResponse.fail(error.getMessage());
+        } catch (Exception error) {
+            log.warn("Upload avatar failed: {}", error.getMessage());
+            return ApiResponse.fail("上传失败: " + error.getMessage());
+        }
     }
 
     /** WinCode 技能本地安装 — 仅落盘 zhaohuan_dgspace，不写库、不同步 Git。 */

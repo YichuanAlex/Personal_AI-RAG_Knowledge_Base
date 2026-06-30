@@ -16,6 +16,7 @@ import { type AgentCardData, agentrtPickerAgentName, deleteLocal } from '@/api/a
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import AgentCard from './AgentCard.vue'
+import LocalAgentConfigDrawer from './LocalAgentConfigDrawer.vue'
 import SummonProgressBar from './SummonProgressBar.vue'
 
 const router = useRouter()
@@ -24,6 +25,8 @@ const workspaceStore = useWorkspaceStore()
 
 const tab = ref<AgentTab>('local')
 const query = ref('')
+const configDrawerOpen = ref(false)
+const configCard = ref<AgentCardData | null>(null)
 
 const tabs = computed(() => [
   { id: 'local', label: '本地' },
@@ -111,6 +114,21 @@ const showSummonProgress = computed(() =>
 /** 立即使用：本地已有智能体/分身，直接跳会话主页并默认选中（不做文件迁移） */
 function onUse(card: AgentCardData) {
   openSessionWithAgent(card)
+}
+
+/** 打开本地智能体/分身配置 Drawer */
+function onConfig(card: AgentCardData) {
+  configCard.value = card
+  configDrawerOpen.value = true
+}
+
+function closeConfigDrawer() {
+  configDrawerOpen.value = false
+  configCard.value = null
+}
+
+async function onConfigSaved() {
+  await hub.loadLocal()
 }
 
 /** 删除本地创建的智能体/分身文件夹 */
@@ -242,6 +260,7 @@ watch(tab, (t) => {
           @summon="onSummon(item)"
           @use="onUse(item)"
           @delete="onDelete(item)"
+          @config="onConfig(item)"
         />
       </div>
     </div>
@@ -258,6 +277,13 @@ watch(tab, (t) => {
     >
       <SummonProgressBar :phase="hub.summonPhase" />
     </ElDialog>
+
+    <LocalAgentConfigDrawer
+      :show="configDrawerOpen"
+      :card="configCard"
+      @close="closeConfigDrawer"
+      @saved="onConfigSaved"
+    />
   </div>
 </template>
 

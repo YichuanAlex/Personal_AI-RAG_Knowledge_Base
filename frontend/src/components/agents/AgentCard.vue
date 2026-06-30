@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Bot, User, Trash2, Sparkles, Wrench, Plug, LayoutTemplate } from 'lucide-vue-next'
+import { Bot, User, Trash2, Settings, Sparkles, Wrench, Plug, LayoutTemplate } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 
 const props = withDefaults(
@@ -59,6 +59,7 @@ const emit = defineEmits<{
   summon: []
   use: []
   delete: []
+  config: []
 }>()
 
 const iconComponent = computed(() => (props.kind === 'agent' ? Bot : User))
@@ -201,9 +202,18 @@ const footerMeta = computed(() => {
           type="button"
           class="agent-card__icon-btn agent-card__icon-btn--danger"
           title="删除"
-          @click="emit('delete')"
+          @click.stop="emit('delete')"
         >
           <Trash2 :size="12" />
+        </button>
+        <button
+          v-if="source === 'local'"
+          type="button"
+          class="agent-card__icon-btn"
+          title="配置"
+          @click.stop="emit('config')"
+        >
+          <Settings :size="12" />
         </button>
         <button
           v-if="syncable"
@@ -478,6 +488,10 @@ const footerMeta = computed(() => {
 
 .agent-card__icon-btn--danger:hover {
   background: v-bind('C.dangerSoft');
+}
+
+.agent-card__icon-btn:hover {
+  background: v-bind('C.panelAlt');
 }
 
 .agent-card__cta {
