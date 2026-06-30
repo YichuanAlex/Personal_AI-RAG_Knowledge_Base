@@ -12,7 +12,7 @@ import {
   type CreateAssetKind,
 } from '@/utils/createAgentSessionBootstrap'
 import { useUserStore } from '@/stores/user'
-import { type AgentCardData, deleteLocal } from '@/api/agentHubApi'
+import { type AgentCardData, agentrtPickerAgentName, deleteLocal } from '@/api/agentHubApi'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import AgentCard from './AgentCard.vue'
@@ -57,10 +57,11 @@ function kindLabel(kind: 'agent' | 'avatar') {
 
 /**
  * 把指定智能体/分身写入会话主页的 pre-session picker，再跳转到 /session。
- * chatmsg 选择器按 agent 代码（agentrt 的 name = 目录 id）标识，故写入 card.id 而非显示名。
+ * chatmsg 选择器按 agentrt 的 name 标识：智能体=目录 code，分身=instanceId（非中心 appAgentId）。
  * 仅影响新会话（欢迎页）的默认智能体，不动其它会话。
  */
-function openSessionWithAgent(agentCode: string) {
+function openSessionWithAgent(card: AgentCardData) {
+  const agentCode = agentrtPickerAgentName(card)
   const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
   if (directory && agentCode) {
     try {
@@ -89,7 +90,7 @@ async function onSummon(card: AgentCardData) {
   await waitPhaseDone()
   hub.resetSummonState()
   ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
-  openSessionWithAgent(card.id)
+  openSessionWithAgent(card)
 }
 
 /** 等 summonPhase 变为 done 后短暂停留，让用户看到完成状态。 */
@@ -109,7 +110,7 @@ const showSummonProgress = computed(() =>
 
 /** 立即使用：本地已有智能体/分身，直接跳会话主页并默认选中（不做文件迁移） */
 function onUse(card: AgentCardData) {
-  openSessionWithAgent(card.id)
+  openSessionWithAgent(card)
 }
 
 /** 删除本地创建的智能体/分身文件夹 */

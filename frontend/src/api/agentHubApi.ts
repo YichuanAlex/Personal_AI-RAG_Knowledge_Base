@@ -23,8 +23,16 @@ export interface Bindings {
 }
 
 /** 统一卡片数据形状 — 中心与本地共用 */
+/** agentrt /agent 列表里的 name：智能体=目录 code，分身=instanceId */
+export function agentrtPickerAgentName(card: Pick<AgentCardData, 'id' | 'code' | 'kind'>): string {
+  if (card.kind === 'avatar') {
+    return card.id
+  }
+  return (card.code?.trim() || card.id).trim()
+}
+
 export interface AgentCardData {
-  /** 唯一标识 — 中心分身取 avatarInstanceId（与 agentrt 注册的 name=instance_id 对齐） */
+  /** 卡片唯一标识 — 中心智能体多为 appAgentId，分身为 avatarInstanceId；会话 picker 请用 agentrtPickerAgentName */
   id: string
   /** 显示名 */
   name: string
