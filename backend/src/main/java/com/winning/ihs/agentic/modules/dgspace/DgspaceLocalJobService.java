@@ -53,6 +53,8 @@ public class DgspaceLocalJobService {
             String prompt,
             String scope,
             String scopeLabel,
+            /** spec.params.workspace — job 产物落盘目录 */
+            String workspaceDirectory,
             String yamlPath,
             String yamlRelativePath,
             boolean enabled,
@@ -239,6 +241,7 @@ public class DgspaceLocalJobService {
         Map<String, Object> params = parsed.getParams() != null ? parsed.getParams() : Map.of();
         String agent = stringVal(params.get("agent"));
         String prompt = stringVal(params.get("prompt"));
+        String workspaceDirectory = stringVal(params.get("workspace"));
         long updatedAt = fileUpdatedAt(file);
         String relative = dgspaceRepoRoot.relativize(file.toAbsolutePath().normalize()).toString().replace('\\', '/');
         return new LocalJobItem(
@@ -250,6 +253,7 @@ public class DgspaceLocalJobService {
                 prompt,
                 scope,
                 scopeLabel(scope),
+                workspaceDirectory.isEmpty() ? null : workspaceDirectory,
                 file.toAbsolutePath().normalize().toString(),
                 relative,
                 parsed.isEnabled(),

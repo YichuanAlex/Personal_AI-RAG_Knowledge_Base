@@ -42,6 +42,16 @@ export function scopeToDirectory(scope: string | undefined): string | null {
   return m ? m[1] : null
 }
 
+/** 自动化任务打开会话时使用的 directory：优先 job.params.workspace */
+export function resolveAutomationSessionDirectory(item: {
+  scope?: string
+  workspaceDirectory?: string | null
+}): string | null {
+  const ws = item.workspaceDirectory?.trim()
+  if (ws) return ws
+  return scopeToDirectory(item.scope)
+}
+
 export function useAutomationFormOptions() {
   const workspaceStore = useWorkspaceStore()
   const agents = ref<AgentOption[]>([])

@@ -23,6 +23,8 @@ export interface AutomationView {
   prompt: string
   scope: string
   scopeLabel?: string
+  /** job 绑定的前端工作空间（spec.params.workspace） */
+  workspaceDirectory?: string | null
   yamlPath?: string
   scheduleLabel: string
   triggerType?: string

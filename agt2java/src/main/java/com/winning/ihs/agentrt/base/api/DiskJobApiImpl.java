@@ -23,7 +23,7 @@ import java.util.UUID;
  *
  * <p>仅在 Disk 模式（无 agentrtDataSource bean）时生效，与 JobApiImpl 互斥。</p>
  *
- * <p>Disk 模式下 JobDef 和 JobTodo 以 JSON 文件存储在 Storage 根目录下，
+ * <p>Disk 模式下 JobDef 和 JobTodo 以 JSON 文件存储在 Storage 根目录 {@code job/} 下，
  * 进程重启后 pending Todo 可从文件恢复继续执行。</p>
  */
 @Component

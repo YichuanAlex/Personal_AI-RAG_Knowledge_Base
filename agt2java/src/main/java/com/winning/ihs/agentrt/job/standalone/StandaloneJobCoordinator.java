@@ -225,11 +225,6 @@ public class StandaloneJobCoordinator {
 
             store.upsertDef(def);
 
-            // 首次注册时调度初始 Todo
-            if (existing == null && def.getEnabled() == 1) {
-                scheduleTodo(store, def, System.currentTimeMillis());
-            }
-
             log.info("YAML job upserted (disk): jobKey={} file={}", jobKey, file);
             return true;
         } catch (JobDefParseException e) {
@@ -337,27 +332,6 @@ public class StandaloneJobCoordinator {
             // 失败的 Todo 已写入 JobDef._runHistory，删除文件避免累积
             store.deleteTodo(todo.getId());
         }
-    }
-
-    // ==================== Todo 调度（启动时 immediate 首次触发） ====================
-
-    /** 创建 pending Todo（去重：已有 pending 则不重复） */
-    private void scheduleTodo(DiskJobStore store, JobDef def, long fireAtMs) {
-        List<JobTodo> existing = store.listPendingByJobKey(def.getJobKey());
-        if (!existing.isEmpty()) return;
-
-        JobTodo todo = new JobTodo();
-        todo.setId("job_std_" + System.currentTimeMillis() + "_" + def.getName());
-        todo.setJobKey(def.getJobKey());
-        todo.setFireAt(fireAtMs);
-        todo.setStatus("pending");
-        todo.setTriggerMode("cron");
-        todo.setAttempt(1);
-        todo.setShardIndex(0);
-        todo.setShardTotal(1);
-        todo.setParamsSnapshot(def.getParamsJson());
-        todo.setCreatedAt(System.currentTimeMillis());
-        store.insertTodo(todo);
     }
 
     // ==================== 辅助方法 ====================

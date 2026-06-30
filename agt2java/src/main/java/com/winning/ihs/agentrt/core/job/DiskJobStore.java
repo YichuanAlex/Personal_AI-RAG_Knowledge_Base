@@ -13,17 +13,23 @@ import java.util.Base64;
 /**
  * Disk (JSON 文件) 存储实现 — 使用 {@link Storage} 进行 JobDef 和 JobTodo 持久化。
  *
- * <p>存储 key 模式：
+ * <p>存储 key 模式（位于 {@code agentrt.root-dir} 下 {@code job/} 目录）：
  * <ul>
- *   <li>JobDef：["jobdef", "by-key", base64url(jobKey)] — scope 仅存 JSON 字段，避免 macOS 将 {@code :} 展开成多层目录</li>
- *   <li>JobTodo：["jobtodo", todoId] — 全量存储</li>
+ *   <li>JobDef：["job", "jobdef", "by-key", base64url(jobKey)] — scope 仅存 JSON 字段，避免 macOS 将 {@code :} 展开成多层目录</li>
+ *   <li>JobTodo：["job", "jobtodo", todoId] — 全量存储</li>
  * </ul></p>
+ *
+ * <p>兼容旧版根目录直写 {@code jobdef/}、{@code jobtodo/}；读取时自动迁移到新路径。</p>
  *
  * <p>JobLog 不在此 Store 管理 — Disk 模式下由 FileJobLogStore 写文件日志。</p>
  */
 public class DiskJobStore {
 
     private static final Logger log = LoggerFactory.getLogger(DiskJobStore.class);
+
+    static final String JOB_ROOT = "job";
+    static final String JOBDEF_DIR = "jobdef";
+    static final String JOBTODO_DIR = "jobtodo";
 
     // ==================== JobDef ====================
 
@@ -38,11 +44,14 @@ public class DiskJobStore {
     /** 按 jobKey 查单个 JobDef */
     public JobDef getDefByKey(String jobKey) {
         if (jobKey == null || jobKey.isBlank()) return null;
-        try {
-            return Storage.read(defKeyByJobKey(jobKey), JobDef.class);
-        } catch (Storage.NotFoundError e) {
-            return findDefByJobKeyScan(jobKey);
+        JobDef def = readDef(defKeyByJobKey(jobKey));
+        if (def != null) return def;
+        def = readDef(legacyDefKeyByJobKey(jobKey));
+        if (def != null) {
+            upsertDef(def);
+            return def;
         }
+        return findDefByJobKeyScan(jobKey);
     }
 
     /** 列出指定 scope 下的 JobDef（按 JobDef.scope 字段过滤，兼容历史错误目录） */
@@ -57,7 +66,7 @@ public class DiskJobStore {
     public List<JobDef> listDefsAll() {
         LinkedHashMap<String, JobDef> canonical = new LinkedHashMap<>();
         LinkedHashMap<String, JobDef> legacy = new LinkedHashMap<>();
-        for (String[] k : Storage.list(new String[]{"jobdef"})) {
+        for (String[] k : listAllDefKeys()) {
             JobDef def = readDef(k);
             if (def == null || def.getJobKey() == null) continue;
             if (isCanonicalDefKey(k)) {
@@ -106,11 +115,14 @@ public class DiskJobStore {
         try {
             Storage.remove(defKeyByJobKey(jobKey));
         } catch (Exception ignored) {}
+        try {
+            Storage.remove(legacyDefKeyByJobKey(jobKey));
+        } catch (Exception ignored) {}
         removeLegacyDefFiles(jobKey);
         // 清理该 Job 的所有 Todo（包括 completed/failed/killed/timeout）
         List<JobTodo> allTodos = listTodosByJobKey(jobKey);
         for (JobTodo t : allTodos) {
-            Storage.remove(todoKey(t.getId()));
+            removeTodoFiles(t.getId());
         }
         log.info("DiskJobStore removeDef: jobKey={}, removed {} todos (all statuses)", jobKey, allTodos.size());
         return true;
@@ -122,17 +134,20 @@ public class DiskJobStore {
     public void insertTodo(JobTodo todo) {
         if (todo == null || todo.getId() == null) return;
         Storage.write(todoKey(todo.getId()), todo);
+        removeLegacyTodoFile(todo.getId());
         log.debug("DiskJobStore insertTodo: id={} jobKey={}", todo.getId(), todo.getJobKey());
     }
 
     /** 按 ID 查单个 Todo */
     public JobTodo getTodoById(String id) {
         if (id == null || id.isBlank()) return null;
-        try {
-            return Storage.read(todoKey(id), JobTodo.class);
-        } catch (Storage.NotFoundError e) {
-            return null;
+        JobTodo todo = readTodo(todoKey(id));
+        if (todo != null) return todo;
+        todo = readTodo(legacyTodoKey(id));
+        if (todo != null) {
+            insertTodo(todo);
         }
+        return todo;
     }
 
     /** 认领 Todo — 改状态为 running */
@@ -145,6 +160,7 @@ public class DiskJobStore {
         todo.setClaimedAt(claimedAt);
         todo.setStartedAt(startedAt);
         Storage.write(todoKey(id), todo);
+        removeLegacyTodoFile(id);
         log.debug("DiskJobStore claimTodo: id={} executor={}", id, executorId);
         return true;
     }
@@ -160,6 +176,7 @@ public class DiskJobStore {
         todo.setResultSummary(resultSummary);
         todo.setErrorMessage(errorMessage);
         Storage.write(todoKey(id), todo);
+        removeLegacyTodoFile(id);
     }
 
     /** 仅改状态 */
@@ -168,6 +185,7 @@ public class DiskJobStore {
         if (todo == null) return;
         todo.setStatus(status);
         Storage.write(todoKey(id), todo);
+        removeLegacyTodoFile(id);
     }
 
     /** 重置为 pending（用于重试） */
@@ -184,6 +202,7 @@ public class DiskJobStore {
         todo.setFinishedAt(null);
         todo.setDurationMs(null);
         Storage.write(todoKey(id), todo);
+        removeLegacyTodoFile(id);
     }
 
     /** 查 running Todo */
@@ -230,7 +249,7 @@ public class DiskJobStore {
         if (id == null) return false;
         JobTodo todo = getTodoById(id);
         if (todo == null) return false;
-        Storage.remove(todoKey(id));
+        removeTodoFiles(id);
         return true;
     }
 
@@ -248,13 +267,21 @@ public class DiskJobStore {
 
     // ==================== 内部方法 ====================
 
-    /** JobDef 存储 key: ["jobdef", "by-key", base64url(jobKey)] */
-    private static String[] defKeyByJobKey(String jobKey) {
-        return new String[]{"jobdef", "by-key", encodePathSegment(jobKey)};
+    /** JobDef 存储 key: ["job", "jobdef", "by-key", base64url(jobKey)] */
+    static String[] defKeyByJobKey(String jobKey) {
+        return new String[]{JOB_ROOT, JOBDEF_DIR, "by-key", encodePathSegment(jobKey)};
     }
 
-    private static boolean isCanonicalDefKey(String[] key) {
-        return key.length == 3 && "jobdef".equals(key[0]) && "by-key".equals(key[1]);
+    /** 旧版 JobDef key: ["jobdef", "by-key", base64url(jobKey)] */
+    static String[] legacyDefKeyByJobKey(String jobKey) {
+        return new String[]{JOBDEF_DIR, "by-key", encodePathSegment(jobKey)};
+    }
+
+    static boolean isCanonicalDefKey(String[] key) {
+        if (key.length == 4 && JOB_ROOT.equals(key[0]) && JOBDEF_DIR.equals(key[1]) && "by-key".equals(key[2])) {
+            return true;
+        }
+        return key.length == 3 && JOBDEF_DIR.equals(key[0]) && "by-key".equals(key[1]);
     }
 
     /** macOS 会把路径中的 {@code :} 展开成多级目录，故 scope/jobKey 必须编码后再作路径段 */
@@ -274,8 +301,29 @@ public class DiskJobStore {
         }
     }
 
+    private JobTodo readTodo(String[] key) {
+        try {
+            return Storage.read(key, JobTodo.class);
+        } catch (Storage.NotFoundError e) {
+            return null;
+        } catch (Exception e) {
+            log.warn("Failed to read JobTodo key={}: {}", String.join("/", key), e.getMessage());
+            return null;
+        }
+    }
+
+    private List<String[]> listAllDefKeys() {
+        List<String[]> result = new ArrayList<>();
+        result.addAll(Storage.list(new String[]{JOB_ROOT, JOBDEF_DIR}));
+        result.addAll(Storage.list(new String[]{JOBDEF_DIR}));
+        return result;
+    }
+
     private void removeLegacyDefFiles(String jobKey) {
-        for (String[] k : Storage.list(new String[]{"jobdef"})) {
+        try {
+            Storage.remove(legacyDefKeyByJobKey(jobKey));
+        } catch (Exception ignored) {}
+        for (String[] k : Storage.list(new String[]{JOBDEF_DIR})) {
             if (isCanonicalDefKey(k)) continue;
             JobDef def = readDef(k);
             if (def != null && jobKey.equals(def.getJobKey())) {
@@ -284,32 +332,59 @@ public class DiskJobStore {
         }
     }
 
-    /** JobTodo 存储 key: ["jobtodo", todoId] */
-    private static String[] todoKey(String todoId) {
-        return new String[]{"jobtodo", todoId};
+    /** JobTodo 存储 key: ["job", "jobtodo", todoId] */
+    static String[] todoKey(String todoId) {
+        return new String[]{JOB_ROOT, JOBTODO_DIR, todoId};
     }
 
-    /** 全量扫描所有 Todo */
+    /** 旧版 JobTodo key: ["jobtodo", todoId] */
+    static String[] legacyTodoKey(String todoId) {
+        return new String[]{JOBTODO_DIR, todoId};
+    }
+
+    /** 全量扫描所有 Todo（新路径优先，按 id 去重） */
     private List<JobTodo> scanAllTodos() {
-        List<String[]> keys = Storage.list(new String[]{"jobtodo"});
-        List<JobTodo> result = new ArrayList<>();
-        for (String[] k : keys) {
-            try {
-                result.add(Storage.read(k, JobTodo.class));
-            } catch (Storage.NotFoundError e) {
-                // 文件已被删除，跳过
-            } catch (Exception e) {
-                log.warn("Failed to read JobTodo key={}: {}", String.join("/", k), e.getMessage());
+        LinkedHashMap<String, JobTodo> byId = new LinkedHashMap<>();
+        for (String[] k : listAllTodoKeys()) {
+            JobTodo todo = readTodo(k);
+            if (todo == null || todo.getId() == null) continue;
+            boolean canonical = isCanonicalTodoKey(k);
+            if (canonical || !byId.containsKey(todo.getId())) {
+                byId.put(todo.getId(), todo);
             }
         }
+        return new ArrayList<>(byId.values());
+    }
+
+    private List<String[]> listAllTodoKeys() {
+        List<String[]> result = new ArrayList<>();
+        result.addAll(Storage.list(new String[]{JOB_ROOT, JOBTODO_DIR}));
+        result.addAll(Storage.list(new String[]{JOBTODO_DIR}));
         return result;
+    }
+
+    private static boolean isCanonicalTodoKey(String[] key) {
+        return key.length == 3 && JOB_ROOT.equals(key[0]) && JOBTODO_DIR.equals(key[1]);
+    }
+
+    private void removeLegacyTodoFile(String todoId) {
+        try {
+            Storage.remove(legacyTodoKey(todoId));
+        } catch (Exception ignored) {}
+    }
+
+    private void removeTodoFiles(String todoId) {
+        try {
+            Storage.remove(todoKey(todoId));
+        } catch (Exception ignored) {}
+        removeLegacyTodoFile(todoId);
     }
 
     /** 按 jobKey 扫描（兼容旧版 scope/jobKey 直写路径） */
     private JobDef findDefByJobKeyScan(String jobKey) {
         JobDef canonical = null;
         JobDef legacy = null;
-        for (String[] k : Storage.list(new String[]{"jobdef"})) {
+        for (String[] k : listAllDefKeys()) {
             JobDef def = readDef(k);
             if (def == null || !jobKey.equals(def.getJobKey())) continue;
             if (isCanonicalDefKey(k)) {
@@ -318,6 +393,10 @@ public class DiskJobStore {
                 legacy = def;
             }
         }
-        return canonical != null ? canonical : legacy;
+        JobDef found = canonical != null ? canonical : legacy;
+        if (found != null) {
+            upsertDef(found);
+        }
+        return found;
     }
 }

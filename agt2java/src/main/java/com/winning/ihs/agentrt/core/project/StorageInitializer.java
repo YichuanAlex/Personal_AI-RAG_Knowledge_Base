@@ -78,7 +78,7 @@ class StorageInitializer {
             try {
                 Path root = Path.of(dir);
                 Files.createDirectories(root);
-                for (String sub : new String[]{"session", "message", "part", "todo", "interact", "project"}) {
+                for (String sub : new String[]{"session", "message", "part", "todo", "interact", "project", "job"}) {
                     Files.createDirectories(root.resolve(sub));
                 }
             } catch (IOException e) {

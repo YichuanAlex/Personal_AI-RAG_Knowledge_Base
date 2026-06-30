@@ -106,7 +106,7 @@ class DiskJobStoreTest {
             assertThat(store.getDefByKey("dialog:workspace:default:daily-job").getScope())
                     .isEqualTo("workspace:default");
 
-            Path encoded = Path.of(Storage.state().dir(), "jobdef", "by-key",
+            Path encoded = Path.of(Storage.state().dir(), "job", "jobdef", "by-key",
                     DiskJobStore.encodePathSegment("dialog:workspace:default:daily-job") + ".json");
             assertThat(encoded).exists();
         }
@@ -127,7 +127,7 @@ class DiskJobStoreTest {
 
             store.upsertDef(def);
 
-            Path canonical = Path.of(Storage.state().dir(), "jobdef", "by-key",
+            Path canonical = Path.of(Storage.state().dir(), "job", "jobdef", "by-key",
                     DiskJobStore.encodePathSegment(def.getJobKey()) + ".json");
             assertThat(canonical).exists();
             assertThat(store.listDefsAll()).hasSize(1);
@@ -208,7 +208,7 @@ class DiskJobStoreTest {
             JobDef def = createJobDef("file:scope:testJob", "file", "scope", "testJob");
             store.upsertDef(def);
 
-            Path filePath = Path.of(Storage.state().dir(), "jobdef", "by-key",
+            Path filePath = Path.of(Storage.state().dir(), "job", "jobdef", "by-key",
                     DiskJobStore.encodePathSegment("file:scope:testJob") + ".json");
             assertThat(filePath).exists();
         }
@@ -229,6 +229,41 @@ class DiskJobStoreTest {
             assertThat(found.get(0).getId()).isEqualTo("todo_001");
             assertThat(found.get(0).getJobKey()).isEqualTo("test:scope:job1");
             assertThat(found.get(0).getStatus()).isEqualTo("pending");
+        }
+
+        @Test
+        void todoWrittenUnderJobDirectory() {
+            store.insertTodo(createTodo("todo_path", "test:scope:job1"));
+            Path filePath = Path.of(Storage.state().dir(), "job", "jobtodo", "todo_path.json");
+            assertThat(filePath).exists();
+        }
+
+        @Test
+        void migratesLegacyTodoFromRootJobtodoDir() {
+            JobTodo todo = createTodo("legacy_todo", "test:scope:job1");
+            Storage.write(DiskJobStore.legacyTodoKey("legacy_todo"), todo);
+
+            assertThat(store.getTodoById("legacy_todo")).isNotNull();
+
+            Path canonical = Path.of(Storage.state().dir(), "job", "jobtodo", "legacy_todo.json");
+            Path legacy = Path.of(Storage.state().dir(), "jobtodo", "legacy_todo.json");
+            assertThat(canonical).exists();
+            assertThat(legacy).doesNotExist();
+        }
+
+        @Test
+        void migratesLegacyDefByKeyFromRootJobdefDir() {
+            JobDef def = createJobDef("legacy:scope:job", "legacy", "scope", "job");
+            Storage.write(DiskJobStore.legacyDefKeyByJobKey(def.getJobKey()), def);
+
+            assertThat(store.getDefByKey(def.getJobKey())).isNotNull();
+
+            Path canonical = Path.of(Storage.state().dir(), "job", "jobdef", "by-key",
+                    DiskJobStore.encodePathSegment(def.getJobKey()) + ".json");
+            Path legacy = Path.of(Storage.state().dir(), "jobdef", "by-key",
+                    DiskJobStore.encodePathSegment(def.getJobKey()) + ".json");
+            assertThat(canonical).exists();
+            assertThat(legacy).doesNotExist();
         }
 
         @Test

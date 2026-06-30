@@ -162,6 +162,7 @@ class AutomationServiceTest {
                 "run test",
                 "workspace:agent-testbot",
                 "testbot",
+                null,
                 "/tmp/material/agents/testbot/.agent/jobs/daily.job.yaml",
                 "agents/testbot/.agent/jobs/daily.job.yaml",
                 true,

@@ -13,7 +13,7 @@ import {
   runTitle,
 } from './automationDisplay'
 import { lastRunBadgeLabel } from './automationSchedule'
-import { scopeToDirectory } from '@/composables/useAutomationFormOptions'
+import { resolveAutomationSessionDirectory } from '@/composables/useAutomationFormOptions'
 import { sessionDetailPath } from '@/composables/useActiveSessionId'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -47,12 +47,16 @@ const iconColor = computed(() => {
 })
 
 const workspaceLabel = computed(() => {
+  const dir = resolveAutomationSessionDirectory(props.item)
+  if (dir) {
+    if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
+    const ws = workspaceStore.workspaces.find((w) => w.directory === dir)
+    if (ws?.name) return ws.name
+    if (dir.startsWith('agent-')) return dir.slice('agent-'.length)
+    return dir.split('/').pop() || dir
+  }
   if (props.item.scopeLabel) return props.item.scopeLabel
-  const dir = scopeToDirectory(props.item.scope)
-  if (!dir) return props.item.scope || ''
-  if (dir === workspaceStore.defaultWorkspace) return '默认工作空间'
-  const ws = workspaceStore.workspaces.find((w) => w.directory === dir)
-  return ws?.name || dir.split('/').pop() || dir
+  return props.item.scope || ''
 })
 
 const metaLine = computed(() => {
@@ -95,7 +99,7 @@ async function loadRuns() {
 }
 
 function openRun(run: AutomationRunView) {
-  const directory = scopeToDirectory(props.item.scope)
+  const directory = resolveAutomationSessionDirectory(props.item)
   if (!run.sessionId || !directory) return
   router.push(sessionDetailPath(run.sessionId, directory, {
     from: 'automation',

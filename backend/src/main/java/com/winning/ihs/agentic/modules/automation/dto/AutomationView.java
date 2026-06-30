@@ -25,6 +25,8 @@ public class AutomationView {
     private int runCount;
     /** 单次计划时间（毫秒），nextFireAt 消费后仍保留 */
     private Long onceAtMs;
+    /** job 绑定的前端工作空间（spec.params.workspace 或 dialog params） */
+    private String workspaceDirectory;
     private LastRunView lastRun;
     private String origin;
 }

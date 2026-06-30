@@ -20,7 +20,7 @@ function stripRootPrefix(absPath: string, root: string): string | null {
 /**
  * 将 write_begin / 工具路径解析为 file-content 请求参数。
  * 优先会话 directory（?dir=），其次 activeWorkspace、defaultWorkspace。
- * 绝对路径若不在已知根下，subPath 原样传递（后端按绝对路径读取）。
+ * 绝对路径拆成 directory + 文件名，便于后端按真实工作空间根读取。
  */
 export function resolveFilePreviewTarget(
   rawPath: string,
@@ -45,6 +45,13 @@ export function resolveFilePreviewTarget(
       const sub = stripRootPrefix(p, root)
       if (sub !== null) {
         return { directory: root, subPath: sub }
+      }
+    }
+    const lastSlash = p.lastIndexOf('/')
+    if (lastSlash > 0) {
+      return {
+        directory: p.slice(0, lastSlash),
+        subPath: p.slice(lastSlash + 1),
       }
     }
     return { directory: defaultWorkspace || 'default', subPath: p }

@@ -189,6 +189,7 @@ public class AutomationService {
         view.setPrompt(item.prompt());
         view.setScope(item.scope());
         view.setScopeLabel(item.scopeLabel());
+        view.setWorkspaceDirectory(item.workspaceDirectory());
         view.setYamlPath(item.yamlRelativePath());
         view.setTriggerType(item.triggerType());
         view.setTriggerExpr(item.triggerExpr());
@@ -201,6 +202,11 @@ public class AutomationService {
         if (api != null) {
             JobDef runtime = api.getByKey(item.jobKey());
             if (runtime != null) {
+                Map<String, Object> params = parseParams(runtime.getParamsJson());
+                String workspace = stringParam(params, "workspace", null);
+                if (workspace != null && !workspace.isBlank()) {
+                    view.setWorkspaceDirectory(workspace.trim());
+                }
                 view.setEnabled(runtime.getEnabled() == 1);
                 view.setNextFireAt(runtime.getNextFireAt());
                 view.setRunCount(Math.max(api.countFinishedTodos(item.jobKey()), 0));
@@ -212,7 +218,6 @@ public class AutomationService {
                             finishedAt != null ? finishedAt : 0L,
                             latest.getResultSummary()));
                 } else {
-                    Map<String, Object> params = parseParams(runtime.getParamsJson());
                     Map<String, Object> storedLastRun = JobDialogOperations.lastRunFromParams(params);
                     if (storedLastRun != null) {
                         view.setLastRun(toLastRunView(
@@ -238,6 +243,10 @@ public class AutomationService {
         view.setAgent(stringParam(params, "agent", def.getAgentCode()));
         view.setPrompt(stringParam(params, "prompt", ""));
         view.setScope(def.getScope());
+        String workspace = stringParam(params, "workspace", null);
+        if (workspace != null && !workspace.isBlank()) {
+            view.setWorkspaceDirectory(workspace.trim());
+        }
         view.setTriggerType(def.getTriggerType());
         view.setTriggerExpr(def.getTriggerExpr());
         Map<String, Object> scheduleUi = JobDialogOperations.scheduleUiFromParams(params);

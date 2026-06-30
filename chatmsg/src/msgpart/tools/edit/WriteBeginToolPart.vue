@@ -48,7 +48,8 @@ function extractOutputPath(output?: string): string | null {
       return parsed.path.trim()
     }
   } catch {
-    /* 非 JSON 或流式片段，忽略 */
+    const fromPartial = extractPartialJsonStringField(output, "path")
+    if (fromPartial) return fromPartial
   }
   return null
 }
