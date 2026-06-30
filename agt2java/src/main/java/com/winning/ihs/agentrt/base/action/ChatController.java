@@ -110,11 +110,12 @@ public class ChatController {
         log.info("Stream prompt received for session {}: {}", sessionID, request.getContent());
         SseEmitter emitter = GlobalBus.INSTANCE.createEmitter("stream-" + sessionID);
         final String capturedUserId = RequestCtx.currentUserId();
+        final String capturedUserCode = RequestCtx.currentUserCode();
         final String capturedProviderId = RequestCtx.currentProviderId();
         SHARED_EXECUTOR.submit(new Runnable() {
             @Override
             public void run() {
-                runPromptStreamInContext(sessionID, capturedUserId, capturedProviderId, request, emitter);
+                runPromptStreamInContext(sessionID, capturedUserId, capturedUserCode, capturedProviderId, request, emitter);
             }
         });
         return emitter;
@@ -131,11 +132,13 @@ public class ChatController {
         String resolvedModelId = PromptRequestResolver.resolveModelId(request);
         final String workspaceDir = resolveWorkspaceDirectory(directory, sessionID);
         final String capturedUserId = RequestCtx.currentUserId();
+        final String capturedUserCode = RequestCtx.currentUserCode();
         final String capturedProviderId = RequestCtx.currentProviderId();
         SHARED_EXECUTOR.submit(new Runnable() {
             @Override
             public void run() {
-                runPromptAsyncInContext(sessionID, capturedUserId, capturedProviderId, workspaceDir, request, resolvedModelId);
+                runPromptAsyncInContext(sessionID, capturedUserId, capturedUserCode, capturedProviderId,
+                        workspaceDir, request, resolvedModelId);
             }
         });
         return ResponseEntity.noContent().build();
@@ -271,9 +274,9 @@ public class ChatController {
 
     // ── 提取方法体（替代箭头函数，方便调试断点） ──
 
-    private void runPromptStreamInContext(String sessionID, String userId, String providerId,
+    private void runPromptStreamInContext(String sessionID, String userId, String userCode, String providerId,
                                            PromptRequest request, SseEmitter emitter) {
-        RequestCtx.runWithContext(sessionID, userId, providerId, new Runnable() {
+        RequestCtx.runWithContext(sessionID, userId, providerId, userCode, new Runnable() {
             @Override
             public void run() {
                 doPromptStream(sessionID, request, emitter);
@@ -306,9 +309,9 @@ public class ChatController {
         }
     }
 
-    private void runPromptAsyncInContext(String sessionID, String userId, String providerId,
+    private void runPromptAsyncInContext(String sessionID, String userId, String userCode, String providerId,
                                           String workspaceDir, PromptRequest request, String resolvedModelId) {
-        RequestCtx.runWithContext(sessionID, userId, providerId, new Runnable() {
+        RequestCtx.runWithContext(sessionID, userId, providerId, userCode, new Runnable() {
             @Override
             public void run() {
                 InstanceContext.run(workspaceDir, new Runnable() {

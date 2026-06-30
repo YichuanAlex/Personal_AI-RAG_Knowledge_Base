@@ -23,4 +23,28 @@ export interface LocalSkillCardView {
   usedBy: string[]
   recent: string
   loaded: boolean
+  directory: string
+}
+
+export interface SkillMetadataDetail {
+  category: string | null
+  trigger: string | null
+  tags: string[]
+  priority: number
+  model: string | null
+  modelFallback: string | null
+  modelCapability: string[]
+  requiresMcp: string[]
+  requiresSkill: string[]
+  hidden: boolean
+  enabled: boolean
+  agents: string[]
+  version: string | null
+  systemPrompt: string | null
+}
+
+export interface LocalSkillDetail extends LocalSkillItem {
+  body: string
+  metadata: SkillMetadataDetail
+  files: string[]
 }

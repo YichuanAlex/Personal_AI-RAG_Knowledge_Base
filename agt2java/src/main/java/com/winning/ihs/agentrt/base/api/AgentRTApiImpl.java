@@ -212,8 +212,9 @@ public class AgentRTApiImpl implements AgentRTApi {
         // 3. 解析工作目录
         String finalWorkspaceDir = resolveWorkspaceDir(workspaceDir, sessionID);
 
-        // 4. 提交到 executor 线程
-        executor.submit(() -> runWithRequestContext(sessionID, userId, providerId, () ->
+        // 4. 提交到 executor 线程（在 HTTP 线程捕获 userCode，避免 async 丢失 doppel 目录映射）
+        final String capturedUserCode = RequestCtx.currentUserCode();
+        executor.submit(() -> runWithRequestContext(sessionID, userId, providerId, capturedUserCode, () ->
                 InstanceContext.run(finalWorkspaceDir, () -> {
                     try {
                         if (synthetic) {
@@ -271,13 +272,9 @@ public class AgentRTApiImpl implements AgentRTApi {
 
     // ── 工具方法 ──
 
-    private static void runWithRequestContext(String sessionId, String userId, String providerId, Runnable action) {
-        RequestCtx.setCurrent(sessionId, userId, providerId);
-        try {
-            action.run();
-        } finally {
-            RequestCtx.clear();
-        }
+    private static void runWithRequestContext(String sessionId, String userId, String providerId,
+                                              String userCode, Runnable action) {
+        RequestCtx.runWithContext(sessionId, userId, providerId, userCode, action);
     }
 
     private static String resolveWorkspaceDir(String queryDir, String sessionId) {

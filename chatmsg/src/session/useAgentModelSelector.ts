@@ -1,6 +1,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, unref, type ComputedRef, type Ref } from "vue"
 import type { AgentOption, ProviderOption } from "../sespage/SessionMainColumn.types"
 import {
+  resolveAgentOptionByPickerName,
   sessionAgentDropdownLabel,
   sortSessionDropdownAgents,
 } from "./sortSessionDropdownAgents"
@@ -67,12 +68,7 @@ export function useAgentModelSelector(options: UseAgentModelSelectorOptions) {
       ...(unref(options.agentLabelCatalog) ?? []),
       ...dropdownAgents.value,
     ]
-    const seen = new Set<string>()
-    const current = labelPool.find((a) => {
-      if (!a?.name || a.name !== name || seen.has(a.name)) return false
-      seen.add(a.name)
-      return true
-    })
+    const current = resolveAgentOptionByPickerName(name, labelPool)
     if (current && name) {
       const label = sessionAgentDropdownLabel(current)
       agentLabelByName.set(name, label)

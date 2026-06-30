@@ -107,6 +107,9 @@ export const useAgentHubStore = defineStore('agentHub', () => {
       .map((item) => ({
         id: item.id,
         code: item.id,
+        resourceId: item.kind === 'avatar'
+          ? (item.instanceId?.trim() || item.id)
+          : item.id,
         name: item.name,
         description: item.description ?? '',
         kind: item.kind,

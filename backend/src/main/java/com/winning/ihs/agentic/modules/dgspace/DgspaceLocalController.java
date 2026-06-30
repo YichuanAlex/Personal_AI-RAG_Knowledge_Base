@@ -52,7 +52,9 @@ public class DgspaceLocalController {
             String description,
             String kind,
             boolean syncedFromCenter,
-            Map<String, Object> sourceInfo
+            Map<String, Object> sourceInfo,
+            /** agent.md 中的 instance_id — 与 agentrt /agent 的 name 对齐 */
+            String instanceId
     ) {}
 
     @GetMapping("/list")
@@ -82,6 +84,17 @@ public class DgspaceLocalController {
     public ApiResponse<List<DgspaceLocalSkillService.LocalSkillItem>> skills(
             @RequestParam(required = false) String userCode) {
         return ApiResponse.ok(skillService.listSkills(userCode));
+    }
+
+    @GetMapping("/skills/detail")
+    public ApiResponse<DgspaceLocalSkillService.LocalSkillDetail> skillDetail(
+            @RequestParam String directory,
+            @RequestParam(required = false) String userCode) {
+        DgspaceLocalSkillService.LocalSkillDetail detail = skillService.getSkillDetail(directory, userCode);
+        if (detail == null) {
+            return ApiResponse.fail("技能不存在或路径无效");
+        }
+        return ApiResponse.ok(detail);
     }
 
     /** WinCode 技能本地安装 — 仅落盘 zhaohuan_dgspace，不写库、不同步 Git。 */
@@ -252,6 +265,7 @@ public class DgspaceLocalController {
         String id = dir.getFileName().toString();
         String name = id;
         String description = null;
+        String instanceId = null;
         Path agentMd = resolveAgentMd(dir);
         if (agentMd != null) {
             try {
@@ -259,6 +273,7 @@ public class DgspaceLocalController {
                 String[] parsed = parseNameAndDesc(content, id);
                 name = parsed[0];
                 description = parsed[1];
+                instanceId = parseInstanceId(content);
             } catch (Exception ignored) {}
         }
         Path marker = dir.resolve(".agent/.synced-from");
@@ -269,7 +284,7 @@ public class DgspaceLocalController {
                 sourceInfo = parseSimpleJson(Files.readString(marker));
             } catch (Exception ignored) {}
         }
-        return new LocalItem(id, name, description, kind, synced, sourceInfo);
+        return new LocalItem(id, name, description, kind, synced, sourceInfo, instanceId);
     }
 
     private void collectSynced(Path root, Set<String> codes) {
@@ -296,6 +311,43 @@ public class DgspaceLocalController {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static String parseInstanceId(String content) {
+        if (content == null || content.isBlank()) {
+            return null;
+        }
+        String frontmatter = content;
+        if (content.startsWith("---")) {
+            int end = content.indexOf("---", 3);
+            if (end > 0) {
+                frontmatter = content.substring(3, end);
+            }
+        }
+        for (String line : frontmatter.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("instance_id:")) {
+                String raw = trimmed.substring("instance_id:".length()).trim();
+                return unquoteYamlScalar(raw);
+            }
+            if (trimmed.startsWith("instanceId:")) {
+                String raw = trimmed.substring("instanceId:".length()).trim();
+                return unquoteYamlScalar(raw);
+            }
+        }
+        return null;
+    }
+
+    private static String unquoteYamlScalar(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String value = raw.trim();
+        if ((value.startsWith("\"") && value.endsWith("\""))
+                || (value.startsWith("'") && value.endsWith("'"))) {
+            value = value.substring(1, value.length() - 1);
+        }
+        return value.isBlank() ? null : value;
     }
 
     private String[] parseNameAndDesc(String content, String fallback) {

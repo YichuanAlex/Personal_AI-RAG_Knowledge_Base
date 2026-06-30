@@ -22,12 +22,12 @@ const router = useRouter()
 const hub = useAgentHubStore()
 const workspaceStore = useWorkspaceStore()
 
-const tab = ref<AgentTab>('center')
+const tab = ref<AgentTab>('local')
 const query = ref('')
 
 const tabs = computed(() => [
-  { id: 'center', label: '中心' },
   { id: 'local', label: '本地' },
+  { id: 'center', label: '中心' },
 ])
 
 const centerCards = computed<AgentCardData[]>(() => [
@@ -163,13 +163,13 @@ watch(tab, (t) => {
             class="flex items-center gap-2.5 rounded-full border px-2.5 py-1 text-[11px]"
             :style="{ borderColor: C.border, background: C.panel, color: C.textDim }"
           >
-            <span class="flex items-center gap-1"><Bot :size="10" /> 中心智能体 {{ centerAgentCount }}</span>
-            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
-            <span class="flex items-center gap-1"><User :size="10" /> 中心分身 {{ centerAvatarCount }}</span>
-            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
             <span class="flex items-center gap-1"><Bot :size="10" /> 本地智能体 {{ localAgentCount }}</span>
             <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
             <span class="flex items-center gap-1"><User :size="10" /> 本地分身 {{ localAvatarCount }}</span>
+            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+            <span class="flex items-center gap-1"><Bot :size="10" /> 中心智能体 {{ centerAgentCount }}</span>
+            <div class="h-2.5 w-px" :style="{ background: C.borderStrong }" />
+            <span class="flex items-center gap-1"><User :size="10" /> 中心分身 {{ centerAvatarCount }}</span>
           </div>
         </div>
         <p class="mt-1.5 text-[13px]" :style="{ color: C.textMute }">

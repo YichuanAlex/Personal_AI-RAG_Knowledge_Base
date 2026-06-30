@@ -12,11 +12,13 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -53,6 +55,40 @@ public class DgspaceLocalSkillService {
             boolean loaded
     ) {}
 
+    public record SkillMetadataDetail(
+            String category,
+            String trigger,
+            List<String> tags,
+            int priority,
+            String model,
+            String modelFallback,
+            List<String> modelCapability,
+            List<String> requiresMcp,
+            List<String> requiresSkill,
+            boolean hidden,
+            boolean enabled,
+            List<String> agents,
+            String version,
+            String systemPrompt
+    ) {}
+
+    public record LocalSkillDetail(
+            String id,
+            String name,
+            String description,
+            String status,
+            String scope,
+            String source,
+            String ownerId,
+            List<String> scenes,
+            List<String> usedBy,
+            String directory,
+            boolean loaded,
+            String body,
+            SkillMetadataDetail metadata,
+            List<String> files
+    ) {}
+
     public List<LocalSkillItem> listSkills(String userCode) {
         LinkedHashMap<String, MutableSkill> merged = new LinkedHashMap<>();
 
@@ -71,6 +107,123 @@ public class DgspaceLocalSkillService {
 
         Set<String> loadedNames = RuntimeSkillIndex.loadedSkillNames(userCode);
         return merged.values().stream().map(skill -> skill.toItem(loadedNames)).toList();
+    }
+
+    /**
+     * 读取单个技能目录详情：frontmatter 元数据、正文、附属文件列表。
+     */
+    public LocalSkillDetail getSkillDetail(String directory, String userCode) {
+        Path skillDir = resolveSkillDirectory(directory);
+        if (skillDir == null) {
+            return null;
+        }
+        Path skillMd = skillDir.resolve("SKILL.md");
+        try {
+            String raw = Files.readString(skillMd);
+            SkillFileParser.FrontmatterResult fm = skillFileParser.parseFrontmatter(raw);
+            SkillMetadata metadata = fm.getMetadata() != null ? fm.getMetadata() : SkillMetadata.builder().build();
+            String inferred = skillDir.getFileName().toString();
+            String name = fm.getName() != null && !fm.getName().isBlank() ? fm.getName().trim() : inferred;
+            String description = fm.getDescription() != null ? fm.getDescription().trim() : "";
+            String dirStr = skillDir.toString();
+            String status = resolveStatus(dirStr, name);
+            String body = fm.getBodyContent() != null ? fm.getBodyContent().trim() : "";
+            SkillMetadataDetail metadataDetail = toMetadataDetail(metadata);
+            List<String> files = listSkillFiles(skillDir);
+
+            Optional<LocalSkillItem> matched = listSkills(userCode).stream()
+                    .filter(item -> dirStr.equals(item.directory()))
+                    .findFirst();
+            if (matched.isPresent()) {
+                LocalSkillItem item = matched.get();
+                return new LocalSkillDetail(
+                        item.id(),
+                        item.name(),
+                        item.description(),
+                        item.status(),
+                        item.scope(),
+                        item.source(),
+                        item.ownerId(),
+                        item.scenes(),
+                        item.usedBy(),
+                        item.directory(),
+                        item.loaded(),
+                        body,
+                        metadataDetail,
+                        files
+                );
+            }
+            Set<String> loadedNames = RuntimeSkillIndex.loadedSkillNames(userCode);
+            return new LocalSkillDetail(
+                    name,
+                    name,
+                    description,
+                    status,
+                    "未知",
+                    "unknown",
+                    null,
+                    List.of(),
+                    List.of(),
+                    dirStr,
+                    loadedNames.contains(name),
+                    body,
+                    metadataDetail,
+                    files
+            );
+        } catch (Exception e) {
+            log.warn("Read skill detail failed: {} ({})", skillMd, e.getMessage());
+            return null;
+        }
+    }
+
+    private Path resolveSkillDirectory(String directory) {
+        if (directory == null || directory.isBlank()) {
+            return null;
+        }
+        Path dir = Path.of(directory.trim()).toAbsolutePath().normalize();
+        if (!dir.startsWith(dgspaceRepoRoot)) {
+            return null;
+        }
+        if (!Files.isDirectory(dir)) {
+            return null;
+        }
+        if (!Files.isRegularFile(dir.resolve("SKILL.md"))) {
+            return null;
+        }
+        return dir;
+    }
+
+    private static SkillMetadataDetail toMetadataDetail(SkillMetadata metadata) {
+        return new SkillMetadataDetail(
+                metadata.getCategory(),
+                metadata.getTrigger(),
+                metadata.getTags(),
+                metadata.getPriority(),
+                metadata.getModel(),
+                metadata.getModelFallback(),
+                metadata.getModelCapability(),
+                metadata.getRequiresMcp(),
+                metadata.getRequiresSkill(),
+                metadata.isHidden(),
+                metadata.isEnabled(),
+                metadata.getAgents(),
+                metadata.getVersion(),
+                metadata.getSystemPrompt()
+        );
+    }
+
+    private List<String> listSkillFiles(Path skillDir) {
+        List<String> files = new ArrayList<>();
+        try (var stream = Files.walk(skillDir)) {
+            stream.filter(Files::isRegularFile)
+                    .map(skillDir::relativize)
+                    .map(path -> path.toString().replace('\\', '/'))
+                    .sorted()
+                    .forEach(files::add);
+        } catch (Exception e) {
+            log.warn("List skill files failed under {}: {}", skillDir, e.getMessage());
+        }
+        return files;
     }
 
     private void scanSkillsDir(Path skillsRoot,
@@ -145,15 +298,13 @@ public class DgspaceLocalSkillService {
 
     /**
      * 列表展示用宽松解析：目录名与 frontmatter name 不一致时仍收录（WinCode 导入常见）。
+     * 管理页展示全部磁盘技能，含 metadata.hidden（会话技能 picker 仍由 Runtime 侧过滤）。
      */
     private ParsedSkill parseSkillFileLenient(Path skillMd) {
         try {
             String raw = Files.readString(skillMd);
             SkillFileParser.FrontmatterResult fm = skillFileParser.parseFrontmatter(raw);
             SkillMetadata metadata = fm.getMetadata() != null ? fm.getMetadata() : SkillMetadata.builder().build();
-            if (metadata.isHidden()) {
-                return null;
-            }
             String inferred = inferSkillDirName(skillMd);
             String name = fm.getName() != null && !fm.getName().isBlank() ? fm.getName().trim() : inferred;
             String description = fm.getDescription() != null ? fm.getDescription().trim() : "";

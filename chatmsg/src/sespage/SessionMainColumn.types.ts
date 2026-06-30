@@ -28,6 +28,7 @@ export interface AgentOption {
   __avatar?: {
     userId: string
     instanceId: string
+    avatarDir?: string
     avatarUrl?: string
     instanceName?: string
   }

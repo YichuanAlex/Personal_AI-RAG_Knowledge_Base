@@ -193,7 +193,16 @@ public class RequestCtx {
 
     /** 在 ThreadLocal 中设置上下文后执行 action，完成后自动清理。 */
     public static void runWithContext(String sessionId, String userId, String providerId, Runnable action) {
+        runWithContext(sessionId, userId, providerId, null, action);
+    }
+
+    /** 异步 worker 线程需显式传入 HTTP 线程已解析的 userCode（如 doppel 目录名）。 */
+    public static void runWithContext(String sessionId, String userId, String providerId,
+                                     String userCode, Runnable action) {
         setCurrent(sessionId, userId, providerId);
+        if (userCode != null && !userCode.isBlank()) {
+            setUserCode(userCode.trim());
+        }
         try {
             action.run();
         } finally {
