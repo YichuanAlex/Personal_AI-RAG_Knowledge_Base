@@ -21,18 +21,18 @@
 
 ### ID 格式要求
 
-**重要**：`pendingProblemId` 必须是**纯数字格式**（Long 类型）。
+**重要**：ID 类参数传入时必须是**纯数字格式**（Long 类型）。`pendingProblemId` 为空时自动生成，不需要传入。
 
 | 参数 | 格式要求 | 正确示例 | 错误示例 |
 |---|---|---|---|
-| `pendingProblemId` | 纯数字 Long | `"1001"`, `"500452610839957504"` | `"54-problem-1"` ❌ |
+| `pendingProblemId` | 纯数字 Long，或为空自动生成 | `"1001"`, `"500452610839957504"`，或不传（自动生成） | `"54-problem-1"` ❌ |
 | `applicationId` | 纯数字 Long | `"54"` | `"app-54"` ❌ |
 | `modifierBy` | 纯数字 Long | `"1"` | `"user-1"` ❌ |
 
 **ID 生成方法**：
 1. 先调用 `consultation_pending_problem_find_by_application(applicationId)` 查询既有记录
 2. 若有既有记录：使用既有 ID 进行更新
-3. 若无既有记录：使用雪花 ID 或较大数字序列（如 `1001`、`1002`）生成新 ID
+3. 若无既有记录：**不传 `pendingProblemId` 即可，系统自动生成雪花ID**；也可手动传入纯数字格式的新 ID
 4. **禁止使用字符串组合格式**（如 `{applicationId}-problem-{序号}`）
 
 ## 使用约束
