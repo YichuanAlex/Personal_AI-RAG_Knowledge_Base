@@ -28,22 +28,26 @@ public final class FsPathHelper {
         if (toolOutputCandidate != null) {
             return toolOutputCandidate;
         }
+        // 工作空间优先：省略 path 或相对路径，默认落到会话工作空间
+        // （与 env cwd、write 相对路径对齐 — 双空间语义下默认读写工作空间）
+        Path sessionCwd = resolveSessionReadDirectory();
+        if (sessionCwd != null) {
+            if (normalized == null || normalized.isBlank()) {
+                return sessionCwd;
+            }
+            if (!Path.of(normalized).isAbsolute()) {
+                return sessionCwd.resolve(normalized).toAbsolutePath().normalize();
+            }
+            // 绝对路径落在工作空间下 → 直接通过（不依赖 fullAccess 的 dgspace repoRoot）
+            Path absCandidate = Path.of(normalized).toAbsolutePath().normalize();
+            if (absCandidate.startsWith(sessionCwd)) {
+                return absCandidate;
+            }
+        }
         if (currentCallerFullAccess()) {
             Path repoRoot = currentDgSpaceRepoRoot();
             if (repoRoot != null) {
                 return DgSpacePathGuard.resolveReadPathFullAccess(normalized, repoRoot);
-            }
-        }
-        if (normalized == null || normalized.isBlank()) {
-            Path sessionCwd = resolveSessionReadDirectory();
-            if (sessionCwd != null) {
-                return sessionCwd;
-            }
-        }
-        if (normalized != null && !normalized.isBlank() && !Path.of(normalized).isAbsolute()) {
-            Path sessionCwd = resolveSessionReadDirectory();
-            if (sessionCwd != null) {
-                return sessionCwd.resolve(normalized).toAbsolutePath().normalize();
             }
         }
         List<Path> roots = allowedReadRoots();
@@ -215,6 +219,11 @@ public final class FsPathHelper {
      */
     static List<Path> allowedReadRoots() {
         Set<Path> ordered = new LinkedHashSet<>();
+        // 工作空间（会话 directory）作为可读根 — 让绝对路径也能访问工作空间
+        Path sessionCwd = resolveSessionReadDirectory();
+        if (sessionCwd != null) {
+            ordered.add(sessionCwd.toAbsolutePath().normalize());
+        }
         Path materialsRoot = RequestCtx.currentMaterialsRoot();
         if (materialsRoot != null) {
             ordered.add(materialsRoot.toAbsolutePath().normalize());

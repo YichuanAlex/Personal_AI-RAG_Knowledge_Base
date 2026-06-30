@@ -18,7 +18,7 @@
     "plugins": [{ "name": "@vue/typescript-plugin" }],
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "demo/**/*.ts", "demo/**/*.vue", "vite.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "demo/**/*.ts", "demo/**/*.vue", "vite.config.ts", "vite.lib.config.ts"],
   "vueCompilerOptions": {
     "target": 3.5,
     "strictTemplates": false,

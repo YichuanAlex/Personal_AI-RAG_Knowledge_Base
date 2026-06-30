@@ -30,7 +30,9 @@ import com.winning.ihs.agentrt.sess.content.ExecutionIntent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -96,6 +98,7 @@ public final class PromptInternalExecutor {
             boolean syntheticUserText,
             GroupRouting groupRouting,
             Map<String, Object> syntheticPartMetadata,
+            List<Map<String, Object>> inlineFileParts,
             Consumer<MessageInfo> messageUpdatedEmitter,
             BiConsumer<MessagePart, String> partUpdatedEmitter) {
 
@@ -112,7 +115,7 @@ public final class PromptInternalExecutor {
             return groupShortCircuit;
         }
 
-        ChatMessage userMsg = buildUserMessage(ctx);
+        ChatMessage userMsg = buildUserMessage(ctx, inlineFileParts);
         return enterMainLoop(mainLoopRunner, ctx, userMsg, messageUpdatedEmitter, partUpdatedEmitter);
     }
 
@@ -190,12 +193,23 @@ public final class PromptInternalExecutor {
 
     // ── 阶段 5：构造 user 消息 ──
 
-    private static ChatMessage buildUserMessage(PromptRequestContext ctx) {
+    private static ChatMessage buildUserMessage(PromptRequestContext ctx,
+                                                List<Map<String, Object>> inlineFileParts) {
         ChatMessage userMsg = MessageCreate.createUserMessage(ctx.sessionId, ctx.userContent);
         userMsg.getInfo().setAgent(ctx.effectiveAgent);
         userMsg.getInfo().setModel(ctx.effectiveModelId);
         userMsg.getInfo().setDirectory(Instance.directory());
         attachGroupRoutingMetadata(userMsg, ctx.explicitRouting);
+
+        // 工作区行内文件引用（@绝对路径 chip）持久化为 file part，渲染端据此整体高亮
+        if (inlineFileParts != null && !inlineFileParts.isEmpty()) {
+            List<MessagePart> parts = new ArrayList<>(userMsg.getParts());
+            String msgId = userMsg.getInfo().getId();
+            for (Map<String, Object> fp : inlineFileParts) {
+                parts.add(toFilePart(fp, ctx.sessionId, msgId));
+            }
+            userMsg.setParts(parts);
+        }
 
         if (ctx.syntheticUserText && userMsg.getParts() != null) {
             for (MessagePart part : userMsg.getParts()) {
@@ -209,6 +223,29 @@ public final class PromptInternalExecutor {
             }
         }
         return userMsg;
+    }
+
+    /** 前端 file part map → MessagePart（FILE 类型，带 source.text 区间）。 */
+    @SuppressWarnings("unchecked")
+    private static MessagePart toFilePart(Map<String, Object> fp, String sessionId, String msgId) {
+        String mime = fp.get("mime") instanceof String ? (String) fp.get("mime") : "text/plain";
+        String filename = fp.get("filename") instanceof String ? (String) fp.get("filename") : null;
+        String url = fp.get("url") instanceof String ? (String) fp.get("url") : null;
+        Map<String, Object> source = null;
+        Object src = fp.get("source");
+        if (src instanceof Map) {
+            source = new LinkedHashMap<>((Map<String, Object>) src);
+        }
+        return MessagePart.builder()
+                .type(MsgPartType.FILE)
+                .id("part_" + System.nanoTime())
+                .sessionID(sessionId)
+                .messageID(msgId)
+                .mime(mime)
+                .filename(filename)
+                .url(url)
+                .source(source)
+                .build();
     }
 
     private static void attachGroupRoutingMetadata(ChatMessage userMsg, GroupRouting routing) {

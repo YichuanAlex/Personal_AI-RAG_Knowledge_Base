@@ -8,10 +8,10 @@ import java.util.Map;
  * 支持 local（本地进程）和 remote（远程 URL）两种类型。
  */
 public class McpConfig {
-    private String type = "local"; // MCP 服务器类型：local 或 remote
+    private String type = "local"; // MCP 服务器类型：local / remote / builtin
     private List<String> command = List.of(); // local 类型时的启动命令及参数
     private Map<String, String> environment = Map.of(); // local 类型时传递给子进程的环境变量
-    private String url; // remote 类型时的服务端 URL
+    private String url; // remote 类型时的服务端 URL；builtin 时仅作 UI 展示
     private Map<String, String> headers = Map.of(); // remote 类型时的自定义请求头
     private boolean enabled = true; // 是否启用该 MCP 服务器
     private int timeout = 30000; // MCP 连接超时时间（毫秒）
@@ -19,6 +19,8 @@ public class McpConfig {
     private McpRetryConfig retry = new McpRetryConfig(); // 重连配置
     private McpCircuitBreakerConfig circuitBreaker = new McpCircuitBreakerConfig(); // 熔断器配置
     private int toolTimeoutMs = 30000; // 工具调用超时（毫秒），独立于连接超时
+    private String name; // UI 显示名（可选，不填则回落到 McpConnectorCatalog 硬编码默认或 id）
+    private String description; // UI 副标题描述（可选，不填则回落到硬编码默认或 type）
 
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
@@ -42,6 +44,10 @@ public class McpConfig {
     public void setCircuitBreaker(McpCircuitBreakerConfig circuitBreaker) { this.circuitBreaker = circuitBreaker; }
     public int getToolTimeoutMs() { return toolTimeoutMs; }
     public void setToolTimeoutMs(int toolTimeoutMs) { this.toolTimeoutMs = toolTimeoutMs; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
     /** MCP OAuth 认证配置 — 用于需要 OAuth 授权的远程 MCP 服务器 */
     public static class McpOAuthConfig {

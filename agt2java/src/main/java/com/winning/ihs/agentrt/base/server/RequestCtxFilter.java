@@ -36,8 +36,12 @@ public class RequestCtxFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         String userId = resolveUserId(request);
+        String userCode = resolveUserCode(request);
         String sessionId = resolveSessionId(request);
         RequestCtx.setCurrent(sessionId, userId, null);
+        if (userCode != null && !userCode.isBlank()) {
+            RequestCtx.setUserCode(userCode);
+        }
         // 在数字空间 agent 绑定（会覆盖 InstanceContext 为 materialsRoot）之前，
         // 先把前端传入的会话目录捕获到 RequestCtx，供 env 提示与写入路径解析以"前端工作空间优先"使用。
         RequestCtx.captureSessionDirectory();
@@ -52,6 +56,19 @@ public class RequestCtxFilter extends OncePerRequestFilter {
         String raw = request.getHeader("X-Agentrt-User-Id");
         if (raw == null || raw.isBlank()) {
             raw = request.getParameter("userId");
+        }
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return URLDecoder.decode(raw, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return raw;
+        }
+    }
+
+    private static String resolveUserCode(HttpServletRequest request) {
+        String raw = request.getHeader("X-Agentrt-User-Code");
+        if (raw == null || raw.isBlank()) {
+            raw = request.getParameter("userCode");
         }
         if (raw == null || raw.isBlank()) return null;
         try {

@@ -13,6 +13,7 @@ import { provideAgentrtSessionDirectory } from "../session/AgentrtSessionDirecto
 import {
   readAgentrtDefaultsFromEnv,
   readAgentrtUserIdFromEnv,
+  readAgentrtUserCodeFromEnv,
   getAgentrtHttpPrefix,
   setAgentrtHttpPrefix,
   withDirectory,
@@ -29,7 +30,7 @@ import {
   postQuestionReject,
   fetchPendingInteracts,
   fetchAllSessionStatus,
-  fetchSessionTodos, setUserId,
+  fetchSessionTodos, setUserId, setUserCode,
   ensureGroupBoundForSession,
   startGroup,
   stopGroupSession,
@@ -80,14 +81,21 @@ const props = withDefaults(defineProps<SessionPageViewProps>(), {
 })
 
 watch(
-  () => (props.userId ?? readAgentrtUserIdFromEnv()) || null,
+  () => props.userId?.trim() || readAgentrtUserIdFromEnv() || null,
   (uid) => setUserId(uid ? String(uid) : null),
+  { immediate: true },
+)
+
+watch(
+  () => props.userCode?.trim() || readAgentrtUserCodeFromEnv() || null,
+  (code) => setUserCode(code ? String(code) : null),
   { immediate: true },
 )
 
 const emit = defineEmits<{
   shortcutClick: [shortcut: ShortcutItem]
   bootstrapPromptConsumed: []
+  bootstrapSkillsConsumed: []
 }>()
 
 function pendingSessionKey(): string {
@@ -273,6 +281,18 @@ watch(
   { deep: true },
 )
 
+watch(
+  () => [props.bootstrapAgentName, props.directory, props.sessionId] as const,
+  ([agentName, dir, sid]) => {
+    const agent = agentName?.trim()
+    if (!agent || !isWelcomeSessionContext(sid)) return
+    selectedAgent.value = agent
+    const preKey = pickerStorageKey(undefined, dir)
+    writePickerAgent(preKey, agent)
+  },
+  { immediate: true },
+)
+
 watch(() => props.sessionId, (id) => {
   params.id = id ?? undefined
   if (isWelcomeSessionContext(id)) {
@@ -443,6 +463,7 @@ function optimisticPartsFromPromptBodies(parts: PromptPartBody[], oid: string, s
       mime: p.mime,
       url: p.url,
       filename: p.filename,
+      source: p.source,
     }
   })
 }
@@ -544,6 +565,8 @@ provide("welcome-context", {
   showSkillPicker: props.showSkillPicker ?? false,
   showConnectorPicker: props.showConnectorPicker ?? false,
   showDatasourcePicker: props.showDatasourcePicker ?? false,
+  bootstrapSkillNames: () => props.bootstrapSkillNames ?? [],
+  onBootstrapSkillsConsumed: () => emit("bootstrapSkillsConsumed"),
 })
 
 // ===== Context provides =====

@@ -17,6 +17,7 @@ import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.asset.agent.AgentService;
 import com.winning.ihs.agentrt.asset.avatar.AvatarInfo;
 import com.winning.ihs.agentrt.asset.avatar.AvatarRegistry;
+import com.winning.ihs.agentrt.asset.space.UserCodeResolver;
 import com.winning.ihs.agentrt.asset.group.EffectiveAgentResolver;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceIndex;
 import com.winning.ihs.agentrt.core.agt2ui.A2uiResourceService;
@@ -44,7 +45,8 @@ public class AgentController {
      * 对齐 TS: Agent.list() → Agent.Info[]
      */
     @GetMapping("/agent")
-    public Result<List<Map<String, Object>>> listAgents() {
+    public Result<List<Map<String, Object>>> listAgents(
+            @RequestParam(required = false) String directory) {
         // 主下拉框统一过滤 hidden=true：智能体与分身均按实体 hidden 判定，hidden=true 不进主下拉框；
         // hidden=true 的实体仍可被群组席位引用（席位 hidden 可覆盖实体 hidden，控制圆桌展示）
         List<Map<String, Object>> result = new ArrayList<>(AgentService.INSTANCE.listAgents().stream()
@@ -54,9 +56,29 @@ public class AgentController {
 
         String userId = RequestCtx.currentUserId();
         if (userId != null && !userId.isBlank()) {
-            for (AvatarInfo av : AvatarRegistry.list(userId)) {
-                if (av.getHidden() == null || !av.getHidden()) {
-                    result.add(agentInfoToMap(av));
+            // AvatarRegistry 按 userCode（doppel/{userCode}/ 目录名）索引，
+            // 前端传的 userId 可能是数字 ID，需映射为 userCode。
+            // 多级 fallback 确保分身能被查到：
+            //   1. UserCodeResolver（数据库映射）→ 2. 原始 userId（可能本身就是 userCode）→ 3. 全量遍历
+            String userCode = UserCodeResolver.resolveUserCode(userId);
+            List<AvatarInfo> avatars = AvatarRegistry.list(userCode);
+            if (avatars.isEmpty()) {
+                avatars = AvatarRegistry.list(userId);
+            }
+            if (avatars.isEmpty()) {
+                // 兜底：遍历所有已注册用户，合并全部分身
+                for (String uc : AvatarRegistry.snapshotCachedUserIds()) {
+                    for (AvatarInfo av : AvatarRegistry.list(uc)) {
+                        if (av.getHidden() == null || !av.getHidden()) {
+                            result.add(agentInfoToMap(av));
+                        }
+                    }
+                }
+            } else {
+                for (AvatarInfo av : avatars) {
+                    if (av.getHidden() == null || !av.getHidden()) {
+                        result.add(agentInfoToMap(av));
+                    }
                 }
             }
         }
@@ -116,7 +138,7 @@ public class AgentController {
             skills = SkillService.INSTANCE.listSkills();
         }
         List<Map<String, Object>> result = skills.stream()
-                .filter(s -> !s.isUiHidden())   // ui_hidden 技能不在前端下拉框/列表显示（系统提示仍注入，AI 可用）
+                .filter(s -> !s.isHidden())   // hidden 技能不在前端下拉框/列表显示（系统提示仍注入，AI 可用）
                 .map(AgentController::skillToMap)
                 .toList();
         return Result.success(result);

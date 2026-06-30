@@ -71,10 +71,7 @@ public class AgentCreateService {
         if (description == null) {
             description = "";
         }
-        String mode = trim(req.mode);
-        if (mode == null || mode.isBlank()) {
-            mode = "primary";
-        }
+        String mode = normalizeCreateMode(trim(req.mode));
         String prompt = req.prompt != null ? req.prompt : "";
 
         String agentMd = renderAgentMd(agentId, displayName, description, mode, prompt, req);
@@ -97,6 +94,29 @@ public class AgentCreateService {
         }
 
         return CreateResult.ok(agentId, dotAgent.toString());
+    }
+
+    /**
+     * dgspace/agents 用户智能体默认 primary（会话下拉可见）。
+     * 模型常误传 subagent（把专项助手当成内置 explore 那类子智能体）；coordinator 保留。
+     */
+    static String normalizeCreateMode(String mode) {
+        if (mode == null || mode.isBlank()) {
+            return "primary";
+        }
+        String m = mode.trim().toLowerCase();
+        if ("coordinator".equals(m)) {
+            return "coordinator";
+        }
+        if ("subagent".equals(m)) {
+            log.info("agent_create: normalize mode subagent -> primary (user agents belong in session picker)");
+            return "primary";
+        }
+        if ("primary".equals(m)) {
+            return "primary";
+        }
+        log.warn("agent_create: unknown mode {}, using primary", mode);
+        return "primary";
     }
 
     /** 生成 agent.md 内容（YAML frontmatter + prompt 正文）。 */

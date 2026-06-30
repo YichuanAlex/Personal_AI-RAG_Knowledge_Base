@@ -4,7 +4,7 @@ description: "在当前智能体/分身自己 .agent/dbs/db_connection.yaml 中�
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建 dbs 数据源（dbs_create）

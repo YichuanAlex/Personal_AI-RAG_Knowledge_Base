@@ -6,7 +6,7 @@ version: "2.1"
 
 coordinator:
   agent: stkhds
-  seat: seats/coordinator/seat.yaml
+  seat: seats/stkhds/seat.yaml
 
 members:
   - id: emolin
@@ -62,7 +62,7 @@ stock-team/                 ← 群组工作空间（artifacts；议题与讨论
 | **group.md** | 成员索引、路由提示 | 权限细节、on_call 正文、发言/汇总规则 |
 | **seats/*.yaml** | 绑定分身、skills/mcp、capabilities、role | 发言顺序、叫席 hint |
 | **doppel manifest** | model、steps、SOUL | skills/mcp |
-| **agents/stkhds** | 总管会务 prompt | 席位权限 |
+| **doppel/admin/stkhds** | 总管会务 prompt | 席位权限 |
 | **群组根目录** | 可选产出（artifacts/） | — |
 
 ## 运行时合并（实现约定）

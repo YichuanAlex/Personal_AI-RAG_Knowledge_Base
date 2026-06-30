@@ -13,11 +13,11 @@ export interface GitDspaceRegisterUserResult {
 }
 
 /** POST /api/git-dspace/register-user — 注册 userCode，首次注册触发 doppel 仓同步 */
-export async function registerGitDspaceUser(userCode: string): Promise<GitDspaceRegisterUserResult> {
+export async function registerGitDspaceUser(userCode: string, userId?: string): Promise<GitDspaceRegisterUserResult> {
   const res = await fetch(`${BASE}/register-user`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ userCode }),
+    body: JSON.stringify({ userCode, userId: userId?.trim() || undefined }),
   })
   if (!res.ok) {
     throw new Error(`POST /register-user failed: ${res.status}`)

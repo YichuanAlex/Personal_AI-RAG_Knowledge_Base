@@ -17,6 +17,7 @@ public class RequestCtx {
 
     private String sessionId;
     private String userId;
+    private String userCode;
     private String providerId;
     private String workspaceScope;
     private WorkspaceRef dgSpaceRef;
@@ -176,6 +177,18 @@ public class RequestCtx {
     public static String currentWorkspaceScope() {
         RequestCtx ctx = getCurrent();
         return ctx != null ? ctx.workspaceScope : null;
+    }
+
+    public static void setUserCode(String userCode) {
+        RequestCtx ctx = getCurrent();
+        if (ctx != null) {
+            ctx.userCode = userCode;
+        }
+    }
+
+    public static String currentUserCode() {
+        RequestCtx ctx = getCurrent();
+        return ctx != null ? ctx.userCode : null;
     }
 
     /** 在 ThreadLocal 中设置上下文后执行 action，完成后自动清理。 */

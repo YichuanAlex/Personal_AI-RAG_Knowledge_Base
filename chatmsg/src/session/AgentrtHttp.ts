@@ -69,6 +69,12 @@ export function readAgentrtUserIdFromEnv(): string {
   return strip(env.VITE_AGENTRT_USER_ID) ?? ""
 }
 
+/** doppel 仓目录名 userCode（写入 X-Agentrt-User-Code，映射 numeric userId） */
+export function readAgentrtUserCodeFromEnv(): string {
+  const env = import.meta.env as { VITE_DEFAULT_USER_CODE?: string; VITE_AGENTRT_USER_CODE?: string }
+  return strip(env.VITE_AGENTRT_USER_CODE) ?? strip(env.VITE_DEFAULT_USER_CODE) ?? ""
+}
+
   /** REST auth 模拟登录默认值（loginUrl 为 WiNEX host 根，不含 /base） */
 export interface RestAuthDefaults {
   loginUrl: string

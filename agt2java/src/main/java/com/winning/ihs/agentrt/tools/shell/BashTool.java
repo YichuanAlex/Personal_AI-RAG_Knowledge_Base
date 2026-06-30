@@ -11,6 +11,9 @@ import org.springframework.ai.tool.annotation.ToolParam;
 
 import com.winning.ihs.agentrt.core.config.AgentRTProp;
 import com.winning.ihs.agentrt.core.project.Instance;
+import com.winning.ihs.agentrt.base.server.RequestCtx;
+import com.winning.ihs.agentrt.tools.file.FsPathHelper;
+import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -196,14 +199,24 @@ public class BashTool extends ShellTool {
     }
 
     private Path resolveWorkingDirectory(String workdir) {
+        // 默认 cwd 对齐会话工作空间（与 env workspace、list/write 一致），
+        // fallback 到 Instance.directory()。
+        String sessionDir = RequestCtx.sessionDirectory();
+        Path defaultCwd = (sessionDir != null && !sessionDir.isBlank()
+                && java.nio.file.Files.isDirectory(Path.of(sessionDir)))
+                ? Path.of(sessionDir).toAbsolutePath().normalize()
+                : Path.of(Instance.directory()).toAbsolutePath().normalize();
         if (workdir == null || workdir.isBlank()) {
-            return Path.of(Instance.directory()).toAbsolutePath().normalize();
+            return defaultCwd;
         }
-        Path cwd = Path.of(workdir).toAbsolutePath().normalize();
-        if (!java.nio.file.Files.isDirectory(cwd)) {
+        // workdir 必须落在允许的读根（workspace/materials/dgspace）之下，
+        // 拒绝工作空间与物料空间之外的目录（与 list/glob/read 一致）。
+        try {
+            Path resolved = FsPathHelper.resolveReadRoot(workdir);
+            return java.nio.file.Files.isDirectory(resolved) ? resolved : null;
+        } catch (DgSpacePathGuard.ForbiddenPathException e) {
             return null;
         }
-        return cwd;
     }
 
     private void closeProcessStreams(Process process) {

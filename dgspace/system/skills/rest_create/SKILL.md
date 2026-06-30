@@ -4,7 +4,7 @@ description: "在当前智能体/分身自己 .agent/rest/ 下创建 REST 接口
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建 rest 接口分区（rest_create）

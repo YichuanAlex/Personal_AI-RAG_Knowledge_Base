@@ -32,6 +32,14 @@ function workspaceDirectory(): string {
   return workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace
 }
 
+/** 将工作空间内相对路径拼成绝对路径（chip 与发送文本用绝对路径，AI 无歧义）。 */
+function absolutePath(node: WorkspaceFileNode): string {
+  const dir = workspaceDirectory()
+  if (!dir) return node.path
+  const base = dir.endsWith("/") ? dir.slice(0, -1) : dir
+  return node.path ? `${base}/${node.path}` : base
+}
+
 async function loadRoot() {
   const dir = workspaceDirectory()
   if (!dir) {
@@ -122,7 +130,7 @@ function pick(node: WorkspaceFileNode) {
     props.inputApi,
     ctx.triggerRange.start,
     ctx.triggerRange.end,
-    node.path,
+    absolutePath(node),
     node.name,
     node.type,
   )

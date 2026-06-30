@@ -109,6 +109,9 @@ export {
 
 // 工具函数
 export { resolveQueryFileContent } from "./prompt/resolveQueryFileContent"
+export { applySelectedSkillsToPrompt } from "./prompt/promptSkillUtils"
+export { parseComposerForSubmit, insertSkillChip } from "./prompt/skill-chip"
+export { fetchAgentSkills, type AgentSkillItem } from "./session/SkillSessionApi"
 export {
   provideAgentrtSessionDirectory,
   getAgentrtSessionDirectory,

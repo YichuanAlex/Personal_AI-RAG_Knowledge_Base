@@ -126,6 +126,20 @@ public final class RuntimeAssetsLoader {
         }
     }
 
+    /**
+     * 按 effective agent 触发其 scope 内 MCP 的注册与连接 — 供连接器列表等入口调用，
+     * 避免必须先发消息才建连（指纹检查保证已连接的不会重连）。
+     */
+    public static void ensureScopeMcpsConnectedFor(AgentInfo agent) {
+        if (McpClientService.INSTANCE == null || agent == null) {
+            return;
+        }
+        for (McpResource resource : loadMergedFor(agent).mcps()) {
+            McpRuntimeRegistry.applyScopedMcp(resource);
+            McpRuntimeRegistry.ensureConnected(resource);
+        }
+    }
+
     public static void invalidateAll() {
         CACHE.clear();
         SchemaIndex.Cache.invalidateAll();

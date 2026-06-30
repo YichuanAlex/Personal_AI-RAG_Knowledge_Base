@@ -2,16 +2,21 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bot, User, Plus } from 'lucide-vue-next'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElMessageBox, ElDialog } from 'element-plus'
 import { C } from '@/theme/colors'
 import { type AgentTab } from '@/stores/shell'
 import { useAgentHubStore } from '@/stores/agentHub'
 import { useWorkspaceStore } from '@/stores/workspace'
+import {
+  prepareCreateSession,
+  type CreateAssetKind,
+} from '@/utils/createAgentSessionBootstrap'
 import { useUserStore } from '@/stores/user'
-import { type AgentCardData, deleteLocal } from '@/api/agentHubApi'
+import { type AgentCardData, agentrtPickerAgentName, deleteLocal } from '@/api/agentHubApi'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import AgentCard from './AgentCard.vue'
+import SummonProgressBar from './SummonProgressBar.vue'
 
 const router = useRouter()
 const hub = useAgentHubStore()
@@ -52,10 +57,11 @@ function kindLabel(kind: 'agent' | 'avatar') {
 
 /**
  * 把指定智能体/分身写入会话主页的 pre-session picker，再跳转到 /session。
- * chatmsg 选择器按 agent 代码（agentrt 的 name = 目录 id）标识，故写入 card.id 而非显示名。
+ * chatmsg 选择器按 agentrt 的 name 标识：智能体=目录 code，分身=instanceId（非中心 appAgentId）。
  * 仅影响新会话（欢迎页）的默认智能体，不动其它会话。
  */
-function openSessionWithAgent(agentCode: string) {
+function openSessionWithAgent(card: AgentCardData) {
+  const agentCode = agentrtPickerAgentName(card)
   const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
   if (directory && agentCode) {
     try {
@@ -71,19 +77,40 @@ function openSessionWithAgent(agentCode: string) {
 }
 
 /**
- * 召唤：文件迁移到本地 dgspace 后，跳会话主页并默认选中该智能体/分身。
- * 可反复召唤，不改变卡片状态。
+ * 召唤：分步执行 git pull → 复制 → reload，进度对话框展示各阶段。
+ * 完成后自动关闭对话框并跳转 /session。
  */
 async function onSummon(card: AgentCardData) {
   const ok = await hub.summonOne(card)
-  if (!ok) return
+  if (!ok) {
+    hub.resetSummonState()
+    return
+  }
+  // 等进度条展示完成状态后再跳转
+  await waitPhaseDone()
+  hub.resetSummonState()
   ElMessage.success(`已召唤「${card.name}」，即将打开会话`)
-  openSessionWithAgent(card.id)
+  openSessionWithAgent(card)
 }
+
+/** 等 summonPhase 变为 done 后短暂停留，让用户看到完成状态。 */
+async function waitPhaseDone() {
+  while (hub.summonPhase !== 'done' && hub.summonPhase !== 'failed') {
+    await new Promise(r => setTimeout(r, 80))
+  }
+  if (hub.summonPhase === 'done') {
+    await new Promise(r => setTimeout(r, 800))
+  }
+}
+
+/** 进度对话框是否可见。 */
+const showSummonProgress = computed(() =>
+  hub.summonPhase !== 'idle' && hub.summoningCard !== null
+)
 
 /** 立即使用：本地已有智能体/分身，直接跳会话主页并默认选中（不做文件迁移） */
 function onUse(card: AgentCardData) {
-  openSessionWithAgent(card.id)
+  openSessionWithAgent(card)
 }
 
 /** 删除本地创建的智能体/分身文件夹 */
@@ -107,9 +134,11 @@ async function onDelete(card: AgentCardData) {
   }
 }
 
-/** 本地创建：跳转会话页打开对话组件（本期最小可用，后续 skill 接管创建） */
-function startCreate(kind: 'agent' | 'avatar') {
-  void router.push({ path: '/session', query: { create: kind } })
+/** 本地创建：打开欢迎页会话，预选 BuildAgent 并注入 agent_create / avatar_create 技能 */
+function startCreate(kind: CreateAssetKind) {
+  const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
+  prepareCreateSession(directory, kind)
+  void router.push('/session')
 }
 
 onMounted(() => {
@@ -216,6 +245,19 @@ watch(tab, (t) => {
         />
       </div>
     </div>
+
+    <!-- 召唤进度对话框 -->
+    <ElDialog
+      v-model="showSummonProgress"
+      :title="`召唤「${hub.summoningCard?.name ?? ''}」`"
+      width="400px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+      align-center
+    >
+      <SummonProgressBar :phase="hub.summonPhase" />
+    </ElDialog>
   </div>
 </template>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, FolderOpen } from 'lucide-vue-next'
 import {
@@ -22,6 +22,11 @@ import {
 import { useSessionTitle } from '@/composables/useSessionTitle'
 import TasksWelcome from '@/components/tasks/TasksWelcome.vue'
 import { C } from '@/theme/colors'
+import {
+  BUILD_AGENT,
+  peekBootstrapSkillNames,
+  peekBootstrapAgentName,
+} from '@/utils/createAgentSessionBootstrap'
 
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
@@ -49,6 +54,30 @@ const topBarTitle = computed(() => {
 })
 
 const workspaceInlineTriggers = createWorkspaceInlineTriggers()
+
+/** 首帧即初始化 userId / userCode，保证 /agent 请求能加载 doppel 分身 */
+const sessionUserId = computed(() => userStore.requireUserId())
+const sessionUserCode = computed(() => userStore.requireUserCode())
+
+/** 从「新建智能体/分身」跳入时预填 build + agent_create/avatar_create */
+const bootstrapSkillNames = ref<string[]>([])
+const bootstrapAgentName = ref<string | undefined>(undefined)
+
+/** 从 sessionStorage 恢复「新建智能体/分身」bootstrap（避免路由 query 导致整页 remount 丢状态） */
+function syncBootstrapFromStorage() {
+  const dir = directory.value
+  const names = peekBootstrapSkillNames(dir)
+  if (!names.length) return
+  bootstrapSkillNames.value = names
+  bootstrapAgentName.value = peekBootstrapAgentName(dir) || BUILD_AGENT
+}
+
+watch(directory, syncBootstrapFromStorage, { immediate: true })
+
+function onBootstrapSkillsConsumed() {
+  bootstrapSkillNames.value = []
+  bootstrapAgentName.value = undefined
+}
 
 function navigateToSession(path: string) {
   const match = path.match(/\/session\/([^/?#]+)/)
@@ -220,7 +249,11 @@ function onTasksPageMarginWheel(e: WheelEvent) {
       placeholder="随便问点什么..."
       :on-session-created="onSessionCreated"
       :new-session-view="TasksWelcome"
-      :user-id="userStore.userId"
+      :user-id="sessionUserId"
+      :user-code="sessionUserCode"
+      :bootstrap-skill-names="bootstrapSkillNames"
+      :bootstrap-agent-name="bootstrapAgentName"
+      @bootstrap-skills-consumed="onBootstrapSkillsConsumed"
       :on-prompt-start="onPromptStart"
       :on-prompt-stop="onPromptStop"
       :on-file-created="onFileCreated"

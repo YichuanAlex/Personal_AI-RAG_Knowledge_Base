@@ -1,0 +1,26 @@
+apiVersion: agentrt.io/job/v1
+kind: JobDefinition
+
+metadata:
+  name: test-daily-2am
+  displayName: test-daily-2am
+  description: 每天凌晨2点执行的定时测试任务
+
+spec:
+  handler: prompt.run
+  enabled: true
+  params:
+    agent: testbot
+    prompt: |
+      执行每日定时测试任务，检查系统状态并汇报结果。
+  trigger:
+    type: cron
+    expression: "0 0 2 * * ?"
+    timezone: Asia/Shanghai
+  route:
+    strategy: any
+    timeoutSeconds: 600
+    maxRetries: 1
+    retryIntervalSeconds: 120
+  misfireStrategy: IGNORE
+  blockStrategy: SERIAL

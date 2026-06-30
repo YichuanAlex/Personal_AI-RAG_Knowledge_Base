@@ -8,8 +8,9 @@ public final class BuiltinMcpIds {
     public static final String TDX = "tdx";
     public static final String IMG = "img";
     public static final String TFS = "tfs";
+    public static final String MAIL = "mail";
 
-    public static final Set<String> ALL = Set.of(TDX, IMG, TFS);
+    public static final Set<String> ALL = Set.of(TDX, IMG, TFS, MAIL);
 
     private BuiltinMcpIds() {
     }

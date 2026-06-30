@@ -102,7 +102,7 @@ export const useUserStore = defineStore('user', () => {
    */
   async function registerGitDspaceUser() {
     const code = requireUserCode()
-    return apiRegisterGitDspaceUser(code)
+    return apiRegisterGitDspaceUser(code, requireUserId())
   }
 
   return {

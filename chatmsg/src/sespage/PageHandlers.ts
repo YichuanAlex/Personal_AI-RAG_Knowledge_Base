@@ -15,7 +15,7 @@ import type { TitleEditorDeps } from "../session/TitleEditor"
 import type { AddCommentToContextInput } from "../session/types"
 import { createTabNormalizer, getScrollDeps as buildScrollDeps, getBackfillDeps as buildBackfillDeps } from "./SharedBuilders"
 import { CHAT_UPLOAD_MAX_FILES, CHAT_UPLOAD_MAX_TOTAL_BYTES } from "../prompt/chatUploadConstants"
-import { assertAllowedUpload, buildPromptPartsForUpload, extractDocxWithMammoth } from "../prompt/chatUploadParts"
+import { assertAllowedUpload, buildPromptPartsForUpload, buildWorkspaceFileRefParts, extractDocxWithMammoth } from "../prompt/chatUploadParts"
 import { consumePendingGroupRouting, detectMixedGroupRouting, resolveGroupRoutingForSubmit } from "../session/groupRouting"
 import { readGroupMemberMentionsFromComposer } from "../prompt/group-member-chip"
 import { resolvePromptGroupForSubmit } from "../session/promptGroup"
@@ -331,7 +331,7 @@ function createSessionPageHandlers(
       state.store.pendingPromptFiles = state.store.pendingPromptFiles.filter((x) => x.id !== id)
     },
 
-    submitPrompt: async (text: string) => {
+    submitPrompt: async (text: string, wsChips?: import("../prompt/workspace-file-chip").WorkspaceFileMention[]) => {
       const userText = text.trim()
       const snapshot = [...state.store.pendingPromptFiles]
       const prepText = userText || snapshot[0]?.file.name || " "
@@ -368,6 +368,15 @@ function createSessionPageHandlers(
       } catch (e) {
         deps.promptSubmitHandler.lastError.value = e instanceof Error ? e.message : String(e)
         return
+      }
+
+      // 工作区文件 chip → 带来源.文本 区间的 file part，渲染端整体高亮 `@绝对路径`（含空格）
+      if (wsChips && wsChips.length) {
+        const textPart = parts.find((p) => p.type === "text") as
+          | { type: "text"; text: string }
+          | undefined
+        const refText = textPart?.text ?? submitText
+        parts.push(...buildWorkspaceFileRefParts(wsChips, refText))
       }
 
       const restorePending = () => {

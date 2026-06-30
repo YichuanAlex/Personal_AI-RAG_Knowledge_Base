@@ -30,6 +30,20 @@ export function isWorkspaceFileChip(el: Element | null | undefined): el is HTMLE
   return el.hasAttribute(CHATMSG_WORKSPACE_FILE_CHIP_ATTR)
 }
 
+/** 从 composer 读取所有工作区文件 chip（提交时用于生成带 source.text 区间的 file part）。 */
+export function readWorkspaceFileChips(el: HTMLElement): WorkspaceFileMention[] {
+  return Array.from(el.querySelectorAll(CHATMSG_WORKSPACE_FILE_CHIP_SEL))
+    .map((node) => {
+      const chip = node as HTMLElement
+      const path = chip.getAttribute("data-ws-path")?.trim() ?? ""
+      const name = chip.getAttribute("data-ws-name")?.trim() ?? ""
+      const type = chip.getAttribute("data-ws-type")?.trim()
+      if (!path) return null
+      return { path, name, type: type === "dir" ? "dir" : "file" } as WorkspaceFileMention
+    })
+    .filter((x): x is WorkspaceFileMention => x != null)
+}
+
 function displayLabel(name: string, type: "dir" | "file"): string {
   const n = escapeText(name)
   return type === "dir" ? `@${n}/` : `@${n}`
@@ -78,9 +92,12 @@ export function insertWorkspaceFileChip(
   tagMentionChipsInSubtree(tpl.content)
   inputApi.replaceRangeWithHtml(triggerStart, triggerEnd, tpl.innerHTML)
   el.dispatchEvent(new InputEvent("input", { bubbles: true }))
-  const chip = el.querySelector(
-    `${CHATMSG_WORKSPACE_FILE_CHIP_SEL}[data-ws-path="${CSS.escape(path)}"]`,
-  ) as HTMLElement | null
+  // 用 find 替代 CSS.escape 属性选择器：绝对路径含 '/' 时 CSS.escape 会过度转义导致匹配失败
+  const chip = Array.from(
+    el.querySelectorAll(CHATMSG_WORKSPACE_FILE_CHIP_SEL),
+  ).find((c) => (c as HTMLElement).getAttribute("data-ws-path") === path) as
+    | HTMLElement
+    | null
   if (chip) focusAfterWorkspaceFileChip(chip, el)
   else inputApi.focus()
 }

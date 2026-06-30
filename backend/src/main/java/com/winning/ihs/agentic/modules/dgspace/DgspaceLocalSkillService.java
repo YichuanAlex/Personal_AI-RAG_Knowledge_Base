@@ -151,7 +151,7 @@ public class DgspaceLocalSkillService {
             String raw = Files.readString(skillMd);
             SkillFileParser.FrontmatterResult fm = skillFileParser.parseFrontmatter(raw);
             SkillMetadata metadata = fm.getMetadata() != null ? fm.getMetadata() : SkillMetadata.builder().build();
-            if (metadata.isUiHidden()) {
+            if (metadata.isHidden()) {
                 return null;
             }
             String inferred = inferSkillDirName(skillMd);

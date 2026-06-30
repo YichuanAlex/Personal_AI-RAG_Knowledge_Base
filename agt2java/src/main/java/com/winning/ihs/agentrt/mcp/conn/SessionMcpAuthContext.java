@@ -16,6 +16,8 @@ public record SessionMcpAuthContext(
             case BuiltinMcpIds.TDX -> nonBlank(env.get("TDX_API_KEY"));
             case BuiltinMcpIds.IMG -> nonBlank(env.get("IMG_MCP_API_KEY"));
             case BuiltinMcpIds.TFS -> nonBlank(env.get("TFS_PAT"));
+            case BuiltinMcpIds.MAIL -> nonBlank(env.get("MAIL_SMTP_USER"))
+                    && nonBlank(env.get("MAIL_SMTP_PASSWORD"));
             default -> true;
         };
     }

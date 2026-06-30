@@ -27,14 +27,13 @@ public class McpStatusSyncScheduler implements SchedulingConfigurer {
 
     @Override
     public void configureTasks(ScheduledTaskRegistrar registrar) {
-        boolean hasMcp = hasMcpConfigured();
+        // 始终启用并注册定时任务：dgspace 的 MCP 服务在 ApplicationReadyEvent 之后才由
+        // RuntimeAssetsLoader 加载（晚于 SchedulingConfigurer 阶段），启动早期 hasMcpConfigured()
+        // 必为 false。若据此跳过注册，后续加载的 MCP 服务将永远得不到状态同步/重连。
+        // scheduler 常驻，tick 内部动态判断有无 MCP 服务，无则空转（60s 一次判空，开销可忽略）。
         if (BuiltinJobRegistry.INSTANCE != null) {
             BuiltinJobRegistry.INSTANCE.registerInternal(
-                    "internal.mcp-sync", "fixed_delay", "fixed_delay:60s", hasMcp);
-        }
-        if (!hasMcp) {
-            log.info("MCP status sync scheduler skipped (no MCP servers configured)");
-            return;
+                    "internal.mcp-sync", "fixed_delay", "fixed_delay:60s", true);
         }
         registrar.addFixedDelayTask(new IntervalTask(this::tick, SYNC_INTERVAL_MS, INITIAL_DELAY_MS));
         log.info("MCP status sync scheduler started (intervalMs={})", SYNC_INTERVAL_MS);
@@ -46,6 +45,10 @@ public class McpStatusSyncScheduler implements SchedulingConfigurer {
 
     void tick() {
         if (McpClientService.INSTANCE == null) {
+            return;
+        }
+        // 动态判断：dgspace 加载 MCP 服务后才有东西可同步；未加载时空转
+        if (!hasMcpConfigured()) {
             return;
         }
         try {

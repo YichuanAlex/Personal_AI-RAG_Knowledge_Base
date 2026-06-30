@@ -131,6 +131,8 @@ public final class BundleMcpLoader {
         McpConfig config = new McpConfig();
         if (map.get("type") instanceof String s) config.setType(s);
         if (map.get("url") instanceof String s) config.setUrl(s);
+        if (map.get("name") instanceof String s && !s.isBlank()) config.setName(s);
+        if (map.get("description") instanceof String s && !s.isBlank()) config.setDescription(s);
         if (map.get("enabled") instanceof Boolean b) config.setEnabled(b);
         if (map.get("timeout") instanceof Number n) config.setTimeout(n.intValue());
         if (map.get("toolTimeoutMs") instanceof Number n) config.setToolTimeoutMs(n.intValue());

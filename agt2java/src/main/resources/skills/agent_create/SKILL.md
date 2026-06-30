@@ -49,5 +49,7 @@ metadata:
 ## 注意事项
 
 - 不要直接用 `write` 工具手写 `agent.md`——必须走 `agent_create` 工具，由后端校验格式并原子提交
+- `dgspace/agents/` 下用户可见智能体应使用 `mode: primary`；`subagent` 不会出现在会话下拉（内置 explore/general 才是 subagent）
+- 若模型误传 `subagent`，后端会规范为 `primary`（`coordinator` 除外）
 - `agent.md` 是 22KB 级复杂 YAML，字段繁多；工具会按传入参数生成合规 frontmatter，不要让 AI 自行拼装完整文件
 - 创建失败时工具会回滚 staging 目录，不会留下半成品

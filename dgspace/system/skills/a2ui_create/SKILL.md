@@ -4,7 +4,7 @@ description: "在当前智能体/分身自己 .agent/a2ui/ 下创建符合 A2UI 
 metadata:
   category: resource-create
   priority: 5
-  ui_hidden: true
+  hidden: true
 ---
 
 # 创建 a2ui 表单（a2ui_create）

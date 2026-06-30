@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.base.agtdto;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -8,7 +10,7 @@ import java.util.Map;
  *
  * <pre>{@code
  * {
- *   "parts": [{ "type": "text", "text": "..." }],
+ *   "parts": [{ "type": "text", "text": "..." }, { "type": "file", "mime": "...", "filename": "...", "source": {...} }],
  *   "agent": "stkhds",
  *   "model": { "providerID": "...", "modelID": "..." },
  *   "group": { "id": "stock-team", "active": true, "routing": { ... } }
@@ -18,7 +20,8 @@ import java.util.Map;
  * @see PromptGroup
  */
 public class PromptRequest {
-    private List<Map<String, String>> parts;
+    /** 用 Object 承载：file part 的 source 是嵌套对象，String 无法表达 */
+    private List<Map<String, Object>> parts;
     private String agent;
     private ModelRef model;
     private String command;
@@ -41,7 +44,7 @@ public class PromptRequest {
     public String getContent() {
         if (parts != null && !parts.isEmpty()) {
             StringBuilder sb = new StringBuilder();
-            for (Map<String, String> part : parts) {
+            for (Map<String, Object> part : parts) {
                 if ("text".equals(part.get("type")) && part.get("text") != null) {
                     sb.append(part.get("text"));
                 }
@@ -52,10 +55,34 @@ public class PromptRequest {
     }
 
     public void setContent(String content) { this.content = content; }
-    public List<Map<String, String>> getParts() { return parts; }
-    public void setParts(List<Map<String, String>> parts) { this.parts = parts; }
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getParts() { return parts; }
+    public void setParts(List<Map<String, Object>> parts) { this.parts = parts; }
     public String getAgent() { return agent; }
     public void setAgent(String agent) { this.agent = agent; }
+
+    /**
+     * 提取 parts 中的工作区行内文件引用 file part（带 source.text 区间），
+     * 用于持久化到用户消息，使渲染端能整体高亮 {@code @绝对路径}（含空格）。
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getInlineFileParts() {
+        if (parts == null || parts.isEmpty()) return List.of();
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map<String, Object> part : parts) {
+            if (!"file".equals(part.get("type"))) continue;
+            Object source = part.get("source");
+            if (!(source instanceof Map)) continue;
+            Map<String, Object> src = (Map<String, Object>) source;
+            Object text = src.get("text");
+            if (!(text instanceof Map)) continue;
+            Map<String, Object> textRange = (Map<String, Object>) text;
+            if (textRange.get("start") != null && textRange.get("end") != null) {
+                result.add(part);
+            }
+        }
+        return result;
+    }
 
     public String getModel() {
         if (model != null) {

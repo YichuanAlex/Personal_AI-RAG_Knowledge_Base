@@ -3,7 +3,7 @@
     <span
       v-for="(s, i) in segments"
       :key="i"
-      :class="s.type === 'skill' ? 'user-message-skill-chip' : undefined"
+      :class="s.type === 'skill' ? 'user-message-skill-chip' : s.type === 'file' ? 'user-message-file-chip' : undefined"
       :data-highlight="s.type === 'group-member' ? 'group-member' : s.type || undefined"
     >{{ s.text }}</span>
   </span>
@@ -16,8 +16,9 @@ import { splitSkillMessageTokens, normalizeSkillMessageForDisplay } from "../pro
 
 type Seg = { text: string; type?: "file" | "query" | "agent" | "patient" | "skill" | "group-member" }
 
-/** 用户消息中的 @群组成员（与 composer chip 序列化结果一致） */
-const GROUP_MEMBER_AT_RE = /(^|\s)(@[^\s@]+)/g
+/** 用户消息中的 @群组成员（与 composer chip 序列化结果一致）。
+ *  排除 `@/` 开头：工作区文件 mention 现为 `@/绝对路径`，不应被误识别为群组成员。 */
+const GROUP_MEMBER_AT_RE = /(^|\s)(@[^\s@/]+)/g
 
 /** 提交态纯文本里的患者占位（与 chip 序列化结果一致），在气泡中与 @文件/@agent 同类高亮 */
 const PATIENT_RE = /@patient:\d+/g
@@ -71,7 +72,7 @@ const props = defineProps<{
 
 const segments = computed((): Seg[] => {
   const t = normalizeSkillMessageForDisplay(props.text)
-  const allRefs: { start: number; end: number; type: "file" | "query" | "agent" }[] = [
+  const allRefs: { start: number; end: number; type: "file" | "query" | "agent"; label?: string }[] = [
     ...props.references
       .filter((r) => r.source?.text?.start !== undefined && r.source?.text?.end !== undefined)
       .map((r) => {
@@ -81,6 +82,7 @@ const segments = computed((): Seg[] => {
           start: r.source!.text!.start,
           end: r.source!.text!.end,
           type: (isQuery ? "query" : "file") as "file" | "query",
+          label: r.filename ? `@${r.filename}` : undefined,
         }
       }),
     ...props.agents
@@ -93,7 +95,8 @@ const segments = computed((): Seg[] => {
   for (const ref of allRefs) {
     if (ref.start < last) continue
     if (ref.start > last) result.push({ text: t.slice(last, ref.start) })
-    result.push({ text: t.slice(ref.start, ref.end), type: ref.type })
+    // file 区间用 `@文件名` 显示（label），而非原始 `@绝对路径`，与输入框 chip 一致
+    result.push({ text: ref.label ?? t.slice(ref.start, ref.end), type: ref.type })
     last = ref.end
   }
   if (last < t.length) result.push({ text: t.slice(last) })

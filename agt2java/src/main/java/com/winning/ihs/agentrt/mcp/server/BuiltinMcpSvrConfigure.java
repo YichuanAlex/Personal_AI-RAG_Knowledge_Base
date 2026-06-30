@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 在 5700 端口注册三个内置 MCP Streamable HTTP（Stateless）端点：/mcp/tdx、/mcp/img、/mcp/tfs。
+ * 在 5700 端口注册四个内置 MCP Streamable HTTP（Stateless）端点：/mcp/tdx、/mcp/img、/mcp/tfs、/mcp/mail。
  */
 @Configuration
 public class BuiltinMcpSvrConfigure {
@@ -29,11 +29,13 @@ public class BuiltinMcpSvrConfigure {
     RouterFunction<ServerResponse> builtinMcpRouter(
             TdxMcpToolBeans tdxTools,
             ImgMcpToolBeans imgTools,
-            TfsMcpToolBeans tfsTools) {
+            TfsMcpToolBeans tfsTools,
+            MailMcpToolBeans mailTools) {
         List<RouterFunction<ServerResponse>> routes = new ArrayList<>();
         routes.add(registerServer(BuiltinMcpIds.TDX, "tdx-finance", tdxTools.handlers()));
         routes.add(registerServer(BuiltinMcpIds.IMG, "img-recognize", imgTools.handlers()));
         routes.add(registerServer(BuiltinMcpIds.TFS, "tfs-mcp", tfsTools.handlers()));
+        routes.add(registerServer(BuiltinMcpIds.MAIL, "mail-smtp-imap", mailTools.handlers()));
         RouterFunction<ServerResponse> combined = routes.get(0);
         for (int i = 1; i < routes.size(); i++) {
             combined = combined.and(routes.get(i));
