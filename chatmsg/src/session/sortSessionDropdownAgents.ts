@@ -36,6 +36,27 @@ export function sortSessionDropdownAgents(agents: AgentOption[]): AgentOption[] 
   return [...modes, ...appAgents, ...avatars]
 }
 
+/**
+ * 按 picker 存储的 name 在 catalog 中查找 AgentOption。
+ * 智能体按 name 精确匹配；分身额外支持 avatarDir 别名（本地「立即使用」曾写入目录名）。
+ */
+export function resolveAgentOptionByPickerName(
+  name: string | undefined,
+  pool: AgentOption[],
+): AgentOption | undefined {
+  const trimmed = name?.trim()
+  if (!trimmed) return undefined
+  for (const agent of pool) {
+    if (agent?.name === trimmed) return agent
+  }
+  for (const agent of pool) {
+    if (!agent?.__avatar) continue
+    const avatarDir = agent.__avatar.avatarDir?.trim()
+    if (avatarDir && avatarDir === trimmed) return agent
+  }
+  return undefined
+}
+
 /** 下拉项展示名：去掉「数字分身」等冗余前缀，避免与分组标题重复。 */
 export function sessionAgentDropdownLabel(agent: AgentOption): string {
   let label = (agent.display_name ?? agent.name).trim()

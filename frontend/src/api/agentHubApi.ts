@@ -24,9 +24,12 @@ export interface Bindings {
 
 /** 统一卡片数据形状 — 中心与本地共用 */
 /** agentrt /agent 列表里的 name：智能体=目录 code，分身=instanceId */
-export function agentrtPickerAgentName(card: Pick<AgentCardData, 'id' | 'code' | 'kind'>): string {
+export function agentrtPickerAgentName(
+  card: Pick<AgentCardData, 'id' | 'code' | 'kind' | 'resourceId'>,
+): string {
   if (card.kind === 'avatar') {
-    return card.id
+    // 本地创建：id=目录名，resourceId=instance_id（agentrt name）；中心召唤：id 即 instanceId
+    return (card.resourceId?.trim() || card.id).trim()
   }
   return (card.code?.trim() || card.id).trim()
 }
@@ -339,6 +342,8 @@ export interface LocalItem {
   kind: 'agent' | 'avatar'
   syncedFromCenter: boolean
   sourceInfo: Record<string, any> | null
+  /** agent.md instance_id，与 agentrt /agent 的 name 一致 */
+  instanceId?: string | null
 }
 
 export interface SyncedCodes {

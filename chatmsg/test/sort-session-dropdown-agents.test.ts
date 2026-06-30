@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  resolveAgentOptionByPickerName,
   sessionAgentDropdownLabel,
   sortSessionDropdownAgents,
 } from "../src/session/sortSessionDropdownAgents"
@@ -31,6 +32,25 @@ describe("sortSessionDropdownAgents", () => {
       agent("v1", { __avatar: { userId: "u", instanceId: "1" } }),
     ]
     expect(sortSessionDropdownAgents(input).map((a) => a.name)).toEqual(["a1", "a2", "v2", "v1"])
+  })
+})
+
+describe("resolveAgentOptionByPickerName", () => {
+  it("matches avatar by avatarDir when picker stored directory slug", () => {
+    const pool = [
+      agent("1782790485960", {
+        display_name: "日报分析助手",
+        __avatar: { userId: "u1", instanceId: "1782790485960", avatarDir: "daily-report-analyzer" },
+      }),
+    ]
+    const hit = resolveAgentOptionByPickerName("daily-report-analyzer", pool)
+    expect(hit?.name).toBe("1782790485960")
+    expect(sessionAgentDropdownLabel(hit!)).toBe("日报分析助手")
+  })
+
+  it("still matches agents by exact name", () => {
+    const pool = [agent("coordinator", { display_name: "MDT智能体" })]
+    expect(resolveAgentOptionByPickerName("coordinator", pool)?.display_name).toBe("MDT智能体")
   })
 })
 
