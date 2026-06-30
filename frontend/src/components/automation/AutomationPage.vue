@@ -132,6 +132,7 @@ function handleSaved() {
           :expanded="expandedJobKey === item.jobKey"
           @toggle="toggleExpanded(item.jobKey)"
           @detail="openDetail"
+          @triggered="handleSaved"
         />
       </div>
     </div>

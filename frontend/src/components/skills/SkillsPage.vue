@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { Bot, Globe, Layers, Link2, Share2, Store, User, type LucideIcon } from 'lucide-vue-next'
 import { ElOption, ElPagination, ElSelect } from 'element-plus'
 import { C } from '@/theme/colors'
@@ -9,17 +10,20 @@ import SkillCard from './SkillCard.vue'
 import LocalSkillDetailModal from './LocalSkillDetailModal.vue'
 import WincodeSkillCard from './WincodeSkillCard.vue'
 import WincodeInstallTargetModal from './WincodeInstallTargetModal.vue'
+import AutomationAgentPickerModal from '@/components/automation/AutomationAgentPickerModal.vue'
 import { fetchLocalSkills } from '@/api/localSkillApi'
 import {
   fetchInstalledWincodeSkills,
   fetchWincodeSkillCatalog,
   fetchWincodeSkillBindings,
 } from '@/api/wincodeSkillApi'
-import { fetchLocalList } from '@/api/agentHubApi'
+import { fetchLocalList, type AgentCardData, agentrtPickerAgentName } from '@/api/agentHubApi'
 import type { LocalItem } from '@/api/agentHubApi'
 import type { LocalSkillCardView } from '@/types/localSkill'
 import type { WincodeSkillBindings, WincodeSkillItem } from '@/types/wincodeSkill'
 import { useUserStore } from '@/stores/user'
+import { useWorkspaceStore } from '@/stores/workspace'
+import { prepareSkillCreateSession } from '@/utils/createAgentSessionBootstrap'
 
 type SkillTab = 'local' | 'wincode'
 type LocalScopeFilter = 'all' | '公共' | '个人' | '智能体' | '分身'
@@ -67,6 +71,11 @@ const localAgents = ref<LocalItem[]>([])
 const localAvatars = ref<LocalItem[]>([])
 const localTargetsLoaded = ref(false)
 
+const userStore = useUserStore()
+const workspaceStore = useWorkspaceStore()
+const router = useRouter()
+const showAgentPicker = ref(false)
+
 function toCardView(item: Awaited<ReturnType<typeof fetchLocalSkills>>[number]): LocalSkillCardView {
   return {
     id: item.id,
@@ -91,6 +100,25 @@ function openSkillDetail(item: LocalSkillCardView) {
 function closeSkillDetail() {
   detailModalOpen.value = false
   selectedSkill.value = null
+}
+
+function openCreateSkill() {
+  showAgentPicker.value = true
+}
+
+function closeAgentPicker() {
+  showAgentPicker.value = false
+}
+
+function onSkillCreateAgentPicked(card: AgentCardData) {
+  const directory = workspaceStore.activeWorkspace || workspaceStore.defaultWorkspace || ''
+  const agentName = agentrtPickerAgentName(card)
+  prepareSkillCreateSession(directory, agentName)
+  showAgentPicker.value = false
+  void router.push({
+    path: '/session',
+    query: directory ? { dir: encodeURIComponent(directory) } : undefined,
+  })
 }
 
 const tabs = computed(() => [
@@ -364,6 +392,7 @@ watch(tab, (next) => {
 })
 
 onMounted(() => {
+  void workspaceStore.init()
   void loadLocalSkills()
   if (isWincodeTab.value) {
     void loadInstalledWincodeSkills()
@@ -422,8 +451,10 @@ onMounted(() => {
       </div>
       <div v-if="!isWincodeTab" class="flex shrink-0 gap-2">
         <button
+          type="button"
           class="rounded-xl border px-4 py-2 text-[13px] font-medium transition-all hover:opacity-90"
           :style="{ borderColor: C.accent, background: C.accentSoft, color: C.accentStrong }"
+          @click="openCreateSkill"
         >
           新增技能
         </button>
@@ -652,6 +683,13 @@ onMounted(() => {
       :show="detailModalOpen"
       :skill="selectedSkill"
       @close="closeSkillDetail"
+    />
+
+    <AutomationAgentPickerModal
+      :show="showAgentPicker"
+      hint="仅可选择本地创建的智能体/分身，技能将写入其 .agent/skills 目录"
+      @close="closeAgentPicker"
+      @confirm="onSkillCreateAgentPicked"
     />
   </div>
 </template>

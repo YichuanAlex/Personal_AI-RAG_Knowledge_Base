@@ -1,6 +1,7 @@
-/** BuildAgent — 挂载 agent_create / avatar_create / job_create 技能 */
+/** BuildAgent — 挂载 agent_create / avatar_create / job_create / skill_create 技能 */
 export const BUILD_AGENT = 'build'
 export const JOB_CREATE_SKILL = 'job_create'
+export const SKILL_CREATE_SKILL = 'skill_create'
 
 export type CreateAssetKind = 'agent' | 'avatar'
 
@@ -34,6 +35,12 @@ export function prepareCreateSession(directory: string, kind: CreateAssetKind): 
 export function prepareJobCreateSession(directory: string, agentName: string): void {
   const agent = agentName?.trim() || BUILD_AGENT
   prepareBootstrapSession(directory, agent, JOB_CREATE_SKILL)
+}
+
+/** 新建技能：跳转会话并预挂载 skill_create 技能与目标智能体/分身 */
+export function prepareSkillCreateSession(directory: string, agentName: string): void {
+  const agent = agentName?.trim() || BUILD_AGENT
+  prepareBootstrapSession(directory, agent, SKILL_CREATE_SKILL)
 }
 
 function prepareBootstrapSession(directory: string, agent: string, skill: string): void {

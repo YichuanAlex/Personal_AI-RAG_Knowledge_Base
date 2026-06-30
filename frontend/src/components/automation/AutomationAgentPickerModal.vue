@@ -13,9 +13,15 @@ import { useUserStore } from '@/stores/user'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 
-const props = defineProps<{
-  show: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    show: boolean
+    hint?: string
+  }>(),
+  {
+    hint: '仅可选择本地创建的智能体/分身，定时任务将写入其 .agent/jobs 目录',
+  },
+)
 
 const emit = defineEmits<{
   close: []
@@ -144,7 +150,7 @@ function subtitle(card: AgentCardData): string {
                 选择智能体或分身
               </h3>
               <p class="mt-1 text-xs" :style="{ color: C.textMute }">
-                仅可选择本地创建的智能体/分身，定时任务将写入其 .agent/jobs 目录
+                {{ hint }}
               </p>
             </div>
             <button

@@ -102,6 +102,10 @@ const SKILL_STUBS: Record<string, AgentSkillItem> = {
     name: 'job_create',
     description: '创建定时任务（.agent/jobs/*.job.yaml）',
   },
+  skill_create: {
+    name: 'skill_create',
+    description: '在当前智能体/分身 .agent/skills/ 下创建技能',
+  },
 }
 
 function resolveSkillItem(name: string, list: AgentSkillItem[]): AgentSkillItem {

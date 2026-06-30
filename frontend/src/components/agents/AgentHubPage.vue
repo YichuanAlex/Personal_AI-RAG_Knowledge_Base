@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Bot, User, Plus } from 'lucide-vue-next'
+import { Bot, User, Plus, Layers, type LucideIcon } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox, ElDialog } from 'element-plus'
 import { C } from '@/theme/colors'
 import { type AgentTab } from '@/stores/shell'
@@ -25,6 +25,8 @@ const workspaceStore = useWorkspaceStore()
 
 const tab = ref<AgentTab>('local')
 const query = ref('')
+type KindFilter = 'all' | 'agent' | 'avatar'
+const kindFilter = ref<KindFilter>('all')
 const configDrawerOpen = ref(false)
 const configCard = ref<AgentCardData | null>(null)
 
@@ -40,8 +42,40 @@ const centerCards = computed<AgentCardData[]>(() => [
 
 const localCards = computed<AgentCardData[]>(() => hub.localCards())
 
+const sourceCards = computed(() =>
+  tab.value === 'center' ? centerCards.value : localCards.value,
+)
+
+const KIND_FILTER_ICONS: Record<KindFilter, LucideIcon> = {
+  all: Layers,
+  agent: Bot,
+  avatar: User,
+}
+
+const kindFilterOptions = computed(() => {
+  const list = sourceCards.value
+  return [
+    { id: 'all' as KindFilter, label: '全部', count: list.length, icon: KIND_FILTER_ICONS.all },
+    {
+      id: 'agent' as KindFilter,
+      label: '智能体',
+      count: list.filter((c) => c.kind === 'agent').length,
+      icon: KIND_FILTER_ICONS.agent,
+    },
+    {
+      id: 'avatar' as KindFilter,
+      label: '分身',
+      count: list.filter((c) => c.kind === 'avatar').length,
+      icon: KIND_FILTER_ICONS.avatar,
+    },
+  ]
+})
+
 const filteredCards = computed(() => {
-  const list = tab.value === 'center' ? centerCards.value : localCards.value
+  let list = sourceCards.value
+  if (kindFilter.value !== 'all') {
+    list = list.filter((item) => item.kind === kindFilter.value)
+  }
   const keyword = query.value.trim().toLowerCase()
   if (!keyword) return list
   return list.filter((item) =>
@@ -164,8 +198,10 @@ onMounted(() => {
   void hub.loadLocal()
 })
 
-// 切到「本地」页签时刷新本地列表，确保召唤过来的（带 .synced-from 标记）被及时过滤掉
+// 切页签时重置筛选并刷新本地列表
 watch(tab, (t) => {
+  kindFilter.value = 'all'
+  query.value = ''
   if (t === 'local') void hub.loadLocal()
 })
 </script>
@@ -217,8 +253,31 @@ watch(tab, (t) => {
       <TabBar :tabs="tabs" :active-tab="tab" @update:active-tab="tab = ($event as AgentTab)" />
     </div>
 
-    <!-- Search -->
-    <div class="mb-4 flex items-center gap-3">
+    <!-- Filters + search -->
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          v-for="option in kindFilterOptions"
+          :key="option.id"
+          type="button"
+          class="inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-all"
+          :style="kindFilter === option.id
+            ? { borderColor: C.accent, background: C.accentSoft, color: C.accent }
+            : { borderColor: C.border, background: C.panel, color: C.textDim }"
+          @click="kindFilter = option.id"
+        >
+          <component :is="option.icon" :size="10" />
+          {{ option.label }}
+          <span
+            class="rounded-full px-1 text-[10px]"
+            :style="kindFilter === option.id
+              ? { color: C.accentStrong }
+              : { color: C.textMute }"
+          >
+            {{ option.count }}
+          </span>
+        </button>
+      </div>
       <div class="w-64"><SearchBar v-model="query" /></div>
     </div>
 
@@ -228,7 +287,13 @@ watch(tab, (t) => {
         加载中…
       </div>
       <div v-else-if="filteredCards.length === 0" class="py-12 text-center text-[13px]" :style="{ color: C.textMute }">
-        {{ tab === 'center' ? '中心暂无数据' : '本地暂无智能体/分身' }}
+        {{
+          kindFilter !== 'all' || query.trim()
+            ? '暂无匹配的智能体/分身'
+            : tab === 'center'
+              ? '中心暂无数据'
+              : '本地暂无智能体/分身'
+        }}
       </div>
       <div v-else class="grid grid-cols-3 xl:grid-cols-4 gap-4 pb-8">
         <AgentCard

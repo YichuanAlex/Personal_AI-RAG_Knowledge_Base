@@ -14,6 +14,7 @@ import {
 } from './automationDisplay'
 import { lastRunBadgeLabel } from './automationSchedule'
 import { resolveAutomationSessionDirectory } from '@/composables/useAutomationFormOptions'
+import { useAutomationTrigger } from '@/composables/useAutomationTrigger'
 import { sessionDetailPath } from '@/composables/useActiveSessionId'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -25,10 +26,12 @@ const props = defineProps<{
 const emit = defineEmits<{
   toggle: []
   detail: [AutomationView]
+  triggered: []
 }>()
 
 const router = useRouter()
 const workspaceStore = useWorkspaceStore()
+const { disabled: triggerDisabled, buttonLabel: triggerButtonLabel, trigger } = useAutomationTrigger()
 
 const runs = ref<AutomationRunView[]>([])
 const runsLoading = ref(false)
@@ -115,6 +118,28 @@ function onDetailClick(event: Event) {
   event.stopPropagation()
   emit('detail', props.item)
 }
+
+function triggerDirectory(): string {
+  return (
+    resolveAutomationSessionDirectory(props.item)
+    || workspaceStore.activeWorkspace
+    || workspaceStore.defaultWorkspace
+    || ''
+  )
+}
+
+async function onTriggerClick(event: Event) {
+  event.stopPropagation()
+  const directory = triggerDirectory()
+  if (!directory) {
+    ElMessage.warning('无法解析任务所属工作空间')
+    return
+  }
+  await trigger(props.item.jobKey, directory, () => {
+    emit('triggered')
+    if (props.expanded) void loadRuns()
+  })
+}
 </script>
 
 <template>
@@ -149,6 +174,20 @@ function onDetailClick(event: Event) {
             下次执行：{{ nextFireLabel }}
           </p>
           <StatusBadge :label="badgeLabel" />
+          <button
+            type="button"
+            class="detail-btn"
+            :style="{
+              borderColor: C.border,
+              color: triggerDisabled ? C.textMute : C.textDim,
+              opacity: triggerDisabled ? 0.6 : 1,
+            }"
+            :disabled="triggerDisabled"
+            title="立即触发一次后台执行，不影响定时调度；30 秒内不可重复点击"
+            @click="onTriggerClick"
+          >
+            {{ triggerButtonLabel }}
+          </button>
           <button
             type="button"
             class="detail-btn"

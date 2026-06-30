@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { X } from 'lucide-vue-next'
 import { C } from '@/theme/colors'
 import {
   deleteAutomation,
   enableAutomation,
-  triggerAutomation,
   updateYamlAutomation,
   upsertAutomation,
 } from '@/api/automationApi'
@@ -52,26 +51,6 @@ const {
 
 const saving = ref(false)
 
-const TRIGGER_COOLDOWN_MS = 30_000
-const triggerCooldownUntil = ref(0)
-const triggerTick = ref(0)
-let triggerCooldownTimer: ReturnType<typeof setInterval> | null = null
-
-const triggerCooldownRemaining = computed(() => {
-  void triggerTick.value
-  return Math.max(0, triggerCooldownUntil.value - Date.now())
-})
-
-const triggerDisabled = computed(
-  () => saving.value || triggerCooldownRemaining.value > 0,
-)
-
-const triggerButtonLabel = computed(() => {
-  const remainSec = Math.ceil(triggerCooldownRemaining.value / 1000)
-  if (remainSec > 0) return `测试运行 (${remainSec}s)`
-  return '测试运行'
-})
-
 const displayName = ref('')
 const name = ref('')
 const agent = ref(DEFAULT_AUTOMATION_AGENT)
@@ -95,22 +74,6 @@ watch(agents, (list) => {
   if (props.mode === 'create' && !names.has(agent.value)) {
     agent.value = resolveDefaultAutomationAgent(list)
   }
-})
-
-function startTriggerCooldown() {
-  triggerCooldownUntil.value = Date.now() + TRIGGER_COOLDOWN_MS
-  if (triggerCooldownTimer) clearInterval(triggerCooldownTimer)
-  triggerCooldownTimer = setInterval(() => {
-    triggerTick.value++
-    if (triggerCooldownRemaining.value <= 0 && triggerCooldownTimer) {
-      clearInterval(triggerCooldownTimer)
-      triggerCooldownTimer = null
-    }
-  }, 1000)
-}
-
-onUnmounted(() => {
-  if (triggerCooldownTimer) clearInterval(triggerCooldownTimer)
 })
 
 function resetForm() {
@@ -229,21 +192,6 @@ async function handleToggleEnabled() {
     emit('saved')
   } catch (e) {
     ElMessage.error(e instanceof Error ? e.message : '操作失败')
-  } finally {
-    saving.value = false
-  }
-}
-
-async function handleTrigger() {
-  if (!props.initial?.jobKey || triggerDisabled.value) return
-  saving.value = true
-  try {
-    const todoId = await triggerAutomation(props.initial.jobKey, selectedDirectory.value)
-    startTriggerCooldown()
-    ElMessage.success(`已提交测试运行（任务 ${todoId}），后台将立即执行一次，${TRIGGER_COOLDOWN_MS / 1000} 秒内不可重复触发`)
-    emit('saved')
-  } catch (e) {
-    ElMessage.error(e instanceof Error ? e.message : '触发失败')
   } finally {
     saving.value = false
   }
@@ -404,20 +352,6 @@ function formatDate(ms: number): string {
                 @click="handleDelete"
               >
                 删除
-              </button>
-              <button
-                v-if="mode === 'edit'"
-                class="rounded-xl border px-3 py-2 text-xs"
-                :style="{
-                  borderColor: C.border,
-                  color: triggerDisabled ? C.textMute : C.textDim,
-                  opacity: triggerDisabled ? 0.6 : 1,
-                }"
-                :disabled="triggerDisabled"
-                title="立即触发一次后台执行，不影响定时调度；30 秒内不可重复点击"
-                @click="handleTrigger"
-              >
-                {{ triggerButtonLabel }}
               </button>
               <button
                 v-if="mode === 'edit'"
