@@ -7,6 +7,8 @@ import {
   hasTurnPendingInteraction,
   isPendingActionGroup,
   isTurnAwaitingUserInput,
+  isTurnAwaitingUserAction,
+  computeUserInteractionWaitSeconds,
 } from "../src/sesturn/turnProcessInteraction"
 import { isTurnWallClockLive } from "../src/sesturn/turnTimeUtils"
 import type { Part as PartType, ToolPart } from "../src/shared/sdk/client"
@@ -98,10 +100,51 @@ describe("turnProcessInteraction", () => {
   test("isTurnAwaitingUserInput true when surface store pending for current turn", () => {
     const store = makeStore({
       surface: {
-        s1: [{ id: "sf1", sessionID: "s1", tool: { messageID: "m1", callID: "c1" } }],
+        s1: [{ id: "sf1", sessionID: "s1", surfaceId: "f1", tool: { messageID: "m1", callID: "c1" } }],
       },
     })
     expect(isTurnAwaitingUserInput(store, "s1", ["m1"], [])).toBe(true)
+  })
+
+  test("isTurnAwaitingUserAction false for running task", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "task",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    expect(
+      isTurnAwaitingUserAction(makeStore(), "s1", ["m1"], [{ part }]),
+    ).toBe(false)
+    expect(
+      isTurnAwaitingUserInput(makeStore(), "s1", ["m1"], [{ part }]),
+    ).toBe(true)
+  })
+
+  test("isTurnAwaitingUserAction false for display_surface store entry", () => {
+    const part = {
+      id: "p1",
+      type: "tool",
+      tool: "display_surface",
+      callID: "c1",
+      state: { status: "running" },
+    } as ToolPart
+    const store = makeStore({
+      surface: {
+        s1: [{ id: "sf1", sessionID: "s1", surfaceId: "f1", tool: { messageID: "m1", callID: "c1" } }],
+      },
+    })
+    expect(isTurnAwaitingUserAction(store, "s1", ["m1"], [{ part }])).toBe(false)
+  })
+
+  test("isTurnAwaitingUserAction true for permission store", () => {
+    const store = makeStore({
+      permission: {
+        s1: [{ id: "p1", sessionID: "s1", permission: "bash", tool: { messageID: "m1", callID: "c1" } }],
+      },
+    })
+    expect(isTurnAwaitingUserAction(store, "s1", ["m1"], [])).toBe(true)
   })
 
   test("isTurnAwaitingUserInput false when agent still streaming tools only", () => {
@@ -200,5 +243,90 @@ describe("turnProcessInteraction", () => {
       },
     })
     expect(isPendingActionGroup(entry, store, "s1")).toBe(false)
+  })
+
+  test("computeUserInteractionWaitSeconds sums completed ask_question and await_surface", () => {
+    const items = [
+      {
+        part: {
+          id: "q1",
+          type: "tool",
+          tool: "ask_question",
+          state: { status: "completed", time: { start: 10_000, end: 40_000 } },
+        } as ToolPart,
+      },
+      {
+        part: {
+          id: "s1",
+          type: "tool",
+          tool: "await_surface",
+          state: { status: "completed", time: { start: 50_000, end: 110_000 } },
+        } as ToolPart,
+      },
+      {
+        part: {
+          id: "g1",
+          type: "tool",
+          tool: "grep",
+          state: { status: "completed", time: { start: 1_000, end: 5_000 } },
+        } as ToolPart,
+      },
+    ]
+    expect(computeUserInteractionWaitSeconds(items)).toBe(90)
+  })
+
+  test("computeUserInteractionWaitSeconds ignores running interactive tool without end", () => {
+    const items = [
+      {
+        part: {
+          id: "s1",
+          type: "tool",
+          tool: "await_surface",
+          state: { status: "running", time: { start: 10_000 } },
+        } as ToolPart,
+      },
+    ]
+    expect(computeUserInteractionWaitSeconds(items)).toBe(0)
+  })
+
+  test("computeUserInteractionWaitSeconds includes legacy question tool", () => {
+    const items = [
+      {
+        part: {
+          id: "q1",
+          type: "tool",
+          tool: "question",
+          state: { status: "completed", time: { start: 1_000, end: 31_000 } },
+        } as ToolPart,
+      },
+    ]
+    expect(computeUserInteractionWaitSeconds(items)).toBe(30)
+  })
+
+  test("computeUserInteractionWaitSeconds includes permission-pending tool duration", () => {
+    const store = makeStore({
+      permission: {
+        s1: [{ id: "p1", sessionID: "s1", permission: "bash", tool: { messageID: "m1", callID: "c1" } }],
+      },
+    })
+    const items = [
+      {
+        part: {
+          id: "b1",
+          type: "tool",
+          tool: "bash",
+          callID: "c1",
+          state: { status: "running", time: { start: 5_000 } },
+        } as ToolPart,
+      },
+    ]
+    expect(
+      computeUserInteractionWaitSeconds(items, {
+        store,
+        sessionID: "s1",
+        useNowIfIncomplete: true,
+        now: 25_000,
+      }),
+    ).toBe(20)
   })
 })

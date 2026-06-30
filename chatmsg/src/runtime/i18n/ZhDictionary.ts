@@ -126,7 +126,7 @@ export class ZhDictionary {
     "ui.sessionTurn.reasoning.thoughtFor": "已思考 {{seconds}} 秒",
     "ui.sessionTurn.process.elapsedFor": "总耗时 {{seconds}} 秒",
     "ui.sessionTurn.process.elapsedHint":
-      "自发问起的墙钟时间，含首帧等待与步骤间隔；与各分项之和无直接关系",
+      "自发问起的有效处理时间，不含等待您操作表单或问答的时间；与各分项之和无直接关系",
     "ui.sessionTurn.process.modelWait": "首帧 {{items}}/共{{totalSeconds}}s{{suffix}}",
     "ui.sessionTurn.process.compactFor": "压缩 {{seconds}} 秒",
     "ui.sessionTurn.process.toolsFor": "工具 {{seconds}} 秒",

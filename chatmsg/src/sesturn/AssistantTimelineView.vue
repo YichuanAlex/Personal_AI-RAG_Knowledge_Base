@@ -234,7 +234,7 @@ import {
   appendProcessSummaryHint,
   buildProcessCollapsedSummary,
   buildProcessPhaseSummaryLine,
-  computeTurnTotalWallClockSeconds,
+  computeTurnActiveWallClockSeconds,
   formatTurnDurationSeconds,
   isProcessSummaryEmptyLine,
   UI_HEADER_PROCESS_SUMMARY_OPTIONS,
@@ -250,7 +250,7 @@ import {
 import {
   hasActiveProcessWhileWorking,
 } from "./turnProcessHeader"
-import { isPendingActionGroup, isTurnAwaitingUserInput } from "./turnProcessInteraction"
+import { isPendingActionGroup, isTurnAwaitingUserAction } from "./turnProcessInteraction"
 import { isTimelineDeliverableGroup } from "./turnDeliverables"
 import { buildProcessPartErrorSeed } from "./turnProcessToolErrors"
 import {
@@ -1071,11 +1071,11 @@ const showTurnActionsSlot = computed(() => !!slots["turn-actions"] && turnAction
 
 const assistantMessageIds = computed(() => props.assistantMessages.map((m) => m.id))
 
-/** 表单/问答等待用户操作：墙钟「已用时」冻结，不计入空等 */
-const isAwaitingUserInput = computed(() => {
+/** 等人（permission / ask / blocking 表单）：墙钟冻结且累计扣除，不含 task / display_surface */
+const isAwaitingUserAction = computed(() => {
   const sid = sessionID.value
   if (!sid) return false
-  return isTurnAwaitingUserInput(
+  return isTurnAwaitingUserAction(
     data.store,
     sid,
     assistantMessageIds.value,
@@ -1088,11 +1088,37 @@ const turnWallClockLive = computed(() =>
   isTurnWallClockLive(
     props.working,
     turnDurationSettled.value,
-    isAwaitingUserInput.value,
+    isAwaitingUserAction.value,
   ),
 )
 
 const durationTick = ref(0)
+/** 流式中 tool end 尚未落库前，累计已结束的「等人」段（毫秒） */
+const sessionExcludedUserWaitMs = ref(0)
+let userWaitPauseStartedAt: number | undefined
+
+watch(
+  () => isAwaitingUserAction.value,
+  (awaiting, wasAwaiting) => {
+    if (awaiting && !wasAwaiting) {
+      userWaitPauseStartedAt = Date.now()
+      return
+    }
+    if (!awaiting && wasAwaiting && userWaitPauseStartedAt != null) {
+      sessionExcludedUserWaitMs.value += Date.now() - userWaitPauseStartedAt
+      userWaitPauseStartedAt = undefined
+    }
+  },
+)
+
+watch(
+  () => props.userMessageID,
+  () => {
+    sessionExcludedUserWaitMs.value = 0
+    userWaitPauseStartedAt = undefined
+  },
+)
+
 watch(
   () => turnWallClockLive.value,
   (active, _, onCleanup) => {
@@ -1107,9 +1133,17 @@ watch(
 
 const turnTotalSeconds = computed(() => {
   void durationTick.value
-  const fromTurn = computeTurnTotalWallClockSeconds(resolvedUserMessageCreated.value, props.assistantMessages, {
-    useNowIfIncomplete: turnWallClockLive.value,
-  })
+  const fromTurn = computeTurnActiveWallClockSeconds(
+    resolvedUserMessageCreated.value,
+    props.assistantMessages,
+    {
+      useNowIfIncomplete: turnWallClockLive.value,
+      flatItems: flatItems.value,
+      store: data.store,
+      sessionID: sessionID.value,
+      additionalExcludedWaitMs: sessionExcludedUserWaitMs.value,
+    },
+  )
   if (fromTurn > 0) return fromTurn
   return computePartWallClockSeconds(flatItems.value)
 })

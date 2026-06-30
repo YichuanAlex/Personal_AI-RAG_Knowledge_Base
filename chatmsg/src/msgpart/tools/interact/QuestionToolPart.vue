@@ -132,9 +132,17 @@
       </div>
     </div>
 
+    <!-- interact.asked 到达前：勿闪「已回答 0 个问题」 -->
+    <div
+      v-else-if="isWaitingForQuestionPayload"
+      data-component="question-prompt-loading"
+      class="question-prompt question-prompt--loading"
+      aria-busy="true"
+    />
+
     <!-- 已回复：常显答案卡片（主时间线交付物，非可折叠工具条） -->
     <div
-      v-else-if="!hideDetails"
+      v-else-if="showAnsweredCard"
       data-component="ask-question-answered"
       class="ask-question-answered"
       :data-collapsed="answeredExpanded ? undefined : ''"
@@ -276,7 +284,30 @@ const pendingRequest = computed<QuestionRequestLite | undefined>(() => {
   return undefined
 })
 
-const pending = computed(() => Boolean(pendingRequest.value))
+const questions = computed<QuestionInfo[]>(() => {
+  const qs = pendingRequest.value?.questions ?? props.input?.questions
+  return (Array.isArray(qs) ? qs : []) as QuestionInfo[]
+})
+
+/** store.question 或 tool input 已有题目即视为待填（与 await_surface 对齐） */
+const pending = computed(() => {
+  if (pendingRequest.value) return true
+  const st = props.status
+  if (st !== "running" && st !== "pending") return false
+  return questions.value.length > 0
+})
+
+/** tool 已 running 但 interact.asked / input.questions 尚未就绪 */
+const isWaitingForQuestionPayload = computed(() => {
+  const st = props.status
+  if (st !== "running" && st !== "pending") return false
+  return !pending.value
+})
+
+/** 交互结束且无 pending 请求（同 SurfaceToolPart.isCompleted） */
+const isCompleted = computed(() => props.status === "completed" && !pendingRequest.value)
+
+const showAnsweredCard = computed(() => !props.hideDetails && isCompleted.value)
 
 /** 表单是否已过期（存在比该表单更晚的用户消息，说明用户已跳过此表单） */
 const isExpired = computed(() => {
@@ -286,11 +317,6 @@ const isExpired = computed(() => {
     pendingRequest.value.sessionID,
     pendingRequest.value.tool?.messageID,
   )
-})
-
-const questions = computed<QuestionInfo[]>(() => {
-  const qs = pendingRequest.value?.questions ?? props.input?.questions
-  return (Array.isArray(qs) ? qs : []) as QuestionInfo[]
 })
 
 // 当前问题的 type，默认为 "choice"（向后兼容）
@@ -487,6 +513,10 @@ const triggerInfo = computed(() => {
   border: none;
   border-radius: 0;
   box-shadow: none;
+}
+
+.question-prompt--loading {
+  min-height: 2.5rem;
 }
 
 .interact-form-expired {

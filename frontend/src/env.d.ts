@@ -73,8 +73,26 @@ declare module 'agentrt-chat' {
     paletteContext: any
     paletteActiveIndex: number
   }
+  export function parseComposerForSubmit(
+    el: HTMLElement,
+    serialize?: (inputEl: HTMLDivElement) => string,
+  ): { text: string; skills: AgentSkillItem[] }
+  export function insertSkillChip(el: HTMLElement, skill: AgentSkillItem): void
+  export function applySelectedSkillsToPrompt(text: string, skills: AgentSkillItem[]): string
+  export function fetchAgentSkills(
+    directory: string,
+    agentName: string,
+    sessionId?: string,
+  ): Promise<AgentSkillItem[] | null>
+  export type AgentSkillItem = {
+    name: string
+    description?: string
+    bundleId?: string
+    category?: string
+    trigger?: string
+    priority?: number
+  }
   export type { SessionPageViewProps, PromptAreaProps } from './SessionPageView.types'
-  // ... additional exports can be added as needed
 }
 
 // Desktop API bridge — available when running inside Electron
