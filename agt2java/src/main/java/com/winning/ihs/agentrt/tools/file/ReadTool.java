@@ -65,8 +65,13 @@ public class ReadTool extends FileTool {
         if (path == null || path.isBlank()) {
             return Map.of("error", "Path is required");
         }
+        long t0 = System.currentTimeMillis();
         try {
             Path target = FsPathHelper.resolveExistingReadFile(path);
+            long t1 = System.currentTimeMillis();
+            if (t1 - t0 > 100) {
+                log.warn("read resolve slow: {}ms, path={}, target={}", t1 - t0, path, target);
+            }
             if (!Files.isRegularFile(target)) {
                 return Map.of("error", "Not a file: " + path, "path", path);
             }
@@ -78,7 +83,12 @@ public class ReadTool extends FileTool {
                         "path", target.toString(),
                         "size_bytes", fileBytes);
             }
+            long t2 = System.currentTimeMillis();
             String content = Files.readString(target);
+            long t3 = System.currentTimeMillis();
+            if (t3 - t2 > 100) {
+                log.warn("read readString slow: {}ms, target={}, bytes={}", t3 - t2, target, fileBytes);
+            }
             int max = maxChars != null ? maxChars : 10000;
             if (max < 0) max = 0;
             boolean truncated = content.length() > max;

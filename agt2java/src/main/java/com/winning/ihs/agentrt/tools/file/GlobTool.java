@@ -9,22 +9,34 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
+import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.io.IOException;
 import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
- * Glob pattern file search tool — mirrors TS glob.ts behavior.
+ * Glob 文件模式匹配工具 — 对齐 TS {@code GlobTool.ts}。
+ * <p>
+ * 主路径：shell out 到 ripgrep（{@code rg --files --glob}），享受并行 walk + .gitignore + SIMD。
+ * fallback：rg 不可用时退化到 {@link Files#walkFileTree} 实现，已做隐藏目录级剪枝
+ * （跳过 {@code .git/.hg/.svn/node_modules/.idea/.obsidian} 等噪声目录）。
+ * <p>
+ * 进程级隔离 + 60s 超时 + abort 中断，根治"大目录 walk 卡死整轮工具执行"问题。
  */
 public class GlobTool extends FileTool {
 
@@ -57,10 +69,12 @@ public class GlobTool extends FileTool {
 
 
     private static final int RESULT_LIMIT = 100;
+    private static final long TIMEOUT_MS = 60_000L;
 
     public GlobTool() { INSTANCE = this; }
     public static volatile GlobTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(GlobTool.class);
+
     @Tool(name = "glob", description = "Find files matching a glob pattern")
     public Map<String, Object> glob(
             @ToolParam(description = "Glob pattern to match (e.g. **/*.java)") String pattern,
@@ -69,89 +83,173 @@ public class GlobTool extends FileTool {
         if (pattern == null || pattern.isBlank()) {
             return Map.of("error", "Pattern is required");
         }
+        Path baseDir;
         try {
-            Path baseDir;
+            baseDir = FsPathHelper.resolveReadRoot(path).toAbsolutePath();
+        } catch (DgSpacePathGuard.ForbiddenPathException e) {
+            return Map.of("error", FsPathHelper.readPathError(e));
+        }
+        if (!Files.isDirectory(baseDir)) {
+            return Map.of("error", "glob path must be a directory: " + baseDir);
+        }
+        PathMatcher matcher;
+        try {
+            matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
+        } catch (Exception e) {
+            return Map.of("error", "Invalid glob pattern: " + e.getMessage());
+        }
+
+        BooleanSupplier abortChecker = currentAbortChecker();
+        List<Ripgrep.FileEntry> entries;
+        boolean truncated = false;
+        String truncatedReason = null;
+        try {
+            entries = Ripgrep.files(baseDir, pattern, RESULT_LIMIT + 1, TIMEOUT_MS, abortChecker);
+            if (entries.size() > RESULT_LIMIT) {
+                truncated = true;
+                entries = entries.subList(0, RESULT_LIMIT);
+            }
+        } catch (RipgrepTimeoutException e) {
+            log.warn("glob rg timed out, returning partial: {}", e.getMessage());
+            entries = new ArrayList<>();
+            for (String line : e.getPartialLines()) {
+                String abs = baseDir.resolve(line).toAbsolutePath().normalize().toString();
+                entries.add(new Ripgrep.FileEntry(abs, safeMtime(abs)));
+            }
+            truncated = true;
+            truncatedReason = "(Scan timed out after " + TIMEOUT_MS / 1000 + "s; showing partial results.)";
+        } catch (RipgrepUnavailableException e) {
+            log.warn("glob rg unavailable, fallback to Files.walkFileTree: {}", e.getMessage());
+            entries = globFallback(baseDir, matcher, abortChecker);
+        }
+
+        // path guard 二次过滤（rg 输出可能含 dgspace 禁入段，结果集已小，开销可忽略）
+        Path materialsRoot = RequestCtx.currentMaterialsRoot();
+        boolean fullAccess = FsPathHelper.currentCallerFullAccess();
+        List<Ripgrep.FileEntry> visible = new ArrayList<>(entries.size());
+        for (Ripgrep.FileEntry e : entries) {
             try {
-                baseDir = FsPathHelper.resolveReadRoot(path).toAbsolutePath();
-            } catch (DgSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", FsPathHelper.readPathError(e));
-            }
-            if (!Files.isDirectory(baseDir)) {
-                return Map.of("error", "glob path must be a directory: " + baseDir);
-            }
-            PathMatcher matcher;
-            try {
-                matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
-            } catch (Exception e) {
-                return Map.of("error", "Invalid glob pattern: " + e.getMessage());
-            }
-            List<FileEntry> entries = new ArrayList<>();
-            boolean walkTruncated = false;
-
-            Path materialsRoot = RequestCtx.currentMaterialsRoot();
-            int filesScanned = 0;
-            try (var stream = Files.walk(baseDir)) {
-                for (Path p : (Iterable<Path>) stream::iterator) {
-                    if (!Files.isRegularFile(p)) {
-                        continue;
-                    }
-                    filesScanned++;
-                    if (filesScanned > FsToolLimits.maxWalkFiles()) {
-                        walkTruncated = true;
-                        break;
-                    }
-                    if (!DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot, FsPathHelper.currentCallerFullAccess())) {
-                        continue;
-                    }
-                    if (!matcher.matches(baseDir.relativize(p))) {
-                        continue;
-                    }
-                    try {
-                        FileTime mtime = Files.getLastModifiedTime(p);
-                        entries.add(new FileEntry(p.toAbsolutePath().toString(), mtime.toMillis()));
-                    } catch (IOException ignored) {
-                        entries.add(new FileEntry(p.toAbsolutePath().toString(), 0));
-                    }
+                Path p = Path.of(e.absolutePath()).toAbsolutePath().normalize();
+                if (DgSpacePathGuard.isVisibleListingEntry(baseDir, p, materialsRoot, fullAccess)) {
+                    visible.add(e);
                 }
+            } catch (Exception ignored) {
             }
+        }
 
-            boolean truncated = entries.size() > RESULT_LIMIT;
-            entries.sort(Comparator.<FileEntry, Long>comparing(e -> e.mtime).reversed());
-            List<FileEntry> displayEntries = truncated ? entries.subList(0, RESULT_LIMIT) : entries;
+        visible.sort(Comparator.<Ripgrep.FileEntry, Long>comparing(e -> e.mtimeMillis()).reversed());
+        if (visible.size() > RESULT_LIMIT) {
+            truncated = true;
+            visible = visible.subList(0, RESULT_LIMIT);
+        }
 
-            String title = baseDir.getFileName() != null ? baseDir.getFileName().toString() : baseDir.toString();
-            StringBuilder output = new StringBuilder();
-            if (displayEntries.isEmpty()) {
-                output.append("No files found");
-            } else {
-                for (FileEntry e : displayEntries) {
-                    output.append(e.path).append("\n");
-                }
-                if (truncated) {
-                    output.append("\n(Results are truncated: showing first ").append(RESULT_LIMIT)
-                          .append(" results. Consider using a more specific path or pattern.)");
-                }
-                if (walkTruncated) {
-                    output.append("\n(Scan stopped after ").append(FsToolLimits.maxWalkFiles())
-                          .append(" files; narrow the path or pattern.)");
-                }
+        String title = baseDir.getFileName() != null ? baseDir.getFileName().toString() : baseDir.toString();
+        StringBuilder output = new StringBuilder();
+        if (visible.isEmpty()) {
+            output.append("No files found");
+        } else {
+            for (Ripgrep.FileEntry e : visible) {
+                output.append(e.absolutePath()).append("\n");
             }
+            if (truncated) {
+                output.append("\n(Results are truncated: showing first ").append(RESULT_LIMIT)
+                      .append(" results. Consider using a more specific path or pattern.)");
+            }
+            if (truncatedReason != null) {
+                output.append("\n").append(truncatedReason);
+            }
+        }
 
-            return Map.of(
-                    "title", title,
-                    "output", output.toString().trim(),
-                    "metadata", Map.of(
-                            "count", displayEntries.size(),
-                            "truncated", truncated,
-                            "walkTruncated", walkTruncated)
-            );
+        return Map.of(
+                "title", title,
+                "output", output.toString().trim(),
+                "metadata", Map.of(
+                        "count", visible.size(),
+                        "truncated", truncated)
+        );
+    }
+
+    /**
+     * rg 不可用时的 fallback：{@code Files.walkFileTree} + 目录级剪枝。
+     * <p>
+     * 跳过 {@code .git/.hg/.svn/node_modules/.idea/.obsidian/.vscode} 等噪声目录，
+     * 避免对大工作区的全盘 walk 慢执行。结果上限 {@link #RESULT_LIMIT}。
+     */
+    private List<Ripgrep.FileEntry> globFallback(Path baseDir, PathMatcher matcher, BooleanSupplier abortChecker) {
+        List<Ripgrep.FileEntry> entries = new ArrayList<>();
+        try {
+            Files.walkFileTree(baseDir, new SimpleFileVisitor<>() {
+                int scanned = 0;
+
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                    if (dir.equals(baseDir)) return FileVisitResult.CONTINUE;
+                    String name = dir.getFileName() != null ? dir.getFileName().toString() : "";
+                    if (shouldSkipDirectory(name)) return FileVisitResult.SKIP_SUBTREE;
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                    if (abortChecker != null && abortChecker.getAsBoolean()) {
+                        return FileVisitResult.TERMINATE;
+                    }
+                    if (++scanned > FsToolLimits.maxWalkFiles()) {
+                        return FileVisitResult.TERMINATE;
+                    }
+                    if (!Files.isRegularFile(file)) return FileVisitResult.CONTINUE;
+                    Path materialsRoot = RequestCtx.currentMaterialsRoot();
+                    if (!DgSpacePathGuard.isVisibleListingEntry(baseDir, file, materialsRoot,
+                            FsPathHelper.currentCallerFullAccess())) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    if (matcher.matches(baseDir.relativize(file))) {
+                        entries.add(new Ripgrep.FileEntry(file.toAbsolutePath().toString(), attrs.lastModifiedTime().toMillis()));
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException exc) {
+                    return FileVisitResult.CONTINUE;
+                }
+            });
         } catch (IOException e) {
-            log.error("glob error: {}", e.getMessage());
-            return Map.of("error", "Failed to glob: " + e.getMessage());
+            log.error("glob fallback walk error: {}", e.getMessage());
+        }
+        return entries;
+    }
+
+    /** fallback 时跳过的目录名（含隐藏目录与常见依赖目录）。 */
+    static boolean shouldSkipDirectory(String name) {
+        if (name == null || name.isEmpty()) return false;
+        if (name.startsWith(".")) {
+            // .  ..  以及所有隐藏目录（.git/.idea/.obsidian/.vscode/.workbuddy 等）一律跳过
+            return name.length() > 1;
+        }
+        return "node_modules".equals(name) || "bower_components".equals(name)
+                || "__pycache__".equals(name) || "target".equals(name) || "build".equals(name)
+                || "dist".equals(name);
+    }
+
+    private static long safeMtime(String absPath) {
+        try {
+            return Files.getLastModifiedTime(Path.of(absPath)).toMillis();
+        } catch (Exception e) {
+            return 0L;
         }
     }
 
-    private record FileEntry(String path, long mtime) {}
+    /** 从 ContextHolder 拿 sessionId 构造 abortChecker；无 sessionId 时返回 null（不可中断）。 */
+    static BooleanSupplier currentAbortChecker() {
+        String sid = ContextHolder.getSessionID();
+        if (sid == null || sid.isBlank()) {
+            return null;
+        }
+        return () -> MainLoopRunner.isAbortRequested(sid);
+    }
+
+
 
     /**
      * ToolDef.define() — returns ToolDef.Info with JSON Schema for parameters.

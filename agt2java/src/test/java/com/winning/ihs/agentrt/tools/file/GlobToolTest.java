@@ -19,6 +19,16 @@ class GlobToolTest {
     @TempDir
     Path tempDir;
 
+    @BeforeAll
+    static void setupRg() {
+        RipgrepTestSupport.setupRg();
+    }
+
+    @AfterAll
+    static void teardownRg() {
+        RipgrepTestSupport.teardown();
+    }
+
     @BeforeEach
     void setUp() {
         AgentRTPropTestSupport.bindWithDgspaceRoot(tempDir);
@@ -109,6 +119,24 @@ class GlobToolTest {
         void defaultsToCurrentDirectoryWhenPathNull() {
             Map<String, Object> result = tool.glob("pom.xml", null);
             assertThat(result).doesNotContainKey("error");
+        }
+
+        @Test
+        void excludesGitNodeModulesAndObsidianDirs() throws IOException {
+            Files.createFile(tempDir.resolve("ok.md"));
+            Files.createDirectories(tempDir.resolve(".git"));
+            Files.createFile(tempDir.resolve(".git/secret.md"));
+            Files.createDirectories(tempDir.resolve("node_modules"));
+            Files.createFile(tempDir.resolve("node_modules/pkg.md"));
+            Files.createDirectories(tempDir.resolve(".obsidian"));
+            Files.createFile(tempDir.resolve(".obsidian/config.md"));
+
+            Map<String, Object> result = tool.glob("*.md", tempDir.toString());
+
+            assertThat(result).doesNotContainKey("error");
+            String output = (String) result.get("output");
+            assertThat(output).contains("ok.md");
+            assertThat(output).doesNotContain(".git/secret.md", "node_modules/pkg.md", ".obsidian/config.md");
         }
     }
 

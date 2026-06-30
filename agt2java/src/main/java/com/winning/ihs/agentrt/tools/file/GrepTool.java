@@ -9,30 +9,45 @@ import com.winning.ihs.agentrt.tools.base.ToolInfo;
 import org.springframework.ai.tool.annotation.Tool;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
 import com.winning.ihs.agentrt.core.gurad.DgSpacePathGuard;
+import com.winning.ihs.agentrt.chat.loop.MainLoopRunner;
+import com.winning.ihs.agentrt.tools.base.ContextHolder;
 
 import org.springframework.ai.tool.annotation.ToolParam;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
 /**
- * Text search in files tool — mirrors TS grep.ts behavior.
+ * 文件内容搜索工具 — 对齐 TS {@code GrepTool.ts}。
+ * <p>
+ * 主路径：shell out 到 ripgrep（{@code rg -nH --field-match-separator}），享受 SIMD regex + 并行 walk。
+ * fallback：rg 不可用时退化到 {@link Files#walkFileTree} + {@link java.util.regex} 实现，
+ * 已修两处历史问题：① {@code include} 多扩展名（{@code *.md,*.txt,*.csv}）拆成多 matcher 任一命中；
+ * ② 目录级剪枝跳过 {@code .git/node_modules/.idea/.obsidian} 等噪声目录。
+ * <p>
+ * include 透传给 rg 时由 {@link Ripgrep#normalizeIncludeGlob} 规范化为 brace 形式，
+ * 顺带修了 rg 不支持逗号多模式的历史 bug。
  */
 public class GrepTool extends FileTool {
 
     private static final String PROMPT_EN =
             "- Fast content search tool that works with any codebase size\n" +
             "- Searches file contents using regular expressions\n" +
-            "- Supports full regex syntax (eg. \"log.*Error\", \"function\\s+\\w+\", etc.)\n" +
+            "- Supports full regex syntax (eg. \"log.*Error\", \"function\\s+\\w+\")\n" +
             "- Filter files by pattern with the include parameter (eg. \"*.js\", \"*.{ts,tsx}\")\n" +
             "- Returns file paths and line numbers with at least one match sorted by modification time\n" +
             "- Use this tool when you need to find files containing specific patterns\n" +
@@ -63,10 +78,12 @@ public class GrepTool extends FileTool {
 
     private static final int RESULT_LIMIT = 100;
     private static final int MAX_LINE_LENGTH = 2000;
+    private static final long TIMEOUT_MS = 60_000L;
 
     public GrepTool() { INSTANCE = this; }
     public static volatile GrepTool INSTANCE;
     private static final Logger log = LoggerFactory.getLogger(GrepTool.class);
+
     @Tool(name = "grep", description = "Search for a text pattern in files using regex")
     public Map<String, Object> grep(
             @ToolParam(description = "Regex pattern to search for") String pattern,
@@ -82,148 +99,208 @@ public class GrepTool extends FileTool {
         } catch (java.util.regex.PatternSyntaxException e) {
             return Map.of("error", "Invalid regex pattern: " + e.getMessage());
         }
-        PathMatcher globMatcher;
+
+        Path searchPath;
         try {
-            globMatcher = include != null
-                    ? FileSystems.getDefault().getPathMatcher("glob:" + include)
-                    : null;
-        } catch (Exception e) {
-            return Map.of("error", "Invalid include glob: " + e.getMessage());
+            searchPath = FsPathHelper.resolveReadRoot(path).toAbsolutePath();
+        } catch (DgSpacePathGuard.ForbiddenPathException e) {
+            return Map.of("error", FsPathHelper.readPathError(e));
         }
-        try {
-            Path searchPath;
+
+        BooleanSupplier abortChecker = GlobTool.currentAbortChecker();
+        String normalizedInclude = Ripgrep.normalizeIncludeGlob(include);
+
+        List<Match> matches;
+        boolean truncated = false;
+        String partialNotice = null;
+        if (Files.isDirectory(searchPath)) {
             try {
-                searchPath = FsPathHelper.resolveReadRoot(path).toAbsolutePath();
-            } catch (DgSpacePathGuard.ForbiddenPathException e) {
-                return Map.of("error", FsPathHelper.readPathError(e));
-            }
-
-            List<Match> allMatches = new ArrayList<>();
-            boolean partial = false;
-            boolean walkTruncated = false;
-
-            Path materialsRoot = RequestCtx.currentMaterialsRoot();
-            if (Files.isDirectory(searchPath)) {
-                int filesScanned = 0;
-                try (var stream = Files.walk(searchPath)) {
-                    for (Path p : (Iterable<Path>) stream::iterator) {
-                        if (!Files.isRegularFile(p)) {
-                            continue;
-                        }
-                        filesScanned++;
-                        if (filesScanned > FsToolLimits.maxWalkFiles()) {
-                            walkTruncated = true;
-                            partial = true;
-                            break;
-                        }
-                        if (!DgSpacePathGuard.isVisibleListingEntry(searchPath, p, materialsRoot, FsPathHelper.currentCallerFullAccess())) {
-                            continue;
-                        }
-                        if (!matchesInclude(globMatcher, searchPath.relativize(p))) {
-                            continue;
-                        }
-                        try {
-                            if (!searchInFile(p, regex, allMatches)) {
-                                partial = true;
-                            }
-                        } catch (IOException ignored) {
-                            partial = true;
-                        }
-                    }
+                List<Ripgrep.Match> rgMatches = Ripgrep.grep(searchPath, pattern, normalizedInclude,
+                        RESULT_LIMIT + 1, TIMEOUT_MS, abortChecker);
+                matches = new ArrayList<>(rgMatches.size());
+                for (Ripgrep.Match m : rgMatches) {
+                    matches.add(new Match(m.absolutePath(), m.line(), m.text()));
                 }
-            } else if (Files.isRegularFile(searchPath)) {
-                try {
-                    if (!searchInFile(searchPath, regex, allMatches)) {
-                        partial = true;
-                    }
-                } catch (IOException ignored) {
-                    partial = true;
+                if (matches.size() > RESULT_LIMIT) {
+                    truncated = true;
+                    matches = matches.subList(0, RESULT_LIMIT);
+                }
+            } catch (RipgrepTimeoutException e) {
+                log.warn("grep rg timed out, returning partial: {}", e.getMessage());
+                matches = new ArrayList<>();
+                for (String line : e.getPartialLines()) {
+                    Ripgrep.Match m = Ripgrep.parseMatchLine(searchPath, line);
+                    if (m != null) matches.add(new Match(m.absolutePath(), m.line(), m.text()));
+                }
+                truncated = true;
+                partialNotice = "(Search timed out after " + TIMEOUT_MS / 1000 + "s; showing partial results.)";
+            } catch (RipgrepUnavailableException e) {
+                log.warn("grep rg unavailable, fallback to Files.walkFileTree: {}", e.getMessage());
+                matches = grepFallback(searchPath, regex, include, abortChecker);
+                if (matches.size() > RESULT_LIMIT) {
+                    truncated = true;
+                    matches = matches.subList(0, RESULT_LIMIT);
                 }
             }
-
-            if (allMatches.isEmpty()) {
-                return Map.of(
-                        "title", pattern,
-                        "output", "No files found",
-                        "metadata", Map.of("matches", 0, "truncated", false)
-                );
-            }
-
-            Map<String, Long> fileMtimes = new HashMap<>();
-            for (Match m : allMatches) {
-                fileMtimes.computeIfAbsent(m.file, f -> {
-                    try {
-                        return Files.getLastModifiedTime(Path.of(f)).toMillis();
-                    } catch (IOException e) {
-                        return 0L;
+        } else if (Files.isRegularFile(searchPath)) {
+            matches = new ArrayList<>();
+            try (BufferedReader reader = Files.newBufferedReader(searchPath)) {
+                String line;
+                int lineNo = 0;
+                while ((line = reader.readLine()) != null) {
+                    lineNo++;
+                    if (regex.matcher(line).find()) {
+                        matches.add(new Match(searchPath.toAbsolutePath().toString(), lineNo, line));
                     }
-                });
-            }
-
-            allMatches.sort(Comparator.<Match, Long>comparing(m -> fileMtimes.getOrDefault(m.file, 0L)).reversed());
-
-            boolean truncated = allMatches.size() > RESULT_LIMIT;
-            List<Match> finalMatches = truncated ? allMatches.subList(0, RESULT_LIMIT) : allMatches;
-
-            int total = allMatches.size();
-            StringBuilder output = new StringBuilder();
-            output.append("Found ").append(total).append(" matches");
-            if (truncated) {
-                output.append(" (showing first ").append(RESULT_LIMIT).append(")");
-            }
-
-            String currentFile = "";
-            for (Match match : finalMatches) {
-                if (!currentFile.equals(match.file)) {
-                    if (!currentFile.isEmpty()) output.append("\n");
-                    currentFile = match.file;
-                    output.append("\n").append(match.file).append(":");
                 }
-                String text = match.content.length() > MAX_LINE_LENGTH
-                        ? match.content.substring(0, MAX_LINE_LENGTH) + "..."
-                        : match.content;
-                output.append("\n  Line ").append(match.line).append(": ").append(text);
+            } catch (IOException ignored) {
             }
+        } else {
+            return Map.of("error", "Path not found: " + searchPath);
+        }
 
-            if (truncated) {
-                output.append("\n\n(Results truncated: showing ").append(RESULT_LIMIT)
-                      .append(" of ").append(total).append(" matches (").append(total - RESULT_LIMIT)
-                      .append(" hidden). Consider using a more specific path or pattern.)");
-            }
-            if (partial) {
-                output.append("\n\n(Some paths were inaccessible and skipped)");
-            }
-            if (walkTruncated) {
-                output.append("\n\n(Scan stopped after ").append(FsToolLimits.maxWalkFiles())
-                        .append(" files; narrow the path or pattern.)");
-            }
-
+        if (matches.isEmpty()) {
             return Map.of(
                     "title", pattern,
-                    "output", output.toString(),
-                    "metadata", Map.of(
-                            "matches", total,
-                            "truncated", truncated,
-                            "walkTruncated", walkTruncated)
+                    "output", "No files found",
+                    "metadata", Map.of("matches", 0, "truncated", false)
             );
+        }
+
+        // 按文件 mtime 倒序聚合（同文件保持行号顺序）
+        Map<String, Long> fileMtimes = new HashMap<>();
+        for (Match m : matches) {
+            fileMtimes.computeIfAbsent(m.file, GrepTool::safeMtime);
+        }
+        matches.sort(Comparator.<Match, Long>comparing(m -> fileMtimes.getOrDefault(m.file, 0L)).reversed()
+                .thenComparingInt(m -> m.line));
+
+        int total = matches.size();
+        StringBuilder output = new StringBuilder();
+        output.append("Found ").append(total).append(" matches");
+        if (truncated) {
+            output.append(" (showing first ").append(RESULT_LIMIT).append(")");
+        }
+
+        String currentFile = "";
+        for (Match match : matches) {
+            if (!currentFile.equals(match.file)) {
+                if (!currentFile.isEmpty()) output.append("\n");
+                currentFile = match.file;
+                output.append("\n").append(match.file).append(":");
+            }
+            String text = match.content.length() > MAX_LINE_LENGTH
+                    ? match.content.substring(0, MAX_LINE_LENGTH) + "..."
+                    : match.content;
+            output.append("\n  Line ").append(match.line).append(": ").append(text);
+        }
+
+        if (truncated) {
+            output.append("\n\n(Results truncated: showing ").append(RESULT_LIMIT)
+                  .append(" of ").append(total).append(" matches (").append(total - RESULT_LIMIT)
+                  .append(" hidden). Consider using a more specific path or pattern.)");
+        }
+        if (partialNotice != null) {
+            output.append("\n\n").append(partialNotice);
+        }
+
+        return Map.of(
+                "title", pattern,
+                "output", output.toString(),
+                "metadata", Map.of(
+                        "matches", total,
+                        "truncated", truncated)
+        );
+    }
+
+    /**
+     * rg 不可用时的 fallback：walkFileTree + 目录剪枝 + 多 matcher include。
+     */
+    private List<Match> grepFallback(Path searchPath, Pattern regex, String include, BooleanSupplier abortChecker) {
+        List<PathMatcher> includeMatchers = parseIncludeMatchers(include);
+        List<Match> allMatches = new ArrayList<>();
+        try {
+            Files.walkFileTree(searchPath, new SimpleFileVisitor<>() {
+                int scanned = 0;
+
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                    if (dir.equals(searchPath)) return FileVisitResult.CONTINUE;
+                    String name = dir.getFileName() != null ? dir.getFileName().toString() : "";
+                    if (GlobTool.shouldSkipDirectory(name)) return FileVisitResult.SKIP_SUBTREE;
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                    if (abortChecker != null && abortChecker.getAsBoolean()) {
+                        return FileVisitResult.TERMINATE;
+                    }
+                    if (++scanned > FsToolLimits.maxWalkFiles()) {
+                        return FileVisitResult.TERMINATE;
+                    }
+                    if (!Files.isRegularFile(file)) return FileVisitResult.CONTINUE;
+                    Path materialsRoot = RequestCtx.currentMaterialsRoot();
+                    if (!DgSpacePathGuard.isVisibleListingEntry(searchPath, file, materialsRoot,
+                            FsPathHelper.currentCallerFullAccess())) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    if (!matchesAnyInclude(searchPath.relativize(file), includeMatchers)) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    try {
+                        searchInFile(file, regex, allMatches);
+                    } catch (IOException ignored) {
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException exc) {
+                    return FileVisitResult.CONTINUE;
+                }
+            });
         } catch (IOException e) {
-            log.error("grep error: {}", e.getMessage());
-            return Map.of("error", "Failed to grep: " + e.getMessage());
+            log.error("grep fallback walk error: {}", e.getMessage());
         }
+        return allMatches;
     }
 
-    private boolean matchesInclude(PathMatcher globMatcher, Path relativePath) {
-        if (globMatcher == null) {
-            return true;
+    /**
+     * 把 include 字符串解析为多个 PathMatcher — 修历史 bug：
+     * 原 {@code *.md,*.txt,*.csv} 被 PathMatcher 当字面量几乎 0 命中；此处按逗号拆分，
+     * 任一 matcher 命中即通过。已是 brace 或单扩展名则单 matcher。
+     */
+    private static List<PathMatcher> parseIncludeMatchers(String include) {
+        if (include == null || include.isBlank()) {
+            return List.of();
         }
-        return globMatcher.matches(relativePath)
-                || (relativePath.getFileName() != null && globMatcher.matches(relativePath.getFileName()));
+        List<PathMatcher> matchers = new ArrayList<>();
+        for (String part : include.split(",")) {
+            String p = part.trim();
+            if (p.isEmpty()) continue;
+            try {
+                matchers.add(FileSystems.getDefault().getPathMatcher("glob:" + p));
+            } catch (Exception ignored) {
+            }
+        }
+        return matchers;
     }
 
-    /** @return false if file was skipped (too large), true if searched */
-    private boolean searchInFile(Path file, Pattern regex, List<Match> results) throws IOException {
+    private static boolean matchesAnyInclude(Path relativePath, List<PathMatcher> matchers) {
+        if (matchers.isEmpty()) return true;
+        for (PathMatcher m : matchers) {
+            if (m.matches(relativePath)
+                    || (relativePath.getFileName() != null && m.matches(relativePath.getFileName()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void searchInFile(Path file, Pattern regex, List<Match> results) throws IOException {
         if (Files.size(file) > FsToolLimits.MAX_GREP_FILE_BYTES) {
-            return false;
+            return;
         }
         List<String> lines = Files.readAllLines(file);
         String absPath = file.toAbsolutePath().toString();
@@ -232,7 +309,14 @@ public class GrepTool extends FileTool {
                 results.add(new Match(absPath, i + 1, lines.get(i)));
             }
         }
-        return true;
+    }
+
+    private static long safeMtime(String absPath) {
+        try {
+            return Files.getLastModifiedTime(Path.of(absPath)).toMillis();
+        } catch (IOException e) {
+            return 0L;
+        }
     }
 
     private record Match(String file, int line, String content) {}

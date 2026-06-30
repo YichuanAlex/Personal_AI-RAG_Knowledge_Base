@@ -209,4 +209,29 @@ public class RequestCtx {
             clear();
         }
     }
+
+    /** 返回当前线程的 RequestCtx 实例引用（用于跨线程快照传递）；无则 null。 */
+    public static RequestCtx snapshot() {
+        return CONTEXT.get();
+    }
+
+    /**
+     * 在当前线程注入给定 RequestCtx 实例后执行 action，完成后清理本线程 ThreadLocal。
+     * <p>用于工具看门狗子线程继承主线程的 RequestCtx（含 sessionDirectory/dgSpaceRef 等），
+     * 避免子线程 {@code getCurrent()} 为 null 导致 sessionDirectory 回退到 InstanceContext
+     * 而指向错误的 dgspace agent 目录。{@code finally} 仅 {@code remove} 本线程引用，
+     * 不影响主线程（共享同一实例，主线程 join 等待期间无并发访问）。
+     */
+    public static void runWithSnapshot(RequestCtx snapshot, Runnable action) {
+        if (snapshot == null) {
+            action.run();
+            return;
+        }
+        CONTEXT.set(snapshot);
+        try {
+            action.run();
+        } finally {
+            CONTEXT.remove();
+        }
+    }
 }

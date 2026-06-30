@@ -20,12 +20,15 @@ import java.util.Set;
 /** fs 工具路径解析 — 数字空间 materialsRoot + system/skills 等只读根。 */
 public final class FsPathHelper {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(FsPathHelper.class);
+
     private FsPathHelper() {}
 
     public static Path resolveReadRoot(String userPath) {
         String normalized = normalizeFsUserPath(userPath);
         Path toolOutputCandidate = resolveToolOutputReadPath(normalized);
         if (toolOutputCandidate != null) {
+            log.debug("resolveReadRoot branch=toolOutput, path={}", normalized);
             return toolOutputCandidate;
         }
         // 工作空间优先：省略 path 或相对路径，默认落到会话工作空间
@@ -43,15 +46,20 @@ public final class FsPathHelper {
             if (absCandidate.startsWith(sessionCwd)) {
                 return absCandidate;
             }
+            log.warn("resolveReadRoot absOutsideSessionCwd: sessionCwd={}, abs={}", sessionCwd, absCandidate);
+        } else {
+            log.warn("resolveReadRoot sessionCwd=null, falling through, path={}", normalized);
         }
         if (currentCallerFullAccess()) {
             Path repoRoot = currentDgSpaceRepoRoot();
             if (repoRoot != null) {
+                log.warn("resolveReadRoot branch=fullAccess, path={}, repoRoot={}", normalized, repoRoot);
                 return DgSpacePathGuard.resolveReadPathFullAccess(normalized, repoRoot);
             }
         }
         List<Path> roots = allowedReadRoots();
         if (!roots.isEmpty()) {
+            log.warn("resolveReadRoot branch=anyRoot, path={}, roots={}", normalized, roots);
             return DgSpacePathGuard.resolveReadPathAnyRoot(normalized, roots);
         }
         if (normalized == null || normalized.isBlank()) {
@@ -94,19 +102,44 @@ public final class FsPathHelper {
 
     /** 解析只读路径；若精确文件名不存在，尝试同目录模糊匹配（引号/标点变体、序号前缀）。 */
     public static Path resolveExistingReadFile(String userPath) throws IOException {
+        long t0 = System.currentTimeMillis();
         String normalized = normalizeFsUserPath(userPath);
         if (normalized != null && !normalized.isBlank() && !Path.of(normalized).isAbsolute()) {
             Path sessionCwd = resolveSessionReadDirectory();
             if (sessionCwd != null) {
                 Path inWorkspace = sessionCwd.resolve(normalized).toAbsolutePath().normalize();
+                long tf0 = System.currentTimeMillis();
                 Path fuzzy = FuzzyResolver.resolveExistingFile(inWorkspace);
+                long tf1 = System.currentTimeMillis();
+                if (tf1 - tf0 > 100) {
+                    log.warn("resolveExistingReadFile fuzzy(relative) slow: {}ms, path={}", tf1 - tf0, inWorkspace);
+                }
                 if (Files.exists(fuzzy)) {
+                    long total = System.currentTimeMillis() - t0;
+                    if (total > 100) log.warn("resolveExistingReadFile slow: {}ms, path={}", total, userPath);
                     return fuzzy;
                 }
             }
         }
+        long tr0 = System.currentTimeMillis();
         Path resolved = resolveReadRoot(normalized);
-        return FuzzyResolver.resolveExistingFile(resolved);
+        long tr1 = System.currentTimeMillis();
+        long tf0 = System.currentTimeMillis();
+        Path result = FuzzyResolver.resolveExistingFile(resolved);
+        long tf1 = System.currentTimeMillis();
+        if (tr1 - tr0 > 100) {
+            log.warn("resolveReadRoot slow: {}ms, path={}, resolved={}", tr1 - tr0, normalized, resolved);
+        }
+        if (tf1 - tf0 > 100) {
+            log.warn("resolveExistingReadFile fuzzy(absolute) slow: {}ms, resolved={}, isRegularFile={}",
+                    tf1 - tf0, resolved, Files.isRegularFile(resolved));
+        }
+        long total = System.currentTimeMillis() - t0;
+        if (total > 100) {
+            log.warn("resolveExistingReadFile slow: {}ms, path={}, resolved={}, result={}",
+                    total, userPath, resolved, result);
+        }
+        return result;
     }
 
     public static Path resolveWritePath(String userPath) {

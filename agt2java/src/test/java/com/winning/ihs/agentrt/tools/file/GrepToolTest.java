@@ -21,6 +21,16 @@ class GrepToolTest {
     @TempDir
     Path tempDir;
 
+    @BeforeAll
+    static void setupRg() {
+        RipgrepTestSupport.setupRg();
+    }
+
+    @AfterAll
+    static void teardownRg() {
+        RipgrepTestSupport.teardown();
+    }
+
     @BeforeEach
     void setUp() {
         grepTool = new GrepTool();
@@ -118,7 +128,50 @@ class GrepToolTest {
             assertThat(result).doesNotContainKey("error");
             String output = String.valueOf(result.get("output"));
             assertThat(output).contains("needle");
-            assertThat(output).contains("Some paths were inaccessible and skipped");
+            // 大文件被 --max-filesize 跳过，不参与搜索：只命中 small.txt 一处
+            @SuppressWarnings("unchecked")
+            Map<String, Object> metadata = (Map<String, Object>) result.get("metadata");
+            assertThat(metadata.get("matches")).isEqualTo(1);
+            // 大文件内容（全 x）不应出现在输出
+            assertThat(output).doesNotContain("xxxxx");
+        }
+    }
+
+    @Nested
+    class IncludeMultiExtensions {
+
+        @Test
+        void commaMultiIncludeMatchesAllExtensions() throws IOException {
+            // 核心 bug 修复验证：逗号形式 include 必须命中 md/txt/csv 三种
+            Files.writeString(tempDir.resolve("a.md"), "needle", StandardCharsets.UTF_8);
+            Files.writeString(tempDir.resolve("b.txt"), "needle", StandardCharsets.UTF_8);
+            Files.writeString(tempDir.resolve("c.csv"), "needle", StandardCharsets.UTF_8);
+            Files.writeString(tempDir.resolve("d.log"), "needle", StandardCharsets.UTF_8);
+
+            Map<String, Object> result = grepTool.grep("needle", tempDir.toString(), "*.md,*.txt,*.csv");
+
+            assertThat(result).doesNotContainKey("error");
+            String output = String.valueOf(result.get("output"));
+            assertThat(output).contains("a.md", "b.txt", "c.csv");
+            assertThat(output).doesNotContain("d.log");
+        }
+
+        @Test
+        void excludesGitNodeModulesAndObsidianDirs() throws IOException {
+            Files.writeString(tempDir.resolve("ok.md"), "needle", StandardCharsets.UTF_8);
+            Files.createDirectories(tempDir.resolve(".git"));
+            Files.writeString(tempDir.resolve(".git/secret.md"), "needle", StandardCharsets.UTF_8);
+            Files.createDirectories(tempDir.resolve("node_modules"));
+            Files.writeString(tempDir.resolve("node_modules/pkg.md"), "needle", StandardCharsets.UTF_8);
+            Files.createDirectories(tempDir.resolve(".obsidian"));
+            Files.writeString(tempDir.resolve(".obsidian/config.md"), "needle", StandardCharsets.UTF_8);
+
+            Map<String, Object> result = grepTool.grep("needle", tempDir.toString(), null);
+
+            assertThat(result).doesNotContainKey("error");
+            String output = String.valueOf(result.get("output"));
+            assertThat(output).contains("ok.md");
+            assertThat(output).doesNotContain(".git/secret.md", "node_modules/pkg.md", ".obsidian/config.md");
         }
     }
 
