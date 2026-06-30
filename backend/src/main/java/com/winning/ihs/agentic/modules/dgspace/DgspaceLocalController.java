@@ -86,6 +86,17 @@ public class DgspaceLocalController {
         return ApiResponse.ok(skillService.listSkills(userCode));
     }
 
+    @GetMapping("/skills/detail")
+    public ApiResponse<DgspaceLocalSkillService.LocalSkillDetail> skillDetail(
+            @RequestParam String directory,
+            @RequestParam(required = false) String userCode) {
+        DgspaceLocalSkillService.LocalSkillDetail detail = skillService.getSkillDetail(directory, userCode);
+        if (detail == null) {
+            return ApiResponse.fail("技能不存在或路径无效");
+        }
+        return ApiResponse.ok(detail);
+    }
+
     /** WinCode 技能本地安装 — 仅落盘 zhaohuan_dgspace，不写库、不同步 Git。 */
     @PostMapping("/wincode/install")
     public ApiResponse<DgspaceLocalWincodeService.WincodeInstallResult> installWincodeSkill(

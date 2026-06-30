@@ -6,24 +6,26 @@ import { badgeStyle, C } from '@/theme/colors'
 const props = defineProps<{
   name: string
   desc: string
-  status: string
-  scope: string
   scenes: string[]
   usedBy: string[]
   recent: string
   loaded: boolean
 }>()
 
-const badge = computed(() => badgeStyle(props.status))
 const loadedBadge = computed(() => badgeStyle(props.loaded ? '已加载' : '未加载'))
+
+const emit = defineEmits<{
+  select: []
+}>()
 </script>
 
 <template>
   <div
-    class="flex flex-col rounded-xl border p-3 transition-all hover:shadow-sm"
+    class="flex cursor-pointer flex-col rounded-xl border p-3 transition-all hover:shadow-sm"
     :style="{ borderColor: C.border, background: C.panel }"
+    @click="emit('select')"
   >
-    <!-- Header: icon + name + scope badge + status -->
+    <!-- Header: 名称 + 右上角加载状态 -->
     <div class="mb-2 flex items-center gap-2.5">
       <div
         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
@@ -32,45 +34,25 @@ const loadedBadge = computed(() => badgeStyle(props.loaded ? '已加载' : '未�
         <Zap :size="14" />
       </div>
       <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-2">
-          <h3
-            class="truncate text-[13px] font-semibold leading-tight"
-            :style="{ color: C.text }"
-          >
-            {{ name }}
-          </h3>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <span class="text-[10px]" :style="{ color: C.textMute }">
-              {{ scope }}
-            </span>
-            <div class="h-2 w-px" :style="{ background: C.borderStrong }" />
-            <div class="flex items-center gap-1">
-              <span
-                class="h-1.5 w-1.5 rounded-full"
-                :style="{ background: badge.color }"
-              />
-              <span
-                class="text-[10px] font-medium"
-                :style="{ color: badge.color }"
-              >
-                {{ status }}
-              </span>
-            </div>
-            <div class="h-2 w-px" :style="{ background: C.borderStrong }" />
-            <div class="flex items-center gap-1">
-              <span
-                class="h-1.5 w-1.5 rounded-full"
-                :style="{ background: loadedBadge.color }"
-              />
-              <span
-                class="text-[10px] font-medium"
-                :style="{ color: loadedBadge.color }"
-              >
-                {{ loaded ? '已加载' : '未加载' }}
-              </span>
-            </div>
-          </div>
-        </div>
+        <h3
+          class="skill-name m-0 text-[13px] font-semibold leading-snug"
+          :title="name"
+          :style="{ color: C.text }"
+        >
+          {{ name }}
+        </h3>
+      </div>
+      <div class="flex shrink-0 items-center gap-1">
+        <span
+          class="h-1.5 w-1.5 rounded-full"
+          :style="{ background: loadedBadge.color }"
+        />
+        <span
+          class="text-[10px] font-medium whitespace-nowrap"
+          :style="{ color: loadedBadge.color }"
+        >
+          {{ loaded ? '已加载' : '未加载' }}
+        </span>
       </div>
     </div>
 
@@ -122,4 +104,9 @@ const loadedBadge = computed(() => badgeStyle(props.loaded ? '已加载' : '未�
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.skill-name {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+</style>

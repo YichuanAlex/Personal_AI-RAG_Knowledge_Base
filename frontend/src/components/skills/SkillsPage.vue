@@ -6,6 +6,7 @@ import { C } from '@/theme/colors'
 import TabBar from '@/components/shared/TabBar.vue'
 import SearchBar from '@/components/shared/SearchBar.vue'
 import SkillCard from './SkillCard.vue'
+import LocalSkillDetailModal from './LocalSkillDetailModal.vue'
 import WincodeSkillCard from './WincodeSkillCard.vue'
 import WincodeInstallTargetModal from './WincodeInstallTargetModal.vue'
 import { fetchLocalSkills } from '@/api/localSkillApi'
@@ -48,6 +49,8 @@ const wincodeBindFilter = ref<WincodeBindFilter>('all')
 const localSkills = ref<LocalSkillCardView[]>([])
 const localLoading = ref(false)
 const localMessage = ref<string | null>(null)
+const detailModalOpen = ref(false)
+const selectedSkill = ref<LocalSkillCardView | null>(null)
 
 const wincodeItems = ref<WincodeSkillItem[]>([])
 const wincodeLoading = ref(false)
@@ -76,7 +79,18 @@ function toCardView(item: Awaited<ReturnType<typeof fetchLocalSkills>>[number]):
     usedBy: item.usedBy ?? [],
     recent: item.scope ? `来源：${scopeDisplayLabel(item.scope)}` : '本地技能',
     loaded: item.loaded,
+    directory: item.directory,
   }
+}
+
+function openSkillDetail(item: LocalSkillCardView) {
+  selectedSkill.value = item
+  detailModalOpen.value = true
+}
+
+function closeSkillDetail() {
+  detailModalOpen.value = false
+  selectedSkill.value = null
 }
 
 const tabs = computed(() => [
@@ -617,12 +631,11 @@ onMounted(() => {
             :key="item.id"
             :name="item.name"
             :desc="item.desc"
-            :status="item.status"
-            :scope="scopeDisplayLabel(item.scope)"
             :scenes="item.scenes"
             :used-by="item.usedBy"
             :recent="item.recent"
             :loaded="item.loaded"
+            @select="openSkillDetail(item)"
           />
         </div>
       </div>
@@ -633,6 +646,12 @@ onMounted(() => {
       :skill="installSkill"
       @close="closeWincodeInstallModal"
       @installed="onWincodeInstalled"
+    />
+
+    <LocalSkillDetailModal
+      :show="detailModalOpen"
+      :skill="selectedSkill"
+      @close="closeSkillDetail"
     />
   </div>
 </template>
