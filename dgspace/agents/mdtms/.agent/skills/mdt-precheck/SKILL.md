@@ -224,15 +224,12 @@ description: >
 
 **重要：ID 格式要求**
 
-`pendingProblemId` 必须是**纯数字格式**（Long 类型），不接受字符串格式如 "54-problem-1"。
+`pendingProblemId` 为空时自动生成，不需要传入。传入时必须是**纯数字格式**（Long 类型），不接受字符串格式如 "54-problem-1"。
 
 生成 ID 的方法：
-1. **新建记录**：先调用 `consultation_pending_problem_find_by_application(applicationId)` 查询既有记录
+1. **新建记录**：**不传 `pendingProblemId` 即可，系统自动生成雪花ID**；也可手动传入纯数字格式 ID
 2. **若已有记录**：使用既有记录的 ID 进行更新，不创建新 ID
-3. **若无既有记录**：使用以下方式生成新 ID：
-   - 方式一：使用雪花 ID 生成器（推荐，格式如 `500452610839957504`）
-   - 方式二：使用较大数字序列避免冲突（如 `1001`、`1002`、`1003`...）
-   - **禁止使用**：字符串格式如 `"{applicationId}-problem-{序号}"`
+3. **禁止使用**：字符串格式如 `"{applicationId}-problem-{序号}"`
 
 保存前：
 1. 调用 `consultation_pending_problem_find_by_application(applicationId)` 查询既有待讨论问题。
@@ -243,14 +240,14 @@ description: >
 
 | MCP 字段 | 值 | 格式说明 |
 |---|---|---|
-| `pendingProblemId` | 纯数字 ID | **必须是 Long 格式**，如 `1001` 或雪花 ID `500452610839957504`，禁止字符串格式 |
+| `pendingProblemId` | 纯数字 ID 或不传 | 传入时**必须是 Long 格式**，如 `1001` 或雪花 ID `500452610839957504`；新建记录时不传即可（自动生成） |
 | `applicationId` | 会诊申请 ID | 纯数字，如 `54` |
 | `problem` | 单条讨论问题内容 | 文本 |
 | `solution` | 空或既有解决方案 | 文本 |
 | `modifierBy` | 操作人 ID | 纯数字 |
 
 **错误示例**：`pendingProblemId: "54-problem-1"` ❌（字符串格式，会报错）
-**正确示例**：`pendingProblemId: "1001"` ✓（纯数字格式）
+**正确示例**：新建时不传 `pendingProblemId`（自动生成），或传入 `pendingProblemId: "1001"` ✓（纯数字格式）
 
 保存成功后，只输出业务摘要、记录 ID、问题数量和下一步动作，不输出物理表名。
 
