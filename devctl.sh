@@ -8,6 +8,14 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# 自动加载 .env（若存在），让环境变量注入 devctl 启动的子进程
+if [[ -f "$SCRIPT_DIR/.env" ]]; then
+    set -a
+    source "$SCRIPT_DIR/.env"
+    set +a
+fi
+
 RUN_ROOT="${AGENTRT_RUN_ROOT:-$SCRIPT_DIR/.run}"
 PID_DIR="$RUN_ROOT/hup"
 BACKEND_DIR="$SCRIPT_DIR/backend"

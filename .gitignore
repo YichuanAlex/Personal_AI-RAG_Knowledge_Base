@@ -1,6 +1,8 @@
 target/
 .idea/
 *.iml
+.env
+.env.local
 .run/
 data/
 llm/
@@ -16,7 +18,10 @@ dist/
 agt2java/logs/
 agt2java/data/
 .devctl/
-
+.pi/
+temp/
+agentrt-rag/target/
+agt2java/git_dspace/
 /desktop/resources/
 /material/
 /default/
