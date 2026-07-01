@@ -13,6 +13,7 @@
 
     <modules>
         <module>agt2java</module>
+        <module>agentrt-rag</module>
         <module>backend</module>
     </modules>
 </project>
