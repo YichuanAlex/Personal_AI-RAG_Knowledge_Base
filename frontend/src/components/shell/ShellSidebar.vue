@@ -8,6 +8,7 @@ import {
   Bot,
   Clock3,
   Sparkles,
+  BookOpen,
   FileText,
   Link2,
   Database,
@@ -153,6 +154,7 @@ const iconMap: Record<string, ReturnType<typeof Bot>> = {
   Zap,
   Clock3,
   Sparkles,
+  BookOpen,
 }
 
 function resolveIcon(name: string) {

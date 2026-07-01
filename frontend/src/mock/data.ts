@@ -110,7 +110,7 @@ export interface MemoryItem {
 }
 
 export interface NavItem {
-  id: 'agents' | 'skills' | 'automation' | 'more'
+  id: 'agents' | 'skills' | 'automation' | 'knowledge' | 'more'
   label: string
   hint: string
   icon: string // lucide icon name
@@ -311,5 +311,6 @@ export const NAV: NavItem[] = [
   { id: 'agents', label: '智能体', hint: '执行/分身', icon: 'Bot' },
   { id: 'skills', label: '技能', hint: '工具能力', icon: 'Zap' },
   { id: 'automation', label: '自动化', hint: '定时任务', icon: 'Clock3' },
+  { id: 'knowledge', label: '知识库', hint: 'RAG 检索', icon: 'BookOpen' },
   { id: 'more', label: '更多', hint: '连接/设置', icon: 'Sparkles' },
 ]

@@ -47,14 +47,30 @@ declare module 'agentrt-chat' {
     name: string,
     type: 'dir' | 'file',
   ): void
+  export interface AgentSkillItem {
+    name: string
+    description?: string
+    [key: string]: any
+  }
+  export function parseComposerForSubmit(el: HTMLDivElement, serialize: (el: HTMLElement) => string): {
+    text: string
+    skills: AgentSkillItem[]
+    wsChips?: any[]
+  }
+  export function insertSkillChip(el: HTMLDivElement, skill: AgentSkillItem): void
+  export function applySelectedSkillsToPrompt(text: string, skills: AgentSkillItem[]): string
+  export function fetchAgentSkills(directory: string, agentName: string, sessionId?: string): Promise<AgentSkillItem[]>
   export function caretRectToAnchor(rect: DOMRect): { left: number; top: number; caretBottom: number }
+  export function caretRectToAnchorTopRight(rect: DOMRect): CaretAnchorPoint
   export function getComposerCaretRect(el: HTMLDivElement, caretOffset?: number): DOMRect | null
+  export function getMentionTriggerRect(el: HTMLDivElement, triggerStart: number): DOMRect | null
   export function layoutMentionPopupAboveCaret(anchor: {
     left: number
     top: number
     caretBottom: number
   }): { popup: Record<string, string>; beak: Record<string, string> }
-  export type CaretAnchorPoint = { left: number; top: number; caretBottom: number }
+  export function layoutMentionPopupAtCaretTopRight(anchor: CaretAnchorPoint): { popup: Record<string, string>; beak: Record<string, string> }
+  export type CaretAnchorPoint = { left: number; top: number; right?: number; caretBottom: number }
   export type InlineTriggerSpec = {
     prefix: string
     id: string

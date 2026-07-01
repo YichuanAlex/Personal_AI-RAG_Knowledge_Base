@@ -8,6 +8,7 @@ import FilesPage from '@/components/more/FilesPage.vue'
 import ConnectionsPage from '@/components/more/ConnectionsPage.vue'
 import DataSourcesPage from '@/components/more/DataSourcesPage.vue'
 import MemoriesPage from '@/components/memory/MemoriesPage.vue'
+import KnowledgeBasePage from '@/components/knowledge/KnowledgeBasePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -25,6 +26,7 @@ const router = createRouter({
         { path: 'agents', name: 'agents', component: AgentHubPage },
         { path: 'skills', name: 'skills', component: SkillsPage },
         { path: 'automation', name: 'automation', component: AutomationPage },
+        { path: 'knowledge', name: 'knowledge', component: KnowledgeBasePage },
         { path: 'more', redirect: '/more/files' },
         { path: 'more/files', name: 'more-files', component: FilesPage },
         { path: 'more/connections', name: 'more-connections', component: ConnectionsPage },
