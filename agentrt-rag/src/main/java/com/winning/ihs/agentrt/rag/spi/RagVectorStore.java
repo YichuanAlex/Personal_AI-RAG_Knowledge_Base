@@ -1,0 +1,22 @@
+package com.winning.ihs.agentrt.rag.spi;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 向量存储 Provider —— 默认 pgvector，可换 Qdrant 等。
+ */
+public interface RagVectorStore {
+
+    /** 批量写入/更新。 */
+    void upsert(List<VectorRecord> records);
+
+    /** 向量检索。 */
+    List<ScoredRecord> search(float[] queryVector, int topK, Map<String, String> filters, String scope, String collection);
+
+    /** 按 docId + scope 删除。 */
+    int deleteByDoc(String docId, String scope, String collection);
+
+    /** 建表 + HNSW 索引（幂等）。dimension 由 RagEmbedder 提供，换模型时自适应。 */
+    void ensureSchema(int dimension);
+}
