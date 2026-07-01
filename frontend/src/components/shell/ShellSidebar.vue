@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch, onMounted, ref } from 'vue'
+import { computed, watch, onMounted, onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Zap,
@@ -15,9 +15,12 @@ import {
   ChevronRight,
   Settings,
   Trash2,
+  CircleUser,
+  LogOut,
 } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { useShellStore } from '@/stores/shell'
+import { useUserStore } from '@/stores/user'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { useSessionRuntimeStore } from '@/stores/sessionRuntime'
 import { useWorkspaceList } from '@/composables/useWorkspaceList'
@@ -25,15 +28,61 @@ import { deleteSession as apiDeleteSession } from '@/api/sessionApi'
 import { sessionDetailPath, useActiveSessionId } from '@/composables/useActiveSessionId'
 import SessionListStatusIcon from '@/components/shell/SessionListStatusIcon.vue'
 import SettingsModal from '@/components/settings/SettingsModal.vue'
+import LoginModal from '@/components/auth/LoginModal.vue'
 import { NAV } from '@/mock/data'
 import { C } from '@/theme/colors'
 
 const store = useShellStore()
+const userStore = useUserStore()
 const workspaceStore = useWorkspaceStore()
 const runtimeStore = useSessionRuntimeStore()
 const router = useRouter()
 const route = useRoute()
 const activeSessionId = useActiveSessionId()
+
+const avatarInitial = computed(() => {
+  const name = userStore.displayName || userStore.profile?.username || userStore.userCode || '访'
+  return name.slice(0, 1)
+})
+
+const userDisplayLabel = computed(() => {
+  if (userStore.loggedIn) {
+    return `${userStore.displayName || userStore.userId} (${userStore.userId})`
+  }
+  return '访客 · 点击登录'
+})
+
+// ===== 登录弹窗 =====
+const showLoginModal = ref(false)
+const showUserMenu = ref(false)
+const userSectionRef = ref<HTMLElement | null>(null)
+
+function onUserRowClick() {
+  if (!userStore.loggedIn) {
+    showLoginModal.value = true
+    return
+  }
+  showUserMenu.value = !showUserMenu.value
+}
+
+function closeUserMenu() {
+  showUserMenu.value = false
+}
+
+function onDocumentClick(e: MouseEvent) {
+  if (!showUserMenu.value) return
+  const el = userSectionRef.value
+  if (el && !el.contains(e.target as Node)) {
+    showUserMenu.value = false
+  }
+}
+
+async function onLogout() {
+  closeUserMenu()
+  await userStore.logout()
+  ElMessage.success('已退出登录')
+  window.location.reload()
+}
 
 // ===== 删除确认状态 =====
 const showDeleteConfirm = ref(false)
@@ -64,6 +113,11 @@ const {
 onMounted(async () => {
   syncGroups()
   await loadAllSessions()
+  document.addEventListener('click', onDocumentClick)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
 })
 
 // workspace store 变化时同步 groups + 加载新空间会话
@@ -500,18 +554,41 @@ const sidebarStyle = computed(() => ({
       </div>
 
       <!-- Bottom user section -->
-      <div class="user-section">
-        <div class="user-row">
-          <div class="user-avatar" :style="{ background: C.accentSoft, color: C.accentStrong }">
-            陈
+      <div ref="userSectionRef" class="user-section">
+        <Transition name="user-menu">
+          <div
+            v-if="showUserMenu && userStore.loggedIn"
+            class="user-menu-popover"
+            :style="{ background: C.panel, borderColor: C.border }"
+            @click.stop
+          >
+            <button
+              type="button"
+              class="user-menu-item"
+              @click="onLogout"
+            >
+              <LogOut :size="15" :style="{ color: C.textDim }" />
+              <span class="user-menu-label" :style="{ color: C.text }">注销</span>
+            </button>
           </div>
-          <span class="user-name" :style="{ color: C.text }">15035162217</span>
+        </Transition>
+        <div class="user-row" @click="onUserRowClick">
+          <div
+            class="user-avatar"
+            :style="userStore.loggedIn
+              ? { background: C.accentSoft, color: C.accentStrong }
+              : { background: 'rgba(24, 33, 22, 0.06)', color: C.textMute }"
+          >
+            <CircleUser v-if="!userStore.loggedIn" :size="16" :stroke-width="2" />
+            <span v-else>{{ avatarInitial }}</span>
+          </div>
+          <span class="user-name" :style="{ color: C.text }">{{ userDisplayLabel }}</span>
           <div class="user-actions">
             <button
               class="user-action-btn"
               :style="{ color: C.textMute }"
               title="系统设置"
-              @click="showSettings = true"
+              @click.stop="showSettings = true"
             >
               <Settings :size="14" />
             </button>
@@ -522,6 +599,7 @@ const sidebarStyle = computed(() => ({
 
     <!-- 系统设置弹窗 -->
     <SettingsModal :show="showSettings" @close="showSettings = false" />
+    <LoginModal :show="showLoginModal" @close="showLoginModal = false" />
   </div>
 </template>
 
@@ -909,9 +987,59 @@ const sidebarStyle = computed(() => ({
 
 /* ---- User section ---- */
 .user-section {
+  position: relative;
   margin-top: auto;
   padding-top: 4px;
   padding-bottom: 4px;
+}
+
+.user-menu-popover {
+  position: absolute;
+  left: 4px;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  min-width: 128px;
+  border: 1px solid;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(43, 54, 40, 0.12);
+  overflow: hidden;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--lx-font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.user-menu-label {
+  line-height: 1;
+}
+
+.user-menu-item:hover {
+  background: rgba(24, 33, 22, 0.06);
+}
+
+.user-menu-enter-active,
+.user-menu-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.user-menu-enter-from,
+.user-menu-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 .user-row {
@@ -935,6 +1063,7 @@ const sidebarStyle = computed(() => ({
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 .user-name {
@@ -942,6 +1071,7 @@ const sidebarStyle = computed(() => ({
   font-weight: 500;
   font-family: var(--lx-font-body);
   flex: 1;
+  margin-left: 6px;
 }
 
 .user-actions { display: flex; align-items: center; gap: 4px; }

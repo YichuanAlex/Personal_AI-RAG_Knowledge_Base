@@ -12,12 +12,18 @@ import './theme/element-plus.css'
 import 'agentrt-chat/dist/agentrt-chat.css'
 import App from './App.vue'
 import router from './router'
+import { useUserStore } from '@/stores/user'
 
 dayjs.locale('zh-cn')
 
-createApp(App)
-  .use(createPinia())
-  .use(router)
-  .use(WinDesignNext)
-  .use(ElementPlus, { locale: zhCn })
-  .mount('#app')
+const app = createApp(App)
+const pinia = createPinia()
+app.use(pinia)
+app.use(router)
+app.use(WinDesignNext)
+app.use(ElementPlus, { locale: zhCn })
+
+const userStore = useUserStore(pinia)
+void userStore.fetchMe().catch(() => userStore.init())
+
+app.mount('#app')
