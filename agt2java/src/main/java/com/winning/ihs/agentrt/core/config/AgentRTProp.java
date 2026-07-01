@@ -31,6 +31,7 @@ public class AgentRTProp {
     private Map<String, DatasourceConfig> datasources = new LinkedHashMap<>(); // 数据源配置映射（按名称索引）
     private StoreConfig store = new StoreConfig(); // 主存储后端：db | disk
     private MemoryConfig memory = new MemoryConfig(); // 长期记忆配置
+    private RagConfig rag = new RagConfig(); // RAG / Knowledge 配置（接缝 C 配套，§7）
     private CompactionConfig compaction = new CompactionConfig(); // 上下文压缩配置
     private StabilityConfig stability = new StabilityConfig(); // 稳定性超时配置
     private UiConfig ui = new UiConfig(); // UI 展示配置
@@ -73,6 +74,8 @@ public class AgentRTProp {
     public Map<String, DatasourceConfig> getDatasources() { return datasources; }
     public StoreConfig getStore() { return store; }
     public MemoryConfig getMemory() { return memory; }
+    public RagConfig getRag() { return rag; }
+    public void setRag(RagConfig rag) { this.rag = rag != null ? rag : new RagConfig(); }
     public CompactionConfig getCompaction() { return compaction; }
     public StabilityConfig getStability() { return stability; }
     public UiConfig getUi() { return ui; }

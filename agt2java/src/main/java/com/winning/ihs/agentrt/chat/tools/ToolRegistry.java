@@ -41,6 +41,8 @@ import com.winning.ihs.agentrt.tools.mcp.McpCallBridgeTool;
 import com.winning.ihs.agentrt.tools.mcp.McpHelpTool;
 import com.winning.ihs.agentrt.tools.mcp.McpListToolsTool;
 import com.winning.ihs.agentrt.tools.mcp.McpStatusTool;
+import com.winning.ihs.agentrt.tools.knowledge.KnowledgeSearchTool;
+import com.winning.ihs.agentrt.tools.knowledge.KnowledgeToolSupport;
 import com.winning.ihs.agentrt.tools.mem.MemorySearchTool;
 import com.winning.ihs.agentrt.tools.mem.MemoryToolSupport;
 import com.winning.ihs.agentrt.tools.mem.MemoryWriteTool;
@@ -81,6 +83,7 @@ public class ToolRegistry {
         registerFsTools(tools);
         registerNetTools(tools);
         registerMemoryTools(tools);
+        registerKnowledgeTools(tools);
         registerTodoTools(tools);
         registerMcpCliTools(tools);
         registerDiscoveryTools(tools);
@@ -167,6 +170,14 @@ public class ToolRegistry {
         tools.add(new com.winning.ihs.agentrt.tools.agent.JobCreateTool());
         tools.add(new com.winning.ihs.agentrt.tools.agent.McpCreateTool());
         tools.add(new com.winning.ihs.agentrt.tools.agent.ToolCreateTool());
+    }
+
+    private static void registerKnowledgeTools(List<AgentTool> tools) {
+        if (!KnowledgeToolSupport.isEnabled()) {
+            log.info("Skip knowledge_search registration: agentrt.rag.enabled=false");
+            return;
+        }
+        tools.add(new KnowledgeSearchTool());
     }
 
     private static void registerUiTools(List<AgentTool> tools) {

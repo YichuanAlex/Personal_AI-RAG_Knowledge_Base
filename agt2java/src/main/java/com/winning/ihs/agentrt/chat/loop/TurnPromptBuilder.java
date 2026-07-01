@@ -8,6 +8,10 @@ import com.winning.ihs.agentrt.base.model.MessageInfo;
 import com.winning.ihs.agentrt.base.model.MessagePart;
 import com.winning.ihs.agentrt.base.model.Session;
 import com.winning.ihs.agentrt.base.service.MemoryService;
+import com.winning.ihs.agentrt.rag.api.KnowledgePassage;
+import com.winning.ihs.agentrt.rag.api.RagQuery;
+import com.winning.ihs.agentrt.rag.api.RagService;
+import com.winning.ihs.agentrt.rag.api.RetrieveMode;
 import com.winning.ihs.agentrt.base.service.MessageService;
 import com.winning.ihs.agentrt.base.service.SessionService;
 import com.winning.ihs.agentrt.base.server.RequestCtx;
@@ -53,6 +57,15 @@ public class TurnPromptBuilder {
             }
         }
         aiMessages.addAll(MessageConverter.toModelMessages(promptMsgs));
+
+        // Knowledge preload (step 1 only; avatars have no memory/knowledge)
+        // 对齐记忆设计 §7.1/§11：Knowledge（RAG）优先级高于 Memory，注入在 memory 之前
+        if (step == 1 && !com.winning.ihs.agentrt.asset.avatar.AvatarInfo.isAvatar(agent)) {
+            String knowledgeText = loadKnowledge(sessionId, systemContentBuilder.toString(), agent);
+            if (knowledgeText != null && !knowledgeText.isEmpty()) {
+                aiMessages.add(new SystemMessage(knowledgeText));
+            }
+        }
 
         // Memory preload (step 1 only; avatars have no memory)
         if (step == 1 && !com.winning.ihs.agentrt.asset.avatar.AvatarInfo.isAvatar(agent)) {
@@ -147,6 +160,69 @@ public class TurnPromptBuilder {
             }
         }
         return "";
+    }
+
+    // ===== Knowledge 预加载（接缝 B：<knowledge> 块，优先级高于 memory） =====
+
+    /** Knowledge token 预算上限（不挤占 memory 2000 tok 池）。 */
+    private static final int KNOWLEDGE_MAX_TOKENS = 1500;
+    /** 粗略 token 估算：3 字符/token。 */
+    private static final int CHARS_PER_TOKEN = 3;
+
+    private static String loadKnowledge(String sessionId, String baseline, Object agent) {
+        RagService svc = RagService.Holder.INSTANCE;
+        if (svc == null) return "";
+
+        // 用最后一条用户 query 作为 RAG 检索输入
+        String userQuery = extractLastUserQuery(sessionId);
+        if (userQuery == null || userQuery.isEmpty()) return "";
+
+        // workspace scope
+        Session session = SessionService.INSTANCE != null ? SessionService.INSTANCE.getById(sessionId) : null;
+        String sessionDirectory = session != null ? session.getDirectory() : null;
+        String scope = MemoryWorkspaceScope.resolve(null, sessionDirectory);
+
+        try {
+            RagQuery ragQuery = new RagQuery(
+                    userQuery, scope, null, null,
+                    5,       // topK: knowledge 块只注最相关的 5 条
+                    0.3,
+                    RetrieveMode.HYBRID
+            );
+            List<KnowledgePassage> passages = svc.retrieve(ragQuery);
+            if (passages == null || passages.isEmpty()) return "";
+
+            return formatKnowledgeBlock(passages);
+        } catch (Exception e) {
+            log.warn("Knowledge preload failed: {}", e.getMessage());
+            return "";
+        }
+    }
+
+    private static String formatKnowledgeBlock(List<KnowledgePassage> passages) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<knowledge>\n");
+        int totalChars = 0;
+        int maxChars = KNOWLEDGE_MAX_TOKENS * CHARS_PER_TOKEN;
+
+        for (KnowledgePassage p : passages) {
+            String content = p.content();
+            if (content == null || content.isEmpty()) continue;
+
+            // token 预算控制
+            if (totalChars + content.length() > maxChars) {
+                // 截断最后一条
+                int remaining = maxChars - totalChars;
+                if (remaining > 50) {
+                    sb.append(content, 0, remaining).append("...\n");
+                }
+                break;
+            }
+            sb.append(content).append("\n");
+            totalChars += content.length();
+        }
+        sb.append("</knowledge>\n");
+        return sb.toString();
     }
 
     private static String loadMemoryPreload(String sessionId, String baseline) {
