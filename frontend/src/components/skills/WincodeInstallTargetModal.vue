@@ -5,7 +5,7 @@ import { ElMessage } from 'element-plus'
 import { C } from '@/theme/colors'
 import type { WincodeInstallTarget, WincodeSkillBindings, WincodeSkillItem } from '@/types/wincodeSkill'
 import { fetchLocalList } from '@/api/agentHubApi'
-import type { AgentCardData } from '@/api/agentHubApi'
+import type { AgentCardData, LocalItem } from '@/api/agentHubApi'
 import { fetchWincodeSkillBindings, installWincodeSkill } from '@/api/wincodeSkillApi'
 import { useUserStore } from '@/stores/user'
 import SearchBar from '@/components/shared/SearchBar.vue'
@@ -40,6 +40,18 @@ const installing = ref(false)
 const bindings = ref<WincodeSkillBindings | null>(null)
 const agents = ref<AgentCardData[]>([])
 const avatars = ref<AgentCardData[]>([])
+
+function toLocalAgentCard(item: LocalItem): AgentCardData {
+  return {
+    id: item.id,
+    name: item.name,
+    description: item.description || '',
+    kind: item.kind,
+    source: 'local',
+    syncedFromCenter: item.syncedFromCenter,
+    sourceHint: item.syncedFromCenter ? '中心同步' : '本地创建',
+  }
+}
 
 const userId = computed(() => {
   userStore.init()
@@ -180,8 +192,8 @@ async function loadModalData() {
         catalogCode: props.skill.code,
       }),
     ])
-    agents.value = localList.filter(item => item.kind === 'agent')
-    avatars.value = localList.filter(item => item.kind === 'avatar')
+    agents.value = localList.filter(item => item.kind === 'agent').map(toLocalAgentCard)
+    avatars.value = localList.filter(item => item.kind === 'avatar').map(toLocalAgentCard)
     bindings.value = bindingReport
   } catch (error) {
     ElMessage.error(error instanceof Error ? error.message : '加载绑定信息失败')
