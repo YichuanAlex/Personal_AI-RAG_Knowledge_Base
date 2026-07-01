@@ -41,6 +41,18 @@
             <groupId>com.winning.ihs</groupId>
             <artifactId>agentrt</artifactId>
             <version>0.1.16-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.ai</groupId>
+                    <artifactId>spring-ai-starter-model-openai</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Spring AI OpenAI（EmbeddingModel / ChatClient，RAG 需要） -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
 
         <!-- Spring Boot Web -->
@@ -48,6 +60,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+
 
         <!-- MyBatis-Plus -->
         <dependency>

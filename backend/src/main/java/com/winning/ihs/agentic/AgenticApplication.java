@@ -1,12 +1,6 @@
 package com.winning.ihs.agentic;
 
 import com.winning.ihs.agentrt.auto.configure.EnableAgentRT;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration;
-import org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
@@ -20,12 +14,6 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
  * AgentRTJpaAutoConfiguration 管理 JPA（PG），agentic 用 MyBatis-Plus（SQLite）。
  */
 @SpringBootApplication(exclude = {
-        OpenAiChatAutoConfiguration.class,
-        OpenAiEmbeddingAutoConfiguration.class,
-        OpenAiImageAutoConfiguration.class,
-        OpenAiModerationAutoConfiguration.class,
-        OpenAiAudioSpeechAutoConfiguration.class,
-        OpenAiAudioTranscriptionAutoConfiguration.class,
         HibernateJpaAutoConfiguration.class,
         JpaRepositoriesAutoConfiguration.class
 })

@@ -126,6 +126,13 @@
             <version>1.18.1</version>
         </dependency>
 
+        <!-- agentrt-rag: 独立 RAG/Knowledge 模块（接缝 C） -->
+        <dependency>
+            <groupId>com.winning.ihs</groupId>
+            <artifactId>agentrt-rag</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+
         <!-- SnakeYAML (读取 agentrt.yaml 自定义配置) -->
         <dependency>
             <groupId>org.yaml</groupId>
