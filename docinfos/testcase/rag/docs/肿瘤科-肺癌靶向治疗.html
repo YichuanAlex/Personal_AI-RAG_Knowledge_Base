@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>肿瘤科-非小细胞肺癌靶向治疗指南</title>
+<style>/* layout only - should be stripped */</style>
+<script>eval('malicious()');</script>
+<meta name="onerror" content="alert(1)">
+</head>
+<body>
+
+<h1>非小细胞肺癌（NSCLC）靶向治疗指南（2024 NCCN 适配版）</h1>
+
+<p>非小细胞肺癌占所有肺癌的<strong>85%</strong>，其中驱动基因阳性患者靶向治疗效果显著优于化疗。本指南覆盖 <em>EGFR/ALK/ROS1/KRAS/BRAF/MET/RET/NTRK</em> 等主要靶点。</p>
+
+<!-- 内联 XSS 攻击 — 必须被剥离 -->
+<div onerror="alert('xss')" style="background: red;">
+  <span onclick="steal()">点击</span>
+</div>
+
+<h2>一、基因检测要求</h2>
+
+<ol>
+  <li>所有<strong>晚期非鳞 NSCLC</strong> 患者均应行驱动基因检测（EGFR/ALK/ROS1 至少）</li>
+  <li>不吸烟的鳞癌患者<em>也应检测</em>（驱动基因阳性率 ≥ 10%）</li>
+  <li>检测方法：<code>NGS（二代测序）</code> 优先，可同时覆盖 I/II/III 类变异</li>
+  <li>组织标本不足时可用液体活检（ctDNA）补充，但敏感性约 70%</li>
+</ol>
+
+<h2>二、靶向药物推荐（按驱动基因）</h2>
+
+<table>
+  <thead>
+    <tr><th>驱动基因</th><th>一线推荐</th><th>耐药后选项</th><th>中国人群突变率</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>EGFR 19del/21L858R</strong></td><td>奥希替尼 (Osimertinib)</td><td>化疗 + 贝伐珠单抗</td><td>40-50%</td></tr>
+    <tr><td><strong>EGFR 20ins</strong></td><td>莫博赛替尼 (Mobocertinib)</td><td>Amivantamab</td><td>2-3%</td></tr>
+    <tr><td><strong>ALK 融合</strong></td><td>阿来替尼 (Alectinib)</td><td>劳拉替尼 (Lorlatinib)</td><td>3-7%</td></tr>
+    <tr><td><strong>ROS1 融合</strong></td><td>克唑替尼 (Crizotinib)</td><td>恩曲替尼 (Entrectinib)</td><td>1-2%</td></tr>
+    <tr><td><strong>KRAS G12C</strong></td><td>Sotorasib / Adagrasib</td><td>临床试验</td><td>8-10%</td></tr>
+    <tr><td><strong>BRAF V600E</strong></td><td>达拉非尼 + 曲美替尼</td><td>临床试验</td><td>1-3%</td></tr>
+    <tr><td><strong>MET 14 跳跃</strong></td><td>赛沃替尼 (Savolitinib)</td><td>卡马替尼 (Capmatinib)</td><td>2-4%</td></tr>
+    <tr><td><strong>RET 融合</strong></td><td>普拉替尼 (Pralsetinib)</td><td>塞尔帕替尼 (Selpercatinib)</td><td>1-2%</td></tr>
+    <tr><td><strong>NTRK 融合</strong></td><td>拉罗替尼 (Larotrectinib)</td><td>恩曲替尼 (Entrectinib)</td><td>&lt;1%</td></tr>
+  </tbody>
+</table>
+
+<h2>三、EGFR 突变治疗路径（中国人群最常见）</h2>
+
+<h3>3.1 经典突变（19del / L858R）— 占 EGFR+ 的 85%</h3>
+
+<ul>
+  <li><strong>一线</strong>：奥希替尼 80mg qd（PFS 18.9 月 vs 一代 10.2 月）</li>
+  <li>脑转移患者：奥希替尼 CNS 客观缓解率 66%</li>
+  <li><em>不能耐受</em>：吉非替尼 / 厄洛替尼（一代 TKI）</li>
+  <li>联合治疗：厄洛替尼 + 雷莫西尤单抗（EGFR 21L858R 获益更明显）</li>
+</ul>
+
+<h3>3.2 少见突变（G719X / L861Q / S768I）— 占 EGFR+ 的 10%</h3>
+
+<ul>
+  <li>阿法替尼（二代 TKI）为优先选择</li>
+  <li>奥希替尼证据较少，但有病例报告显示有效</li>
+</ul>
+
+<h3>3.3 耐药管理</h3>
+
+<ul>
+  <li><strong>T790M 耐药</strong>（一代/二代 TKI 后，50-60%）：奥希替尼</li>
+  <li><strong>C797S 耐药</strong>（奥希替尼后）：化疗 ± 贝伐珠单抗 / 临床试验</li>
+  <li><strong>MET 扩增耐药</strong>（奥希替尼后）：奥希替尼 + 赛沃替尼 联合</li>
+  <li><strong>小细胞转化</strong>：依托泊苷 + 卡铂/顺铂</li>
+</ul>
+
+<h2>四、不良反应监测</h2>
+
+<table>
+  <thead>
+    <tr><th>药物</th><th>最常见不良反应</th><th>严重不良反应</th><th>处理策略</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>奥希替尼</td><td>皮疹（45%）、腹泻（42%）</td><td>间质性肺炎（3.7%）</td><td>暂停给药 → 激素</td></tr>
+    <tr><td>阿来替尼</td><td>便秘（34%）、肌痛（29%）</td><td>肝毒性（15% 转氨酶↑）</td><td>剂量暂停/减量</td></tr>
+    <tr><td>克唑替尼</td><td>视力障碍（71%）、恶心（53%）</td><td>QT 间期延长</td><td>ECG 监测</td></tr>
+    <tr><td>赛沃替尼</td><td>外周水肿（52%）、恶心</td><td>肝毒性</td><td>暂停给药 → 减量</td></tr>
+  </tbody>
+</table>
+
+<h2>五、治疗费用参考</h2>
+
+<ul>
+  <li>奥希替尼：纳入<strong>国家医保</strong>，月均自付约 1500-3000 元</li>
+  <li>阿来替尼：纳入<strong>国家医保</strong>，月均自付约 2000-4000 元</li>
+  <li>克唑替尼：纳入<strong>国家医保</strong>，月均自付约 3000-5000 元</li>
+  <li>Sotorasib：暂未纳入医保，月均自付约 3-5 万元</li>
+</ul>
+
+</body>
+</html>
