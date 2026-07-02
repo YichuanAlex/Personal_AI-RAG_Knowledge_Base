@@ -12,7 +12,10 @@ import java.util.Map;
 
 /**
  * Knowledge 管理 Controller —— POST 端点，经 ApiResponse 统一包裹。
- * 照搬 AgenticMemoryController 范式。
+ *
+ * ★ SSOT: agt2java/docs/architecture/knowledge-api-contract.md
+ * ★ 旧版 RagAdminController (/api/rag) 已废弃，不要改它。
+ * ★ 前端: frontend/src/api/knowledgeApi.ts
  */
 @RestController
 @RequestMapping("/api/knowledge")
@@ -64,5 +67,26 @@ public class KnowledgeController {
     @PostMapping("/health")
     public ApiResponse<Map<String, Object>> health() {
         return ApiResponse.ok(knowledgeManagementService.health());
+    }
+
+    /** 读取当前运行时 RAG 配置（API Key 脱敏）。 */
+    @PostMapping("/config")
+    public ApiResponse<Map<String, Object>> getConfig() {
+        return ApiResponse.ok(knowledgeManagementService.getConfig());
+    }
+
+    /** 更新运行时 RAG 配置（内存生效，重启后恢复 application.properties 默认值）。 */
+    @PostMapping("/config/save")
+    public ApiResponse<Void> saveConfig(@RequestBody Map<String, Object> config) {
+        knowledgeManagementService.saveConfig(config);
+        return ApiResponse.ok(null);
+    }
+
+    /** 验活：有请求体时用表单配置直连 provider；无请求体时检查当前运行实例。 */
+    @PostMapping("/config/ping")
+    public ApiResponse<Map<String, Object>> ping(@RequestBody(required = false) Map<String, Object> config) {
+        return ApiResponse.ok(config == null || config.isEmpty()
+                ? knowledgeManagementService.pingEmbedder()
+                : knowledgeManagementService.pingConfig(config));
     }
 }

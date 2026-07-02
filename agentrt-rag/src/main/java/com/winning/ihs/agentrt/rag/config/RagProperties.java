@@ -36,6 +36,9 @@ public class RagProperties {
     /** 重排配置。 */
     private Rerank rerank = new Rerank();
 
+    /** OCR 配置（扫描件/图片文档解析）。 */
+    private Ocr ocr = new Ocr();
+
     // ===== 内嵌配置类 =====
 
     public static class Embedding {
@@ -173,6 +176,35 @@ public class RagProperties {
         public void setTopN(int topN) { this.topN = topN; }
     }
 
+    /** OCR 配置 —— 扫描件/图片文档解析。默认禁用，按需启用。 */
+    public static class Ocr {
+        /** provider: baidu(百度智能云) | local(本地Docker) | disabled。 */
+        private String provider = "disabled";
+        /** 百度智能云 API Key。 */
+        private String apiKey = "";
+        /** 百度智能云 Secret Key。 */
+        private String secretKey = "";
+        /** 百度智能云 endpoint（可留空用默认）。 */
+        private String endpoint = "";
+        /** 轮询间隔（秒）。 */
+        private int pollIntervalSeconds = 5;
+        /** 最大等待时间（秒），超时后标记 partial。 */
+        private int maxWaitSeconds = 120;
+
+        public String getProvider() { return provider; }
+        public void setProvider(String provider) { this.provider = provider; }
+        public String getApiKey() { return apiKey; }
+        public void setApiKey(String apiKey) { this.apiKey = apiKey; }
+        public String getSecretKey() { return secretKey; }
+        public void setSecretKey(String secretKey) { this.secretKey = secretKey; }
+        public String getEndpoint() { return endpoint; }
+        public void setEndpoint(String endpoint) { this.endpoint = endpoint; }
+        public int getPollIntervalSeconds() { return pollIntervalSeconds; }
+        public void setPollIntervalSeconds(int pollIntervalSeconds) { this.pollIntervalSeconds = pollIntervalSeconds; }
+        public int getMaxWaitSeconds() { return maxWaitSeconds; }
+        public void setMaxWaitSeconds(int maxWaitSeconds) { this.maxWaitSeconds = maxWaitSeconds; }
+    }
+
     // ===== 顶层 getter/setter =====
 
     public boolean isEnabled() { return enabled; }
@@ -193,4 +225,6 @@ public class RagProperties {
     public void setChunk(Chunk chunk) { this.chunk = chunk; }
     public Rerank getRerank() { return rerank; }
     public void setRerank(Rerank rerank) { this.rerank = rerank; }
+    public Ocr getOcr() { return ocr; }
+    public void setOcr(Ocr ocr) { this.ocr = ocr; }
 }

@@ -10,37 +10,55 @@ import java.util.List;
 
 /**
  * BGE Embedder —— 延迟创建 EmbeddingModel，支持前端运行时保存 API Key 后即刻生效。
+ * <p>
+ * 启动时不读 Key，首次 embed/embedBatch 调用时从 RagProperties 读取；
+ * 若 Key 为空则抛出 IllegalStateException（上层 IngestionPipeline 捕获后降级 BM25）。
+ * </p>
  */
 public class BgeEmbedder implements RagEmbedder {
 
     private static final Logger log = LoggerFactory.getLogger(BgeEmbedder.class);
 
     private final RagProperties properties;
-    private volatile Object delegate;
+    private volatile Object delegate; // EmbeddingModel or null
     private volatile String lastKey;
 
     public BgeEmbedder(RagProperties properties) {
         this.properties = properties;
     }
 
+    /** 使用 Spring AI 自动装配的 EmbeddingModel 直接委托。 */
     public BgeEmbedder(org.springframework.ai.embedding.EmbeddingModel delegate, RagProperties properties) {
         this.properties = properties;
         this.delegate = delegate;
     }
 
     private org.springframework.ai.embedding.EmbeddingModel ensureDelegate() {
-        if (delegate != null) return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+        // 如果已通过构造器注入（两参构造器），直接返回
+        if (delegate != null) {
+            return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+        }
         var e = properties.getEmbedding();
         var key = e.getApiKey();
-        if (key == null || key.isBlank()) return null;
-        if (key.equals(lastKey) && delegate != null) return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+        if (key == null || key.isBlank()) {
+            return null;
+        }
+        if (key.equals(lastKey) && delegate != null) {
+            return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+        }
         synchronized (this) {
-            if (delegate != null) return (org.springframework.ai.embedding.EmbeddingModel) delegate;
-            log.info("BgeEmbedder: creating real model (baseUrl={}, model={})", e.getBaseUrl(), e.getModel());
+            if (delegate != null)
+                return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+            log.info("BgeEmbedder: creating real model (baseUrl={}, model={})",
+                    e.getBaseUrl(), e.getModel());
             var baseUrl = e.getBaseUrl();
+            // Spring AI OpenAiApi 内部追加 /v1/embeddings，baseUrl 不能带 /v1 后缀
             if (baseUrl.endsWith("/v1")) baseUrl = baseUrl.substring(0, baseUrl.length() - 3);
             if (baseUrl.endsWith("/")) baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
-            var api = org.springframework.ai.openai.api.OpenAiApi.builder().baseUrl(baseUrl).apiKey(key).build();
+            var api = org.springframework.ai.openai.api.OpenAiApi.builder()
+                    .baseUrl(baseUrl)
+                    .apiKey(key)
+                    .build();
             var model = new org.springframework.ai.openai.OpenAiEmbeddingModel(api);
             delegate = model;
             lastKey = key;
@@ -48,8 +66,27 @@ public class BgeEmbedder implements RagEmbedder {
         }
     }
 
-    @Override public float[] embed(String text) { var m = ensureDelegate(); if (m == null) throw new IllegalStateException("Embedding API key not configured"); return m.embed(text); }
-    @Override public List<float[]> embedBatch(List<String> texts) { var m = ensureDelegate(); if (m == null) throw new IllegalStateException("Embedding API key not configured"); return m.embed(texts); }
-    @Override public int dimension() { return properties.getEmbedding().getDimension(); }
-    @Override public String modelId() { return properties.getEmbedding().getModel(); }
+    @Override
+    public float[] embed(String text) {
+        var m = ensureDelegate();
+        if (m == null) throw new IllegalStateException("Embedding API key not configured");
+        return m.embed(text);
+    }
+
+    @Override
+    public List<float[]> embedBatch(List<String> texts) {
+        var m = ensureDelegate();
+        if (m == null) throw new IllegalStateException("Embedding API key not configured");
+        return m.embed(texts);
+    }
+
+    @Override
+    public int dimension() {
+        return properties.getEmbedding().getDimension();
+    }
+
+    @Override
+    public String modelId() {
+        return properties.getEmbedding().getModel();
+    }
 }

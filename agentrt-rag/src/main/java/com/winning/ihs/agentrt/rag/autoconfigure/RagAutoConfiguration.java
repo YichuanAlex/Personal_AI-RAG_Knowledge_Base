@@ -48,7 +48,7 @@ public class RagAutoConfiguration {
             @org.springframework.beans.factory.annotation.Value("${agentrt.datasource.password:}") String pass) {
         javax.sql.DataSource ds = agentrtDs;
         if (ds == null) {
-            log.info("RAG store: pgvector (self-contained HikariCP)");
+            log.info("RAG store: pgvector (self-contained HikariCP — agentrtDataSource not available)");
             var hds = new com.zaxxer.hikari.HikariDataSource();
             hds.setDriverClassName("org.postgresql.Driver");
             hds.setJdbcUrl(url); hds.setUsername(user); hds.setPassword(pass);
@@ -63,34 +63,95 @@ public class RagAutoConfiguration {
     @Bean @ConditionalOnMissingBean
     RagLexicalRetriever lexical(RagVectorStore vs) { return new PgLexicalRetriever((PgVectorStore) vs); }
 
+    /**
+     * BGE Embedder —— 延迟创建模式。
+     * 启动时不读 API Key，首次 embed() 调用时从 RagProperties 读取。
+     * 无 Key → embed() 抛异常 → IngestionPipeline 自动降级 BM25-only。
+     * 前端保存 Key 后，下次上传即刻生效，无需重启。
+     */
     @Bean
     @ConditionalOnProperty(prefix = "agentrt.rag.embedding", name = "provider", havingValue = "bge", matchIfMissing = true)
     RagEmbedder bge(RagProperties p,
             @org.springframework.beans.factory.annotation.Autowired(required = false) EmbeddingModel em) {
-        if (em != null) { log.info("BGE Embedder: using Spring AI auto-configured EmbeddingModel"); return new BgeEmbedder(em, p); }
-        log.info("BGE Embedder: lazy mode (will activate when API key is configured)"); return new BgeEmbedder(p);
+        if (em != null) {
+            log.info("BGE Embedder: using Spring AI auto-configured EmbeddingModel");
+            return new BgeEmbedder(em, p);
+        }
+        log.info("BGE Embedder: lazy mode (will activate when API key is configured)");
+        return new BgeEmbedder(p);
     }
 
     @Bean @ConditionalOnProperty(prefix = "agentrt.rag.embedding", name = "provider", havingValue = "mock")
     RagEmbedder mock(RagProperties p) { return new MockEmbedder(p); }
 
-    @Bean @ConditionalOnMissingBean TikaDocumentReader tikaReader() { log.info("RAG reader: TikaDocumentReader (*/*)"); return new TikaDocumentReader(); }
-    @Bean @ConditionalOnMissingBean JsoupHtmlReader htmlReader() { log.info("RAG reader: JsoupHtmlReader (text/html)"); return new JsoupHtmlReader(); }
-    @Bean @ConditionalOnMissingBean PdfDocumentReader pdfReader() { log.info("RAG reader: PdfDocumentReader (application/pdf)"); return new PdfDocumentReader(); }
-    @Bean @ConditionalOnMissingBean PoiDocxReader docxReader() { log.info("RAG reader: PoiDocxReader (docx)"); return new PoiDocxReader(); }
-    @Bean @ConditionalOnMissingBean PoiXlsxReader xlsxReader() { log.info("RAG reader: PoiXlsxReader (xlsx)"); return new PoiXlsxReader(); }
-    @Bean @ConditionalOnMissingBean PoiPptxReader pptxReader() { log.info("RAG reader: PoiPptxReader (pptx)"); return new PoiPptxReader(); }
+    // ==================== Reader 链（P1 文档处理增强） ====================
 
-    @Bean @ConditionalOnProperty(prefix = "agentrt.rag.ocr", name = "provider", havingValue = "baidu")
-    @ConditionalOnMissingBean PaddleOcrReader ocrReader(RagProperties p) { log.info("RAG reader: PaddleOcrReader (OCR via Baidu Cloud)"); return new PaddleOcrReader(p); }
+    @Bean @ConditionalOnMissingBean
+    TikaDocumentReader tikaReader() {
+        log.info("RAG reader: TikaDocumentReader registered as default (*/*)");
+        return new TikaDocumentReader();
+    }
 
-    @Bean @ConditionalOnProperty(prefix = "agentrt.rag.ocr", name = "provider", havingValue = "disabled", matchIfMissing = true)
-    RagDocumentReader noopOcrReader() { return new RagDocumentReader() {
-        @Override public List<String> supportedMimeTypes() { return List.of("image/png","image/jpeg","image/bmp","image/tiff","image/gif"); }
-        @Override public ParsedDocument read(byte[] rawBytes, String title, String uri) { return null; }
-    };}
+    @Bean @ConditionalOnMissingBean
+    JsoupHtmlReader htmlReader() {
+        log.info("RAG reader: JsoupHtmlReader registered (text/html)");
+        return new JsoupHtmlReader();
+    }
 
-    @Bean @ConditionalOnMissingBean ReaderRegistry readerRegistry(List<RagDocumentReader> readers) { ReaderRegistry r = new ReaderRegistry(); for (var reader : readers) r.register(reader); log.info("ReaderRegistry: {} reader(s)", readers.size()); return r; }
+    @Bean @ConditionalOnMissingBean
+    PdfDocumentReader pdfReader() {
+        log.info("RAG reader: PdfDocumentReader registered (application/pdf)");
+        return new PdfDocumentReader();
+    }
+
+    @Bean @ConditionalOnMissingBean
+    PoiDocxReader docxReader() {
+        log.info("RAG reader: PoiDocxReader registered (docx)");
+        return new PoiDocxReader();
+    }
+
+    @Bean @ConditionalOnMissingBean
+    PoiXlsxReader xlsxReader() {
+        log.info("RAG reader: PoiXlsxReader registered (xlsx)");
+        return new PoiXlsxReader();
+    }
+
+    @Bean @ConditionalOnMissingBean
+    PoiPptxReader pptxReader() {
+        log.info("RAG reader: PoiPptxReader registered (pptx)");
+        return new PoiPptxReader();
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "agentrt.rag.ocr", name = "provider", havingValue = "baidu")
+    @ConditionalOnMissingBean
+    PaddleOcrReader ocrReader(RagProperties p) {
+        log.info("RAG reader: PaddleOcrReader registered (OCR via Baidu Cloud)");
+        return new PaddleOcrReader(p);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "agentrt.rag.ocr", name = "provider", havingValue = "disabled", matchIfMissing = true)
+    RagDocumentReader noopOcrReader() {
+        log.info("RAG reader: OCR disabled — scanned PDFs/images will not be parsed");
+        return new RagDocumentReader() {
+            @Override public List<String> supportedMimeTypes() {
+                return List.of("image/png", "image/jpeg", "image/bmp", "image/tiff", "image/gif");
+            }
+            @Override public ParsedDocument read(byte[] rawBytes, String title, String uri) { return null; }
+        };
+    }
+
+    @Bean @ConditionalOnMissingBean
+    ReaderRegistry readerRegistry(List<RagDocumentReader> readers) {
+        ReaderRegistry registry = new ReaderRegistry();
+        for (RagDocumentReader reader : readers) {
+            registry.register(reader);
+        }
+        log.info("RAG reader: ReaderRegistry initialized with {} reader(s)", readers.size());
+        return registry;
+    }
+
     @Bean @ConditionalOnMissingBean MedicalEntityTagger tagger() { return new MedicalEntityTagger(); }
 
     @Bean @ConditionalOnMissingBean @ConditionalOnBean(org.springframework.ai.chat.model.ChatModel.class)

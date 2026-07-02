@@ -294,9 +294,9 @@ public interface KnowledgeMapper {
         <script>
         SELECT d.doc_id, d.title, d.collection, d.workspace_scope, d.source_uri,
                d.ingested_at AS created_at, d.ingested_at AS updated_at,
-               (SELECT content FROM agentrt_knowledge_chunk c
-                WHERE c.doc_id = d.doc_id AND c.status = 'active'
-                ORDER BY c.seq LIMIT 1) AS summary,
+               (SELECT string_agg(c.content, E'\n\n---\n\n' ORDER BY c.seq)
+                FROM agentrt_knowledge_chunk c
+                WHERE c.doc_id = d.doc_id AND c.status = 'active') AS summary,
                (SELECT count(*) FROM agentrt_knowledge_chunk c
                 WHERE c.doc_id = d.doc_id AND c.status = 'active') AS chunk_count
         FROM agentrt_knowledge_doc d

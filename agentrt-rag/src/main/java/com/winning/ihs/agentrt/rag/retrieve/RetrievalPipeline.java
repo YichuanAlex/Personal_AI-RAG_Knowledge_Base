@@ -186,12 +186,15 @@ public class RetrievalPipeline {
         };
     }
 
+    /** small-to-big 父块扩展：为每个命中的 chunk 拉取相邻 chunk 内容并拼接。 */
     private List<KnowledgePassage> expandToAdjacentChunks(List<KnowledgePassage> hits,
                                                            String scope, String collection) {
         int adj = properties.getSearch().getSmallToBig().getAdjacentCount();
         if (adj <= 0) return hits;
+
         List<KnowledgePassage> expanded = new ArrayList<>();
         for (var hit : hits) {
+            // 解析 chunk id：格式 docId#seq
             String chunkId = hit.id();
             int hashIdx = chunkId.lastIndexOf('#');
             if (hashIdx < 0) { expanded.add(hit); continue; }
@@ -199,14 +202,21 @@ public class RetrievalPipeline {
             int seq;
             try { seq = Integer.parseInt(chunkId.substring(hashIdx + 1)); }
             catch (NumberFormatException e) { expanded.add(hit); continue; }
+
             List<Chunk> neighbors = vectorStore.getAdjacentChunks(docId, seq, adj, scope, collection);
-            if (neighbors.isEmpty()) { expanded.add(hit); continue; }
+            if (neighbors.isEmpty()) {
+                expanded.add(hit);
+                continue;
+            }
+
+            // 拼接相邻 chunk 内容
             StringBuilder sb = new StringBuilder();
             for (var n : neighbors) sb.append(n.content()).append("\n");
             sb.append(hit.content());
             expanded.add(new KnowledgePassage(hit.id(), hit.docId(), sb.toString(),
                     hit.score(), hit.metadata(), hit.sourceUri()));
         }
+        log.debug("smallToBig: expanded {} hits (adj={})", expanded.size(), adj);
         return expanded;
     }
 }

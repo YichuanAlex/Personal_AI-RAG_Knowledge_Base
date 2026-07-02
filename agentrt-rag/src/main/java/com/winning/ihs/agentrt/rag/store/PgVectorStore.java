@@ -14,6 +14,7 @@ import java.security.NoSuchAlgorithmException;
 import java.sql.*;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /** pgvector VectorStore —— JDBC 直连，零 MyBatis。DataSource 由 Spring 托管注入。 */
 public class PgVectorStore implements RagVectorStore {
@@ -25,6 +26,8 @@ public class PgVectorStore implements RagVectorStore {
     public PgVectorStore(RagProperties p, DataSource dataSource) { this.props = p; this.dataSource = dataSource; }
 
     public JDBCMappers mappers() { return new JDBCMappers(dataSource); }
+
+
 
     @Override public void ensureSchema(int dim) {
         if (schemaReady) return;
@@ -67,6 +70,7 @@ public class PgVectorStore implements RagVectorStore {
     }
 
     private void upsertChunk(Connection c, VectorRecord r) throws SQLException {
+        // dedup
         try (var ps = c.prepareStatement("SELECT content_hash FROM agentrt_knowledge_chunk WHERE doc_id=? AND content_hash=? LIMIT 1")) {
             ps.setString(1, r.docId()); ps.setString(2, hashContent(r.content()));
             try (var rs = ps.executeQuery()) { if (rs.next()) return; }
@@ -120,6 +124,7 @@ public class PgVectorStore implements RagVectorStore {
         } catch (Exception e) { log.error("RAG delete err", e); return 0; }
     }
 
+    /** small-to-big: 获取相邻 chunk 内容。 */
     @Override
     public List<Chunk> getAdjacentChunks(String docId, int seq, int adjacentCount,
                                           String scope, String collection) {
