@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Z } from '@/constants/zIndex'
 import { C } from '@/theme/colors'
 import { useKnowledgeUpload } from '@/composables/useKnowledgeUpload'
 import { X, Upload } from 'lucide-vue-next'
@@ -15,7 +16,7 @@ const { uploading, title, collection, content, submit } = useKnowledgeUpload(() 
   <Teleport to="body">
     <div
       :style="{
-        position: 'fixed', inset: 0, zIndex: 50,
+        position: 'fixed', inset: 0, zIndex: Z.modal,
         background: 'rgba(0,0,0,0.3)', display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }"
@@ -50,7 +51,7 @@ const { uploading, title, collection, content, submit } = useKnowledgeUpload(() 
             />
           </div>
           <div :style="{ display: 'flex', flexDirection: 'column', gap: '4px' }">
-            <label :style="{ fontSize: '12px', color: C.textDim }">集合（选填，默认 default）</label>
+            <label :style="{ fontSize: '12px', color: C.textDim }">知识库（选填，默认 default）</label>
             <input
               v-model="collection"
               placeholder="default"

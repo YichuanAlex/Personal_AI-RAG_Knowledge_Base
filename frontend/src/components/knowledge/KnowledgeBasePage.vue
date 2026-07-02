@@ -1,23 +1,28 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { marked } from 'marked'
+import DOMPurify from 'dompurify'
+import { Z } from '@/constants/zIndex'
 import { C } from '@/theme/colors'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useKnowledgeList } from '@/composables/useKnowledgeList'
 import { useKnowledgeHealth } from '@/composables/useKnowledgeHealth'
-import { deleteKnowledge, uploadKnowledge, uploadKnowledgeFile, retrieveTest } from '@/api/knowledgeApi'
+import { deleteKnowledge, retrieveTest, getKnowledgeConfig, saveKnowledgeConfig, pingKnowledge } from '@/api/knowledgeApi'
+import type { KnowledgePingResult } from '@/api/knowledgeApi'
 import {
-  formatRelativeTime, ALL_COLLECTIONS, formatScore, MOCK_BANNER_TEXT,
+  formatRelativeTime, ALL_COLLECTIONS, formatScore,
 } from '@/components/knowledge/knowledgeMeta'
-import type { RetrieveMode, KnowledgeRetrieveHit, KnowledgeDocView, KnowledgeUploadResult } from '@/types/knowledge'
+import type { RetrieveMode, KnowledgeRetrieveHit, KnowledgeDocView } from '@/types/knowledge'
 import {
-  Search, Trash2, FlaskConical, FileText, Settings, Upload,
-  AlertTriangle, FileUp, RotateCw, CheckCircle2, X, ChevronRight,
-  Activity, Package, Cpu,
+  Search, Trash2, FlaskConical, FileText, Settings,
+  AlertTriangle, RotateCw, CheckCircle2, X,
+  Activity, Package, Cpu, Eye, EyeOff, Save, Zap, ChevronDown,
+  Plus, Loader2,
 } from 'lucide-vue-next'
+import KnowledgeUploadModal from './KnowledgeUploadModal.vue'
 
 type KnowledgeTab = 'docs' | 'retrieval' | 'settings'
-type DrawerMode = 'upload' | 'detail' | null
+type DrawerMode = 'detail' | null
 
 const tabs: { key: KnowledgeTab; label: string; icon: any }[] = [
   { key: 'docs', label: '文档', icon: FileText },
@@ -27,25 +32,18 @@ const tabs: { key: KnowledgeTab; label: string; icon: any }[] = [
 
 const {
   items, summary, loading, loadError, keyword, collectionFilter, page, pageSize, totalElements,
-  load, setKeyword, setCollectionFilter, setPage, setPageSize, resolveDirectory,
+  load, setKeyword, setCollectionFilter, setPage, setPageSize,
 } = useKnowledgeList()
 
 const { health, healthLoading, healthError, fetchHealth } = useKnowledgeHealth()
 
 const activeTab = ref<KnowledgeTab>('docs')
 const deleting = ref<string | null>(null)
+const searchPending = ref(false)
 
 const drawerMode = ref<DrawerMode>(null)
 const selectedDoc = ref<KnowledgeDocView | null>(null)
-
-const uploadTitle = ref('')
-const uploadCollection = ref('default')
-const uploadContent = ref('')
-const selectedFiles = ref<File[]>([])
-const fileInput = ref<HTMLInputElement | null>(null)
-const dragging = ref(false)
-const uploading = ref(false)
-const uploadResults = ref<{ name: string; result: KnowledgeUploadResult | null; error?: string }[]>([])
+const showUploadModal = ref(false)
 
 const retrievalQuery = ref('')
 const retrievalTopK = ref(5)
@@ -58,6 +56,70 @@ const resultsRerank = ref<KnowledgeRetrieveHit[]>([])
 const searched = ref(false)
 const retrievalError = ref('')
 
+const configLoading = ref(false)
+const configSaving = ref(false)
+const configSaveSuccess = ref(false)
+const showApiKey = ref({ embedding: false, rerank: false })
+
+const expandedCards = ref<Record<string, boolean>>({ embedding: true, rerank: false, search: false, chunk: false })
+type CfgCardKey = keyof typeof expandedCards.value
+function toggleCard(key: CfgCardKey) { expandedCards.value[key] = !expandedCards.value[key] }
+function allExpanded() { return Object.values(expandedCards.value).every(Boolean) }
+function toggleAll() {
+  const next = !allExpanded()
+  for (const k of Object.keys(expandedCards.value)) expandedCards.value[k as CfgCardKey] = next
+}
+
+type PingState = { loading: boolean; ok: boolean | null; latencyMs: number; error: string; model: string }
+const cardPing = ref<Record<string, PingState>>({})
+function getPing(key: string): PingState {
+  if (!cardPing.value[key]) cardPing.value[key] = { loading: false, ok: null, latencyMs: -1, error: '', model: '' }
+  return cardPing.value[key]
+}
+async function doCardPing(key: 'embedding' | 'rerank') {
+  const s = getPing(key)
+  s.loading = true; s.ok = null; s.error = ''; s.latencyMs = -1; s.model = ''
+  const t0 = performance.now()
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 8000)
+  try {
+    const rerankPingConfig = { ...cfg.value.rerank, apiKey: cfg.value.rerank.apiKey || cfg.value.embedding.apiKey }
+    const payload = key === 'embedding'
+      ? { target: 'embedding', embedding: cfg.value.embedding }
+      : { target: 'rerank', rerank: rerankPingConfig }
+    const r: KnowledgePingResult = await pingKnowledge(payload, controller.signal)
+    s.latencyMs = r.latencyMs >= 0 ? r.latencyMs : Math.round(performance.now() - t0)
+    s.ok = r.ok === true; s.model = r.model || ''
+    if (!s.ok) s.error = r.error || '连接失败，后端未返回具体原因'
+  } catch (e: unknown) {
+    s.latencyMs = Math.round(performance.now() - t0)
+    s.ok = false
+    s.error = (e instanceof DOMException && e.name === 'AbortError') ? '连接超时（>8s），请检查网络或 API 地址' : (e instanceof Error ? e.message : '连接失败')
+  } finally { clearTimeout(timeout); s.loading = false }
+}
+
+function pingBadgeStyle(s: PingState) {
+  if (s.loading) return { color: C.textMute, background: C.panelAlt, border: `1px solid ${C.border}` }
+  if (s.ok === true) return { color: C.accentStrong, background: C.accentSoft, border: `1px solid ${C.accentStrong}30` }
+  if (s.ok === false) return { color: C.danger, background: C.dangerSoft, border: `1px solid ${C.danger}30` }
+  return { color: C.textMute, background: C.panelAlt, border: `1px solid ${C.border}` }
+}
+function pingBadgeText(key: 'embedding' | 'rerank') {
+  const s = getPing(key)
+  const fallback = key === 'embedding' ? cfg.value.embedding.model : cfg.value.rerank.provider
+  if (s.loading) return '测试中…'
+  if (s.ok === true) return `${s.model || fallback} · 可用 · ${s.latencyMs}ms`
+  if (s.ok === false) return `${s.model || fallback} · 不可用`
+  return fallback || '未配置模型'
+}
+
+const cfg = ref({
+  embedding: { provider: 'bge', model: 'bge-m3', baseUrl: 'https://api.siliconflow.cn/v1', apiKey: '', dimension: 1024, batchSize: 32 },
+  rerank: { enabled: false, provider: 'bge-reranker', baseUrl: 'https://api.siliconflow.cn', apiKey: '', topN: 5 },
+  search: { defaultMode: 'hybrid', topK: 8, minScore: 0.5, vectorWeight: 0.7, bm25Weight: 0.3, mergeMode: 'rrf' },
+  chunk: { sizeTokens: 500, overlapTokens: 80, contextualEnabled: true },
+})
+
 const collections = computed(() => {
   const set = new Set<string>()
   summary.value?.collections?.forEach(c => { if (c) set.add(c) })
@@ -65,98 +127,32 @@ const collections = computed(() => {
   return Array.from(set).sort()
 })
 
-const uploadDisabled = computed(() =>
-  uploading.value || (selectedFiles.value.length === 0 && !uploadContent.value.trim())
-)
-
-const isMockMode = computed(() => {
-  if (!health.value) return null
-  const info = (health.value.providerInfo || '').toLowerCase()
-  return info.includes('mock') || (!health.value.embedderReady && !healthLoading.value)
-})
+function resolveDirectory(): string | null {
+  const { resolveDirectory: rd } = useKnowledgeList()
+  return rd()
+}
 
 function renderMarkdown(text: string): string {
   if (!text) return '<em style="opacity:.5">暂无内容</em>'
-  try { return marked.parse(text) as string } catch { return text }
+  try {
+    // HTML 内容直接清洗后返回
+    if (/<\/?[a-z][\s\S]*>/i.test(text) && !text.startsWith('#')) {
+      return DOMPurify.sanitize(text)
+    }
+    return DOMPurify.sanitize(marked.parse(text) as string)
+  } catch { return DOMPurify.sanitize(text) }
 }
 
 function clampTopK(v: number) { return Number.isFinite(v) ? Math.min(50, Math.max(1, Math.round(v))) : 5 }
 function clampMinScore(v: number) { return Number.isFinite(v) ? Math.min(1, Math.max(0, Number(v.toFixed(2)))) : 0.1 }
-function scoreColor(s: number) {
-  return s > 0.8 ? C.accentStrong : s > 0.5 ? C.accent : s > 0.3 ? C.amber : C.textMute
-}
+function scoreColor(s: number) { return s > 0.8 ? C.accentStrong : s > 0.5 ? C.accent : s > 0.3 ? C.amber : C.textMute }
 function scoreBarW(s: number) { return Math.min(100, Math.max(0, s * 100)) + '%' }
 function resultBg(i: number) { return i === 0 ? C.accentSoft : C.panelAlt }
 
-function openUpload() {
-  uploadTitle.value = ''
-  uploadCollection.value = 'default'
-  uploadContent.value = ''
-  selectedFiles.value = []
-  uploadResults.value = []
-  drawerMode.value = 'upload'
-}
-function openDetail(doc: KnowledgeDocView) {
-  selectedDoc.value = doc
-  drawerMode.value = 'detail'
-}
+function openUpload() { showUploadModal.value = true }
+function openDetail(doc: KnowledgeDocView) { selectedDoc.value = doc; drawerMode.value = 'detail' }
 function closeDrawer() { drawerMode.value = null }
-
-function onPickFile() { fileInput.value?.click() }
-
-function addFiles(files: FileList | null) {
-  if (!files) return
-  const list = Array.from(files)
-  selectedFiles.value = [...selectedFiles.value, ...list]
-  if (list.length === 1 && !uploadTitle.value.trim()) {
-    uploadTitle.value = list[0].name.replace(/\.[^.]+$/, '')
-  }
-  if (fileInput.value) fileInput.value.value = ''
-}
-
-function removeFile(i: number) {
-  selectedFiles.value = selectedFiles.value.filter((_, idx) => idx !== i)
-  if (selectedFiles.value.length === 0) uploadTitle.value = ''
-}
-
-function onFileChange(e: Event) { addFiles((e.target as HTMLInputElement).files) }
-function onDrop(e: DragEvent) { dragging.value = false; addFiles(e.dataTransfer?.files ?? null) }
-
-async function handleUpload() {
-  const dir = resolveDirectory()
-  if (!dir) { ElMessage.error('请先选择工作空间'); return }
-  if (selectedFiles.value.length === 0 && !uploadContent.value.trim()) {
-    ElMessage.error('请选择文件或粘贴内容'); return
-  }
-  uploading.value = true
-  uploadResults.value = []
-  try {
-    if (selectedFiles.value.length > 0) {
-      const results: typeof uploadResults.value = []
-      for (const file of selectedFiles.value) {
-        try {
-          const r = await uploadKnowledgeFile(dir, file, selectedFiles.value.length === 1 ? uploadTitle.value || undefined : undefined, uploadCollection.value || 'default')
-          results.push({ name: file.name, result: r })
-        } catch (e: any) {
-          results.push({ name: file.name, result: null, error: e.message || '上传失败' })
-        }
-      }
-      uploadResults.value = results
-      const ok = results.filter(r => r.result && r.result.status !== 'failed').length
-      if (ok === results.length) ElMessage.success(`已上传解析 ${results.length} 个文件`)
-      else ElMessage.warning(`${ok}/${results.length} 个文件上传成功`)
-    } else {
-      const r = await uploadKnowledge({ directory: dir, title: uploadTitle.value || undefined, content: uploadContent.value, collection: uploadCollection.value || 'default' })
-      uploadResults.value = [{ name: uploadTitle.value || '文本', result: r }]
-      if (r.status === 'failed') ElMessage.error('解析失败: ' + (r.failures?.join('；') || '未知'))
-      else ElMessage.success(`上传解析完成：${r.chunks} 片段，${r.embedded} 已向量化`)
-    }
-    selectedFiles.value = []
-    uploadTitle.value = ''
-    uploadContent.value = ''
-    await load()
-  } finally { uploading.value = false }
-}
+function onUploadDone() { load() }
 
 async function handleDelete(doc: KnowledgeDocView) {
   const dir = resolveDirectory()
@@ -193,341 +189,516 @@ async function doRetrievalSearch() {
   searching.value = false
 }
 
-watch(() => activeTab.value, (tab) => { if (tab === 'docs') load() })
+watch(() => activeTab.value, (tab) => {
+  if (tab === 'docs') load()
+  if (tab === 'settings') loadConfig()
+})
+
+async function loadConfig() {
+  configLoading.value = true
+  try {
+    const data = await getKnowledgeConfig()
+    if (data.embedding && typeof data.embedding === 'object') Object.assign(cfg.value.embedding, data.embedding)
+    if (data.rerank && typeof data.rerank === 'object') Object.assign(cfg.value.rerank, data.rerank)
+    if (data.search && typeof data.search === 'object') Object.assign(cfg.value.search, data.search)
+    if (data.chunk && typeof data.chunk === 'object') Object.assign(cfg.value.chunk, data.chunk)
+  } catch (e: any) { ElMessage.error('加载配置失败: ' + (e.message || '未知')) }
+  finally { configLoading.value = false }
+}
+
+async function doSaveConfig() {
+  configSaving.value = true
+  try {
+    await saveKnowledgeConfig(cfg.value as unknown as Record<string, unknown>)
+    configSaveSuccess.value = true
+    ElMessage.success('配置已保存（临时覆盖，重启后恢复默认值）')
+    setTimeout(() => { configSaveSuccess.value = false }, 2000)
+  } catch (e: any) { ElMessage.error('保存失败: ' + (e.message || '未知')) }
+  finally { configSaving.value = false }
+}
+
+let keywordTimer: ReturnType<typeof setTimeout> | null = null
+function onKeywordInput(e: Event) {
+  const v = (e.target as HTMLInputElement).value
+  if (keywordTimer) clearTimeout(keywordTimer)
+  searchPending.value = true
+  setKeyword(v)
+  keywordTimer = setTimeout(() => { searchPending.value = false }, 350)
+}
 </script>
 
 <template>
-  <div :style="{ padding: '24px 32px', height: '100%', display: 'flex', flexDirection: 'column' }">
+  <div class="page-root">
     <!-- Header -->
-    <div :style="{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }">
-      <div :style="{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }">
-        <h2 :style="{ margin: 0, fontSize: '20px', fontWeight: 600, color: C.text }">知识库</h2>
-        <span v-if="summary" :style="{ fontSize: '12px', color: C.accentStrong, background: C.accentSoft, borderRadius: '999px', padding: '4px 10px' }">
-          {{ summary.totalDocCount }} 文档
-        </span>
-        <span v-if="summary" :style="{ fontSize: '12px', color: C.textDim, background: C.panelAlt, borderRadius: '999px', padding: '4px 10px' }">
-          {{ summary.totalChunkCount }} 片段
-        </span>
-        <span v-if="summary" :style="{ fontSize: '12px', color: C.textDim, background: C.panelAlt, borderRadius: '999px', padding: '4px 10px' }">
-          {{ summary.collectionCount }} 集合
-        </span>
+    <div class="page-header">
+      <div class="header-left">
+        <h2 class="page-title">知识库</h2>
+        <span v-if="summary" class="chip chip-accent">{{ summary.totalDocCount }} 文档</span>
+        <span v-if="summary" class="chip chip-muted">{{ summary.totalChunkCount }} 片段</span>
+        <span v-if="summary" class="chip chip-muted">{{ summary.collectionCount }} 知识库</span>
       </div>
-      <button :style="{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '8px', border: 'none', background: C.accent, color: C.onDark, cursor: 'pointer', fontSize: '13px', fontWeight: 500 }"
-        @click="openUpload">
-        <Upload :size="15" /> 上传文档
-      </button>
+      <div class="header-actions">
+        <button class="btn btn-secondary" @click="load"><RotateCw :size="14" /> 刷新</button>
+        <button class="btn btn-primary" @click="openUpload"><Plus :size="15" /> 添加文件</button>
+      </div>
     </div>
 
     <!-- Tabs -->
-    <div :style="{ display: 'flex', borderBottom: `1px solid ${C.border}`, marginBottom: '20px' }">
-      <button v-for="t in tabs" :key="t.key"
-        :style="{
-          padding: '10px 20px', fontSize: '14px', fontWeight: 500, border: 'none',
-          background: 'transparent', cursor: 'pointer',
-          color: activeTab === t.key ? C.accent : C.textDim,
-          borderBottom: activeTab === t.key ? `2px solid ${C.accent}` : '2px solid transparent',
-          display: 'flex', alignItems: 'center', gap: '6px',
-          transition: 'color 0.15s, border-color 0.15s',
-        }"
-        @click="activeTab = t.key">
+    <div class="tab-bar">
+      <button v-for="t in tabs" :key="t.key" :class="['tab-item', { active: activeTab === t.key }]" @click="activeTab = t.key">
         <component :is="t.icon" :size="15" />{{ t.label }}
       </button>
     </div>
 
-    <!-- ===== 文档 Tab ===== -->
-    <div v-if="activeTab === 'docs'" :style="{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', overflow: 'hidden' }">
-      <div :style="{ display: 'flex', gap: '10px', alignItems: 'center' }">
-        <div :style="{ position: 'relative', flex: 1, maxWidth: '360px' }">
-          <Search :size="15" :style="{ position: 'absolute', left: '10px', top: '9px', color: C.textMute, pointerEvents: 'none' }" />
-          <input :value="keyword" @input="(e: any) => setKeyword(e.target.value)"
-            placeholder="搜索文档标题/内容…"
-            :style="{ width: '100%', padding: '7px 10px 7px 30px', fontSize: '13px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.text }" />
+    <!-- 文档 Tab -->
+    <div v-if="activeTab === 'docs'" class="tab-content" style="gap:12px">
+      <div class="docs-toolbar">
+        <div class="search-box">
+          <Search :size="15" class="search-icon" />
+          <input :value="keyword" @input="onKeywordInput" placeholder="搜索文档…" class="input-base search-input" />
+          <Loader2 v-if="searchPending" :size="13" class="search-spinner" />
         </div>
-        <el-select :model-value="collectionFilter" filterable placeholder="全部集合" :style="{ width: '160px' }" @change="(v: string) => setCollectionFilter(v)">
-          <el-option label="全部集合" :value="ALL_COLLECTIONS" />
+        <el-select :model-value="collectionFilter" filterable placeholder="全部" style="width:140px" @change="(v: string) => setCollectionFilter(v)">
+          <el-option label="全部" :value="ALL_COLLECTIONS" />
           <el-option v-for="c in collections" :key="c" :label="c" :value="c" />
         </el-select>
-        <button :style="{ display: 'flex', alignItems: 'center', gap: '4px', padding: '7px 10px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.textDim, cursor: 'pointer', fontSize: '13px' }" @click="load">
-          <RotateCw :size="14" />刷新
-        </button>
+        <span v-if="!loading" class="file-count">{{ totalElements }} 个文件</span>
       </div>
 
-      <!-- states -->
-      <div v-if="loading" :style="{ textAlign: 'center', padding: '40px', color: C.textMute }">加载中…</div>
-      <div v-else-if="loadError" :style="{ textAlign: 'center', padding: '40px', color: C.danger, display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }">
-        <AlertTriangle :size="18" /><span :style="{ fontSize: '13px' }">{{ loadError }}</span>
-        <button @click="load" :style="{ padding: '6px 16px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.text, cursor: 'pointer', fontSize: '12px' }">重试</button>
+      <div v-if="loading" class="state-msg">加载中…</div>
+      <div v-else-if="loadError" class="state-msg error">
+        <AlertTriangle :size="18" /><span>{{ loadError }}</span>
+        <button class="btn btn-secondary" @click="load">重试</button>
       </div>
-      <div v-else-if="items.length === 0" :style="{ textAlign: 'center', padding: '60px 20px', color: C.textMute, fontSize: '14px', background: C.panelAlt, borderRadius: '8px' }">
-        暂无知识文档，点击右上角「上传文档」开始。
+      <div v-else-if="items.length === 0" class="empty-state">
+        <p class="empty-title">暂无知识文档</p>
+        <p class="empty-sub">上传文档后，Agent 可以基于您的知识库回答问题</p>
+        <button class="btn btn-primary" @click="openUpload"><Plus :size="15" /> 添加文件</button>
       </div>
-      <div v-else :style="{ flex: 1, overflow: 'auto', border: `1px solid ${C.border}`, borderRadius: '8px', background: C.panel }">
-        <div v-for="doc in items" :key="doc.docId"
-          :style="{ padding: '13px 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', transition: 'background 0.12s' }"
-          @click="openDetail(doc)"
-          @mouseenter="(e: MouseEvent) => (e.currentTarget as HTMLElement).style.background = C.panelAlt"
-          @mouseleave="(e: MouseEvent) => (e.currentTarget as HTMLElement).style.background = 'transparent'">
-          <FileText :size="16" :style="{ color: C.accent, flexShrink: 0 }" />
-          <div :style="{ flex: 1, overflow: 'hidden' }">
-            <div :style="{ display: 'flex', alignItems: 'center', gap: '8px' }">
-              <span :style="{ fontSize: '14px', fontWeight: 600, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">{{ doc.title }}</span>
-              <span :style="{ fontSize: '11px', color: C.accent, background: C.accentSoft, padding: '2px 7px', borderRadius: '4px', flexShrink: 0 }">{{ doc.collection }}</span>
-              <span :style="{ fontSize: '11px', color: C.textDim, flexShrink: 0 }">{{ doc.mountLabel }}</span>
-            </div>
-            <div v-if="doc.summary" :style="{ fontSize: '12px', color: C.textMute, marginTop: '3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">{{ doc.summary }}</div>
+      <div v-else class="docs-table">
+        <div class="table-header" :style="{ zIndex: Z.stickyHeader }">
+          <span class="col-num">#</span>
+          <span class="col-name">名称</span>
+          <span class="col-center">知识库</span>
+          <span class="col-center">分段模式</span>
+          <span class="col-center">字符数</span>
+          <span class="col-center">上传时间</span>
+          <span class="col-center">状态</span>
+          <span class="col-act">操作</span>
+        </div>
+        <div v-for="(doc, idx) in items" :key="doc.docId" class="table-row" @click="openDetail(doc)">
+          <span class="col-num">{{ (page - 1) * pageSize + idx + 1 }}</span>
+          <div class="col-name">
+            <FileText :size="15" class="doc-icon" />
+            <span class="doc-title">{{ doc.title }}</span>
           </div>
-          <div :style="{ display: 'flex', gap: '10px', alignItems: 'center', flexShrink: 0 }">
-            <span :style="{ fontSize: '11px', color: C.textMute }">{{ doc.chunkCount }} 片段</span>
-            <span :style="{ fontSize: '11px', color: C.textMute }">{{ formatRelativeTime(doc.updatedAt) }}</span>
-            <ChevronRight :size="14" :style="{ color: C.textFaint }" />
-            <button :style="{ border: 'none', background: 'none', cursor: 'pointer', color: C.danger, opacity: deleting === doc.docId ? 0.5 : 1, padding: '4px' }"
-              :disabled="deleting === doc.docId" @click.stop="handleDelete(doc)">
+          <span class="col-center dim">{{ doc.collection || 'default' }}</span>
+          <span class="col-center dim">{{ doc.sourceHint || '通用' }}</span>
+          <span class="col-center mute">{{ doc.summary?.length || '-' }}</span>
+          <span class="col-center mute">{{ formatRelativeTime(doc.updatedAt) }}</span>
+          <div class="col-center"><span class="status-badge">可用</span></div>
+          <div class="col-act">
+            <button class="btn-icon danger" :disabled="deleting === doc.docId" @click.stop="handleDelete(doc)" :aria-label="`删除 ${doc.title}`">
               <Trash2 :size="14" />
             </button>
           </div>
         </div>
       </div>
-
-      <div v-if="totalElements > pageSize" :style="{ display: 'flex', justifyContent: 'flex-end' }">
+      <div v-if="totalElements > pageSize" class="pagination-row">
         <el-pagination background layout="total, sizes, prev, pager, next"
           :total="totalElements" :current-page="page" :page-size="pageSize"
           :page-sizes="[10, 20, 50, 100]" @current-change="setPage" @size-change="setPageSize" />
       </div>
     </div>
 
-    <!-- ===== 召回测试 Tab ===== -->
-    <div v-if="activeTab === 'retrieval'" :style="{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px', overflow: 'auto' }">
-      <div :style="{ padding: '10px 14px', borderRadius: '8px', background: C.amberSoft, color: C.amber, fontSize: '12px', display: 'flex', gap: '8px', alignItems: 'flex-start' }">
-        <AlertTriangle :size="14" :style="{ flexShrink: 0, marginTop: '1px' }" /><span>{{ MOCK_BANNER_TEXT }}</span>
-      </div>
-      <div :style="{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }">
-        <input v-model="retrievalQuery" @keydown.enter="doRetrievalSearch" placeholder="输入检索 query，回车搜索"
-          :style="{ flex: 1, minWidth: '260px', padding: '10px 14px', fontSize: '14px', border: `1px solid ${C.border}`, borderRadius: '8px', background: C.panel, color: C.text }" />
-        <el-select v-model="retrievalCollection" filterable placeholder="全部集合" :style="{ width: '150px' }">
-          <el-option label="全部集合" :value="ALL_COLLECTIONS" />
+    <!-- 召回测试 Tab -->
+    <div v-if="activeTab === 'retrieval'" class="tab-content" style="gap:14px;overflow:auto">
+      <div class="retrieval-bar">
+        <input v-model="retrievalQuery" @keydown.enter="doRetrievalSearch" placeholder="输入检索 query，回车搜索" class="input-base retrieval-query-input" />
+        <el-select v-model="retrievalCollection" filterable placeholder="全部知识库" style="width:150px">
+          <el-option label="全部知识库" :value="ALL_COLLECTIONS" />
           <el-option v-for="c in collections" :key="c" :label="c" :value="c" />
         </el-select>
-        <label :style="{ fontSize: '12px', color: C.textDim, display: 'flex', alignItems: 'center', gap: '4px' }">
-          topK<input v-model.number="retrievalTopK" type="number" min="1" max="50"
-            :style="{ width: '52px', padding: '6px 8px', fontSize: '13px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.text }" />
-        </label>
-        <label :style="{ fontSize: '12px', color: C.textDim, display: 'flex', alignItems: 'center', gap: '4px' }">
-          minScore<input v-model.number="retrievalMinScore" type="number" min="0" max="1" step="0.01"
-            :style="{ width: '60px', padding: '6px 8px', fontSize: '13px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.text }" />
-        </label>
-        <button @click="doRetrievalSearch" :disabled="searching || !retrievalQuery.trim()"
-          :style="{ padding: '10px 24px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, border: 'none', background: C.accent, color: C.onDark, cursor: (!retrievalQuery.trim() || searching) ? 'not-allowed' : 'pointer', opacity: (!retrievalQuery.trim() || searching) ? 0.5 : 1 }">
-          搜索
+        <label class="param-label">topK<input v-model.number="retrievalTopK" type="number" min="1" max="50" class="input-base param-input" style="width:52px" /></label>
+        <label class="param-label">minScore<input v-model.number="retrievalMinScore" type="number" min="0" max="1" step="0.01" class="input-base param-input" style="width:60px" /></label>
+        <button class="btn btn-primary" @click="doRetrievalSearch" :disabled="searching || !retrievalQuery.trim()">
+          {{ searching ? '搜索中…' : '搜索' }}
         </button>
       </div>
-
-      <div v-if="retrievalError" :style="{ padding: '10px 14px', borderRadius: '6px', background: C.dangerSoft, color: C.danger, fontSize: '12px', display: 'flex', gap: '8px', alignItems: 'center' }">
-        <AlertTriangle :size="14" />{{ retrievalError }}
-      </div>
-      <div v-if="searching" :style="{ textAlign: 'center', padding: '60px', color: C.textMute }">检索中…</div>
-      <div v-else-if="!searched" :style="{ textAlign: 'center', padding: '40px 20px', color: C.textMute }">
-        <div :style="{ fontSize: '14px' }">输入 query 开始召回测试</div>
-        <div :style="{ fontSize: '12px', marginTop: '6px', color: C.textFaint }">三种模式同时运行，方便对比召回差异</div>
-      </div>
-      <div v-else :style="{ flex: 1, overflow: 'auto', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(220px, 1fr))', gap: '12px' }">
+      <div v-if="retrievalError" class="error-banner"><AlertTriangle :size="14" />{{ retrievalError }}</div>
+      <div v-if="searching" class="state-msg">检索中…</div>
+      <div v-else-if="!searched" class="state-msg"><div>输入 query 开始召回测试</div><div class="state-sub">三种模式同时运行，方便对比召回差异</div></div>
+      <div v-else class="retrieval-grid">
         <div v-for="col in [
           { key: 'v', label: '纯向量', desc: 'VECTOR_ONLY', results: resultsVector },
           { key: 'h', label: '混合', desc: '向量+BM25', results: resultsHybrid },
           { key: 'r', label: '混合+重排', desc: 'Rerank', results: resultsRerank },
-        ]" :key="col.key" :style="{ display: 'flex', flexDirection: 'column', gap: '8px' }">
-          <div :style="{ fontSize: '13px', fontWeight: 700, color: C.text, padding: '8px 12px', borderRadius: '6px', background: C.panelAlt, textAlign: 'center' }">
-            {{ col.label }} <span :style="{ fontSize: '11px', color: C.textMute, fontWeight: 400 }">{{ col.desc }} ({{ col.results.length }})</span>
-          </div>
-          <div v-if="col.results.length === 0" :style="{ padding: '20px', textAlign: 'center', color: C.textMute, fontSize: '12px' }">无结果</div>
-          <div v-for="(r, i) in col.results" :key="col.key + r.id"
-            :style="{ padding: '10px 12px', borderRadius: '6px', background: resultBg(i), border: `1px solid ${C.border}`, display: 'flex', flexDirection: 'column', gap: '6px' }">
-            <div :style="{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }">
-              <span :style="{ fontSize: '11px', fontWeight: 600, color: scoreColor(r.score) }">score: {{ formatScore(r.score) }}</span>
-              <span :style="{ fontSize: '10px', color: C.textMute, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">{{ r.sourceUri || r.docId }}</span>
+        ]" :key="col.key" class="retrieval-col">
+          <div class="retrieval-col-header">{{ col.label }} <span class="retrieval-col-meta">{{ col.desc }} ({{ col.results.length }})</span></div>
+          <div v-if="col.results.length === 0" class="retrieval-empty">无结果</div>
+          <div v-for="(r, i) in col.results" :key="col.key + r.id" class="retrieval-hit" :style="{ background: resultBg(i) }">
+            <div class="hit-meta">
+              <span class="hit-score" :style="{ color: scoreColor(r.score) }">score: {{ formatScore(r.score) }}</span>
+              <span class="hit-source">{{ r.sourceUri || r.docId }}</span>
             </div>
-            <div :style="{ height: '3px', borderRadius: '2px', background: C.border }">
-              <div :style="{ height: '100%', borderRadius: '2px', width: scoreBarW(r.score), background: scoreColor(r.score) }" />
-            </div>
-            <div :style="{ fontSize: '12px', color: C.text, lineHeight: 1.5, maxHeight: '120px', overflow: 'auto' }">{{ r.content }}</div>
+            <div class="hit-bar"><div class="hit-bar-fill" :style="{ width: scoreBarW(r.score), background: scoreColor(r.score) }" /></div>
+            <div class="hit-content">{{ r.content }}</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ===== 设置 Tab ===== -->
-    <div v-if="activeTab === 'settings'" :style="{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px', overflow: 'auto' }">
-      <div v-if="isMockMode !== null" :style="{ padding: '12px 16px', borderRadius: '8px', border: `1px solid ${isMockMode ? C.amber + '50' : C.accentStrong + '40'}`, background: isMockMode ? C.amberSoft : C.accentSoft, display: 'flex', alignItems: 'center', gap: '10px' }">
-        <Activity :size="16" :style="{ color: isMockMode ? C.amber : C.accentStrong, flexShrink: 0 }" />
-        <div>
-          <div :style="{ fontSize: '13px', fontWeight: 600, color: isMockMode ? C.amber : C.accentStrong }">{{ isMockMode ? 'Mock 模式' : '实体向量服务已就绪' }}</div>
-          <div :style="{ fontSize: '12px', color: isMockMode ? C.amber : C.accentStrong, opacity: 0.8, marginTop: '2px' }">{{ isMockMode ? '当前使用模拟向量，适合链路验证。接入真实 BGE Embedder 后语义相关度将大幅提升。' : '所有向量组件已正常加载，检索结果为真实语义相关度。' }}</div>
+    <!-- 设置 Tab -->
+    <div v-if="activeTab === 'settings'" class="tab-content settings-root">
+      <div class="settings-bar">
+        <div class="settings-bar-left">
+          <Settings :size="15" :style="{ color: C.accent }" />
+          <span class="settings-bar-title">模型台配置</span>
+        </div>
+        <div class="settings-bar-right">
+          <button class="btn btn-secondary btn-sm" @click="toggleAll">{{ allExpanded() ? '收起全部' : '展开全部' }}</button>
+          <button class="btn btn-primary btn-sm" @click="doSaveConfig" :disabled="configSaving || configLoading">
+            <CheckCircle2 v-if="configSaveSuccess" :size="13" />
+            <Save v-else :size="13" />
+            {{ configSaving ? '保存中…' : configSaveSuccess ? '已保存' : '保存配置' }}
+          </button>
         </div>
       </div>
-      <div v-if="healthLoading" :style="{ color: C.textMute, fontSize: '13px' }">加载配置中…</div>
-      <div v-else-if="healthError" :style="{ padding: '14px', borderRadius: '8px', background: C.dangerSoft, color: C.danger, fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center' }">
-        <AlertTriangle :size="14" />{{ healthError }}
-        <button @click="fetchHealth" :style="{ marginLeft: 'auto', border: 'none', background: 'none', color: C.danger, cursor: 'pointer', fontSize: '12px' }">重试</button>
-      </div>
-      <template v-else-if="health">
-        <div :style="{ fontSize: '11px', fontWeight: 600, color: C.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' }">组件状态</div>
-        <div :style="{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: '10px' }">
-          <div v-for="c in [{ label: 'Embedding', ok: health.embedderReady },{ label: '向量库', ok: health.vectorStoreReady },{ label: 'BM25 词法检索', ok: health.lexicalReady },{ label: '重排 Reranker', ok: health.rerankerReady }]" :key="c.label"
-            :style="{ padding: '12px 14px', borderRadius: '8px', border: `1px solid ${c.ok ? C.accentStrong + '30' : C.danger + '30'}`, background: c.ok ? C.accentSoft : C.dangerSoft, display: 'flex', alignItems: 'center', gap: '10px' }">
-            <span :style="{ fontSize: '16px', fontWeight: 700, color: c.ok ? C.accentStrong : C.danger }">{{ c.ok ? '✓' : '✗' }}</span>
-            <div>
-              <div :style="{ fontSize: '12px', fontWeight: 600, color: c.ok ? C.accentStrong : C.danger }">{{ c.label }}</div>
-              <div :style="{ fontSize: '11px', color: c.ok ? C.accentStrong : C.danger, opacity: 0.7 }">{{ c.ok ? '就绪' : '不可用' }}</div>
+      <div class="settings-body">
+        <!-- ① Embedding -->
+        <div class="cfg-card">
+          <div class="cfg-card-header" :class="{ expanded: expandedCards.embedding }" role="button" tabindex="0"
+            @click="toggleCard('embedding')" @keydown.enter.prevent="toggleCard('embedding')" @keydown.space.prevent="toggleCard('embedding')">
+            <Cpu :size="15" class="cfg-card-icon" />
+            <span class="cfg-card-title">Embedding 模型</span>
+            <span class="ping-badge" :style="pingBadgeStyle(getPing('embedding'))" :title="getPing('embedding').error || pingBadgeText('embedding')">
+              <component :is="getPing('embedding').ok === false ? AlertTriangle : CheckCircle2" :size="11" />
+              <span class="ping-badge-text">{{ pingBadgeText('embedding') }}</span>
+            </span>
+            <button class="btn btn-secondary btn-xs ping-btn" :disabled="getPing('embedding').loading" @click.stop="doCardPing('embedding')">
+              <Loader2 v-if="getPing('embedding').loading" :size="12" class="animate-spin" />
+              <Zap v-else :size="12" />
+              {{ getPing('embedding').loading ? '测试中…' : '测试连接' }}
+            </button>
+            <ChevronDown :size="15" class="cfg-card-chevron" :class="{ open: expandedCards.embedding }" />
+          </div>
+          <div v-if="getPing('embedding').ok === false" class="ping-error"><AlertTriangle :size="13" />{{ getPing('embedding').error }}</div>
+          <div v-show="expandedCards.embedding" class="cfg-card-body">
+            <div><label class="cfg-label">Provider</label><el-select v-model="cfg.embedding.provider" style="width:100%"><el-option value="bge" label="BGE (SiliconFlow)" /><el-option value="openai" label="OpenAI" /><el-option value="ollama" label="Ollama (本地)" /><el-option value="mock" label="Mock (仅测试)" /></el-select></div>
+            <div><label class="cfg-label">模型名称</label><input v-model="cfg.embedding.model" class="cfg-input" placeholder="如 bge-m3" /></div>
+            <div style="grid-column:1/-1"><label class="cfg-label">Base URL</label><input v-model="cfg.embedding.baseUrl" class="cfg-input" placeholder="https://api.siliconflow.cn/v1" /></div>
+            <div style="grid-column:1/-1;position:relative">
+              <label class="cfg-label" style="display:flex;gap:6px">API Key<span v-if="cfg.embedding.apiKey" style="font-size:10px;color:var(--lx-accent-strong)">已填写</span></label>
+              <div class="api-key-wrap"><input v-model="cfg.embedding.apiKey" :type="showApiKey.embedding ? 'text' : 'password'" class="cfg-input" :placeholder="cfg.embedding.apiKey ? '●●●●●●●●' : '留空保持现有密钥不变'" style="paddingRight:36px" /><button class="api-key-toggle" @click="showApiKey.embedding = !showApiKey.embedding"><component :is="showApiKey.embedding ? EyeOff : Eye" :size="14" /></button></div>
+            </div>
+            <div><label class="cfg-label">向量维度</label><input v-model.number="cfg.embedding.dimension" type="number" class="cfg-input" placeholder="1024" /></div>
+            <div><label class="cfg-label">批处理大小</label><input v-model.number="cfg.embedding.batchSize" type="number" class="cfg-input" placeholder="32" /></div>
+          </div>
+        </div>
+        <!-- ② Rerank -->
+        <div class="cfg-card">
+          <div class="cfg-card-header" :class="{ expanded: expandedCards.rerank }" role="button" tabindex="0"
+            @click="toggleCard('rerank')" @keydown.enter.prevent="toggleCard('rerank')" @keydown.space.prevent="toggleCard('rerank')">
+            <Activity :size="15" class="cfg-card-icon" />
+            <span class="cfg-card-title">Rerank 模型</span>
+            <span class="ping-badge" :style="pingBadgeStyle(getPing('rerank'))" :title="getPing('rerank').error || pingBadgeText('rerank')">
+              <component :is="getPing('rerank').ok === false ? AlertTriangle : CheckCircle2" :size="11" />
+              <span class="ping-badge-text">{{ pingBadgeText('rerank') }}</span>
+            </span>
+            <button class="btn btn-secondary btn-xs ping-btn" :disabled="getPing('rerank').loading" @click.stop="doCardPing('rerank')">
+              <Loader2 v-if="getPing('rerank').loading" :size="12" class="animate-spin" />
+              <Zap v-else :size="12" />
+              {{ getPing('rerank').loading ? '测试中…' : '测试连接' }}
+            </button>
+            <label class="cfg-check-label" @click.stop><input type="checkbox" v-model="cfg.rerank.enabled" />启用</label>
+            <ChevronDown :size="15" class="cfg-card-chevron" :class="{ open: expandedCards.rerank }" />
+          </div>
+          <div v-if="getPing('rerank').ok === false" class="ping-error"><AlertTriangle :size="13" />{{ getPing('rerank').error }}</div>
+          <div v-show="expandedCards.rerank" class="cfg-card-body" :class="{ dimmed: !cfg.rerank.enabled }">
+            <div><label class="cfg-label">Provider</label><input v-model="cfg.rerank.provider" class="cfg-input" placeholder="bge-reranker" :disabled="!cfg.rerank.enabled" /></div>
+            <div><label class="cfg-label">topN</label><input v-model.number="cfg.rerank.topN" type="number" class="cfg-input" placeholder="5" :disabled="!cfg.rerank.enabled" /></div>
+            <div style="grid-column:1/-1"><label class="cfg-label">Base URL</label><input v-model="cfg.rerank.baseUrl" class="cfg-input" placeholder="https://api.siliconflow.cn" :disabled="!cfg.rerank.enabled" /></div>
+            <div style="grid-column:1/-1;position:relative">
+              <label class="cfg-label" style="display:flex;gap:6px">API Key<span v-if="cfg.rerank.apiKey" style="font-size:10px;color:var(--lx-accent-strong)">已填写</span></label>
+              <div class="api-key-wrap"><input v-model="cfg.rerank.apiKey" :type="showApiKey.rerank ? 'text' : 'password'" class="cfg-input" :placeholder="cfg.rerank.apiKey ? '●●●●●●●●' : '留空保持现有密钥不变'" :disabled="!cfg.rerank.enabled" style="paddingRight:36px" /><button class="api-key-toggle" @click="showApiKey.rerank = !showApiKey.rerank"><component :is="showApiKey.rerank ? EyeOff : Eye" :size="14" /></button></div>
             </div>
           </div>
         </div>
-        <div :style="{ padding: '14px 16px', borderRadius: '8px', border: `1px solid ${C.border}`, background: C.panel }">
-          <div :style="{ fontSize: '11px', color: C.textMute, marginBottom: '6px' }">Provider / 模型信息</div>
-          <code :style="{ fontSize: '13px', color: C.accent, wordBreak: 'break-all' }">{{ health.providerInfo }}</code>
-        </div>
-      </template>
-      <div :style="{ fontSize: '11px', fontWeight: 600, color: C.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '4px' }">配置概览</div>
-      <div :style="{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(230px, 1fr))', gap: '12px' }">
-        <div v-for="item in [{ icon: Package, title: '支持格式', value: 'MD / TXT / PDF / HTML', desc: '支持文件拖拽、多文件批量上传，以及直接粘贴 Markdown/HTML 富文本。' },{ icon: FlaskConical, title: '检索模式', value: '纯向量 / 混合 / 混合+重排', desc: '召回测试页三列同时对比，便于调参判断不同模式的召回差异。' },{ icon: Cpu, title: '参数范围', value: 'topK 1–50，minScore 0–1', desc: '前端提交前做范围 clamp，后端保留二次校验。' },{ icon: Activity, title: '解析结果字段', value: 'status / format / parsedChars', desc: '上传后展示解析状态、字符数、片段数和失败原因。' }]" :key="item.title"
-          :style="{ padding: '16px', borderRadius: '10px', border: `1px solid ${C.border}`, background: C.panel }">
-          <div :style="{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '7px' }">
-            <component :is="item.icon" :size="13" :style="{ color: C.accent }" /><span :style="{ fontSize: '11px', color: C.textMute }">{{ item.title }}</span>
+        <!-- ③ 检索默认参数 -->
+        <div class="cfg-card">
+          <button class="cfg-card-header" :class="{ expanded: expandedCards.search }" @click="toggleCard('search')">
+            <FlaskConical :size="15" class="cfg-card-icon" />
+            <span class="cfg-card-title">检索默认参数</span>
+            <span class="cfg-card-summary">{{ cfg.search.defaultMode }} · topK {{ cfg.search.topK }} · minScore {{ cfg.search.minScore }}</span>
+            <ChevronDown :size="15" class="cfg-card-chevron" :class="{ open: expandedCards.search }" />
+          </button>
+          <div v-show="expandedCards.search" class="cfg-card-body">
+            <div><label class="cfg-label">默认模式</label><el-select v-model="cfg.search.defaultMode" style="width:100%"><el-option value="hybrid" label="混合 (Hybrid)" /><el-option value="vector" label="纯向量" /><el-option value="bm25" label="BM25" /></el-select></div>
+            <div><label class="cfg-label">topK</label><input v-model.number="cfg.search.topK" type="number" min="1" max="50" class="cfg-input" /></div>
+            <div><label class="cfg-label">minScore</label><input v-model.number="cfg.search.minScore" type="number" min="0" max="1" step="0.01" class="cfg-input" /></div>
+            <div><label class="cfg-label">向量权重</label><input v-model.number="cfg.search.vectorWeight" type="number" min="0" max="1" step="0.05" class="cfg-input" /></div>
+            <div><label class="cfg-label">BM25 权重</label><input v-model.number="cfg.search.bm25Weight" type="number" min="0" max="1" step="0.05" class="cfg-input" /></div>
+            <div><label class="cfg-label">融合模式</label><el-select v-model="cfg.search.mergeMode" style="width:100%"><el-option value="rrf" label="RRF" /><el-option value="weighted" label="加权" /><el-option value="union" label="union" /></el-select></div>
           </div>
-          <div :style="{ fontSize: '15px', fontWeight: 700, color: C.text, marginBottom: '6px' }">{{ item.value }}</div>
-          <div :style="{ fontSize: '12px', color: C.textDim, lineHeight: 1.6 }">{{ item.desc }}</div>
         </div>
+        <!-- ④ 切块配置 -->
+        <div class="cfg-card">
+          <button class="cfg-card-header" :class="{ expanded: expandedCards.chunk }" @click="toggleCard('chunk')">
+            <Package :size="15" class="cfg-card-icon" />
+            <span class="cfg-card-title">切块配置</span>
+            <span class="cfg-card-summary">size {{ cfg.chunk.sizeTokens }} · overlap {{ cfg.chunk.overlapTokens }}{{ cfg.chunk.contextualEnabled ? ' · Contextual' : '' }}</span>
+            <ChevronDown :size="15" class="cfg-card-chevron" :class="{ open: expandedCards.chunk }" />
+          </button>
+          <div v-show="expandedCards.chunk" class="cfg-card-body" style="alignItems:start">
+            <div><label class="cfg-label">块大小 (tokens)</label><input v-model.number="cfg.chunk.sizeTokens" type="number" min="50" max="2000" class="cfg-input" /></div>
+            <div><label class="cfg-label">重叠 (tokens)</label><input v-model.number="cfg.chunk.overlapTokens" type="number" min="0" max="500" class="cfg-input" /></div>
+            <div><label class="cfg-label" style="visibility:hidden">-</label><label class="cfg-check-label"><input type="checkbox" v-model="cfg.chunk.contextualEnabled" />上下文增强 (Contextual)</label></div>
+          </div>
+        </div>
+        <div class="cfg-footer-note"><AlertTriangle :size="11" />配置在服务重启后恢复默认值。</div>
       </div>
     </div>
   </div>
 
-  <!-- ===== Right Drawer ===== -->
+  <KnowledgeUploadModal :visible="showUploadModal" :directory="resolveDirectory() || ''" :collections="collections" @update:visible="showUploadModal = $event" @done="onUploadDone" />
+
   <Teleport to="body">
-    <Transition name="rag-drawer">
-      <div v-if="drawerMode"
-        :style="{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', justifyContent: 'flex-end' }">
-        <div :style="{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.18)' }" @click="closeDrawer" />
-        <div :style="{ position: 'relative', width: '480px', maxWidth: '90vw', height: '100%', background: C.panel, boxShadow: '-4px 0 24px rgba(0,0,0,0.10)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }">
-          <div :style="{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 20px', borderBottom: `1px solid ${C.border}`, flexShrink: 0 }">
-            <h3 :style="{ margin: 0, fontSize: '16px', fontWeight: 600, color: C.text }">
-              {{ drawerMode === 'upload' ? '上传文档' : (selectedDoc?.title || '文档详情') }}
-            </h3>
-            <button :style="{ border: 'none', background: 'none', cursor: 'pointer', color: C.textMute, padding: '4px', borderRadius: '4px' }" @click="closeDrawer">
-              <X :size="18" />
-            </button>
-          </div>
-
-          <!-- Upload form -->
-          <div v-if="drawerMode === 'upload'" :style="{ flex: 1, overflow: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }">
-            <input ref="fileInput" type="file" multiple accept=".md,.txt,.pdf,.html,.htm" hidden @change="onFileChange" />
-            <div :style="{ padding: '18px', borderRadius: '8px', border: `1px dashed ${dragging ? C.accent : C.borderStrong}`, background: dragging ? C.accentSoft : C.panelAlt, display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', transition: 'all 0.15s' }"
-              @click="onPickFile" @dragover.prevent="dragging = true" @dragleave.prevent="dragging = false" @drop.prevent="onDrop">
-              <FileUp :size="22" :style="{ color: C.accent, flexShrink: 0 }" />
+    <Transition name="drawer-fade">
+      <div v-if="drawerMode === 'detail'" class="drawer-overlay" @click.self="closeDrawer">
+        <Transition name="drawer-slide">
+          <div v-if="drawerMode === 'detail'" class="drawer-panel" :style="{ zIndex: Z.drawer }">
+            <div class="drawer-header">
+              <h3>{{ selectedDoc?.title || '文档详情' }}</h3>
+              <button class="btn-icon" @click="closeDrawer"><X :size="18" /></button>
+            </div>
+            <div v-if="selectedDoc" class="drawer-body">
+              <div class="drawer-tags">
+                <span class="chip chip-accent">{{ selectedDoc.collection }}</span>
+                <span class="chip chip-muted">{{ selectedDoc.mountLabel }}</span>
+                <span class="chip chip-muted">{{ selectedDoc.chunkCount }} 片段</span>
+                <span class="chip chip-muted">{{ formatRelativeTime(selectedDoc.updatedAt) }}</span>
+              </div>
+              <div class="drawer-meta">
+                <div><span class="meta-label">docId: </span>{{ selectedDoc.docId }}</div>
+                <div v-if="selectedDoc.sourceUri"><span class="meta-label">来源: </span>{{ selectedDoc.sourceUri }}</div>
+                <div v-if="selectedDoc.sourceHint"><span class="meta-label">提示: </span>{{ selectedDoc.sourceHint }}</div>
+              </div>
               <div>
-                <div :style="{ fontSize: '13px', fontWeight: 600, color: C.text }">点击选择或拖拽文件</div>
-                <div :style="{ fontSize: '12px', color: C.textMute, marginTop: '3px' }">支持 .md / .txt / .pdf / .html，可多选</div>
+                <div class="drawer-section-title">摘要 / 内容预览</div>
+                <div class="rag-md drawer-content" v-html="renderMarkdown(selectedDoc.summary || '')" />
               </div>
             </div>
-            <div v-if="selectedFiles.length > 0" :style="{ display: 'flex', flexDirection: 'column', gap: '6px' }">
-              <div v-for="(f, i) in selectedFiles" :key="i"
-                :style="{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', borderRadius: '6px', background: C.panelAlt, border: `1px solid ${C.border}` }">
-                <FileText :size="14" :style="{ color: C.accent, flexShrink: 0 }" />
-                <span :style="{ flex: 1, fontSize: '13px', color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">{{ f.name }}</span>
-                <span :style="{ fontSize: '11px', color: C.textMute }">{{ (f.size / 1024).toFixed(0) }} KB</span>
-                <button :style="{ border: 'none', background: 'none', cursor: 'pointer', color: C.textMute, padding: '2px' }" @click.stop="removeFile(i)"><X :size="13" /></button>
-              </div>
-            </div>
-
-            <div v-if="selectedFiles.length <= 1">
-              <label :style="{ fontSize: '12px', color: C.textDim, display: 'block', marginBottom: '5px' }">标题（选填，默认取文件名或首行）</label>
-              <input v-model="uploadTitle" placeholder="自动从文件名提取"
-                :style="{ width: '100%', padding: '8px 10px', fontSize: '13px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.text }" />
-            </div>
-            <div>
-              <label :style="{ fontSize: '12px', color: C.textDim, display: 'block', marginBottom: '5px' }">所属集合（用于分组，留空使用 default）</label>
-              <el-select v-model="uploadCollection" filterable allow-create default-first-option placeholder="default" :style="{ width: '100%' }">
-                <el-option label="default（默认集合）" value="default" />
-                <el-option v-for="c in collections" :key="c" :label="c" :value="c" />
-              </el-select>
-            </div>
-            <div v-if="selectedFiles.length === 0">
-              <label :style="{ fontSize: '12px', color: C.textDim, display: 'block', marginBottom: '5px' }">或粘贴文本内容</label>
-              <textarea v-model="uploadContent" placeholder="粘贴 Markdown / 纯文本 / HTML 富文本内容…"
-                :style="{ width: '100%', padding: '10px', fontSize: '13px', border: `1px solid ${C.border}`, borderRadius: '6px', background: C.panel, color: C.text, minHeight: '160px', resize: 'vertical', fontFamily: 'monospace', boxSizing: 'border-box' }" />
-            </div>
-
-            <!-- Parse log -->
-            <div v-if="uploadResults.length > 0" :style="{ display: 'flex', flexDirection: 'column', gap: '8px' }">
-              <div :style="{ fontSize: '12px', fontWeight: 600, color: C.textMute }">解析日志</div>
-              <div v-for="r in uploadResults" :key="r.name"
-                :style="{ padding: '10px 12px', borderRadius: '6px', background: r.error || r.result?.status === 'failed' ? C.dangerSoft : C.accentSoft, border: `1px solid ${r.error || r.result?.status === 'failed' ? C.danger + '30' : C.accentStrong + '30'}` }">
-                <div :style="{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }">
-                  <component :is="r.error || r.result?.status === 'failed' ? AlertTriangle : CheckCircle2" :size="13" :style="{ color: r.error || r.result?.status === 'failed' ? C.danger : C.accentStrong }" />
-                  <span :style="{ fontSize: '12px', fontWeight: 600, color: r.error || r.result?.status === 'failed' ? C.danger : C.accentStrong }">{{ r.name }}</span>
-                </div>
-                <div v-if="r.error" :style="{ fontSize: '12px', color: C.danger }">{{ r.error }}</div>
-                <template v-else-if="r.result">
-                  <div :style="{ fontSize: '12px', color: C.textDim, lineHeight: 1.7 }">
-                    <div>状态：{{ r.result.status || 'success' }} · 格式：{{ r.result.format || '-' }}</div>
-                    <div>片段：{{ r.result.chunks }} · 已向量化：{{ r.result.embedded }} · 字符数：{{ r.result.parsedChars ?? '-' }}</div>
-                    <div v-if="r.result.failures?.length" :style="{ color: C.danger }">失败：{{ r.result.failures.join('；') }}</div>
-                    <div :style="{ fontSize: '11px', color: C.textMute, marginTop: '2px' }">docId: {{ r.result.docId }}</div>
-                  </div>
-                </template>
-              </div>
+            <div v-if="selectedDoc" class="drawer-footer">
+              <button class="btn btn-danger" :disabled="deleting === selectedDoc.docId" @click="handleDelete(selectedDoc)">
+                <Trash2 :size="13" />{{ deleting === selectedDoc.docId ? '删除中…' : '删除文档' }}
+              </button>
+              <button class="btn btn-secondary" @click="closeDrawer">关闭</button>
             </div>
           </div>
-
-          <!-- Upload footer -->
-          <div v-if="drawerMode === 'upload'" :style="{ padding: '14px 20px', borderTop: `1px solid ${C.border}`, display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 }">
-            <button :style="{ padding: '8px 16px', borderRadius: '6px', fontSize: '13px', border: `1px solid ${C.border}`, background: C.panel, color: C.textDim, cursor: 'pointer' }" @click="closeDrawer">取消</button>
-            <button @click="handleUpload" :disabled="uploadDisabled"
-              :style="{ padding: '8px 20px', borderRadius: '6px', fontSize: '13px', fontWeight: 600, border: 'none', background: C.accent, color: C.onDark, cursor: uploadDisabled ? 'not-allowed' : 'pointer', opacity: uploadDisabled ? 0.5 : 1, display: 'flex', alignItems: 'center', gap: '6px' }">
-              <Upload :size="14" />{{ uploading ? '解析中…' : '上传解析' }}
-            </button>
-          </div>
-
-          <!-- Doc detail -->
-          <div v-if="drawerMode === 'detail' && selectedDoc" :style="{ flex: 1, overflow: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }">
-            <div :style="{ display: 'flex', gap: '8px', flexWrap: 'wrap' }">
-              <span :style="{ fontSize: '11px', color: C.accent, background: C.accentSoft, padding: '3px 10px', borderRadius: '4px' }">{{ selectedDoc.collection }}</span>
-              <span :style="{ fontSize: '11px', color: C.textDim, background: C.panelAlt, padding: '3px 10px', borderRadius: '4px' }">{{ selectedDoc.mountLabel }}</span>
-              <span :style="{ fontSize: '11px', color: C.textDim, background: C.panelAlt, padding: '3px 10px', borderRadius: '4px' }">{{ selectedDoc.chunkCount }} 片段</span>
-              <span :style="{ fontSize: '11px', color: C.textDim, background: C.panelAlt, padding: '3px 10px', borderRadius: '4px' }">{{ formatRelativeTime(selectedDoc.updatedAt) }}</span>
-            </div>
-            <div :style="{ padding: '12px', borderRadius: '6px', background: C.panelAlt, fontSize: '12px', color: C.textDim, lineHeight: 1.8 }">
-              <div><span :style="{ color: C.textMute }">docId: </span>{{ selectedDoc.docId }}</div>
-              <div v-if="selectedDoc.sourceUri"><span :style="{ color: C.textMute }">来源: </span>{{ selectedDoc.sourceUri }}</div>
-              <div v-if="selectedDoc.sourceHint"><span :style="{ color: C.textMute }">提示: </span>{{ selectedDoc.sourceHint }}</div>
-            </div>
-            <div>
-              <div :style="{ fontSize: '12px', fontWeight: 600, color: C.textMute, marginBottom: '8px' }">摘要 / 内容预览</div>
-              <div class="rag-md" v-html="renderMarkdown(selectedDoc.summary || '')"
-                :style="{ fontSize: '13px', color: C.text, lineHeight: 1.7, padding: '14px', borderRadius: '6px', background: C.panelAlt, border: `1px solid ${C.border}` }" />
-              <div :style="{ fontSize: '11px', color: C.textFaint, marginTop: '8px' }">完整片段内容需后端补充列表接口返回 chunk 数据。</div>
-            </div>
-          </div>
-          <div v-if="drawerMode === 'detail' && selectedDoc" :style="{ padding: '14px 20px', borderTop: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }">
-            <button :style="{ display: 'flex', alignItems: 'center', gap: '6px', padding: '7px 14px', borderRadius: '6px', fontSize: '13px', border: 'none', background: C.dangerSoft, color: C.danger, cursor: 'pointer' }"
-              :disabled="deleting === selectedDoc.docId" @click="handleDelete(selectedDoc)">
-              <Trash2 :size="13" />{{ deleting === selectedDoc.docId ? '删除中…' : '删除文档' }}
-            </button>
-            <button :style="{ padding: '7px 16px', borderRadius: '6px', fontSize: '13px', border: `1px solid ${C.border}`, background: C.panel, color: C.textDim, cursor: 'pointer' }" @click="closeDrawer">关闭</button>
-          </div>
-        </div>
+        </Transition>
       </div>
     </Transition>
   </Teleport>
 </template>
 
 <style scoped>
-.rag-drawer-enter-active, .rag-drawer-leave-active { transition: opacity 0.2s; }
-.rag-drawer-enter-from, .rag-drawer-leave-to { opacity: 0; }
-.rag-drawer-enter-active :deep(.rag-panel), .rag-drawer-leave-active :deep(.rag-panel) { transition: transform 0.2s ease; }
-.rag-drawer-enter-from :deep(.rag-panel), .rag-drawer-leave-to :deep(.rag-panel) { transform: translateX(100%); }
+.page-root { padding: 24px 32px; flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.header-actions { display: flex; gap: 8px; }
+.page-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--lx-text); }
+.chip { font-size: 12px; border-radius: 999px; padding: 4px 10px; }
+.chip-accent { color: var(--lx-accent-strong); background: var(--lx-accent-soft); }
+.chip-muted { color: var(--lx-text-dim); background: var(--lx-panel-alt); }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: background 0.15s, filter 0.15s, transform 0.1s, opacity 0.15s; }
+.btn:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: 2px; border-radius: 6px; }
+.btn:hover { filter: brightness(0.96); }
+.btn:active { filter: brightness(0.92); transform: scale(0.985); }
+.btn:disabled { filter: none; transform: none; opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--lx-accent); color: var(--lx-on-dark); }
+.btn-secondary { background: var(--lx-panel); color: var(--lx-text-dim); border: 1px solid var(--lx-border); }
+.btn-danger { background: var(--lx-danger-soft); color: var(--lx-danger); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+.btn-xs { padding: 6px 14px; font-size: 12px; border-radius: 5px; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 10px; border: none; background: none; cursor: pointer; color: var(--lx-text-mute); border-radius: 6px; transition: background 0.15s, color 0.15s; }
+.btn-icon:hover { background: var(--lx-hover); color: var(--lx-text-dim); }
+.btn-icon:active { background: var(--lx-hover-strong); }
+.btn-icon:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-icon.danger { color: var(--lx-text-mute); }
+.btn-icon.danger:hover { color: var(--lx-danger); background: var(--lx-danger-soft); }
+
+.input-base { padding: 7px 10px; font-size: 13px; border: 1px solid var(--lx-border); border-radius: 6px; background: var(--lx-panel); color: var(--lx-text); outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+.input-base:focus { border-color: var(--lx-accent); box-shadow: 0 0 0 2px rgba(31,143,99,0.15); }
+.input-base::placeholder { color: var(--lx-text-faint); }
+
+.tab-bar { display: flex; border-bottom: 1px solid var(--lx-border); margin-bottom: 20px; }
+.tab-item { padding: 10px 20px; font-size: 14px; font-weight: 500; border: none; background: transparent; cursor: pointer; color: var(--lx-text-dim); border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; transition: color 0.15s, border-color 0.15s; }
+.tab-item:hover { color: var(--lx-accent); }
+.tab-item.active { color: var(--lx-accent); border-bottom-color: var(--lx-accent); }
+.tab-content { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+.docs-toolbar { display: flex; gap: 10px; align-items: center; }
+.search-box { position: relative; flex: 1; max-width: 360px; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--lx-text-mute); pointer-events: none; }
+.search-input { width: 100%; padding: 7px 10px 7px 32px; }
+.search-spinner { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--lx-text-mute); animation: spin 0.8s linear infinite; }
+.file-count { font-size: 12px; color: var(--lx-text-mute); flex-shrink: 0; }
+
+.state-msg { text-align: center; padding: 40px; color: var(--lx-text-mute); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.state-msg.error { color: var(--lx-danger); }
+.state-sub { font-size: 12px; color: var(--lx-text-faint); }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--lx-text-mute); background: var(--lx-panel-alt); border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty-title { font-size: 14px; margin: 0; }
+.empty-sub { font-size: 12px; color: var(--lx-text-faint); margin: 0; }
+.error-banner { padding: 10px 14px; border-radius: 6px; background: var(--lx-danger-soft); color: var(--lx-danger); font-size: 12px; display: flex; gap: 8px; align-items: center; }
+
+.docs-table { flex: 1; overflow: auto; border: 1px solid var(--lx-border); border-radius: 8px; background: var(--lx-panel); }
+.table-header { display: flex; padding: 10px 16px; border-bottom: 1px solid var(--lx-border); background: var(--lx-panel-alt); font-size: 12px; font-weight: 600; color: var(--lx-text-mute); position: sticky; top: 0; }
+.table-row { display: flex; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--lx-border); cursor: pointer; font-size: 13px; background: var(--lx-panel); transition: background 0.12s; }
+.table-row:hover { background: var(--lx-panel-alt); }
+.table-row:nth-child(even) { background: rgba(24,33,22,0.015); }
+.table-row:nth-child(even):hover { background: var(--lx-panel-alt); }
+.col-num { width: 40px; flex-shrink: 0; color: var(--lx-text-mute); font-size: 12px; }
+.col-name { flex: 2; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.col-center { flex: 1; min-width: 60px; text-align: center; }
+.col-act { width: 60px; flex-shrink: 0; display: flex; justify-content: center; }
+.dim { font-size: 12px; color: var(--lx-text-dim); }
+.mute { font-size: 12px; color: var(--lx-text-mute); }
+.doc-icon { color: var(--lx-accent); flex-shrink: 0; }
+.doc-title { font-size: 13px; font-weight: 500; color: var(--lx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-badge { font-size: 11px; font-weight: 500; color: var(--lx-accent-strong); background: var(--lx-accent-soft); padding: 2px 8px; border-radius: 999px; }
+.pagination-row { display: flex; justify-content: flex-end; }
+
+.retrieval-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.retrieval-query-input { flex: 1; min-width: 260px; padding: 10px 14px; font-size: 14px; border-radius: 8px; }
+.param-label { font-size: 12px; color: var(--lx-text-dim); display: flex; align-items: center; gap: 4px; }
+.param-input { padding: 6px 8px; font-size: 13px; }
+.retrieval-grid { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 12px; }
+.retrieval-col { display: flex; flex-direction: column; gap: 8px; }
+.retrieval-col-header { font-size: 13px; font-weight: 700; color: var(--lx-text); padding: 8px 12px; border-radius: 6px; background: var(--lx-panel-alt); text-align: center; }
+.retrieval-col-meta { font-size: 11px; color: var(--lx-text-mute); font-weight: 400; }
+.retrieval-empty { padding: 20px; text-align: center; color: var(--lx-text-mute); font-size: 12px; }
+.retrieval-hit { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--lx-border); display: flex; flex-direction: column; gap: 6px; }
+.hit-meta { display: flex; justify-content: space-between; align-items: center; }
+.hit-score { font-size: 11px; font-weight: 600; }
+.hit-source { font-size: 10px; color: var(--lx-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.hit-bar { height: 3px; border-radius: 2px; background: var(--lx-border); }
+.hit-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+.hit-content { font-size: 12px; color: var(--lx-text); line-height: 1.5; max-height: 120px; overflow: auto; }
+
+.settings-root { overflow: hidden; }
+.settings-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--lx-border); flex-shrink: 0; }
+.settings-bar-left { display: flex; align-items: center; gap: 10px; }
+.settings-bar-right { display: flex; gap: 8px; }
+.settings-bar-title { font-size: 14px; font-weight: 600; color: var(--lx-text); }
+.settings-bar-hint { font-size: 12px; color: var(--lx-text-mute); }
+.settings-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 8px 24px 0; }
+
+.cfg-card { border: 1px solid var(--lx-border); border-radius: 10px; background: var(--lx-panel); overflow: hidden; margin-bottom: 12px; }
+.cfg-card-header { width: 100%; padding: 13px 16px; border: none; background: var(--lx-panel); cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--lx-text); transition: background 0.15s; box-sizing: border-box; }
+.cfg-card-header.expanded { background: var(--lx-panel-alt); }
+.cfg-card-header:hover { background: var(--lx-panel-alt); }
+.cfg-card-header:active { background: var(--lx-hover-strong); }
+.cfg-card-header:focus-visible { outline: 2px solid var(--lx-accent); outline-offset: -2px; border-radius: 6px; }
+.cfg-card-icon { color: var(--lx-accent); flex-shrink: 0; }
+.cfg-card-title { font-size: 13px; font-weight: 700; flex: 1; text-align: left; }
+.cfg-card-summary { font-size: 11px; color: var(--lx-text-mute); margin-right: 6px; flex-shrink: 0; }
+.cfg-card-chevron { color: var(--lx-text-mute); transition: transform 0.2s; flex-shrink: 0; }
+.cfg-card-chevron.open { transform: rotate(180deg); }
+.cfg-card-body { border-top: 1px solid var(--lx-border); padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.cfg-card-body.dimmed { opacity: 0.4; transition: opacity 0.2s; }
+.cfg-check-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lx-text-dim); cursor: pointer; margin-right: 6px; flex-shrink: 0; }
+.cfg-skeleton { height: 52px; border-radius: 10px; border: 1px solid var(--lx-border); background: var(--lx-panel-alt); margin-bottom: 12px; animation: cfg-pulse 1.2s ease-in-out infinite; }
+.cfg-footer-note { font-size: 11px; color: var(--lx-text-faint); padding: 4px 0 0; display: flex; align-items: center; gap: 6px; }
+.ping-badge { font-size: 11px; margin-right: 6px; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; max-width: 215px; }
+.ping-badge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ping-btn { margin-right: 4px; flex-shrink: 0; }
+.ping-error { border-top: 1px solid var(--lx-border); padding: 8px 16px; background: var(--lx-danger-soft); color: var(--lx-danger); font-size: 12px; line-height: 1.5; display: flex; gap: 6px; align-items: flex-start; }
+.api-key-wrap { position: relative; }
+.api-key-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: none; cursor: pointer; color: var(--lx-text-mute); padding: 6px; min-width: 32px; min-height: 32px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.api-key-toggle:hover { color: var(--lx-text-dim); }
+
+.cfg-label { display: block; font-size: 12px; color: var(--lx-text-mute); margin-bottom: 5px; font-weight: 500; }
+.cfg-input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--lx-border); border-radius: 6px; background: var(--lx-panel); color: var(--lx-text); box-sizing: border-box; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.cfg-input:focus { border-color: var(--lx-accent); box-shadow: 0 0 0 2px rgba(31,143,99,0.15); }
+.cfg-input:disabled { opacity: 0.4; cursor: not-allowed; }
+.pagination-row { display: flex; justify-content: flex-end; }
+
+.drawer-overlay { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; }
+.drawer-overlay::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.18); }
+.drawer-panel { position: relative; width: 640px; max-width: 92vw; height: 100%; background: var(--lx-panel); box-shadow: -4px 0 24px rgba(0,0,0,0.10); display: flex; flex-direction: column; overflow: hidden; }
+.drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--lx-border); flex-shrink: 0; }
+.drawer-header h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--lx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 500px; }
+.drawer-body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.drawer-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.drawer-meta { padding: 12px; border-radius: 6px; background: var(--lx-panel-alt); font-size: 12px; color: var(--lx-text-dim); line-height: 1.8; }
+.drawer-meta .meta-label { color: var(--lx-text-mute); }
+.drawer-section-title { font-size: 12px; font-weight: 600; color: var(--lx-text-mute); margin-bottom: 8px; }
+.drawer-content { font-size: 13px; color: var(--lx-text); line-height: 1.7; padding: 16px; border-radius: 8px; background: var(--lx-panel-alt); border: 1px solid var(--lx-border); overflow: auto; max-height: 100%; }
+.drawer-footer { padding: 14px 20px; border-top: 1px solid var(--lx-border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+
+.drawer-fade-enter-active, .drawer-fade-leave-active { transition: opacity 0.2s; }
+.drawer-fade-enter-from, .drawer-fade-leave-to { opacity: 0; }
+.drawer-slide-enter-active { transition: transform 0.25s cubic-bezier(0,0,0.2,1); }
+.drawer-slide-leave-active { transition: transform 0.2s cubic-bezier(0.4,0,1,1); }
+.drawer-slide-enter-from, .drawer-slide-leave-to { transform: translateX(100%); }
+
 .rag-md :deep(h1), .rag-md :deep(h2), .rag-md :deep(h3) { margin: .6em 0 .3em; font-weight: 600; }
 .rag-md :deep(p) { margin: .3em 0; }
 .rag-md :deep(ul), .rag-md :deep(ol) { padding-left: 1.4em; margin: .3em 0; }
 .rag-md :deep(code) { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 3px; font-size: .9em; }
 .rag-md :deep(pre) { background: rgba(0,0,0,.05); padding: 10px; border-radius: 6px; overflow-x: auto; }
 .rag-md :deep(blockquote) { border-left: 3px solid rgba(0,0,0,.15); padding-left: 10px; color: #666; margin: .3em 0; }
+
+@keyframes cfg-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.animate-spin { animation: spin 0.8s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-card-header, .cfg-card-header:hover, .cfg-card-header:active { transition: none !important; transform: none !important; }
+  * { animation-duration: 0.01ms !important; }
+}
 </style>
 
+<!-- 非 scoped 样式：抽屉内 v-html 渲染的 markdown/HTML 内容 → 需要非 scoped 才能命中动态 DOM -->
+<style>
+/* ===== 文档抽屉内容渲染 ===== */
+.rag-md h1, .rag-md h2, .rag-md h3, .rag-md h4, .rag-md h5, .rag-md h6 {
+  margin: .8em 0 .3em; font-weight: 600; color: var(--lx-text);
+}
+.rag-md h1 { font-size: 1.3em; border-bottom: 1px solid var(--lx-border); padding-bottom: .3em; }
+.rag-md h2 { font-size: 1.15em; }
+.rag-md h3 { font-size: 1.05em; }
+.rag-md p { margin: .4em 0; line-height: 1.7; }
+.rag-md ul, .rag-md ol { padding-left: 1.5em; margin: .3em 0; }
+.rag-md li { margin: .15em 0; }
+.rag-md code {
+  background: color-mix(in srgb, var(--lx-accent) 10%, transparent);
+  padding: 1px 5px; border-radius: 3px; font-size: .88em; font-family: var(--font-mono, monospace);
+}
+.rag-md pre {
+  background: var(--lx-panel);
+  border: 1px solid var(--lx-border);
+  padding: 12px; border-radius: 8px; overflow-x: auto; font-size: .85em;
+  line-height: 1.5;
+}
+.rag-md pre code { background: none; padding: 0; }
+.rag-md blockquote {
+  border-left: 3px solid var(--lx-accent);
+  padding: 4px 14px; margin: .5em 0;
+  color: var(--lx-text-dim); background: color-mix(in srgb, var(--lx-accent) 5%, transparent);
+  border-radius: 0 6px 6px 0;
+}
+.rag-md table {
+  width: 100%; border-collapse: collapse; margin: .5em 0; font-size: .9em;
+}
+.rag-md th, .rag-md td {
+  border: 1px solid var(--lx-border); padding: 6px 10px; text-align: left;
+}
+.rag-md th { background: var(--lx-panel-alt); font-weight: 600; }
+.rag-md a { color: var(--lx-accent); text-decoration: underline; }
+.rag-md img { max-width: 100%; border-radius: 6px; }
+.rag-md hr { border: none; border-top: 1px solid var(--lx-border); margin: 1em 0; }
+.rag-md strong { font-weight: 600; }
+</style>

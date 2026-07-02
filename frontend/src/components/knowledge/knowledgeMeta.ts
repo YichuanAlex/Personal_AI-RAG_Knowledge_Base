@@ -7,12 +7,13 @@ export const RETRIEVE_MODES: { value: RetrieveMode; label: string }[] = [
   { value: 'HYBRID_RERANK', label: '混合+重排' },
 ]
 
-/** 集合筛选默认值 */
+/** 知识库筛选默认值 */
 export const ALL_COLLECTIONS = ''
 
-/** Mock 标注横幅文案 */
+/* 当前使用演示向量模型，语义匹配效果有限。
+   接入 BGE 等生产 Embedding 模型后可获得更好的召回质量。 */
 export const MOCK_BANNER_TEXT =
-  '接真实 BGE 后语义相关度大幅提升；当前 Mock 向量已验证链路通路 / 排序 / 阈值 / 降级逻辑正确。'
+  '当前使用演示向量模型，语义匹配效果有限。接入 BGE 等生产模型后可获得更好的召回质量。'
 
 /** 格式化相对时间 */
 export function formatRelativeTime(ms: number): string {

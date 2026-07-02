@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Z } from '@/constants/zIndex'
 import { C } from '@/theme/colors'
 import { retrieveTest } from '@/api/knowledgeApi'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -50,7 +51,7 @@ async function doSearch() {
   <Teleport to="body">
     <div
       :style="{
-        position: 'fixed', inset: 0, zIndex: 50,
+        position: 'fixed', inset: 0, zIndex: Z.modal,
         background: 'rgba(0,0,0,0.3)', display: 'flex',
         alignItems: 'center', justifyContent: 'center',
       }"
