@@ -1,31 +1,39 @@
 package com.winning.ihs.agentrt.rag.ingest;
 
 import com.winning.ihs.agentrt.rag.spi.ParsedDocument;
+import com.winning.ihs.agentrt.rag.spi.RagDocumentReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * PDF 文档读取器 —— 使用 Apache PDFBox 提取纯文本。
- * <p>
- * 直接接受 byte[]，不再用 String/ISO-8859-1 绕行。
- * </p>
+ *
+ * <p>实现 {@link RagDocumentReader} SPI，注册 MIME {@code application/pdf}。
+ * PDFBox 通过反射加载（<code>optional=true</code>），不可用时优雅降级返回 null。</p>
+ *
+ * <p>无文本层的扫描件 PDF 会提取到空文本，返回 null——后续 Phase 3 由 PaddleOcrReader 接管。</p>
  */
-public class PdfDocumentReader {
+public class PdfDocumentReader implements RagDocumentReader {
 
     private static final Logger log = LoggerFactory.getLogger(PdfDocumentReader.class);
 
-    /**
-     * 从 PDF 字节数组提取纯文本。
-     * @param pdfBytes 原始 PDF 字节（null 或空数组返回 null）
-     * @return ParsedDocument，失败时返回 null（调用方应检查并处理失败）
-     */
+    @Override
+    public List<String> supportedMimeTypes() {
+        return List.of("application/pdf");
+    }
+
+    @Override
     public ParsedDocument read(byte[] pdfBytes, String title, String uri) {
         if (pdfBytes == null || pdfBytes.length == 0) {
             log.warn("PDF bytes empty for '{}'", title);
             return null;
         }
+        String docTitle = title != null ? title : "untitled";
+
         try {
             Class<?> loaderClass = Class.forName("org.apache.pdfbox.Loader");
             Class<?> pdfDocClass = Class.forName("org.apache.pdfbox.pdmodel.PDDocument");
@@ -39,16 +47,23 @@ public class PdfDocumentReader {
             pdfDocClass.getMethod("close").invoke(pdfDoc);
 
             if (text == null || text.isBlank()) {
-                log.warn("PDF extracted empty text for '{}'", title);
+                log.warn("PDF extracted empty text for '{}' (may be scanned PDF without text layer)", docTitle);
                 return null;
             }
-            log.info("PDF reader extracted {} chars from '{}'", text.length(), title);
-            return new ParsedDocument(title, text, Map.of("format", "pdf"), uri);
+
+            Map<String, String> meta = new LinkedHashMap<>();
+            meta.put("format", "pdf");
+            meta.put("contentType", "application/pdf");
+            meta.put("extractionMethod", "native");
+
+            log.info("PDF reader extracted {} chars from '{}'", text.length(), docTitle);
+            return new ParsedDocument(docTitle, text, meta, uri);
+
         } catch (ClassNotFoundException e) {
             log.warn("PDFBox not on classpath, PDF reading disabled. Add 'org.apache.pdfbox:pdfbox' dependency.");
             return null;
         } catch (Exception e) {
-            log.warn("PDF parse failed for '{}': {}", title, e.getMessage());
+            log.warn("PDF parse failed for '{}': {}", docTitle, e.getMessage());
             return null;
         }
     }

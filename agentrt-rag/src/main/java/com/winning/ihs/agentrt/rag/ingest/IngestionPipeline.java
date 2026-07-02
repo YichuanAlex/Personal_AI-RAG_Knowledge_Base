@@ -8,15 +8,16 @@ import com.winning.ihs.agentrt.rag.store.PgVectorStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
- * 文档摄入管线 —— 线性流水：Reader → Chunker → (Contextualizer) → Jieba分词 → Embedder → VectorStore.upsert。
+ * 文档摄入管线 —— 线性流水：ReaderRegistry → Chunker → (Contextualizer) → Jieba分词 → Embedder → VectorStore.upsert。
  */
 public class IngestionPipeline {
 
     private static final Logger log = LoggerFactory.getLogger(IngestionPipeline.class);
+    private static final org.apache.tika.Tika tika = new org.apache.tika.Tika();
 
     private final RagChunker chunker;
     private final RagEmbedder embedder;
@@ -24,19 +25,19 @@ public class IngestionPipeline {
     private final RagProperties properties;
     private final JiebaSegmenter segmenter = new JiebaSegmenter();
     private final Contextualizer contextualizer;
-    private final PdfDocumentReader pdfReader;
+    private final ReaderRegistry readerRegistry;
     private final MedicalEntityTagger tagger;
 
     public IngestionPipeline(RagChunker chunker, RagEmbedder embedder,
                              RagVectorStore vectorStore, RagProperties properties,
-                             Contextualizer contextualizer, PdfDocumentReader pdfReader,
+                             Contextualizer contextualizer, ReaderRegistry readerRegistry,
                              MedicalEntityTagger tagger) {
         this.chunker = chunker;
         this.embedder = embedder;
         this.vectorStore = vectorStore;
         this.properties = properties;
         this.contextualizer = contextualizer;
-        this.pdfReader = pdfReader;
+        this.readerRegistry = readerRegistry;
         this.tagger = tagger;
     }
 
@@ -47,10 +48,11 @@ public class IngestionPipeline {
         String scope = request.workspaceScope() != null ? request.workspaceScope() : "";
         IngestOptions options = request.options() != null ? request.options() : IngestOptions.DEFAULT;
 
-        // ① Reader: 解析为 ParsedDocument
         ParsedDocument parsed = readDocument(request.source());
+        if (parsed == null || parsed.content() == null || parsed.content().isBlank()) {
+            return new IngestResult(0, 0, 0, request.source().format(), 0, "failed", List.of("empty or unparseable document"));
+        }
 
-        // ② Chunker: 切块
         ChunkOptions chunkOpts = new ChunkOptions(
                 properties.getChunk().getSizeTokens(),
                 properties.getChunk().getOverlapTokens(),
@@ -59,7 +61,6 @@ public class IngestionPipeline {
         List<Chunk> chunks = chunker.chunk(parsed, chunkOpts);
         log.info("Ingestion: docId={} parsed into {} chunks", docId, chunks.size());
 
-        // ③ Contextualizer: LLM 生成上下文前缀（Phase 2）
         if (options.contextualEnabled() && properties.getChunk().getContextual().isEnabled()
                 && contextualizer != null) {
             List<String> prefixes = contextualizer.contextualize(chunks, parsed.title());
@@ -70,154 +71,111 @@ public class IngestionPipeline {
                     chunks.set(i, new Chunk(old.seq(), old.content(), prefix, old.tokenCount(), old.metadata()));
                 }
             }
-            long withPrefix = chunks.stream().filter(c -> c.contextPrefix() != null).count();
-            log.info("Ingestion: docId={} contextualized {}/{} chunks", docId, withPrefix, chunks.size());
         }
 
-        // ③.5 Medical entity tagging: 为每个 chunk 标疾病/药物/科室（Phase 3）
         Map<Integer, Map<String, String>> medicalTags = new LinkedHashMap<>();
         if (tagger != null) {
             for (Chunk c : chunks) {
                 Map<String, String> tags = tagger.tag(c.content());
-                if (!tags.isEmpty()) {
-                    medicalTags.put(c.seq(), tags);
-                }
-            }
-            if (!medicalTags.isEmpty()) {
-                log.info("Ingestion: docId={} tagged {} chunks with medical entities", docId, medicalTags.size());
+                if (!tags.isEmpty()) medicalTags.put(c.seq(), tags);
             }
         }
 
-        // ④ Embedder: 批量向量化
         List<String> texts = chunks.stream()
                 .map(c -> (c.contextPrefix() != null ? c.contextPrefix() + "\n" : "") + c.content())
                 .toList();
 
         List<float[]> embeddings;
-        try {
-            embeddings = embedder.embedBatch(texts);
-        } catch (Exception e) {
-            log.warn("Embedding failed for docId={}, fallback to BM25-only: {}", docId, e.getMessage());
-            // embedding 不可用时仍入库（embedding 列空），检索期走 BM25 兜底
+        try { embeddings = embedder.embedBatch(texts); }
+        catch (Exception e) {
             embeddings = new ArrayList<>();
             for (int i = 0; i < texts.size(); i++) embeddings.add(null);
             failures.add("embedding failed: " + e.getMessage());
         }
 
-        // ⑤ 构建 VectorRecord 并写库
-        // 若允许覆盖，先删旧
-        if (options.allowOverwrite()) {
-            vectorStore.deleteByDoc(docId, scope, collection);
-        }
+        if (options.allowOverwrite()) vectorStore.deleteByDoc(docId, scope, collection);
 
         List<VectorRecord> records = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i++) {
             Chunk c = chunks.get(i);
             String chunkId = docId + "#" + c.seq();
             float[] emb = i < embeddings.size() ? embeddings.get(i) : null;
-
-            // 合并文档级 metadata + chunk 级 metadata + 医疗实体标签
             Map<String, String> mergedMeta = new LinkedHashMap<>();
             if (parsed.metadata() != null) mergedMeta.putAll(parsed.metadata());
             if (c.metadata() != null) mergedMeta.putAll(c.metadata());
             Map<String, String> medTags = medicalTags.get(c.seq());
             if (medTags != null) mergedMeta.putAll(medTags);
-
-            records.add(new VectorRecord(
-                    chunkId, docId, collection, scope, c.seq(),
-                    c.content(), c.contextPrefix(),
-                    emb, c.tokenCount(),
-                    mergedMeta,
-                    parsed.sourceUri(),
-                    PgVectorStore.hashContent(c.content()),
-                    parsed.title(),
-                    tokenizeChinese(c.content())       // jieba 分词，空格分隔
-            ));
+            records.add(new VectorRecord(chunkId, docId, collection, scope, c.seq(),
+                    c.content(), c.contextPrefix(), emb, c.tokenCount(),
+                    mergedMeta, parsed.sourceUri(), PgVectorStore.hashContent(c.content()),
+                    parsed.title(), tokenizeChinese(c.content())));
         }
 
         vectorStore.upsert(records);
-
         int embeddedCount = (int) embeddings.stream().filter(Objects::nonNull).count();
-        String format = parsed.metadata() != null ? parsed.metadata().getOrDefault("format", "text") : "text";
-        int parsedChars = parsed.content() != null ? parsed.content().length() : 0;
-        String status = failures.isEmpty() ? (chunks.isEmpty() ? "failed" : "success")
-                : (chunks.isEmpty() ? "failed" : "partial");
-
-        return new IngestResult(1, chunks.size(), embeddedCount,
-                format, parsedChars, status, failures);
+        String status = failures.isEmpty() ? "success" : "partial";
+        return new IngestResult(1, chunks.size(), embeddedCount, "text", parsed.content().length(), status, failures);
     }
 
-    /** 支持纯文本/Markdown/PDF/HTML。PDF 走 PdfDocumentReader，HTML 走 HtmlDocumentReader。 */
     private ParsedDocument readDocument(DocumentSource source) {
         String title = source.title() != null ? source.title() : "untitled";
-        String format = source.format() != null ? source.format().toLowerCase() : "text";
+        String uri = source.uri();
+        byte[] rawBytes = source.rawBytes();
 
-        if ("pdf".equals(format)) {
-            // 优先用 rawBytes，其次尝试从 content 恢复（旧协议兼容）
-            byte[] pdfBytes = source.rawBytes() != null && source.rawBytes().length > 0
-                    ? source.rawBytes()
-                    : (source.content() != null ? source.content().getBytes(java.nio.charset.StandardCharsets.ISO_8859_1) : null);
-            if (pdfBytes != null) {
-                ParsedDocument parsed = readPdf(pdfBytes, title, source.uri());
-                if (parsed != null) return parsed;
+        if (rawBytes != null && rawBytes.length > 0) {
+            String mimeType = detectMime(rawBytes);
+            RagDocumentReader reader = readerRegistry != null ? readerRegistry.resolve(mimeType) : null;
+            if (reader != null) {
+                try {
+                    ParsedDocument parsed = reader.read(rawBytes, title, uri);
+                    if (parsed != null) return parsed;
+                } catch (Exception e) { log.warn("Reader {} failed: {}", reader.getClass().getSimpleName(), e.getMessage()); }
             }
-            log.warn("PDF parsing failed, falling back to raw content for '{}'", title);
-        }
-
-        if ("html".equals(format)) {
-            ParsedDocument parsed = readHtml(source.content(), title, source.uri());
-            if (parsed != null) return parsed;
-            log.warn("HTML parsing failed, falling back to raw content for '{}'", title);
-        }
-
-        return new ParsedDocument(title, source.content(), Map.of(), source.uri());
-    }
-
-    private ParsedDocument readPdf(byte[] pdfBytes, String title, String uri) {
-        if (pdfReader == null) {
-            log.warn("PdfDocumentReader not available, skipping PDF: '{}'", title);
+            String fallback = fallbackText(rawBytes);
+            if (fallback != null && !fallback.isBlank()) return new ParsedDocument(title, fallback, Map.of("format", "text"), uri);
             return null;
         }
-        return pdfReader.read(pdfBytes, title, uri);
-    }
 
-    /** HTML 清洗：去 script/style，保留标题/段落/列表/表格/链接文本。 */
-    private ParsedDocument readHtml(String html, String title, String uri) {
-        if (html == null || html.isBlank()) return null;
-        try {
-            // 去 script/style 标签及其内容
-            String cleaned = html.replaceAll("(?si)<script[^>]*>.*?</script>", " ")
-                    .replaceAll("(?si)<style[^>]*>.*?</style>", " ")
-                    .replaceAll("<[^>]+>", " ")
-                    .replaceAll("&nbsp;", " ")
-                    .replaceAll("&amp;", "&")
-                    .replaceAll("&lt;", "<")
-                    .replaceAll("&gt;", ">")
-                    .replaceAll("&quot;", "\"")
-                    .replaceAll("&#\\d+;", " ")
-                    .replaceAll("\\s+", " ")
-                    .trim();
-            if (cleaned.isEmpty()) {
-                log.warn("HTML cleaned to empty for '{}'", title);
-                return null;
+        String content = source.content();
+        if (content == null || content.isBlank()) return new ParsedDocument(title, "", Map.of("format", "text"), uri);
+        String formatHint = source.format() != null ? source.format().toLowerCase().trim() : "text";
+        if (!"text".equals(formatHint) && !"markdown".equals(formatHint) && !"md".equals(formatHint)) {
+            RagDocumentReader reader = readerRegistry != null ? readerRegistry.resolve(formatToMime(formatHint)) : null;
+            if (reader != null) {
+                try {
+                    byte[] contentBytes = content.getBytes(StandardCharsets.UTF_8);
+                    ParsedDocument parsed = reader.read(contentBytes, title, uri);
+                    if (parsed != null) return parsed;
+                } catch (Exception e) { log.warn("Reader {} failed: {}", reader.getClass().getSimpleName(), e.getMessage()); }
             }
-            log.info("HTML reader extracted {} chars from '{}'", cleaned.length(), title);
-            return new ParsedDocument(title, cleaned, Map.of("format", "html"), uri);
-        } catch (Exception e) {
-            log.warn("HTML parse failed for '{}': {}", title, e.getMessage());
-            return null;
         }
+        return new ParsedDocument(title, content, Map.of("format", formatHint), uri);
     }
 
-    private static String notEmpty(String val, String defaultVal) {
-        return val != null && !val.isEmpty() ? val : defaultVal;
+    private String detectMime(byte[] bytes) {
+        try { return tika.detect(bytes); }
+        catch (Exception e) { return "application/octet-stream"; }
     }
 
-    /** jieba 中文分词，输出空格分隔的 token 串，用于 BM25 全文检索索引。 */
+    private String formatToMime(String format) {
+        return switch (format) {
+            case "html", "htm" -> "text/html";
+            case "pdf" -> "application/pdf";
+            case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            case "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+            default -> "text/plain";
+        };
+    }
+
+    private String fallbackText(byte[] bytes) {
+        try { return new String(bytes, StandardCharsets.UTF_8); } catch (Exception e) { return null; }
+    }
+
+    private static String notEmpty(String val, String defaultVal) { return val != null && !val.isEmpty() ? val : defaultVal; }
+
     private String tokenizeChinese(String text) {
         if (text == null || text.isEmpty()) return "";
-        return segmenter.sentenceProcess(text).stream()
-                .filter(w -> !w.isBlank())
-                .collect(Collectors.joining(" "));
+        return segmenter.sentenceProcess(text).stream().filter(w -> !w.isBlank()).collect(java.util.stream.Collectors.joining(" "));
     }
 }

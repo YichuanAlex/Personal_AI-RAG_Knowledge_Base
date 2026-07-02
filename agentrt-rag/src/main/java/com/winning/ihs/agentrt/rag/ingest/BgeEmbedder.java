@@ -4,44 +4,52 @@ import com.winning.ihs.agentrt.rag.config.RagProperties;
 import com.winning.ihs.agentrt.rag.spi.RagEmbedder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.embedding.EmbeddingModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * BGE Embedder 实现 —— 包装 Spring AI EmbeddingModel，对外暴露窄接口。
- * 必须真批量（一次 HTTP 多条 input），修正现有 EmbeddingService 的逐条串行缺陷。
+ * BGE Embedder —— 延迟创建 EmbeddingModel，支持前端运行时保存 API Key 后即刻生效。
  */
 public class BgeEmbedder implements RagEmbedder {
 
     private static final Logger log = LoggerFactory.getLogger(BgeEmbedder.class);
 
-    private final EmbeddingModel embeddingModel;
     private final RagProperties properties;
+    private volatile Object delegate;
+    private volatile String lastKey;
 
-    public BgeEmbedder(EmbeddingModel embeddingModel, RagProperties properties) {
-        this.embeddingModel = embeddingModel;
+    public BgeEmbedder(RagProperties properties) {
         this.properties = properties;
     }
 
-    @Override
-    public float[] embed(String text) {
-        return embeddingModel.embed(text);
+    public BgeEmbedder(org.springframework.ai.embedding.EmbeddingModel delegate, RagProperties properties) {
+        this.properties = properties;
+        this.delegate = delegate;
     }
 
-    @Override
-    public List<float[]> embedBatch(List<String> texts) {
-        // Spring AI EmbeddingModel.embed(List<String>) 内部做真批量（一次 HTTP）
-        return embeddingModel.embed(texts);
+    private org.springframework.ai.embedding.EmbeddingModel ensureDelegate() {
+        if (delegate != null) return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+        var e = properties.getEmbedding();
+        var key = e.getApiKey();
+        if (key == null || key.isBlank()) return null;
+        if (key.equals(lastKey) && delegate != null) return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+        synchronized (this) {
+            if (delegate != null) return (org.springframework.ai.embedding.EmbeddingModel) delegate;
+            log.info("BgeEmbedder: creating real model (baseUrl={}, model={})", e.getBaseUrl(), e.getModel());
+            var baseUrl = e.getBaseUrl();
+            if (baseUrl.endsWith("/v1")) baseUrl = baseUrl.substring(0, baseUrl.length() - 3);
+            if (baseUrl.endsWith("/")) baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+            var api = org.springframework.ai.openai.api.OpenAiApi.builder().baseUrl(baseUrl).apiKey(key).build();
+            var model = new org.springframework.ai.openai.OpenAiEmbeddingModel(api);
+            delegate = model;
+            lastKey = key;
+            return model;
+        }
     }
 
-    @Override
-    public int dimension() {
-        return properties.getEmbedding().getDimension();
-    }
-
-    @Override
-    public String modelId() {
-        return properties.getEmbedding().getModel();
-    }
+    @Override public float[] embed(String text) { var m = ensureDelegate(); if (m == null) throw new IllegalStateException("Embedding API key not configured"); return m.embed(text); }
+    @Override public List<float[]> embedBatch(List<String> texts) { var m = ensureDelegate(); if (m == null) throw new IllegalStateException("Embedding API key not configured"); return m.embed(texts); }
+    @Override public int dimension() { return properties.getEmbedding().getDimension(); }
+    @Override public String modelId() { return properties.getEmbedding().getModel(); }
 }
