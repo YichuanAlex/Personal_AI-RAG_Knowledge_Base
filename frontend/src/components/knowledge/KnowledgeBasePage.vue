@@ -10,14 +10,14 @@ import { useKnowledgeHealth } from '@/composables/useKnowledgeHealth'
 import { deleteKnowledge, retrieveTest, getKnowledgeConfig, saveKnowledgeConfig, pingKnowledge } from '@/api/knowledgeApi'
 import type { KnowledgePingResult } from '@/api/knowledgeApi'
 import {
-  formatRelativeTime, ALL_COLLECTIONS, formatScore,
+  formatRelativeTime, ALL_COLLECTIONS, formatScore, RETRIEVE_MODES,
 } from '@/components/knowledge/knowledgeMeta'
 import type { RetrieveMode, KnowledgeRetrieveHit, KnowledgeDocView } from '@/types/knowledge'
 import {
   Search, Trash2, FlaskConical, FileText, Settings,
   AlertTriangle, RotateCw, CheckCircle2, X,
   Activity, Package, Cpu, Eye, EyeOff, Save, Zap, ChevronDown,
-  Plus, Loader2,
+  Plus, Loader2, Library, BookOpen,
 } from 'lucide-vue-next'
 import KnowledgeUploadModal from './KnowledgeUploadModal.vue'
 
@@ -45,17 +45,42 @@ const drawerMode = ref<DrawerMode>(null)
 const selectedDoc = ref<KnowledgeDocView | null>(null)
 const showUploadModal = ref(false)
 
+// ── 知识库选择器 ──
+const activeCollection = ref('default')
+const newCollectionName = ref('')
+const showNewCollectionInput = ref(false)
+
+function switchCollection(name: string) {
+  activeCollection.value = name
+  setCollectionFilter(name === ALL_COLLECTIONS ? '' : name)
+}
+
+function confirmNewCollection() {
+  const n = newCollectionName.value.trim()
+  if (!n) { showNewCollectionInput.value = false; return }
+  activeCollection.value = n
+  setCollectionFilter(n)
+  newCollectionName.value = ''
+  showNewCollectionInput.value = false
+}
+
+function cancelNewCollection() {
+  newCollectionName.value = ''
+  showNewCollectionInput.value = false
+}
+
+// ── 召回测试 ──
 const retrievalQuery = ref('')
 const retrievalTopK = ref(5)
-const retrievalMinScore = ref(0.1)
-const retrievalCollection = ref('')
+const retrievalMinScore = ref(0.3)
+const retrievalMode = ref<RetrieveMode>('HYBRID')
 const searching = ref(false)
-const resultsVector = ref<KnowledgeRetrieveHit[]>([])
-const resultsHybrid = ref<KnowledgeRetrieveHit[]>([])
-const resultsRerank = ref<KnowledgeRetrieveHit[]>([])
+const results = ref<KnowledgeRetrieveHit[]>([])
 const searched = ref(false)
 const retrievalError = ref('')
+const retrievalLatency = ref(0)
 
+// ── 设置 ──
 const configLoading = ref(false)
 const configSaving = ref(false)
 const configSaveSuccess = ref(false)
@@ -80,21 +105,17 @@ async function doCardPing(key: 'embedding' | 'rerank') {
   const s = getPing(key)
   s.loading = true; s.ok = null; s.error = ''; s.latencyMs = -1; s.model = ''
   const t0 = performance.now()
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 8000)
+  const ctrl = new AbortController(); const timeout = setTimeout(() => ctrl.abort(), 8000)
   try {
-    const rerankPingConfig = { ...cfg.value.rerank, apiKey: cfg.value.rerank.apiKey || cfg.value.embedding.apiKey }
-    const payload = key === 'embedding'
-      ? { target: 'embedding', embedding: cfg.value.embedding }
-      : { target: 'rerank', rerank: rerankPingConfig }
-    const r: KnowledgePingResult = await pingKnowledge(payload, controller.signal)
+    const rp = { ...cfg.value.rerank, apiKey: cfg.value.rerank.apiKey || cfg.value.embedding.apiKey }
+    const p = key === 'embedding' ? { target: 'embedding', embedding: cfg.value.embedding } : { target: 'rerank', rerank: rp }
+    const r: KnowledgePingResult = await pingKnowledge(p, ctrl.signal)
     s.latencyMs = r.latencyMs >= 0 ? r.latencyMs : Math.round(performance.now() - t0)
     s.ok = r.ok === true; s.model = r.model || ''
-    if (!s.ok) s.error = r.error || '连接失败，后端未返回具体原因'
+    if (!s.ok) s.error = r.error || '连接失败'
   } catch (e: unknown) {
-    s.latencyMs = Math.round(performance.now() - t0)
-    s.ok = false
-    s.error = (e instanceof DOMException && e.name === 'AbortError') ? '连接超时（>8s），请检查网络或 API 地址' : (e instanceof Error ? e.message : '连接失败')
+    s.latencyMs = Math.round(performance.now() - t0); s.ok = false
+    s.error = (e instanceof DOMException && e.name === 'AbortError') ? '连接超时（>8s）' : (e instanceof Error ? e.message : '连接失败')
   } finally { clearTimeout(timeout); s.loading = false }
 }
 
@@ -105,12 +126,11 @@ function pingBadgeStyle(s: PingState) {
   return { color: C.textMute, background: C.panelAlt, border: `1px solid ${C.border}` }
 }
 function pingBadgeText(key: 'embedding' | 'rerank') {
-  const s = getPing(key)
-  const fallback = key === 'embedding' ? cfg.value.embedding.model : cfg.value.rerank.provider
+  const s = getPing(key); const fb = key === 'embedding' ? cfg.value.embedding.model : cfg.value.rerank.provider
   if (s.loading) return '测试中…'
-  if (s.ok === true) return `${s.model || fallback} · 可用 · ${s.latencyMs}ms`
-  if (s.ok === false) return `${s.model || fallback} · 不可用`
-  return fallback || '未配置模型'
+  if (s.ok === true) return `${s.model || fb} · 可用 · ${s.latencyMs}ms`
+  if (s.ok === false) return `${s.model || fb} · 不可用`
+  return fb || '未配置模型'
 }
 
 const cfg = ref({
@@ -121,9 +141,11 @@ const cfg = ref({
 })
 
 const collections = computed(() => {
-  const set = new Set<string>()
+  const set = new Set<string>(['default'])
   summary.value?.collections?.forEach(c => { if (c) set.add(c) })
   items.value.forEach(d => { if (d.collection) set.add(d.collection) })
+  // 新建但无文档的知识库也显示在下拉中
+  if (activeCollection.value && activeCollection.value !== 'default') set.add(activeCollection.value)
   return Array.from(set).sort()
 })
 
@@ -134,20 +156,13 @@ function resolveDirectory(): string | null {
 
 function renderMarkdown(text: string): string {
   if (!text) return '<em style="opacity:.5">暂无内容</em>'
-  try {
-    // HTML 内容直接清洗后返回
-    if (/<\/?[a-z][\s\S]*>/i.test(text) && !text.startsWith('#')) {
-      return DOMPurify.sanitize(text)
-    }
-    return DOMPurify.sanitize(marked.parse(text) as string)
-  } catch { return DOMPurify.sanitize(text) }
+  try { return DOMPurify.sanitize(marked.parse(text) as string) } catch { return DOMPurify.sanitize(text) }
 }
 
 function clampTopK(v: number) { return Number.isFinite(v) ? Math.min(50, Math.max(1, Math.round(v))) : 5 }
 function clampMinScore(v: number) { return Number.isFinite(v) ? Math.min(1, Math.max(0, Number(v.toFixed(2)))) : 0.1 }
 function scoreColor(s: number) { return s > 0.8 ? C.accentStrong : s > 0.5 ? C.accent : s > 0.3 ? C.amber : C.textMute }
 function scoreBarW(s: number) { return Math.min(100, Math.max(0, s * 100)) + '%' }
-function resultBg(i: number) { return i === 0 ? C.accentSoft : C.panelAlt }
 
 function openUpload() { showUploadModal.value = true }
 function openDetail(doc: KnowledgeDocView) { selectedDoc.value = doc; drawerMode.value = 'detail' }
@@ -175,18 +190,18 @@ async function doRetrievalSearch() {
   if (!dir || !retrievalQuery.value.trim()) return
   retrievalTopK.value = clampTopK(retrievalTopK.value)
   retrievalMinScore.value = clampMinScore(retrievalMinScore.value)
-  searching.value = true; retrievalError.value = ''; searched.value = true
-  const run = async (mode: RetrieveMode) => {
-    try {
-      return { hits: await retrieveTest({ directory: dir, query: retrievalQuery.value, collection: retrievalCollection.value || undefined, topK: retrievalTopK.value, minScore: retrievalMinScore.value, mode }), error: undefined as string | undefined }
-    } catch (e: any) { return { hits: [] as KnowledgeRetrieveHit[], error: e.message || '失败' } }
-  }
-  const [v, h, r] = await Promise.all([run('VECTOR_ONLY'), run('HYBRID'), run('HYBRID_RERANK')])
-  resultsVector.value = v.hits; resultsHybrid.value = h.hits; resultsRerank.value = r.hits
-  const errs = [v.error, h.error, r.error].filter(Boolean)
-  if (errs.length === 3) retrievalError.value = `后端检索失败：${errs[0]}`
-  else if (errs.length > 0) retrievalError.value = `部分模式失败：${Array.from(new Set(errs)).join('；')}`
-  searching.value = false
+  searching.value = true; retrievalError.value = ''; searched.value = true; results.value = []
+  const t0 = performance.now()
+  try {
+    results.value = await retrieveTest({
+      directory: dir, query: retrievalQuery.value,
+      collection: activeCollection.value === 'default' ? undefined : activeCollection.value,
+      topK: retrievalTopK.value, minScore: retrievalMinScore.value, mode: retrievalMode.value,
+    })
+    retrievalLatency.value = Math.round(performance.now() - t0)
+  } catch (e: any) {
+    retrievalError.value = e.message || '检索失败'
+  } finally { searching.value = false }
 }
 
 watch(() => activeTab.value, (tab) => {
@@ -211,7 +226,7 @@ async function doSaveConfig() {
   try {
     await saveKnowledgeConfig(cfg.value as unknown as Record<string, unknown>)
     configSaveSuccess.value = true
-    ElMessage.success('配置已保存（临时覆盖，重启后恢复默认值）')
+    ElMessage.success('已保存（临时覆盖，重启后恢复默认值）')
     setTimeout(() => { configSaveSuccess.value = false }, 2000)
   } catch (e: any) { ElMessage.error('保存失败: ' + (e.message || '未知')) }
   finally { configSaving.value = false }
@@ -232,15 +247,38 @@ function onKeywordInput(e: Event) {
     <!-- Header -->
     <div class="page-header">
       <div class="header-left">
-        <h2 class="page-title">知识库</h2>
+        <Library :size="20" :style="{ color: C.accent }" />
+        <h2 class="page-title">知识库管理</h2>
         <span v-if="summary" class="chip chip-accent">{{ summary.totalDocCount }} 文档</span>
         <span v-if="summary" class="chip chip-muted">{{ summary.totalChunkCount }} 片段</span>
-        <span v-if="summary" class="chip chip-muted">{{ summary.collectionCount }} 知识库</span>
       </div>
       <div class="header-actions">
         <button class="btn btn-secondary" @click="load"><RotateCw :size="14" /> 刷新</button>
         <button class="btn btn-primary" @click="openUpload"><Plus :size="15" /> 添加文件</button>
       </div>
+    </div>
+
+    <!-- 知识库选择器 -->
+    <div class="collection-bar">
+      <div class="collection-bar-left">
+        <BookOpen :size="14" :style="{ color: C.textMute, flexShrink: 0 }" />
+        <span class="collection-label">当前知识库</span>
+        <el-select :model-value="activeCollection" @change="switchCollection" style="width:180px">
+          <el-option v-for="c in collections" :key="c" :label="c === 'default' ? '默认知识库' : c" :value="c" />
+        </el-select>
+        <template v-if="!showNewCollectionInput">
+          <button class="btn btn-secondary btn-sm" @click="showNewCollectionInput = true" style="gap:3px;padding:4px 10px">
+            <Plus :size="12" /> 新建
+          </button>
+        </template>
+        <template v-else>
+          <input v-model="newCollectionName" @keydown.enter="confirmNewCollection" @keydown.escape="cancelNewCollection"
+            placeholder="输入知识库名称" class="input-base" style="width:160px;padding:5px 8px;font-size:12px" autofocus />
+          <button class="btn btn-primary btn-sm" @click="confirmNewCollection" style="padding:4px 10px;font-size:11px">确定</button>
+          <button class="btn btn-secondary btn-sm" @click="cancelNewCollection" style="padding:4px 10px;font-size:11px">取消</button>
+        </template>
+      </div>
+      <span class="collection-hint">文档上传时指定知识库名称即可自动归类</span>
     </div>
 
     <!-- Tabs -->
@@ -250,18 +288,14 @@ function onKeywordInput(e: Event) {
       </button>
     </div>
 
-    <!-- 文档 Tab -->
-    <div v-if="activeTab === 'docs'" class="tab-content" style="gap:12px">
+    <!-- ===== 文档 Tab ===== -->
+    <div v-if="activeTab === 'docs'" class="tab-content docs-root">
       <div class="docs-toolbar">
         <div class="search-box">
           <Search :size="15" class="search-icon" />
           <input :value="keyword" @input="onKeywordInput" placeholder="搜索文档…" class="input-base search-input" />
           <Loader2 v-if="searchPending" :size="13" class="search-spinner" />
         </div>
-        <el-select :model-value="collectionFilter" filterable placeholder="全部" style="width:140px" @change="(v: string) => setCollectionFilter(v)">
-          <el-option label="全部" :value="ALL_COLLECTIONS" />
-          <el-option v-for="c in collections" :key="c" :label="c" :value="c" />
-        </el-select>
         <span v-if="!loading" class="file-count">{{ totalElements }} 个文件</span>
       </div>
 
@@ -271,16 +305,15 @@ function onKeywordInput(e: Event) {
         <button class="btn btn-secondary" @click="load">重试</button>
       </div>
       <div v-else-if="items.length === 0" class="empty-state">
-        <p class="empty-title">暂无知识文档</p>
-        <p class="empty-sub">上传文档后，Agent 可以基于您的知识库回答问题</p>
+        <div class="empty-icon"><FileText :size="36" :style="{ color: C.textFaint }" /></div>
+        <p class="empty-title">「{{ activeCollection === 'default' ? '默认知识库' : activeCollection }}」中暂无文档</p>
+        <p class="empty-sub">上传文档后 Agent 即可基于知识库回答专业问题</p>
         <button class="btn btn-primary" @click="openUpload"><Plus :size="15" /> 添加文件</button>
       </div>
       <div v-else class="docs-table">
         <div class="table-header" :style="{ zIndex: Z.stickyHeader }">
           <span class="col-num">#</span>
           <span class="col-name">名称</span>
-          <span class="col-center">知识库</span>
-          <span class="col-center">分段模式</span>
           <span class="col-center">字符数</span>
           <span class="col-center">上传时间</span>
           <span class="col-center">状态</span>
@@ -291,9 +324,8 @@ function onKeywordInput(e: Event) {
           <div class="col-name">
             <FileText :size="15" class="doc-icon" />
             <span class="doc-title">{{ doc.title }}</span>
+            <span v-if="doc.collection && doc.collection !== 'default'" class="collection-badge">{{ doc.collection }}</span>
           </div>
-          <span class="col-center dim">{{ doc.collection || 'default' }}</span>
-          <span class="col-center dim">{{ doc.sourceHint || '通用' }}</span>
           <span class="col-center mute">{{ doc.summary?.length || '-' }}</span>
           <span class="col-center mute">{{ formatRelativeTime(doc.updatedAt) }}</span>
           <div class="col-center"><span class="status-badge">可用</span></div>
@@ -304,51 +336,99 @@ function onKeywordInput(e: Event) {
           </div>
         </div>
       </div>
-      <div v-if="totalElements > pageSize" class="pagination-row">
+      <div v-if="totalElements > 0" class="pagination-row">
         <el-pagination background layout="total, sizes, prev, pager, next"
           :total="totalElements" :current-page="page" :page-size="pageSize"
           :page-sizes="[10, 20, 50, 100]" @current-change="setPage" @size-change="setPageSize" />
       </div>
     </div>
 
-    <!-- 召回测试 Tab -->
-    <div v-if="activeTab === 'retrieval'" class="tab-content" style="gap:14px;overflow:auto">
-      <div class="retrieval-bar">
-        <input v-model="retrievalQuery" @keydown.enter="doRetrievalSearch" placeholder="输入检索 query，回车搜索" class="input-base retrieval-query-input" />
-        <el-select v-model="retrievalCollection" filterable placeholder="全部知识库" style="width:150px">
-          <el-option label="全部知识库" :value="ALL_COLLECTIONS" />
-          <el-option v-for="c in collections" :key="c" :label="c" :value="c" />
-        </el-select>
-        <label class="param-label">topK<input v-model.number="retrievalTopK" type="number" min="1" max="50" class="input-base param-input" style="width:52px" /></label>
-        <label class="param-label">minScore<input v-model.number="retrievalMinScore" type="number" min="0" max="1" step="0.01" class="input-base param-input" style="width:60px" /></label>
-        <button class="btn btn-primary" @click="doRetrievalSearch" :disabled="searching || !retrievalQuery.trim()">
-          {{ searching ? '搜索中…' : '搜索' }}
-        </button>
-      </div>
-      <div v-if="retrievalError" class="error-banner"><AlertTriangle :size="14" />{{ retrievalError }}</div>
-      <div v-if="searching" class="state-msg">检索中…</div>
-      <div v-else-if="!searched" class="state-msg"><div>输入 query 开始召回测试</div><div class="state-sub">三种模式同时运行，方便对比召回差异</div></div>
-      <div v-else class="retrieval-grid">
-        <div v-for="col in [
-          { key: 'v', label: '纯向量', desc: 'VECTOR_ONLY', results: resultsVector },
-          { key: 'h', label: '混合', desc: '向量+BM25', results: resultsHybrid },
-          { key: 'r', label: '混合+重排', desc: 'Rerank', results: resultsRerank },
-        ]" :key="col.key" class="retrieval-col">
-          <div class="retrieval-col-header">{{ col.label }} <span class="retrieval-col-meta">{{ col.desc }} ({{ col.results.length }})</span></div>
-          <div v-if="col.results.length === 0" class="retrieval-empty">无结果</div>
-          <div v-for="(r, i) in col.results" :key="col.key + r.id" class="retrieval-hit" :style="{ background: resultBg(i) }">
-            <div class="hit-meta">
-              <span class="hit-score" :style="{ color: scoreColor(r.score) }">score: {{ formatScore(r.score) }}</span>
-              <span class="hit-source">{{ r.sourceUri || r.docId }}</span>
+    <!-- ===== 召回测试 Tab ===== -->
+    <div v-if="activeTab === 'retrieval'" class="tab-content retrieval-root" :style="searched ? {} : { justifyContent: 'center', alignItems: 'center' }">
+      <div v-if="retrievalError" class="error-banner" style="flex-shrink:0;width:100%"><AlertTriangle :size="14" />{{ retrievalError }}</div>
+      <!-- 未搜索：居中大输入 -->
+      <div v-if="!searched && !searching" class="retrieval-hero">
+        <Search :size="40" class="retrieval-hero-icon" />
+        <h3 class="retrieval-hero-title">检索知识库</h3>
+        <p class="retrieval-hero-desc">输入自然语言查询，测试知识库的检索效果</p>
+        <div class="retrieval-hero-input">
+          <textarea v-model="retrievalQuery" @keydown="(e:KeyboardEvent) => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); doRetrievalSearch() } }"
+            placeholder="输入检索 query，比如「糖尿病患者的血糖控制标准是什么」" class="input-base retrieval-textarea" rows="3" />
+          <div class="retrieval-hero-actions">
+            <div class="retrieval-hero-params">
+              <el-select v-model="retrievalMode" style="width:150px" size="small">
+                <el-option v-for="m in RETRIEVE_MODES" :key="m.value" :label="m.label" :value="m.value" />
+              </el-select>
+              <label class="param-label">topK<input v-model.number="retrievalTopK" type="number" min="1" max="50" class="input-base param-input" style="width:52px" /></label>
+              <label class="param-label">minScore<input v-model.number="retrievalMinScore" type="number" min="0" max="1" step="0.01" class="input-base param-input" style="width:60px" /></label>
             </div>
-            <div class="hit-bar"><div class="hit-bar-fill" :style="{ width: scoreBarW(r.score), background: scoreColor(r.score) }" /></div>
-            <div class="hit-content">{{ r.content }}</div>
+            <button class="btn btn-primary" @click="doRetrievalSearch" :disabled="!retrievalQuery.trim()">
+              <Search :size="15" /> 检索
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- 搜索中 -->
+      <div v-if="searching" class="state-msg" style="flex:1;justify-content:center;align-items:center">检索中…</div>
+      <!-- 搜索完成 → 左右布局 -->
+      <div v-else-if="searched" class="retrieval-panel">
+        <!-- 左侧：输入区 -->
+        <div class="retrieval-sidebar">
+          <div class="retrieval-sidebar-header">
+            <Search :size="16" :style="{ color: C.accent }" />
+            <span class="retrieval-sidebar-title">查询</span>
+          </div>
+          <textarea v-model="retrievalQuery" @keydown="(e:KeyboardEvent) => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); doRetrievalSearch() } }"
+            placeholder="输入检索 query…" class="input-base retrieval-sidebar-textarea" rows="4" />
+          <div class="retrieval-sidebar-params">
+            <div class="param-group">
+              <label class="param-group-label">检索模式</label>
+              <el-select v-model="retrievalMode" style="width:100%" size="small">
+                <el-option v-for="m in RETRIEVE_MODES" :key="m.value" :label="m.label" :value="m.value" />
+              </el-select>
+            </div>
+            <div class="param-group">
+              <label class="param-group-label">topK</label>
+              <input v-model.number="retrievalTopK" type="number" min="1" max="50" class="input-base param-input" style="width:100%" />
+            </div>
+            <div class="param-group">
+              <label class="param-group-label">minScore</label>
+              <input v-model.number="retrievalMinScore" type="number" min="0" max="1" step="0.01" class="input-base param-input" style="width:100%" />
+            </div>
+          </div>
+          <button class="btn btn-primary" @click="doRetrievalSearch" :disabled="searching || !retrievalQuery.trim()" style="width:100%;justify-content:center">
+            <Search :size="14" /> {{ searching ? '检索中…' : '检索' }}
+          </button>
+          <div v-if="results.length === 0" class="retrieval-sidebar-empty">
+            <Search :size="28" :style="{ color: C.textFaint }" />
+            <p>无匹配结果</p>
+            <p class="state-sub">调整 minScore 或 topK 重试</p>
+          </div>
+        </div>
+        <!-- 右侧：结果区 -->
+        <div class="retrieval-main">
+          <div class="results-header">
+            <span>{{ results.length }} 条结果 · {{ retrievalLatency }}ms · {{ RETRIEVE_MODES.find(m => m.value === retrievalMode)?.label }}</span>
+          </div>
+          <div v-if="results.length === 0" class="state-msg" style="flex:1;justify-content:center">
+            <Search :size="32" :style="{ color: C.textFaint, marginBottom: '12px' }" />
+            <span>无匹配结果</span>
+          </div>
+          <div v-else class="retrieval-list">
+            <div v-for="(r, i) in results" :key="r.id" class="retrieval-hit" :style="{ borderLeftColor: scoreColor(r.score) }">
+              <div class="hit-meta">
+                <span class="hit-score" :style="{ color: scoreColor(r.score) }">score: {{ formatScore(r.score) }}</span>
+                <span class="hit-source">{{ r.sourceUri || r.docId }}</span>
+              </div>
+              <div class="hit-bar"><div class="hit-bar-fill" :style="{ width: scoreBarW(r.score), background: scoreColor(r.score) }" /></div>
+              <div class="hit-content">{{ r.content }}</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 设置 Tab -->
+    <!-- ===== 设置 Tab ===== -->
     <div v-if="activeTab === 'settings'" class="tab-content settings-root">
       <div class="settings-bar">
         <div class="settings-bar-left">
@@ -460,8 +540,9 @@ function onKeywordInput(e: Event) {
     </div>
   </div>
 
-  <KnowledgeUploadModal :visible="showUploadModal" :directory="resolveDirectory() || ''" :collections="collections" @update:visible="showUploadModal = $event" @done="onUploadDone" />
+  <KnowledgeUploadModal :visible="showUploadModal" :directory="resolveDirectory() || ''" :collections="collections" :activeCollection="activeCollection" @update:visible="showUploadModal = $event" @done="onUploadDone" />
 
+  <!-- 详情抽屉 -->
   <Teleport to="body">
     <Transition name="drawer-fade">
       <div v-if="drawerMode === 'detail'" class="drawer-overlay" @click.self="closeDrawer">
@@ -481,10 +562,10 @@ function onKeywordInput(e: Event) {
               <div class="drawer-meta">
                 <div><span class="meta-label">docId: </span>{{ selectedDoc.docId }}</div>
                 <div v-if="selectedDoc.sourceUri"><span class="meta-label">来源: </span>{{ selectedDoc.sourceUri }}</div>
-                <div v-if="selectedDoc.sourceHint"><span class="meta-label">提示: </span>{{ selectedDoc.sourceHint }}</div>
+                <div v-if="selectedDoc.sourceHint"><span class="meta-label">格式: </span>{{ selectedDoc.sourceHint }}</div>
               </div>
               <div>
-                <div class="drawer-section-title">摘要 / 内容预览</div>
+                <div class="drawer-section-title">内容预览</div>
                 <div class="rag-md drawer-content" v-html="renderMarkdown(selectedDoc.summary || '')" />
               </div>
             </div>
@@ -503,10 +584,10 @@ function onKeywordInput(e: Event) {
 
 <style scoped>
 .page-root { padding: 24px 32px; flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; }
-.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .header-actions { display: flex; gap: 8px; }
-.page-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--lx-text); }
+.page-title { margin: 0; font-size: 19px; font-weight: 700; color: var(--lx-text); }
 .chip { font-size: 12px; border-radius: 999px; padding: 4px 10px; }
 .chip-accent { color: var(--lx-accent-strong); background: var(--lx-accent-soft); }
 .chip-muted { color: var(--lx-text-dim); background: var(--lx-panel-alt); }
@@ -525,31 +606,38 @@ function onKeywordInput(e: Event) {
 .btn-icon:hover { background: var(--lx-hover); color: var(--lx-text-dim); }
 .btn-icon:active { background: var(--lx-hover-strong); }
 .btn-icon:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-icon.danger { color: var(--lx-text-mute); }
 .btn-icon.danger:hover { color: var(--lx-danger); background: var(--lx-danger-soft); }
 
 .input-base { padding: 7px 10px; font-size: 13px; border: 1px solid var(--lx-border); border-radius: 6px; background: var(--lx-panel); color: var(--lx-text); outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
 .input-base:focus { border-color: var(--lx-accent); box-shadow: 0 0 0 2px rgba(31,143,99,0.15); }
 .input-base::placeholder { color: var(--lx-text-faint); }
 
-.tab-bar { display: flex; border-bottom: 1px solid var(--lx-border); margin-bottom: 20px; }
+.collection-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--lx-panel-alt); border: 1px solid var(--lx-border); border-radius: 8px; margin-bottom: 16px; }
+.collection-bar-left { display: flex; align-items: center; gap: 8px; }
+.collection-label { font-size: 12px; font-weight: 600; color: var(--lx-text-dim); white-space: nowrap; }
+.collection-hint { font-size: 11px; color: var(--lx-text-faint); }
+
+.tab-bar { display: flex; border-bottom: 1px solid var(--lx-border); margin-bottom: 16px; }
 .tab-item { padding: 10px 20px; font-size: 14px; font-weight: 500; border: none; background: transparent; cursor: pointer; color: var(--lx-text-dim); border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; transition: color 0.15s, border-color 0.15s; }
 .tab-item:hover { color: var(--lx-accent); }
 .tab-item.active { color: var(--lx-accent); border-bottom-color: var(--lx-accent); }
 .tab-content { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 
+.docs-root { gap: 12px; }
 .docs-toolbar { display: flex; gap: 10px; align-items: center; }
-.search-box { position: relative; flex: 1; max-width: 360px; }
+.search-box { position: relative; flex: 1; max-width: 400px; }
 .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--lx-text-mute); pointer-events: none; }
 .search-input { width: 100%; padding: 7px 10px 7px 32px; }
 .search-spinner { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--lx-text-mute); animation: spin 0.8s linear infinite; }
 .file-count { font-size: 12px; color: var(--lx-text-mute); flex-shrink: 0; }
 
-.state-msg { text-align: center; padding: 40px; color: var(--lx-text-mute); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.state-msg { text-align: center; padding: 60px; color: var(--lx-text-mute); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .state-msg.error { color: var(--lx-danger); }
 .state-sub { font-size: 12px; color: var(--lx-text-faint); }
-.empty-state { text-align: center; padding: 60px 20px; color: var(--lx-text-mute); background: var(--lx-panel-alt); border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.empty-title { font-size: 14px; margin: 0; }
+
+.empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--lx-text-mute); padding: 40px; }
+.empty-icon { opacity: 0.5; }
+.empty-title { font-size: 15px; font-weight: 600; margin: 0; color: var(--lx-text-dim); }
 .empty-sub { font-size: 12px; color: var(--lx-text-faint); margin: 0; }
 .error-banner { padding: 10px 14px; border-radius: 6px; background: var(--lx-danger-soft); color: var(--lx-danger); font-size: 12px; display: flex; gap: 8px; align-items: center; }
 
@@ -563,36 +651,52 @@ function onKeywordInput(e: Event) {
 .col-name { flex: 2; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .col-center { flex: 1; min-width: 60px; text-align: center; }
 .col-act { width: 60px; flex-shrink: 0; display: flex; justify-content: center; }
-.dim { font-size: 12px; color: var(--lx-text-dim); }
 .mute { font-size: 12px; color: var(--lx-text-mute); }
 .doc-icon { color: var(--lx-accent); flex-shrink: 0; }
 .doc-title { font-size: 13px; font-weight: 500; color: var(--lx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collection-badge { font-size: 10px; color: var(--lx-accent-strong); background: var(--lx-accent-soft); padding: 1px 6px; border-radius: 3px; flex-shrink: 0; }
 .status-badge { font-size: 11px; font-weight: 500; color: var(--lx-accent-strong); background: var(--lx-accent-soft); padding: 2px 8px; border-radius: 999px; }
 .pagination-row { display: flex; justify-content: flex-end; }
 
-.retrieval-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.retrieval-query-input { flex: 1; min-width: 260px; padding: 10px 14px; font-size: 14px; border-radius: 8px; }
-.param-label { font-size: 12px; color: var(--lx-text-dim); display: flex; align-items: center; gap: 4px; }
-.param-input { padding: 6px 8px; font-size: 13px; }
-.retrieval-grid { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 12px; }
-.retrieval-col { display: flex; flex-direction: column; gap: 8px; }
-.retrieval-col-header { font-size: 13px; font-weight: 700; color: var(--lx-text); padding: 8px 12px; border-radius: 6px; background: var(--lx-panel-alt); text-align: center; }
-.retrieval-col-meta { font-size: 11px; color: var(--lx-text-mute); font-weight: 400; }
-.retrieval-empty { padding: 20px; text-align: center; color: var(--lx-text-mute); font-size: 12px; }
-.retrieval-hit { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--lx-border); display: flex; flex-direction: column; gap: 6px; }
+.retrieval-root { gap: 0; flex: 1; min-height:0; display: flex; flex-direction: column; overflow: hidden; }
+.retrieval-hero { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 60px 40px; max-width: 700px; width: 100%; margin: auto; text-align: center; }
+.retrieval-hero-icon { color: var(--lx-text-faint); }
+.retrieval-hero-title { font-size: 22px; font-weight: 700; color: var(--lx-text); margin: 0; }
+.retrieval-hero-desc { font-size: 13px; color: var(--lx-text-mute); margin: 0; }
+.retrieval-hero-input { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.retrieval-textarea { width: 100%; padding: 14px 16px; font-size: 14px; border-radius: 10px; resize: vertical; min-height: 80px; line-height: 1.6; }
+.retrieval-hero-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.retrieval-hero-params { display: flex; gap: 10px; align-items: center; }
+
+/* 搜索后: 左右布局 */
+.retrieval-panel { flex: 1; min-height: 0; display: flex; gap: 0; overflow: hidden; }
+.retrieval-sidebar { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 16px 0; border-right: 1px solid var(--lx-border); overflow-y: auto; }
+.retrieval-sidebar-header { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.retrieval-sidebar-title { font-size: 13px; font-weight: 700; color: var(--lx-text); }
+.retrieval-sidebar-textarea { width: 100%; padding: 10px 12px; font-size: 13px; border-radius: 8px; resize: vertical; min-height: 80px; line-height: 1.5; box-sizing: border-box; }
+.retrieval-sidebar-params { display: flex; flex-direction: column; gap: 10px; }
+.param-group { display: flex; flex-direction: column; gap: 4px; }
+.param-group-label { font-size: 11px; font-weight: 600; color: var(--lx-text-mute); text-transform: uppercase; letter-spacing: 0.05em; }
+.retrieval-sidebar-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--lx-text-mute); padding: 20px 0; }
+.retrieval-sidebar-empty p { margin: 0; font-size: 13px; }
+
+.retrieval-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-left: 16px; overflow: hidden; }
+.results-header { font-size: 12px; color: var(--lx-text-mute); padding: 8px 0 4px; flex-shrink: 0; }
+
+.retrieval-list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.retrieval-hit { padding: 10px 14px; border-radius: 6px; border: 1px solid var(--lx-border); border-left: 3px solid var(--lx-accent); display: flex; flex-direction: column; gap: 6px; background: var(--lx-panel); }
 .hit-meta { display: flex; justify-content: space-between; align-items: center; }
-.hit-score { font-size: 11px; font-weight: 600; }
-.hit-source { font-size: 10px; color: var(--lx-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.hit-score { font-size: 12px; font-weight: 700; }
+.hit-source { font-size: 10px; color: var(--lx-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
 .hit-bar { height: 3px; border-radius: 2px; background: var(--lx-border); }
 .hit-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
-.hit-content { font-size: 12px; color: var(--lx-text); line-height: 1.5; max-height: 120px; overflow: auto; }
+.hit-content { font-size: 13px; color: var(--lx-text); line-height: 1.6; max-height: 150px; overflow: auto; }
 
 .settings-root { overflow: hidden; }
 .settings-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--lx-border); flex-shrink: 0; }
 .settings-bar-left { display: flex; align-items: center; gap: 10px; }
 .settings-bar-right { display: flex; gap: 8px; }
 .settings-bar-title { font-size: 14px; font-weight: 600; color: var(--lx-text); }
-.settings-bar-hint { font-size: 12px; color: var(--lx-text-mute); }
 .settings-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 8px 24px 0; }
 
 .cfg-card { border: 1px solid var(--lx-border); border-radius: 10px; background: var(--lx-panel); overflow: hidden; margin-bottom: 12px; }
@@ -609,7 +713,6 @@ function onKeywordInput(e: Event) {
 .cfg-card-body { border-top: 1px solid var(--lx-border); padding: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .cfg-card-body.dimmed { opacity: 0.4; transition: opacity 0.2s; }
 .cfg-check-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lx-text-dim); cursor: pointer; margin-right: 6px; flex-shrink: 0; }
-.cfg-skeleton { height: 52px; border-radius: 10px; border: 1px solid var(--lx-border); background: var(--lx-panel-alt); margin-bottom: 12px; animation: cfg-pulse 1.2s ease-in-out infinite; }
 .cfg-footer-note { font-size: 11px; color: var(--lx-text-faint); padding: 4px 0 0; display: flex; align-items: center; gap: 6px; }
 .ping-badge { font-size: 11px; margin-right: 6px; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; max-width: 215px; }
 .ping-badge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -623,13 +726,12 @@ function onKeywordInput(e: Event) {
 .cfg-input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--lx-border); border-radius: 6px; background: var(--lx-panel); color: var(--lx-text); box-sizing: border-box; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
 .cfg-input:focus { border-color: var(--lx-accent); box-shadow: 0 0 0 2px rgba(31,143,99,0.15); }
 .cfg-input:disabled { opacity: 0.4; cursor: not-allowed; }
-.pagination-row { display: flex; justify-content: flex-end; }
 
 .drawer-overlay { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; }
 .drawer-overlay::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.18); }
-.drawer-panel { position: relative; width: 640px; max-width: 92vw; height: 100%; background: var(--lx-panel); box-shadow: -4px 0 24px rgba(0,0,0,0.10); display: flex; flex-direction: column; overflow: hidden; }
+.drawer-panel { position: relative; width: 480px; max-width: 92vw; height: 100%; background: var(--lx-panel); box-shadow: -4px 0 24px rgba(0,0,0,0.10); display: flex; flex-direction: column; overflow: hidden; }
 .drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--lx-border); flex-shrink: 0; }
-.drawer-header h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--lx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 500px; }
+.drawer-header h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--lx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 380px; }
 .drawer-body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .drawer-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .drawer-meta { padding: 12px; border-radius: 6px; background: var(--lx-panel-alt); font-size: 12px; color: var(--lx-text-dim); line-height: 1.8; }
@@ -651,54 +753,6 @@ function onKeywordInput(e: Event) {
 .rag-md :deep(pre) { background: rgba(0,0,0,.05); padding: 10px; border-radius: 6px; overflow-x: auto; }
 .rag-md :deep(blockquote) { border-left: 3px solid rgba(0,0,0,.15); padding-left: 10px; color: #666; margin: .3em 0; }
 
-@keyframes cfg-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.9; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .animate-spin { animation: spin 0.8s linear infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .cfg-card-header, .cfg-card-header:hover, .cfg-card-header:active { transition: none !important; transform: none !important; }
-  * { animation-duration: 0.01ms !important; }
-}
-</style>
-
-<!-- 非 scoped 样式：抽屉内 v-html 渲染的 markdown/HTML 内容 → 需要非 scoped 才能命中动态 DOM -->
-<style>
-/* ===== 文档抽屉内容渲染 ===== */
-.rag-md h1, .rag-md h2, .rag-md h3, .rag-md h4, .rag-md h5, .rag-md h6 {
-  margin: .8em 0 .3em; font-weight: 600; color: var(--lx-text);
-}
-.rag-md h1 { font-size: 1.3em; border-bottom: 1px solid var(--lx-border); padding-bottom: .3em; }
-.rag-md h2 { font-size: 1.15em; }
-.rag-md h3 { font-size: 1.05em; }
-.rag-md p { margin: .4em 0; line-height: 1.7; }
-.rag-md ul, .rag-md ol { padding-left: 1.5em; margin: .3em 0; }
-.rag-md li { margin: .15em 0; }
-.rag-md code {
-  background: color-mix(in srgb, var(--lx-accent) 10%, transparent);
-  padding: 1px 5px; border-radius: 3px; font-size: .88em; font-family: var(--font-mono, monospace);
-}
-.rag-md pre {
-  background: var(--lx-panel);
-  border: 1px solid var(--lx-border);
-  padding: 12px; border-radius: 8px; overflow-x: auto; font-size: .85em;
-  line-height: 1.5;
-}
-.rag-md pre code { background: none; padding: 0; }
-.rag-md blockquote {
-  border-left: 3px solid var(--lx-accent);
-  padding: 4px 14px; margin: .5em 0;
-  color: var(--lx-text-dim); background: color-mix(in srgb, var(--lx-accent) 5%, transparent);
-  border-radius: 0 6px 6px 0;
-}
-.rag-md table {
-  width: 100%; border-collapse: collapse; margin: .5em 0; font-size: .9em;
-}
-.rag-md th, .rag-md td {
-  border: 1px solid var(--lx-border); padding: 6px 10px; text-align: left;
-}
-.rag-md th { background: var(--lx-panel-alt); font-weight: 600; }
-.rag-md a { color: var(--lx-accent); text-decoration: underline; }
-.rag-md img { max-width: 100%; border-radius: 6px; }
-.rag-md hr { border: none; border-top: 1px solid var(--lx-border); margin: 1em 0; }
-.rag-md strong { font-weight: 600; }
 </style>

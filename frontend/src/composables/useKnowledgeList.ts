@@ -13,7 +13,7 @@ export function useKnowledgeList() {
   const collectionFilter = ref('')
   const mountFilter = ref<MountFilter>('all')
   const page = ref(1)
-  const pageSize = ref(20)
+  const pageSize = ref(5)
   const totalElements = ref(0)
   const totalPages = ref(0)
   const workspaceStore = useWorkspaceStore()

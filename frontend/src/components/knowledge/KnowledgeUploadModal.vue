@@ -15,6 +15,7 @@ const props = defineProps<{
   visible: boolean
   directory: string
   collections?: string[]
+  activeCollection?: string
 }>()
 
 const emit = defineEmits<{
@@ -30,7 +31,7 @@ const MAX_STEP = 3
 const selectedFiles = ref<File[]>([])
 const textContent = ref('')
 const titleInput = ref('')
-const collectionInput = ref('default')
+const collectionInput = ref(props.activeCollection || 'default')
 const fileInput = ref<HTMLInputElement | null>(null)
 const dragging = ref(false)
 const isTextMode = ref(false)
@@ -196,7 +197,7 @@ watch(() => props.visible, (v) => {
     selectedFiles.value = []
     textContent.value = ''
     titleInput.value = ''
-    collectionInput.value = 'default'
+    collectionInput.value = props.activeCollection || 'default'
     uploadResults.value = []
     uploadProgress.value = 0
     allDone.value = false
