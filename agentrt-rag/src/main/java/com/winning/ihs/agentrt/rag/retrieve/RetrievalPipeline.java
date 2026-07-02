@@ -128,6 +128,11 @@ public class RetrievalPipeline {
                 .map(r -> new KnowledgePassage(r.id(), r.docId(), r.content(), r.score(), r.metadata(), r.sourceUri()))
                 .collect(Collectors.toList());
 
+        // small-to-big 父块扩展：展开到相邻 chunk
+        if (properties.getSearch().getSmallToBig().isEnabled() && !results.isEmpty()) {
+            results = expandToAdjacentChunks(results, scope, collection);
+        }
+
         log.debug("RAG retrieval: mode={} query='{}' -> {} results (candidates={})",
                 mode, query.query().length() > 50 ? query.query().substring(0, 50) + "..." : query.query(),
                 results.size(), candidates.size());
@@ -179,5 +184,29 @@ public class RetrievalPipeline {
             case "hybrid_rerank" -> RetrieveMode.HYBRID_RERANK;
             default -> RetrieveMode.HYBRID;
         };
+    }
+
+    private List<KnowledgePassage> expandToAdjacentChunks(List<KnowledgePassage> hits,
+                                                           String scope, String collection) {
+        int adj = properties.getSearch().getSmallToBig().getAdjacentCount();
+        if (adj <= 0) return hits;
+        List<KnowledgePassage> expanded = new ArrayList<>();
+        for (var hit : hits) {
+            String chunkId = hit.id();
+            int hashIdx = chunkId.lastIndexOf('#');
+            if (hashIdx < 0) { expanded.add(hit); continue; }
+            String docId = chunkId.substring(0, hashIdx);
+            int seq;
+            try { seq = Integer.parseInt(chunkId.substring(hashIdx + 1)); }
+            catch (NumberFormatException e) { expanded.add(hit); continue; }
+            List<Chunk> neighbors = vectorStore.getAdjacentChunks(docId, seq, adj, scope, collection);
+            if (neighbors.isEmpty()) { expanded.add(hit); continue; }
+            StringBuilder sb = new StringBuilder();
+            for (var n : neighbors) sb.append(n.content()).append("\n");
+            sb.append(hit.content());
+            expanded.add(new KnowledgePassage(hit.id(), hit.docId(), sb.toString(),
+                    hit.score(), hit.metadata(), hit.sourceUri()));
+        }
+        return expanded;
     }
 }

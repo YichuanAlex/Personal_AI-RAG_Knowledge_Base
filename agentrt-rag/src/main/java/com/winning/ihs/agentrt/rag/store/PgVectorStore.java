@@ -4,6 +4,7 @@ import com.winning.ihs.agentrt.rag.config.RagProperties;
 import com.winning.ihs.agentrt.rag.spi.RagVectorStore;
 import com.winning.ihs.agentrt.rag.spi.ScoredRecord;
 import com.winning.ihs.agentrt.rag.spi.VectorRecord;
+import com.winning.ihs.agentrt.rag.spi.Chunk;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +14,6 @@ import java.security.NoSuchAlgorithmException;
 import java.sql.*;
 import java.time.Instant;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /** pgvector VectorStore —— JDBC 直连，零 MyBatis。DataSource 由 Spring 托管注入。 */
 public class PgVectorStore implements RagVectorStore {
@@ -25,8 +25,6 @@ public class PgVectorStore implements RagVectorStore {
     public PgVectorStore(RagProperties p, DataSource dataSource) { this.props = p; this.dataSource = dataSource; }
 
     public JDBCMappers mappers() { return new JDBCMappers(dataSource); }
-
-
 
     @Override public void ensureSchema(int dim) {
         if (schemaReady) return;
@@ -69,19 +67,23 @@ public class PgVectorStore implements RagVectorStore {
     }
 
     private void upsertChunk(Connection c, VectorRecord r) throws SQLException {
-        // dedup
         try (var ps = c.prepareStatement("SELECT content_hash FROM agentrt_knowledge_chunk WHERE doc_id=? AND content_hash=? LIMIT 1")) {
             ps.setString(1, r.docId()); ps.setString(2, hashContent(r.content()));
             try (var rs = ps.executeQuery()) { if (rs.next()) return; }
         }
-        try (var ps = c.prepareStatement(
-                "INSERT INTO agentrt_knowledge_chunk (id,doc_id,collection,workspace_scope,seq,content,context_prefix,tokens,embedding,token_count,source_uri,content_hash,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?::vector,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET content=EXCLUDED.content,context_prefix=EXCLUDED.context_prefix,tokens=EXCLUDED.tokens,embedding=EXCLUDED.embedding,token_count=EXCLUDED.token_count,source_uri=EXCLUDED.source_uri,content_hash=EXCLUDED.content_hash,updated_at=EXCLUDED.updated_at")) {
+        boolean hasEmbedding = r.embedding() != null && r.embedding().length > 0;
+        String sql = hasEmbedding
+            ? "INSERT INTO agentrt_knowledge_chunk (id,doc_id,collection,workspace_scope,seq,content,context_prefix,tokens,embedding,token_count,source_uri,content_hash,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?::vector,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET content=EXCLUDED.content,context_prefix=EXCLUDED.context_prefix,tokens=EXCLUDED.tokens,embedding=EXCLUDED.embedding,token_count=EXCLUDED.token_count,source_uri=EXCLUDED.source_uri,content_hash=EXCLUDED.content_hash,updated_at=EXCLUDED.updated_at"
+            : "INSERT INTO agentrt_knowledge_chunk (id,doc_id,collection,workspace_scope,seq,content,context_prefix,tokens,token_count,source_uri,content_hash,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET content=EXCLUDED.content,context_prefix=EXCLUDED.context_prefix,tokens=EXCLUDED.tokens,token_count=EXCLUDED.token_count,source_uri=EXCLUDED.source_uri,content_hash=EXCLUDED.content_hash,updated_at=EXCLUDED.updated_at";
+        try (var ps = c.prepareStatement(sql)) {
             ps.setString(1, r.docId()+"#"+r.seq()); ps.setString(2, r.docId()); ps.setString(3, r.collection());
             ps.setString(4, r.workspaceScope()); ps.setInt(5, r.seq()); ps.setString(6, r.content());
             ps.setString(7, r.contextPrefix()); ps.setString(8, r.tokens());
-            ps.setString(9, vecStr(r.embedding())); ps.setInt(10, r.tokenCount());
-            ps.setString(11, r.sourceUri()); ps.setString(12, r.contentHash());
-            ps.setTimestamp(13, Timestamp.from(Instant.now())); ps.setTimestamp(14, Timestamp.from(Instant.now()));
+            int idx = 9;
+            if (hasEmbedding) { ps.setString(idx++, vecStr(r.embedding())); }
+            ps.setInt(idx++, r.tokenCount());
+            ps.setString(idx++, r.sourceUri()); ps.setString(idx++, r.contentHash());
+            ps.setTimestamp(idx++, Timestamp.from(Instant.now())); ps.setTimestamp(idx, Timestamp.from(Instant.now()));
             ps.executeUpdate();
         }
     }
@@ -116,6 +118,29 @@ public class PgVectorStore implements RagVectorStore {
             log.info("RAG deleted {}: {} chunks", id, n);
             return n;
         } catch (Exception e) { log.error("RAG delete err", e); return 0; }
+    }
+
+    @Override
+    public List<Chunk> getAdjacentChunks(String docId, int seq, int adjacentCount,
+                                          String scope, String collection) {
+        try (var c = dataSource.getConnection();
+             var ps = c.prepareStatement(
+                     "SELECT seq, content FROM agentrt_knowledge_chunk WHERE doc_id=? AND seq>=? AND seq<=? AND status='active' AND seq!=? ORDER BY seq LIMIT ?")) {
+            ps.setString(1, docId);
+            ps.setInt(2, Math.max(0, seq - adjacentCount));
+            ps.setInt(3, seq + adjacentCount);
+            ps.setInt(4, seq);
+            ps.setInt(5, adjacentCount * 2);
+            try (var rs = ps.executeQuery()) {
+                List<Chunk> list = new ArrayList<>();
+                while (rs.next())
+                    list.add(new Chunk(rs.getInt(1), rs.getString(2), null, 0, Map.of()));
+                return list;
+            }
+        } catch (Exception e) {
+            log.debug("smallToBig: getAdjacentChunks failed for {}/{}: {}", docId, seq, e.getMessage());
+            return List.of();
+        }
     }
 
     static String vecStr(float[] v) {

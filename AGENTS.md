@@ -85,10 +85,10 @@ TS 迁移（/command 等）:
 
 | 服务 | 端口 |
 |------|------|
-| agt2java | 5700（`/agentrt`） |
-| chatmsg | 3700 |
-| ihsmdt（MCP） | 8091 |
-| PostgreSQL | 5434 / `agserver` |
+| frontend（Vue/Vite） | **5173** | `npx vite`，代理 `/api` `/agentrt` → backend |
+| backend（Spring Boot） | **5800** | `mvn -pl backend spring-boot:run` |
+| ihsmdt（MCP） | 8091 | 由 `../ihsmdt/devctl.sh` 管理 |
+| PostgreSQL | 5434 / `agserver` | |
 
 - 数据：`agt2java/.run/data`；记忆：`agt2java/.run/data/memory`；日志：`agt2java/.run/logs`
 - 默认 workspace：`/Users/admin/Documents/agentrt/ihsmdt/mdt-agt`
@@ -110,8 +110,8 @@ cd /Users/admin/Documents/agentrt
 
 改 `agt2java/src/main/**`、`src/main/resources/**` 或影响运行的 `chatmsg` 后：
 
-1. `./devctl.sh restart …`
-2. 浏览器 `http://127.0.0.1:3700`，**新建会话**端到端验证
+1. `./devctl.sh restart backend`
+2. 浏览器 **`http://localhost:5173`**，**新建会话**端到端验证
 3. 可选：`cd agentrt/agt2java && mvn -Dtest=<Class> test`
 4. **禁止**仅用 curl/mvn test 后声称「浏览器已验证通过」
 

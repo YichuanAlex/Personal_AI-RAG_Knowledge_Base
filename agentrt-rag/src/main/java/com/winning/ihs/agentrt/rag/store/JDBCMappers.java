@@ -97,10 +97,10 @@ public class JDBCMappers {
     public List<KnowledgeChunkEntity> searchByTokens(String tsquery, int limit, String scope, String collection) {
         String sql = """
             SELECT id, doc_id, content, context_prefix, metadata, source_uri,
-                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), to_tsquery('simple', ?)) AS score
+                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), websearch_to_tsquery('simple', ?)) AS score
             FROM agentrt_knowledge_chunk
             WHERE status = 'active'
-              AND to_tsvector('simple', coalesce(tokens, content)) @@ to_tsquery('simple', ?)
+              AND to_tsvector('simple', coalesce(tokens, content)) @@ websearch_to_tsquery('simple', ?)
               AND (? = '' OR workspace_scope = ? OR workspace_scope = '')
               AND (? = '' OR collection = ? OR collection = 'default')
             ORDER BY score DESC LIMIT ?""";
@@ -116,10 +116,10 @@ public class JDBCMappers {
     public List<KnowledgeChunkEntity> searchByTokensFiltered(String tsquery, int limit, String scope, String collection, Map<String, String> filters) {
         StringBuilder sql = new StringBuilder("""
             SELECT id, doc_id, content, context_prefix, metadata, source_uri,
-                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), to_tsquery('simple', ?)) AS score
+                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), websearch_to_tsquery('simple', ?)) AS score
             FROM agentrt_knowledge_chunk
             WHERE status = 'active'
-              AND to_tsvector('simple', coalesce(tokens, content)) @@ to_tsquery('simple', ?)
+              AND to_tsvector('simple', coalesce(tokens, content)) @@ websearch_to_tsquery('simple', ?)
               AND (? = '' OR workspace_scope = ? OR workspace_scope = '')
               AND (? = '' OR collection = ? OR collection = 'default') """);
         if (filters != null) {

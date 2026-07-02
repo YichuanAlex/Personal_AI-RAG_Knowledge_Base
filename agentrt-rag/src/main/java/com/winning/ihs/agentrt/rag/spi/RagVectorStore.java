@@ -19,4 +19,9 @@ public interface RagVectorStore {
 
     /** 建表 + HNSW 索引（幂等）。dimension 由 RagEmbedder 提供，换模型时自适应。 */
     void ensureSchema(int dimension);
+
+    /** small-to-big: 获取指定 docId 下相邻 seq 的 chunk 内容。默认空（不支持）。 */
+    default List<Chunk> getAdjacentChunks(String docId, int seq, int adjacentCount, String scope, String collection) {
+        return List.of();
+    }
 }
