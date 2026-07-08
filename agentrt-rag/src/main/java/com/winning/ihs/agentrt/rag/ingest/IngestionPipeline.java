@@ -146,7 +146,7 @@ public class IngestionPipeline {
                 var propsArtifact = properties.getArtifact();
                 // ChunkArtifactWriter — written by Flash-2, loaded reflectively until available
                 Class<?> writerClass = Class.forName("com.winning.ihs.agentrt.rag.ingest.ChunkArtifactWriter");
-                Object writer = writerClass.getDeclaredConstructor(Object.class).newInstance(propsArtifact);
+                Object writer = writerClass.getDeclaredConstructor(propsArtifact.getClass()).newInstance(propsArtifact);
                 writerClass.getMethod("write", String.class, List.class).invoke(writer, docId, hChunks);
                 // ChunkLedger — written by Flash-3
                 Class<?> ledgerClass = Class.forName("com.winning.ihs.agentrt.rag.ingest.ChunkLedger");

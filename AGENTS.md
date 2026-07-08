@@ -23,9 +23,11 @@
 | `agentrt/` | **Git 仓库根**（当前工作区） |
 | `agentrt/agt2java` | Java Runtime（**默认改动范围**） |
 | `agentrt/agentrt-rag` | RAG / Knowledge 模块 |
-| `agentrt/chatmsg` | 前端，**禁止改代码** |
+| `temp/rag-debug-workbench/` | **唯一知识库前端**（Vue/Vite，端口 5174），含 App.vue + main.ts |
 | `ihsmdt/mdt-agt` | MDT bundle / 默认 workspace |
 | `backend/` | Spring Boot 应用主入口 |
+
+> **`chatmsg/` 和 `frontend/` 目录与此项目无关，禁止改动。** 知识库前端=5174。
 
 ## 2. 目标与原则
 
@@ -72,24 +74,22 @@ TS 迁移（/command 等）:
 | `core/memory/` | 业务记忆（非 IDE 记忆） |
 | `tools/` | 内置工具 |
 
-## 5. SSE / chatmsg 协议
+## 5. 知识库前端（rag-debug-workbench）
 
-- **chatmsg 不可改**；Java 必须适配前端
-- 推送：`message.part.updated`、`message.updated`、`session.status`、`interact.*`
-- **禁止** `assistant.*`（前端会丢弃）
-- SSE data：`{"type":"...","properties":{...}}`
-- 设计：`agt2java/docs/superpowers/specs/2026-05-13-sse-event-alignment-design.md`
+- 前端代码：`temp/rag-debug-workbench/`，自包含 Vue/Vite 项目，端口 **5174**
+- 文件结构：`App.vue` + `main.ts`（简洁单文件，无路由）
+- 设计：左原文 Markdown + 右渲染 Markdown，图片 src 重写到 `/api/knowledge/parse-image`
 
 ## 6. 本地环境与数据
 
 | 服务 | 端口 |
 |------|------|
-| frontend（Vue/Vite） | **5173** | `npx vite`，代理 `/api` `/agentrt` → backend |
+| 知识库前端（rag-debug-workbench） | **5174** |
 | backend（Spring Boot） | **5800** | `mvn -pl backend spring-boot:run` |
 | ihsmdt（MCP） | 8091 | 由 `../ihsmdt/devctl.sh` 管理 |
 | PostgreSQL | 5434 / `agserver` | |
 
-- 数据：`agt2java/.run/data`；记忆：`agt2java/.run/data/memory`；日志：`agt2java/.run/logs`
+- 数据：`agt2java/.run/data`；记忆：`agt2java/.run/data/memory`；日志：`.run/hup/backend.log`
 - 默认 workspace：`ihsmdt/mdt-agt`
 - `memory.enabled`：`application.yml` 为 false，`application-local.yml` 为 true
 
@@ -101,15 +101,15 @@ TS 迁移（/command 等）:
 ./devctl.sh stop all       # 停止
 ```
 
-仅 Java / chatmsg：`restart agt2java` / `restart chatmsg`。  
+仅 Java：`restart backend`。  
 详细流程：Skill **`agentrt-devctl`**。
 
 ## 7. 开发验收
 
-改 `agt2java/src/main/**`、`src/main/resources/**` 或影响运行的 `chatmsg` 后：
+改 `agt2java/src/main/**`、`src/main/resources/**` 或 `agentrt-rag` 后：
 
 1. `./devctl.sh restart backend`
-2. 浏览器 **`http://localhost:5173`**，**新建会话**端到端验证
+2. 浏览器 **`http://localhost:5174`**，上传文档端到端验证
 3. 可选：`cd agentrt/agt2java && mvn -Dtest=<Class> test`
 4. **禁止**仅用 curl/mvn test 后声称「浏览器已验证通过」
 

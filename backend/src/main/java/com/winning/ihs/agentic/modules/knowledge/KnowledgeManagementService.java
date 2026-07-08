@@ -529,20 +529,14 @@ public class KnowledgeManagementService {
         if (path.startsWith("/") || path.startsWith("\\")) return null;
 
         try {
-            java.nio.file.Path baseDir;
-            String cfgDir = ragProperties != null
-                    ? ragProperties.getPaddleOcrVl().getImageBaseDir() : "";
-            if (cfgDir != null && !cfgDir.isBlank()) {
-                baseDir = java.nio.file.Paths.get(cfgDir, docId).normalize().toAbsolutePath();
-            } else {
-                baseDir = java.nio.file.Paths.get(".run", "data", "rag-parse", docId)
-                        .normalize().toAbsolutePath();
-            }
+            java.nio.file.Path baseDir = resolveDocParseDir(docId);
+            if (baseDir == null) return null;
             java.nio.file.Path target = baseDir.resolve(path).normalize();
             if (!target.startsWith(baseDir)) return null;
 
             // 直接命中
             if (java.nio.file.Files.exists(target)) {
+                log.info("loadParseImage: docId={} path={} 直连命中 {}", docId, path, target);
                 return java.nio.file.Files.readAllBytes(target);
             }
 
@@ -550,16 +544,18 @@ public class KnowledgeManagementService {
             if (!path.contains("page_")) {
                 String fileName = java.nio.file.Paths.get(path).getFileName().toString();
                 try (var stream = java.nio.file.Files.walk(baseDir, 4)) {
-                    return stream
+                    java.nio.file.Path hit = stream
                             .filter(p -> p.getFileName().toString().equals(fileName) && java.nio.file.Files.isRegularFile(p))
-                            .findFirst()
-                            .map(p -> {
-                                try { return java.nio.file.Files.readAllBytes(p); }
-                                catch (Exception e) { return null; }
-                            })
-                            .orElse(null);
+                            .findFirst().orElse(null);
+                    if (hit != null) {
+                        log.info("loadParseImage: docId={} path={} 递归命中 {}", docId, path, hit);
+                        return java.nio.file.Files.readAllBytes(hit);
+                    }
+                    log.warn("loadParseImage: docId={} path={} 递归未找到文件名={} baseDir={}", docId, path, fileName, baseDir);
+                    return null;
                 }
             }
+            log.warn("loadParseImage: docId={} path={} 未命中 target={}", docId, path, target);
             return null;
         } catch (Exception e) {
             log.warn("loadParseImage failed: docId={} path={} error={}", docId, path, e.getMessage());
@@ -589,37 +585,113 @@ public class KnowledgeManagementService {
     }
 
     /**
-     * 从 .run/data/rag-parse/{docId}/page_N/page.md 拼装原始解析 markdown（含 img 标签）。
-     * 按页码顺序拼接，回退到 chunk 拼接（当目录不存在时返回 null）。
+     * 解析产物目录解析（兜底版）。配置 image-base-dir 依赖 ${user.dir} 可能算错，
+     * 这里枚举多个候选 base，每个 base 下同时找 {base}/{docId} 和 {base}/{时间戳}/{docId}，
+     * 命中多个时优先「含 page_* 子目录」的（Python 输出，带图），再取时间戳最新的。
+     * 全程 INFO 日志，便于线上审查解析产物落点。
      */
+    private java.nio.file.Path resolveDocParseDir(String docId) {
+        java.util.LinkedHashSet<java.nio.file.Path> bases = new java.util.LinkedHashSet<>();
+        String cfgDir = ragProperties != null && ragProperties.getPaddleOcrVl() != null
+                ? ragProperties.getPaddleOcrVl().getImageBaseDir() : null;
+        if (cfgDir != null && !cfgDir.isBlank()) {
+            bases.add(java.nio.file.Paths.get(cfgDir).normalize().toAbsolutePath());
+        }
+        for (String rel : new String[]{
+                ".run/data/rag-parse",
+                "backend/.run/data/rag-parse",
+                "../.run/data/rag-parse"}) {
+            bases.add(java.nio.file.Paths.get(rel).normalize().toAbsolutePath());
+        }
+        log.info("resolveDocParseDir: docId={} 候选base={}", docId, bases);
+
+        java.util.List<java.nio.file.Path> found = new java.util.ArrayList<>();
+        for (java.nio.file.Path base : bases) {
+            if (!java.nio.file.Files.isDirectory(base)) {
+                log.info("resolveDocParseDir: docId={} base不存在 {}", docId, base);
+                continue;
+            }
+            java.nio.file.Path direct = base.resolve(docId).normalize();
+            if (direct.startsWith(base) && java.nio.file.Files.isDirectory(direct)) {
+                found.add(direct);
+                log.info("resolveDocParseDir: docId={} 命中直连 {} (hasPageDirs={})", docId, direct, hasPageDirs(direct));
+            }
+            try (var stream = java.nio.file.Files.list(base)) {
+                stream.filter(java.nio.file.Files::isDirectory)
+                        .map(run -> run.resolve(docId))
+                        .filter(java.nio.file.Files::isDirectory)
+                        .forEach(p -> {
+                            found.add(p);
+                            log.info("resolveDocParseDir: docId={} 命中批次 {} (hasPageDirs={})", docId, p, hasPageDirs(p));
+                        });
+            } catch (Exception e) {
+                log.warn("resolveDocParseDir: docId={} 列目录失败 base={} err={}", docId, base, e.getMessage());
+            }
+        }
+
+        if (found.isEmpty()) {
+            log.warn("resolveDocParseDir: docId={} 所有候选都没找到产物目录 bases={}", docId, bases);
+            return null;
+        }
+        java.nio.file.Path best = found.stream()
+                .max(java.util.Comparator
+                        .comparingInt((java.nio.file.Path p) -> hasPageDirs(p) ? 1 : 0)
+                        .thenComparing(p -> p.getParent() != null ? p.getParent().getFileName().toString() : ""))
+                .orElse(found.get(0));
+        log.info("resolveDocParseDir: docId={} 最终选定 -> {} (hasPageDirs={})", docId, best, hasPageDirs(best));
+        return best;
+    }
+
+    /** 目录下是否有 page_* 子目录（Python 解析输出，含图片）。 */
+    private boolean hasPageDirs(java.nio.file.Path dir) {
+        try (var s = java.nio.file.Files.list(dir)) {
+            return s.anyMatch(p -> java.nio.file.Files.isDirectory(p)
+                    && p.getFileName().toString().startsWith("page_"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private String loadRawParsedMarkdown(String docId) {
         if (docId == null || docId.isBlank() || docId.contains("..")) return null;
         try {
-            String cfgDir = ragProperties != null ? ragProperties.getPaddleOcrVl().getImageBaseDir() : "";
-            java.nio.file.Path parseDir;
-            if (cfgDir != null && !cfgDir.isBlank()) {
-                parseDir = java.nio.file.Paths.get(cfgDir, docId).normalize().toAbsolutePath();
-            } else {
-                parseDir = java.nio.file.Paths.get(".run", "data", "rag-parse", docId)
-                        .normalize().toAbsolutePath();
+            java.nio.file.Path parseDir = resolveDocParseDir(docId);
+            if (parseDir == null || !java.nio.file.Files.isDirectory(parseDir)) {
+                log.warn("loadRawParsedMarkdown: docId={} 无产物目录 -> 前端将回退chunk拼接", docId);
+                return null;
             }
-            if (!java.nio.file.Files.isDirectory(parseDir)) return null;
 
             String fromPages = readPageMdFiles(parseDir);
-            if (fromPages != null) return fromPages;
+            if (fromPages != null) {
+                int imgCount = countImgTags(fromPages);
+                log.info("loadRawParsedMarkdown: docId={} 来源=page.md 目录={} 字符={} 图片标签={}",
+                        docId, parseDir, fromPages.length(), imgCount);
+                return fromPages;
+            }
 
             // Fallback: new ParserEngine pipeline writes parsed.md at doc root
             java.nio.file.Path parsedMd = parseDir.resolve("parsed.md");
             if (java.nio.file.Files.exists(parsedMd)) {
                 try {
-                    return java.nio.file.Files.readString(parsedMd);
+                    String md = java.nio.file.Files.readString(parsedMd);
+                    log.info("loadRawParsedMarkdown: docId={} 来源=parsed.md(无page目录) 目录={} 字符={} 图片标签={}",
+                            docId, parseDir, md.length(), countImgTags(md));
+                    return md;
                 } catch (Exception ignored) {}
             }
+            log.warn("loadRawParsedMarkdown: docId={} 目录={} 既无page.md也无parsed.md", docId, parseDir);
             return null;
         } catch (Exception e) {
-            log.debug("loadRawParsedMarkdown: docId={} error={}", docId, e.getMessage());
+            log.warn("loadRawParsedMarkdown: docId={} error={}", docId, e.getMessage());
             return null;
         }
+    }
+
+    private int countImgTags(String md) {
+        if (md == null) return 0;
+        int c = 0, i = 0;
+        while ((i = md.indexOf("<img", i)) >= 0) { c++; i += 4; }
+        return c;
     }
 
     private List<java.nio.file.Path> artifactDocDirs(String docId) {
