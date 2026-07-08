@@ -1,0 +1,66 @@
+{
+  "docId" : "page-c9654418-0624-48d4-8be7-6065f45dd1f9",
+  "sourcePath" : "omnidocbench:page-c9654418-0624-48d4-8be7-6065f45dd1f9.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 15
+    },
+    "readingOrder" : [ "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "text", "formula", "text", "formula", "formula", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "代人具体常数和热力参数后,得出",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\Delta {h}{02}$ 的计算公式类似于 $\\Delta {h}{1a}$.此时温度为 $T { 2 }$,积分限改为由 $v0$ 至 $v{2}$ .代人数据后求得 $\\Delta {h}{02} { = } - 1 0 . 6",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "故相对于每千克异丁烷汽轮机所作轴功为",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "例题 8-5 压力为$25.33\\mathbf { MP a } (2 5 0 \\mathrm { a t m} )$、温度为$400\\mathrm K$的氮气,在透平机中可逆绝热地膨胀至出口压力 $0 . 5 0 7\\mathbf { M",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "解 从附录二查得氮的临界参数为$ { T c } =126 . 2\\mathrm { K} $、$p { 0 } = 33.5 \\mathrm { a t m }$.相对分子质量 $ M= 2 8 . 0 1 3 $.$R-K$方程式(7-",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "式中$a = \\frac { 0 . 4 2 7 48 R ^ { 2 } {Tc}^{2-3}} { p { c } } = \\frac { 0 . 4 2 7 4 8 \\times 8 3 1 4 ^ { 2 } \\times 1 2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- 386-",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

@@ -149,7 +149,7 @@ watch(
 )
 
 // Resolve icon component from NAV icon name string
-const iconMap: Record<string, ReturnType<typeof Bot>> = {
+const iconMap = {
   Bot,
   Zap,
   Clock3,
@@ -158,7 +158,7 @@ const iconMap: Record<string, ReturnType<typeof Bot>> = {
 }
 
 function resolveIcon(name: string) {
-  return iconMap[name] ?? Bot
+  return (iconMap as Record<string, typeof Bot>)[name] ?? Bot
 }
 
 const MORE_SUB_ROUTES = {

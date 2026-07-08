@@ -1,0 +1,56 @@
+{
+  "docId" : "ppt-stewartcalcet7e-03-02-page-012",
+  "sourcePath" : "omnidocbench:PPT_StewartCalcET7e_03_02_page_012.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "title", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Example 1 – Solution",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Further applications of the Product Rule give",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In fact, each successive differentiation adds another term $e^x$, so",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "cont'd",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "12",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=13" ]
+  }
+}

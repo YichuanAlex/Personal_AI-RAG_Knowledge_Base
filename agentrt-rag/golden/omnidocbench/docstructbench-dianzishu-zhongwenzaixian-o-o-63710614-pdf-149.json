@@ -1,0 +1,66 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-63710614-pdf-149",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-63710614.pdf_149.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "1973 年夏,江苏如皋出土了唐代早期的水密九舱木船 1 艘,船长 17.32米,最宽处1.6米,船桅残存仅 1 米多,在船舱的木板缝中还发现了 3 枚铜钱“开元通宝”.据考,此船为唐代如皋南部古横江成陆前沉没,埋入土中已 1 000 余年",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 5-10《唐船图》中的台湾船",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 5-11 1973年江苏如皋出土的唐代沉船",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 5-12 泉州后诸港宋船出土情况(现存于泉州海外交通史博物馆) (资料来源:《泉州古港史》)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 5-13 泉州宋代海船复原图 (资料来源:《中国古船图说》)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "139",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5船 的 家 族",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=88" ]
+  }
+}

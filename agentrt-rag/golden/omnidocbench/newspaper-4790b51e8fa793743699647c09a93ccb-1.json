@@ -1,0 +1,101 @@
+{
+  "docId" : "newspaper-4790b51e8fa793743699647c09a93ccb-1",
+  "sourcePath" : "omnidocbench:newspaper_4790b51e8fa793743699647c09a93ccb_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 16,
+      "text" : 60,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "title", "title", "title", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "人力资源和社会保障部",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "努力做到两节期间农民工工资基本无拖欠",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯(记者张凤云)12月13日,人力资源和社会保障部召开全国人力资源社会保障系统视频会议,贯彻落实中央经济工作会议精神,按照国务院关于保证年底农民工工资足额发放,切实维护和游稳定劳动关系的要求,对做好“两节”期间保障农民工工资支付工作进行",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "人力资源和社会保障部部长尹蔚民要求,将做好元旦,春节期间保障农民工工资支付工作作为当前重要而紧迫的任务,以建设领域企业和中小型劳动商集型加工制造企业等为重点,保证农民工工资足额发放,维护和谐稳定的劳动关系.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "尹蔚民指出,今年以来,各级人力资源社会保障部门以解决人民群众最关心,最直接最现实的利益出发,加大了保障企业工资支付和劳动纠纷调处力度,预防和解决拖欠农民工工资工作取得了积极进展.但是拖欠农民工工资问题远设有从根本上解决,部分企业拖欠工资损害",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "尹蔚民强调,各人力资社会保障部门要结合本地实际,重点要做好四个方面的工作.一是切实加大劳动保障监察执法力度.各地要会同有关部门组成联合执法检查组,进一步集中力量深入扎实地开展专项检查,在开展专项检查的回时.要进一步畅通举报投诉渠道,为农民工",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二是切实加强违及拖欠工资的劳动争议调处工作.各地要针对“商节”期间因拖欠工资问题容易引发劳动争议的突出矛盾,继续开辟劳动争议外理“绿色通道”引导农民工通过调解仲裁等法律渠道维护劳动报酬权益.要指导各类调解组织进一步加大争议调程工作力度,最大",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "三是切实发挥工资支付保障制度的作用.要按照规定及时动用工资保证金支付被施欠的工资,及时动用应急周转金等资金垫付被拖欠农民工的部分工资或生活费.建立健全建设单位或工程总承包企业负责清偿拖欠工资制度,完善工资支付监控制度,加强行政司法联动打击欠",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "要闻·综合",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail zbs2250@263.net 版式制作:刘砚坤",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:李朝民校对:赵军电话:(010)84395042",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第2版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月14日星期二",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

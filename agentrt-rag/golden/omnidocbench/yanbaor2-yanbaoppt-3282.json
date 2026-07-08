@@ -1,0 +1,76 @@
+{
+  "docId" : "yanbaor2-yanbaoppt-3282",
+  "sourcePath" : "omnidocbench:yanbaor2_yanbaoPPT_3282.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 6,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "figure", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "温度破壁",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "寻求感官刺激,尤其受到新品易感人群的偏爱",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "冰沙质地",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "水感",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "发热/热循环",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "保温",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ISSUE13 23",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "alimama",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "流苏控:偏爱流苏元素的年轻女性,浏览和购买的类目以服饰为主,家居用品为辅",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4873" ]
+  }
+}

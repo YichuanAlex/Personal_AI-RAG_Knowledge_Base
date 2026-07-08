@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2009-problems-2009-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2009_Problems_2009_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "The 70th William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 5, 2009",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A1 Let $f$ be a real-valued function on the plane such that for every square $A B C D$ in the plane, $f ( A ) + f ( B )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A2 Functions $f , g , h$ are differentiable on some open interval around 0 and satisfy the equations and initial conditi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Find an explicit formula for $f ( x )$ , valid in some open interval around 0.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A3 Let $dn$ be the determinant of the $n \\times n$ matrix whose entries, from left to right and then from top to bottom,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The argument of cos is always in radians, not degrees.) Evaluate $\\lim{n \\to \\infty} dn$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A4 Let $S$ be a set of rational numbers such that",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "docId": "book-en-6-complex-analysis-elias-m-stein-page-051",
+  "sourcePath": "omnidocbench:book_en_6.Complex.Analysis.-.Elias.M..Stein_page_051.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 1,
+        "text": 6,
+        "table": 0,
+        "figure": 0,
+        "formula": 2
+      },
+      "readingOrder": [
+        "title",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "formula",
+        "text",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "2 Cauchy's Theorem and Its Applications",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "The solution of a large number of problems can be reduced, in the last analysis, to the evaluation of definite integrals",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "After having reflected on this subject and brought together various results mentioned above, I hope to establish the pas",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "A.L.Cauchy,1827",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "In the previous chapter, we discussed several preliminary ideas in complex analysis: open sets in $\\mathbb{C}$, holomorp",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(1)",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Many results that follow, and in particular the calculus of residues, are related in one way or another to this fact.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "A precise and general formulation of Cauchy's theorem requires defining unambiguously the “interior” of a curve, and thi",
+          "page": 1,
+          "reason": null
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=52"
+    ]
+  }
+}

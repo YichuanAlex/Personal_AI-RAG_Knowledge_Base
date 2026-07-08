@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2007-solutions-2007s-page-004",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2007_Solutions_2007s_page_004.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 18,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 6
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "B-2 Put $B = \\max{0\\leq x\\leq 1} f'(x)$ and $g(x) = \\int{0}^{x} f(y) dy$. Since g(0) = g(1) = 0, the maximum value of $g",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since $\\int{0}^{\\alpha} f(x) dx = - \\int{0}^{1-\\alpha} f(1-x) dx$, we may assume that $\\alpha \\leq 1/2$. By then substit",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "as desired.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-3 First solution: Observing that $x2/2 = 13, x3/4 = 34, x4/8 = 89$, we guess that $xn = 2^{n-1}F{2n+3}$, where $Fk$ is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We prove the claim by induction; the base case $x0 = 1$ is true, and so it suffices to show that the recursion $x{n+1} =",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now $2^n\\alpha^{-(2n+3)} = (\\frac{1-\\sqrt{5}}{2})^3(3-\\sqrt{5})^n$ is between $-1$ and 0; the recursion follows since $x",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second solution: (by Catalin Zara) Since $xn$ is rational, we have $0 < xn\\sqrt{5} - \\lfloor xn\\sqrt{5} \\rfloor < 1$. We",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since $0 < 3 - \\sqrt{5} < 1$, this yields $\\lfloor x{n+1}\\sqrt{5} \\rfloor = 3x{n+1} - 4xn$, so we can rewrite the recurs",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5" ]
+  }
+}

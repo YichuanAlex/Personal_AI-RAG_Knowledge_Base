@@ -1,0 +1,66 @@
+{
+  "docId" : "page-ccd77e4e-4f94-45df-8e3d-e054a951f65f",
+  "sourcePath" : "omnidocbench:page-ccd77e4e-4f94-45df-8e3d-e054a951f65f.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 11
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "text", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "For some $ {x}{i} \\notin ( {{\\left( {\\mu }^{-1}\\left( \\hat{Y}{\\tau }^{-\\varepsilon }\\right) \\right) }^{-1},{\\mu }^{-1}(",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We obtain the following estimation of $ {M}{1} $ from (D1) that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For $ {M}{2} $ , we analogously obtain",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Substituding (D3) and (D4) into (D2) yields that for sufficiently large $ {m}{0} > 0 $ and any $ x,y \\in {\\mathbb{R}}^{d",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "36",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

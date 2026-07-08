@@ -1,0 +1,94 @@
+{
+  "docId" : "page-f8fad378-8ee9-4bb0-b195-35a4d55f3113",
+  "sourcePath" : "omnidocbench:page-f8fad378-8ee9-4bb0-b195-35a4d55f3113.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "title", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "稳中提质 蓄势前行 2023年上半年上市银行业务观察",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "图9:住房按揭贷款不良类贷款(对私)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:光大银行未披露个人住房按揭贷款不良率",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "截至2023年上半年末,11家商业银行中,农业银行、邮储银行、兴业银行和平安银行4家银行的个人住房按揭贷款不良率有所下降,其余7家银行不良率均略有上升.其中,中信银行不良率较上年末提升0.09个百分点;浦发银行的不良率最高,为 0.58%.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "从个人住房按揭贷款不良贷款余额来看,中信银行和建设银行涨幅较大,分别增长22.49%和12.92%. 邮储银行、兴业银行和平安银行的不良余额明显下降,下降幅度分别为10.43%、9.89%和7.08%.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "加强风险化解,优化信贷支持政策,促进房地产市场平稳运行",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在房地产业贷款风险显著暴露的背景下,部分商业银行就房地产业务的风险抵御成效、风险管控措施和未来展望在中报进行披露,并在业绩发布会中予以进一步的说明和阐述.商业银行房地产业务的工作重点仍将坚守政策发展方向,持续防范信用风险暴露,投放保持平稳有",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表4:部分商业银行风险抵御成效、风险管控措施及未来展望",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "88",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_8",
+      "rows" : 2,
+      "cols" : 4,
+      "html" : "<table><tr><td>银行</td><td>风险抵御成效</td><td>风险管控措施</td><td>未来展望</td></tr><tr><td>工商银行</td><td><ul><li>落实《商业银行金融资产风险分类办法》,建立健全金融资产风险分类管理体系,做好金融资产风险分类管理和第三版巴塞尔协议改革最终方案信用风险新规实施准备工作;</li><li>设立房企纾困专项再贷款、租赁住房贷款支持计划,延续实施普惠小微贷款支持工具和保交楼贷款支持计划。</li></ul></td><td><ul><li>进一步优化一般法人客户表内外信贷业务贷后管理要求,细化贷后管理维度,加强业务风险防控。</li></ul></td><td><ul><li>按照市场化、法治化原则,积极做好“保交楼”金融服务,依法保障住房金融消费者合法权益;</li><li>建立首套住房贷款利率政策动态调整机制,延长金融支持房地产市场平稳健康发展有关政策期限,保障房地产市场平稳发展。</li></ul></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "银行"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "风险抵御成效"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "风险管控措施"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

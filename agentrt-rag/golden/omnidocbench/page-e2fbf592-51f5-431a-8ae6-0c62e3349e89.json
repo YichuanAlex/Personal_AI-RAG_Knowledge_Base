@@ -1,0 +1,81 @@
+{
+  "docId" : "page-e2fbf592-51f5-431a-8ae6-0c62e3349e89",
+  "sourcePath" : "omnidocbench:page-e2fbf592-51f5-431a-8ae6-0c62e3349e89.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 23,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 11
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "formula", "title", "text", "formula", "text", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "GB 19577-2024",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "式中:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$Qc(tj)$——机组各负荷制冷量,单位为千瓦(kW);",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "${ n } { j }$——制冷季节中制冷的各温度下工作时间,单位为小时(h).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "机组各负荷制冷量$Qc(tj)$按公式(A.3)或公式(A.4)计算.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "a)当室外温度在$24\\degree \\mathrm{C} $(0负荷点)~$35\\degree \\mathrm{C} $(A点)之间时:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "b)当室外温度在$35\\degree \\mathrm{C} $(A点)~$43\\degree \\mathrm{C} $之间时:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "式中:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\varphi{\\mathrm{c}}(t{j})$——机组各负荷实测制冷量,单位为千瓦(kW).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "10",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

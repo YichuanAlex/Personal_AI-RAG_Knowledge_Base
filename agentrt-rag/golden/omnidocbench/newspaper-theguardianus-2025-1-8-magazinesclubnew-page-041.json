@@ -1,0 +1,86 @@
+{
+  "docId" : "newspaper-theguardianus-2025-1-8-magazinesclubnew-page-041",
+  "sourcePath" : "omnidocbench:newspaper_TheGuardianUS-2025-1-8@magazinesclubnew_page_041.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 42,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "great visual presentation over multiple tours, will always have a director that they have worked with for decades.” Halp",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "that technical level, or want to\".",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Halpin's longest-running relationship is 20 years with Pink, who was inspired by seeing aerialists at a Cher concert to",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "batics that now define a Pink show.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The moments of a performance that resonate, however, can be unexpected. \"Left Shark\", the much-memed backing dancer from",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "fectly with Perry's fun-filled style of the time: \"Audiences can smell fakeness a miles away - it's important that you'r",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The creative director's job is to help them to convey that, Halpin adds. He may not be known by fans of Swift, Pink or P",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "still profoundly shaped the career of pop's newest superstar, as recognised, albeit indirectly, by the Grammys. \"We didn",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Arts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "41",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Wednesday 8 January 2025 The Guardian",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=42" ]
+  }
+}

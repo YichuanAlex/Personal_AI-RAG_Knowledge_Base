@@ -1,6 +1,9 @@
 package com.winning.ihs.agentrt.rag.retrieve;
 
+import com.winning.ihs.agentrt.rag.api.KnowledgePassage;
 import com.winning.ihs.agentrt.rag.spi.ScoredRecord;
+import com.winning.ihs.agentrt.rag.spi.VectorRecord;
+import com.winning.ihs.agentrt.rag.spi.RagVectorStore;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -120,9 +123,91 @@ class RetrievalPipelineTest {
         }
     }
 
+    @Test
+    void mergeByParentShouldReplaceSiblingHitsWithParent() {
+        // 模拟 RagVectorStore: getChunkById 返回 parent 记录
+        String parentId = "doc-p#0";
+        String child1Id = "doc-p#1";
+        String child2Id = "doc-p#2";
+        String child3Id = "doc-p#3";
+
+        // 3 children hit, parent has 4 children total → coverage = 3/4 = 75% ≥ 30%
+        List<KnowledgePassage> hits = List.of(
+                passage(child1Id, "doc-p", "child1 content", 0.9, Map.of("parentChunkId", parentId)),
+                passage(child2Id, "doc-p", "child2 content", 0.8, Map.of("parentChunkId", parentId)),
+                passage(child3Id, "doc-p", "child3 content", 0.7, Map.of("parentChunkId", parentId))
+        );
+
+        var store = new RagVectorStore() {
+            @Override public void upsert(List<VectorRecord> recs) {}
+            @Override public List<ScoredRecord> search(float[] qv, int k, Map<String,String> f, String s, String c) { return List.of(); }
+            @Override public int deleteByDoc(String id, String s, String c) { return 0; }
+            @Override public void ensureSchema(int dim) {}
+            @Override public VectorRecord getChunkById(String id, String s, String c) {
+                if (parentId.equals(id)) {
+                    return new VectorRecord(parentId, "doc-p", "default", "", 0,
+                            "PARENT CONTENT: full section", null, null, 0,
+                            Map.of("key", "parentVal"), "http://parent", "hash", "title", "tokens",
+                            null, "[\"doc-p#1\",\"doc-p#2\",\"doc-p#3\",\"doc-p#4\"]", 0, "[\"section 1\"]", 1, null, null, null);
+                }
+                return null;
+            }
+        };
+
+        var props = new com.winning.ihs.agentrt.rag.config.RagProperties();
+        var pipeline = new RetrievalPipeline(null, store, null, null, props, null);
+
+        List<KnowledgePassage> merged = pipeline.mergeByParent(hits, "", "default");
+
+        assertNotNull(merged);
+        assertEquals(1, merged.size(), "Should merge 3 siblings into 1 parent");
+        KnowledgePassage result = merged.get(0);
+        assertEquals(parentId, result.id(), "Result should be the parent chunk");
+        assertTrue(result.content().contains("PARENT CONTENT"),
+                "Content should be parent content, not child fragments");
+        assertNotNull(result.metadata());
+        assertEquals("parentVal", result.metadata().get("key"),
+                "KnowledgePassage metadata should carry parent chunk's metadata");
+    }
+
+    @Test
+    void mergeByParentShouldNotMergeWithSingleSibling() {
+        String parentId = "doc-single#0";
+        List<KnowledgePassage> hits = List.of(
+                passage("doc-single#1", "doc-single", "single child", 0.9, Map.of("parentChunkId", parentId))
+        );
+
+        var store = new RagVectorStore() {
+            @Override public void upsert(List<VectorRecord> recs) {}
+            @Override public List<ScoredRecord> search(float[] qv, int k, Map<String,String> f, String s, String c) { return List.of(); }
+            @Override public int deleteByDoc(String id, String s, String c) { return 0; }
+            @Override public void ensureSchema(int dim) {}
+            @Override public VectorRecord getChunkById(String id, String s, String c) {
+                if (parentId.equals(id)) {
+                    return new VectorRecord(parentId, "doc-single", "default", "", 0,
+                            "parent content", null, null, 0, Map.of(), "http://parent", "hash", "title", "tokens",
+                            null, "[\"doc-single#1\",\"doc-single#2\"]", 0, null, 1, null, null, null);
+                }
+                return null;
+            }
+        };
+
+        var props = new com.winning.ihs.agentrt.rag.config.RagProperties();
+        var pipeline = new RetrievalPipeline(null, store, null, null, props, null);
+        List<KnowledgePassage> merged = pipeline.mergeByParent(hits, "", "default");
+
+        assertNotNull(merged);
+        assertEquals(1, merged.size(), "Single sibling should pass through unchanged");
+        assertEquals("doc-single#1", merged.get(0).id());
+    }
+
     // ===== helper =====
 
     private static ScoredRecord record(String id, String content, double score) {
         return new ScoredRecord(id, "doc-" + id, content, score, Map.of(), "/test/" + id);
+    }
+
+    private static KnowledgePassage passage(String id, String docId, String content, double score, Map<String, String> meta) {
+        return new KnowledgePassage(id, docId, content, score, meta, "/test/" + id);
     }
 }

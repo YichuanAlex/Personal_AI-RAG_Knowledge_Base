@@ -1,0 +1,79 @@
+{
+  "docId" : "yanbaopptmerge-11eeaa31ab6171a9d1ea55aeb0b167e51bffeaa8a83a97cb5e2c3fb7963bf1bf-pdf-7",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_11eeaa31ab6171a9d1ea55aeb0b167e51bffeaa8a83a97cb5e2c3fb7963bf1bf.pdf_7.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "3.2 本周重点公司新闻及公告",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表5:本周公司动态:中国奥园以现金代价2.56亿港元出售待售股份",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数据来源:Wind,公司公告,中达证券研究",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "中逹證券 CENTRAL WEALTH",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "请务必阅读正文之后的免责条款部分",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "8/12",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td>日期</td><td>对象</td><td>简述</td></tr><tr><td>2023-02-16</td><td>中国奥园</td><td>本公司全资附属公司明兴有限公司同意出售待售股份予 Best Discovery International Limited,待售股份占目标公司于本公告日期全部已发行股本的29.9%,现金代价2.56亿港元。</td></tr><tr><td>2023-02-17</td><td>中南建设</td><td>股东中南城投自2022年8月15日至2023年2月16日的6个月间,其持有的公司股份被金融机构通过集中竞价及大宗交易方式累计被动减持约1.67亿股,占公司总股份数的4.37%。被动减持后,股东中南城投拥有约19.04亿股公司股份。 占公司总股份数的49.75%。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "日期"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "对象"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "简述"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=8" ]
+  }
+}

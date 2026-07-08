@@ -1,6 +1,11 @@
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { uploadKnowledge, uploadKnowledgeFile } from '@/api/knowledgeApi'
+import {
+  uploadKnowledgeAsync,
+  uploadKnowledgeFileAsync,
+  pollIngestStatus,
+  type KnowledgeIngestJob,
+} from '@/api/knowledgeApi'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 export function useKnowledgeUpload(onSuccess: () => void) {
@@ -12,11 +17,37 @@ export function useKnowledgeUpload(onSuccess: () => void) {
   const selectedFile = ref<File | null>(null)
   const result = ref<{ docId: string; chunks: number; embedded: number; format?: string; parsedChars?: number; status?: string; failures?: string[] } | null>(null)
 
+  // 进度状态(异步摄入)
+  const progressPercent = ref(0)
+  const progressStage = ref('')
+  const progressCurrentPage = ref(0)
+  const progressTotalPages = ref(0)
+
   function resolveDirectory(): string | null {
     return workspaceStore.activeWorkspace || null
   }
 
-  /** 文件上传通路（multipart）。 */
+  function applyProgress(job: KnowledgeIngestJob) {
+    progressPercent.value = job.percent
+    progressStage.value = job.stage
+    progressCurrentPage.value = job.currentPage
+    progressTotalPages.value = job.totalPages
+  }
+
+  function finalize(job: KnowledgeIngestJob) {
+    result.value = job.result || null
+    if (job.status === 'failed') {
+      ElMessage.error('解析失败: ' + (job.error || job.failures?.join('; ') || '未知错误'))
+    } else if (job.status === 'partial') {
+      const r = job.result
+      ElMessage.warning(`部分成功: 生成 ${r?.chunks ?? 0} chunks, embedding ${r?.embedded ?? 0}/${r?.chunks ?? 0}`)
+    } else {
+      const r = job.result
+      ElMessage.success(`摄入成功: ${r?.chunks ?? 0} chunks, ${r?.embedded ?? 0} embedded, ${r?.parsedChars ?? 0} chars`)
+    }
+  }
+
+  /** 文件上传通路(multipart, 异步摄入 + 轮询进度)。 */
   async function submitFile() {
     const dir = resolveDirectory()
     if (!dir) {
@@ -29,16 +60,12 @@ export function useKnowledgeUpload(onSuccess: () => void) {
     }
     uploading.value = true
     result.value = null
+    progressPercent.value = 0
+    progressStage.value = '上传中'
     try {
-      const r = await uploadKnowledgeFile(dir, selectedFile.value, title.value || undefined, collection.value || 'default')
-      result.value = r
-      if (r.status === 'failed') {
-        ElMessage.error('解析失败: ' + (r.failures?.join('; ') || '未知错误'))
-      } else if (r.status === 'partial') {
-        ElMessage.warning(`部分成功: 生成 ${r.chunks} chunks, embedding ${r.embedded}/${r.chunks} (${r.parsedChars} chars)`)
-      } else {
-        ElMessage.success(`摄入成功: ${r.chunks} chunks, ${r.embedded} embedded, ${r.parsedChars} chars`)
-      }
+      const jobId = await uploadKnowledgeFileAsync(dir, selectedFile.value, title.value || undefined, collection.value || 'default')
+      const job = await pollIngestStatus(jobId, applyProgress)
+      finalize(job)
       reset()
       onSuccess()
     } catch (e: any) {
@@ -48,7 +75,7 @@ export function useKnowledgeUpload(onSuccess: () => void) {
     }
   }
 
-  /** 文本内容上传通路。 */
+  /** 文本内容上传通路(异步摄入 + 轮询进度)。 */
   async function submit() {
     const dir = resolveDirectory()
     if (!dir) {
@@ -61,19 +88,17 @@ export function useKnowledgeUpload(onSuccess: () => void) {
     }
     uploading.value = true
     result.value = null
+    progressPercent.value = 0
+    progressStage.value = '提交中'
     try {
-      const r = await uploadKnowledge({
+      const jobId = await uploadKnowledgeAsync({
         directory: dir,
         title: title.value || undefined,
         content: content.value,
         collection: collection.value || 'default',
       })
-      result.value = r
-      if (r.status === 'failed') {
-        ElMessage.error('摄入失败: ' + (r.failures?.join('; ') || '未知错误'))
-      } else {
-        ElMessage.success(`摄入成功: ${r.chunks} chunks, ${r.embedded} embedded`)
-      }
+      const job = await pollIngestStatus(jobId, applyProgress)
+      finalize(job)
       reset()
       onSuccess()
     } catch (e: any) {
@@ -89,7 +114,15 @@ export function useKnowledgeUpload(onSuccess: () => void) {
     content.value = ''
     selectedFile.value = null
     result.value = null
+    progressPercent.value = 0
+    progressStage.value = ''
+    progressCurrentPage.value = 0
+    progressTotalPages.value = 0
   }
 
-  return { uploading, title, collection, content, selectedFile, result, submit, submitFile, reset }
+  return {
+    uploading, title, collection, content, selectedFile, result,
+    progressPercent, progressStage, progressCurrentPage, progressTotalPages,
+    submit, submitFile, reset,
+  }
 }

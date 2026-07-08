@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 知识库系统 · 技术实现附录</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#0b1120;color:#e2e8f0;line-height:1.75;padding:0;max-width:1200px;margin:0 auto;-webkit-font-smoothing:antialiased}
+.hero{background:linear-gradient(165deg,#0b1120,#0f1730,#131c3a,#0d1428);padding:48px 40px 36px;text-align:center;border-bottom:1px solid rgba(74,144,226,.15)}
+.hero h1{font-size:28px;font-weight:800;color:#f8fafc}
+.hero p{font-size:14px;color:#64748b;margin-top:8px}
+.content{padding:32px 40px 80px}
+.sec{margin-bottom:40px}
+.sec-title{font-size:18px;font-weight:800;color:#f8fafc;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.sec-title .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;font-size:12px;font-weight:800;background:rgba(74,144,226,.18);color:#60a5fa}
+.card{background:#121a2f;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:20px;margin-bottom:14px}
+.card h3{font-size:14px;font-weight:800;color:#e2e8f0;margin-bottom:10px}
+.card h4{font-size:12px;font-weight:700;color:#94a3b8;margin:12px 0 6px}
+.card p,.card li{font-size:13px;color:#94a3b8;line-height:1.65}
+.card ul{padding-left:16px;margin:4px 0}
+.card li{margin:2px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}
+thead th{text-align:left;color:#94a3b8;padding:8px 10px;border-bottom:2px solid rgba(255,255,255,.06);font-weight:700;font-size:11px;letter-spacing:.03em}
+tbody td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:top}
+.g{color:#34d399}.b{color:#60a5fa}.y{color:#fbbf24}.d{color:#64748b}
+code{font-size:.88em;background:rgba(255,255,255,.05);padding:2px 6px;border-radius:3px;font-family:"SF Mono","Cascadia Code",ui-monospace,monospace;color:#fcd34d}
+pre{background:#080c18;border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:14px 18px;font-size:12px;line-height:1.7;font-family:"SF Mono","Cascadia Code",ui-monospace,monospace;color:#94a3b8;overflow-x:auto;margin:8px 0}
+pre .hl{color:#86efac}
+pre .kw{color:#93c5fd}
+pre .cm{color:#64748b}
+.chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-weight:700;font-size:11px}
+.ch{background:rgba(59,130,246,.18);color:#93c5fd}.cg{background:rgba(34,197,94,.18);color:#6ee7b7}
+.link{color:#60a5fa;text-decoration:none;border-bottom:1px dashed rgba(96,165,250,.3)}
+.link:hover{color:#93c5fd}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>RAG 知识库系统 · 技术实现附录</h1>
+  <p>面向 Agent 解析与深度技术审查 &middot; 包含完整源码路径、类名、方法签名、DDL、配置项</p>
+</div>
+
+<div class="content">
+
+<!-- ═══════════ 1. MODULE & DEPENDENCY ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">1</span>模块结构与依赖关系</div>
+
+  <div class="card">
+    <h3>Maven 坐标与物理路径</h3>
+    <pre>
+ihs_agtjava/                          # Git 仓库根 (聚合 pom)
+├── pom.xml                           # &lt;packaging&gt;pom&lt;/packaging&gt; + &lt;modules&gt;
+├── agt2java/                         # 主运行时 (artifactId: agentrt, Spring Boot 3.4.5)
+│   └── pom.xml                       # 新增依赖: agentrt-rag
+└── agentrt-rag/                      # RAG 独立子模块 (新增)
+    ├── pom.xml                       # 依赖: spring-ai 1.1.7 + tika 3.1.0 + jsoup 1.18.1
+    └── src/main/java/com/winning/ihs/agentrt/rag/
+</pre>
+    <table style="margin-top:10px">
+      <tr><td style="width:28%"><code>spring-ai.version</code></td><td>1.1.7 (BOM 统一管理)</td></tr>
+      <tr><td><code>tika-parsers-standard-package</code></td><td>3.1.0 (Apache Tika 完整解析包)</td></tr>
+      <tr><td><code>jsoup</code></td><td>1.18.1 (HTML 解析与 XSS 清洗)</td></tr>
+      <tr><td><code>jieba-analysis</code></td><td>1.0.3 (中文分词, 已在 agt2java classpath 中)</td></tr>
+      <tr><td><code>pgvector</code></td><td>PostgreSQL 扩展 (运行环境依赖, 非 Maven)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>依赖方向（铁律）</h3>
+    <pre>
+agt2java (主系统)
+  │  import <span class="hl">com.winning.ihs.agentrt.rag.api.*</span>  ← 唯一合法 import
+  ▼
+agentrt-rag
+  │  api/  → 门面接口 + DTO
+  │  spi/  → 可替换 Provider 接口
+  │  autoconfigure/ → @AutoConfiguration 装配
+  │  ingest/  retrieve/  store/  config/  tool/ → 内部实现
+  │
+  <span class="cm"># 禁止: agentrt-rag import agt2java/core/memory, chat, sess</span>
+  <span class="cm"># 允许: agentrt-rag import agt2java/tools/base (AgentTool 契约)</span>
+</pre>
+  </div>
+</div>
+
+<!-- ═══════════ 2. API ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">2</span>对外接口定义 (api/)</div>
+
+  <div class="card">
+    <h3>RagService — 门面接口 (主系统唯一依赖)</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../api/RagService.java</code></p>
+    <pre>
+<span class="kw">public interface</span> RagService {
+    List&lt;KnowledgePassage&gt; <span class="hl">retrieve</span>(RagQuery query);
+    IngestResult            <span class="hl">ingest</span>(IngestRequest request);
+    int                     <span class="hl">delete</span>(DeleteRequest request);
+    RagHealth               <span class="hl">health</span>();
+    List&lt;KnowledgeDoc&gt;      <span class="hl">listDocs</span>(ListDocsRequest req);
+
+    <span class="kw">final class</span> Holder { <span class="kw">public static volatile</span> RagService INSTANCE; }
+}</pre>
+    <p style="font-size:11px;color:#64748b;margin-top:4px">Holder.INSTANCE 由 RagAutoConfiguration 在装配完成后注入。接缝 B (TurnPromptBuilder) 通过 Holder 静态引用，避免循环依赖。</p>
+  </div>
+
+  <div class="grid2" style="margin-top:10px">
+    <div class="card">
+      <h4>RagQuery — 检索请求</h4>
+      <pre>
+<span class="kw">record</span> RagQuery(
+    String <span class="hl">query</span>,              // 用户查询文本
+    String workspaceScope,    // 隔离键 ('' = global)
+    String collection,        // 知识集合 ('' = default)
+    Map&lt;String,String&gt; filters, // 结构化过滤 (metadata JSONB)
+    int topK,                 // 返回条数 (默认 8)
+    double minScore,          // 相关度阈值 (默认 0.5)
+    RetrieveMode mode         // VECTOR_ONLY | HYBRID | HYBRID_RERANK
+)</pre>
+    </div>
+    <div class="card">
+      <h4>KnowledgePassage — 检索结果</h4>
+      <pre>
+<span class="kw">record</span> KnowledgePassage(
+    String id,                // chunk 唯一标识
+    String docId,             // 所属文档
+    String content,           // chunk 正文
+    double score,             // 相关度分值
+    Map&lt;String,String&gt; metadata, // 疾病/药物/科室标签
+    String sourceUri          // 溯源定位
+)</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <h4>RetrieveMode 枚举</h4>
+    <table style="width:auto">
+      <tr><td style="width:180px"><code>VECTOR_ONLY</code></td><td>仅向量路 → minScore → TopK。最快，baseline。</td></tr>
+      <tr><td><code>HYBRID</code></td><td>向量 + BM25 双路并行 → RRF 融合 → minScore+TopK。默认模式。</td></tr>
+      <tr><td><code>HYBRID_RERANK</code></td><td>+ Cross-Encoder Reranker 精排。质量最高。</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ 3. SPI ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">3</span>SPI 可替换接口 (spi/)</div>
+  <div class="sec-sub" style="font-size:13px;color:#64748b;margin-bottom:10px">6 个接口，均以 <code>@ConditionalOnProperty</code> 选择具体实现。新增实现类无需改动任何已有代码。</div>
+
+  <table>
+    <thead><tr><th style="width:22%">接口</th><th style="width:25%">默认实现</th><th style="width:18%">备选实现</th><th>关键方法</th></tr></thead>
+    <tr>
+      <td><code>RagEmbedder</code></td>
+      <td><span class="chip ch">BgeEmbedder</span> Spring AI EmbeddingModel</td>
+      <td><span class="chip cg">MockEmbedder</span></td>
+      <td><code>float[] embed(String)</code><br><code>List&lt;float[]&gt; embedBatch(List&lt;String&gt;)</code> — 真批量</td>
+    </tr>
+    <tr>
+      <td><code>RagVectorStore</code></td>
+      <td><span class="chip ch">PgVectorStore</span> JDBC 直连</td>
+      <td>Qdrant (远期)</td>
+      <td><code>void upsert(List&lt;VectorRecord&gt;)</code><br><code>List&lt;ScoredRecord&gt; search(float[],int,Map,String,String)</code><br><code>int deleteByDoc(String,String,String)</code><br><code>void ensureSchema(int dim)</code></td>
+    </tr>
+    <tr>
+      <td><code>RagChunker</code></td>
+      <td><span class="chip ch">FixedSizeChunker</span></td>
+      <td>自定义实现</td>
+      <td><code>List&lt;Chunk&gt; chunk(ParsedDocument, ChunkOptions)</code></td>
+    </tr>
+    <tr>
+      <td><code>RagLexicalRetriever</code></td>
+      <td><span class="chip ch">PgLexicalRetriever</span> Jieba + PG ts_rank</td>
+      <td>ES BM25</td>
+      <td><code>List&lt;ScoredRecord&gt; search(String,List&lt;String&gt;,int,Map,String,String)</code></td>
+    </tr>
+    <tr>
+      <td><code>RagReranker</code></td>
+      <td><span class="chip ch">BgeReranker</span> 硅基流动 API<br><span class="chip cg">NoopReranker</span> (关开关时)</td>
+      <td>本地 TEI</td>
+      <td><code>List&lt;ScoredRecord&gt; rerank(String,List&lt;ScoredRecord&gt;,int)</code></td>
+    </tr>
+    <tr>
+      <td><code>RagDocumentReader</code></td>
+      <td><span class="chip ch">TikaDocumentReader</span> (兜底)<br><span class="chip ch">JsoupHtmlReader</span> (HTML)<br><span class="chip ch">PdfDocumentReader</span> (PDF)</td>
+      <td>自定义 Reader</td>
+      <td><code>List&lt;String&gt; supportedMimeTypes()</code><br><code>ParsedDocument read(byte[], String, String)</code></td>
+    </tr>
+  </table>
+</div>
+
+<!-- ═══════════ 4. INGESTION PIPELINE ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">4</span>摄入管线实现细节 (ingest/)</div>
+
+  <div class="card">
+    <h3>IngestionPipeline.execute(IngestRequest) — 核心流程</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../ingest/IngestionPipeline.java</code></p>
+    <pre>
+<span class="cm">// Step 1: Reader — 解析文档</span>
+ParsedDocument parsed = <span class="hl">readDocument</span>(request.source());
+<span class="cm">//   → 如果 format="pdf": 走 readPdf() → PdfDocumentReader.read(bytes,title,uri)</span>
+<span class="cm">//   → 如果 format="html": 走 readHtml() → 正则清洗 script/style/html标签</span>
+<span class="cm">//   → 其他: 直接构造 ParsedDocument(content=source.content())</span>
+
+<span class="cm">// Step 2: Chunker — 切块 (500 token / 80 overlap, 不跨 ## 标题)</span>
+List&lt;Chunk&gt; chunks = <span class="hl">chunker.chunk</span>(parsed, chunkOpts);
+
+<span class="cm">// Step 3: Contextualizer (Phase 2, optional) — LLM 生成上下文前缀</span>
+<span class="kw">if</span> (ctxEnabled && contextualizer != null) {
+    List&lt;String&gt; prefixes = <span class="hl">contextualizer.contextualize</span>(chunks, parsed.title());
+    <span class="cm">// 失败不阻断: 降级空串</span>
+}
+
+<span class="cm">// Step 3.5: MedicalEntityTagger (Phase 3) — 字典匹配 150+ 医学实体</span>
+Map&lt;Integer, Map&lt;String,String&gt;&gt; tags = <span class="hl">tagger.tag</span>(chunk.content());
+
+<span class="cm">// Step 4: Embedder — 真批量向量化</span>
+List&lt;float[]&gt; embeddings = <span class="hl">embedder.embedBatch</span>(texts);
+<span class="cm">// 失败: embeddings 填 null, chunk 仍入库, 检索期走 BM25 兜底</span>
+
+<span class="cm">// Step 5: Upsert — 幂等写入</span>
+<span class="kw">if</span> (allowOverwrite) vectorStore.<span class="hl">deleteByDoc</span>(docId, scope, collection);
+<span class="hl">vectorStore.upsert</span>(records);  <span class="cm">// SHA-256 content_hash 去重</span></pre>
+  </div>
+
+  <div class="card">
+    <h3>ReaderRegistry — MIME 类型到解析器映射</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../ingest/ReaderRegistry.java</code></p>
+    <table style="font-size:11px">
+      <tr><td style="width:28%">解析策略</td><td>优先级顺序</td></tr>
+      <tr><td>1. 精确 MIME 匹配</td><td><code>application/pdf</code> → PdfDocumentReader</td></tr>
+      <tr><td>2. 主类型通配</td><td><code>text/*</code> → TikaReader (如 text/csv 未单独注册时)</td></tr>
+      <tr><td>3. 通配符兜底</td><td><code>*/*</code> → TikaDocumentReader (1000+ 格式)</td></tr>
+    </table>
+  </div>
+
+  <div class="grid2" style="margin-top:10px">
+    <div class="card">
+      <h4>TikaDocumentReader — 安全设计</h4>
+      <ul>
+        <li>大文件保护: 拒绝 > MAX_FILE_BYTES (50MB)</li>
+        <li>文本截断: 超过 MAX_TEXT_CHARS (1,000,000 字) 截断并 WARN</li>
+        <li>零异常: 失败返回 null, 不阻断流水线</li>
+        <li>MIME 魔数检测: <code>Tika.detect(byte[])</code> 自动识别格式</li>
+        <li>元数据提取: author, creationDate, content-type</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>JsoupHtmlReader — XSS 防护</h4>
+      <ul>
+        <li><code>Jsoup.clean()</code> 白名单模式</li>
+        <li>去除: script, style, onerror, onclick 等事件属性</li>
+        <li>保留: 标题 (h1-h6), 表格 (table/tr/td), 列表 (ul/ol/li), 链接文本</li>
+        <li>HTML 实体解码: &amp;nbsp; &amp;amp; &amp;lt; &amp;gt; &amp;quot;</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 5. RETRIEVAL PIPELINE ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">5</span>检索管线实现细节 (retrieve/)</div>
+
+  <div class="card">
+    <h3>RetrievalPipeline.execute(RagQuery) — 核心流程</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../retrieve/RetrievalPipeline.java</code></p>
+    <pre>
+<span class="cm">// Step 1: QueryTransformer (optional) — LLM 扩展关键词</span>
+String q = <span class="hl">queryTransformer.transform</span>(queryText);
+
+<span class="cm">// Step 2: 双路并行检索 (CompletableFuture, 4线程 daemon pool, 30s 超时)</span>
+var vf = CompletableFuture.supplyAsync(() ->
+    <span class="hl">vectorSearch</span>(q, fetchK=topK*3, scope, collection, filters), RETRIEVAL_EXECUTOR);
+var lf = CompletableFuture.supplyAsync(() ->
+    <span class="hl">lexicalRetriever.search</span>(q, List.of(), fetchK, filters, scope, collection), RETRIEVAL_EXECUTOR);
+var vecResults = vf.join();  var lexResults = lf.join();
+
+<span class="cm">// Step 3: RRF 融合 (k=60)</span>
+candidates = <span class="hl">rrfFuse</span>(vecResults, lexResults);
+<span class="cm">//   公式: score(d) = Σ w_lane / (60 + rank_in_lane(d))
+//   向量路默认权重 0.7, BM25 路 0.3 (配置在 search.vector-weight / bm25-weight)</span>
+
+<span class="cm">// Step 4: Reranker (HYBRID_RERANK mode only)</span>
+<span class="kw">if</span> (mode == HYBRID_RERANK) candidates = <span class="hl">reranker.rerank</span>(q, candidates, topK);
+
+<span class="cm">// Step 5: minScore 过滤 + TopK 截断</span>
+results = candidates.stream()
+    .filter(r -> r.score() >= minScore)
+    .limit(topK)
+    .map(KnowledgePassage::new)
+    .toList();</pre>
+  </div>
+
+  <div class="grid2" style="margin-top:10px">
+    <div class="card">
+      <h4>向量检索 — PostgreSQL SQL</h4>
+      <pre>
+<span class="cm">-- PgVectorStore.search() 实际执行的 SQL:</span>
+<span class="kw">SELECT</span> id, doc_id, content, source_uri,
+  (1 - (embedding &lt;=&gt; <span class="hl">$1::vector</span>)) <span class="kw">AS</span> s
+<span class="kw">FROM</span> agentrt_knowledge_chunk
+<span class="kw">WHERE</span> status = <span class="hl">'active'</span>
+  <span class="kw">AND</span> embedding <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> (<span class="hl">$2</span> = '' OR workspace_scope = <span class="hl">$2</span>
+           OR workspace_scope = '')
+  <span class="kw">AND</span> (<span class="hl">$4</span> = '' OR collection = <span class="hl">$4</span>
+           OR collection = 'default')
+<span class="kw">ORDER BY</span> embedding &lt;=&gt; <span class="hl">$1::vector</span>
+<span class="kw">LIMIT</span> <span class="hl">$7</span></pre>
+      <p style="font-size:10px;color:#64748b">&lt;=&gt; = pgvector cosine distance operator. workspace_scope='' 表示全局可见.</p>
+    </div>
+    <div class="card">
+      <h4>BM25 检索 — PgLexicalRetriever</h4>
+      <pre>
+<span class="cm">// 1. Jieba 分词: "急性心梗怎么治疗"</span>
+<span class="cm">//    → ["急性", "心梗", "怎么", "治疗"]</span>
+List&lt;String&gt; tokens = <span class="hl">segmenter.sentenceProcess(text)</span>;
+
+<span class="cm">// 2. 构建 ts_query: "急性 | 心梗 | 怎么 | 治疗"</span>
+String tsquery = tokens.stream()
+    .collect(Collectors.joining(<span class="hl">" | "</span>));
+
+<span class="cm">// 3. 调用 JDBC Mappers:
+//    searchByTokens(tsquery, topK, scope, coll)
+//    searchByTokensFiltered(tsquery, topK, scope, coll, filters) // 含 metadata 过滤</span></pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <h3>RRF (Reciprocal Rank Fusion) — 独立静态方法, 可被测试直接调用</h3>
+    <pre>
+<span class="kw">static</span> List&lt;ScoredRecord&gt; <span class="hl">rrfFuse</span>(List&lt;List&lt;ScoredRecord&gt;&gt; lanes, double[] weights) {
+    Map&lt;String, Double&gt; scores = <span class="kw">new</span> LinkedHashMap&lt;&gt;();
+    double k = 60.0;  <span class="cm">// 参考值, 与 L5MergeStrategy 一致</span>
+    <span class="kw">for</span> (int li = 0; li &lt; lanes.size(); li++) {
+        double w = weights[li];
+        <span class="kw">for</span> (int i = 0; i &lt; lanes.get(li).size(); i++) {
+            var r = lanes.get(li).get(i);
+            scores.merge(r.id(), <span class="hl">w / (k + i + 1)</span>, Double::sum);
+        }
+    }
+    <span class="kw">return</span> scores.entrySet().stream()
+        .sorted(Map.Entry.comparingByValue().reversed())
+        .map(...).toList();
+}</pre>
+    <p style="font-size:11px;color:#64748b">向量路权重 0.7, BM25 路权重 0.3。可扩展为多路（如将来加 GraphRAG 路）。复用 L5MergeStrategy 的 RRF 逻辑。</p>
+  </div>
+</div>
+
+<!-- ═══════════ 6. STORAGE ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">6</span>存储层实现 (store/)</div>
+
+  <div class="card">
+    <h3>DDL — 自动建表 (ensureSchema 方法)</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../store/PgVectorStore.java</code></p>
+    <pre>
+<span class="cm">-- 文档父表 (small-to-big / 溯源)</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> agentrt_knowledge_doc (
+    doc_id          TEXT <span class="kw">PRIMARY KEY</span>,
+    collection      TEXT <span class="kw">DEFAULT</span> 'default',
+    workspace_scope TEXT <span class="kw">DEFAULT</span> '',
+    title           TEXT,
+    source_uri      TEXT,
+    ingested_at     TIMESTAMPTZ <span class="kw">DEFAULT</span> now()
+);
+
+<span class="cm">-- 知识块主表</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> agentrt_knowledge_chunk (
+    id              TEXT <span class="kw">PRIMARY KEY</span>,          <span class="cm">-- docId#seq</span>
+    doc_id          TEXT <span class="kw">NOT NULL</span>,
+    collection      TEXT <span class="kw">DEFAULT</span> 'default',
+    workspace_scope TEXT <span class="kw">DEFAULT</span> '',
+    seq             <span class="kw">INT DEFAULT</span> 0,
+    content         TEXT,
+    context_prefix  TEXT,                      <span class="cm">-- LLM 生成的上下文前缀</span>
+    tokens          TEXT,                      <span class="cm">-- Jieba 分词结果 (空格分隔)</span>
+    embedding       <span class="hl">vector({dim})</span>,             <span class="cm">-- 维度由 RagEmbedder.dimension() 动态渲染</span>
+    token_count     <span class="kw">INT DEFAULT</span> 0,
+    metadata        <span class="hl">JSONB DEFAULT</span> '{}',        <span class="cm">-- 疾病/药物/科室标签</span>
+    source_uri      TEXT,
+    content_hash    TEXT,                      <span class="cm">-- SHA-256 前16位</span>
+    status          TEXT <span class="kw">DEFAULT</span> 'active',
+    created_at      TIMESTAMPTZ <span class="kw">DEFAULT</span> now(),
+    updated_at      TIMESTAMPTZ <span class="kw">DEFAULT</span> now()
+);
+
+<span class="cm">-- HNSW 向量索引 (亚毫秒级 ANN 召回)</span>
+<span class="kw">CREATE INDEX IF NOT EXISTS</span> ikc_emb
+  <span class="kw">ON</span> agentrt_knowledge_chunk
+  <span class="kw">USING</span> hnsw (embedding vector_cosine_ops);
+
+<span class="cm">-- 复合过滤索引 (workspace/collection 隔离)</span>
+<span class="cm">-- (collection, workspace_scope, status) 在查询中走 WHERE 条件</span></pre>
+  </div>
+
+  <div class="grid2" style="margin-top:10px">
+    <div class="card">
+      <h4>PgVectorStore 连接池策略</h4>
+      <ul>
+        <li>优先复用 Spring 管理的 <code>agentrtDataSource</code></li>
+        <li>不可用时自建 HikariCP: poolName=rag-pool, minIdle=1, maxPoolSize=3</li>
+        <li>独立连接池，不占用主业务数据库连接</li>
+        <li>upsert 在事务内执行 (conn.setAutoCommit(false)), 异常回滚</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>去重与幂等策略</h4>
+      <ul>
+        <li><code>hashContent(String) = SHA-256(c).substring(0,16)</code></li>
+        <li>upsert 前 check: 同 docId + 同 content_hash 跳过</li>
+        <li>allowOverwrite=true: 先 <code>deleteByDoc(docId,scope,coll)</code> 再 upsert</li>
+        <li>ON CONFLICT(id) DO UPDATE: 已存在 chunk 更新内容</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 7. CONFIGURATION ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">7</span>配置模型与自动装配</div>
+
+  <div class="card">
+    <h3>RagProperties — 完整配置键 (prefix: agentrt.rag)</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../config/RagProperties.java</code></p>
+    <pre>
+<span class="cm"># ── 总开关 ──</span>
+<span class="kw">agentrt.rag.enabled</span>: true                    <span class="cm"># 总开关, false 时整个模块不加载</span>
+<span class="kw">agentrt.rag.default-mode</span>: hybrid              <span class="cm"># vector_only | hybrid | hybrid_rerank</span>
+<span class="kw">agentrt.rag.top-k</span>: 8
+<span class="kw">agentrt.rag.min-score</span>: 0.5                    <span class="cm"># 相关度阈值 (修正 memory 检索 minScore 失效问题)</span>
+
+<span class="cm"># ── Embedding ──</span>
+<span class="kw">agentrt.rag.embedding.provider</span>: bge           <span class="cm"># bge | mock | openai | ollama</span>
+<span class="kw">agentrt.rag.embedding.model</span>: BAAI/bge-m3
+<span class="kw">agentrt.rag.embedding.dimension</span>: 1024
+<span class="kw">agentrt.rag.embedding.baseUrl</span>: https://api.siliconflow.cn/v1
+<span class="kw">agentrt.rag.embedding.apiKey</span>: ${SILICONFLOW_API_KEY}
+<span class="kw">agentrt.rag.embedding.batchSize</span>: 32
+
+<span class="cm"># ── Store ──</span>
+<span class="kw">agentrt.rag.store.provider</span>: pgvector          <span class="cm"># pgvector | qdrant</span>
+<span class="kw">agentrt.rag.store.schema</span>: agentrt
+
+<span class="cm"># ── Search ──</span>
+<span class="kw">agentrt.rag.search.vector-weight</span>: 0.7
+<span class="kw">agentrt.rag.search.bm25-weight</span>: 0.3
+<span class="kw">agentrt.rag.search.merge-mode</span>: rrf            <span class="cm"># rrf | union | weighted</span>
+<span class="kw">agentrt.rag.search.fallback-mode</span>: bm25_only
+
+<span class="cm"># ── Chunk ──</span>
+<span class="kw">agentrt.rag.chunk.size-tokens</span>: 500
+<span class="kw">agentrt.rag.chunk.overlap-tokens</span>: 80
+<span class="kw">agentrt.rag.chunk.contextual.enabled</span>: true
+
+<span class="cm"># ── Rerank ──</span>
+<span class="kw">agentrt.rag.rerank.enabled</span>: true
+<span class="kw">agentrt.rag.rerank.provider</span>: BAAI/bge-reranker-v2-m3
+<span class="kw">agentrt.rag.rerank.baseUrl</span>: https://api.siliconflow.cn
+<span class="kw">agentrt.rag.rerank.topN</span>: 5</pre>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <h3>RagAutoConfiguration — Bean 装配关系</h3>
+    <p>源码: <code>agentrt-rag/src/main/java/.../autoconfigure/RagAutoConfiguration.java</code></p>
+    <pre>
+<span class="kw">@AutoConfiguration</span>
+<span class="kw">@ConditionalOnProperty</span>(prefix="agentrt.rag", name="enabled", havingValue="true", matchIfMissing=true)
+<span class="kw">@EnableConfigurationProperties</span>(RagProperties.class)
+
+<span class="cm"># 装配优先级:</span>
+<span class="cm"># 1. 注入基础 Bean (chunker, embedder, store, lexical, reranker)</span>
+<span class="cm">#    - embedder: @ConditionalOnProperty(provider=bge) → BgeEmbedder</span>
+<span class="cm">#    - store:    @ConditionalOnProperty(provider=pgvector) → PgVectorStore</span>
+<span class="cm">#    - reranker:  rerank.enabled=true → BgeReranker, else → NoopReranker</span>
+<span class="cm"># 2. 注入增强 Bean (optional: Contextualizer, QueryTransformer → @ConditionalOnBean(ChatModel))</span>
+<span class="cm"># 3. 注入 Pipeline (IngestionPipeline, RetrievalPipeline)</span>
+<span class="cm"># 4. 注入 RagService → DefaultRagService → Holder.INSTANCE = svc</span>
+
+<span class="cm"># 装配注册文件: agentrt-rag/src/main/resources/META-INF/spring/
+#   org.springframework.boot.autoconfigure.AutoConfiguration.imports</span></pre>
+  </div>
+</div>
+
+<!-- ═══════════ 8. AGENT INTEGRATION ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">8</span>Agent 集成接缝 (唯一允许的主系统改动)</div>
+
+  <table>
+    <thead><tr><th style="width:8%">接缝</th><th style="width:18%">文件</th><th style="width:30%">改动内容</th><th>类型</th></tr></thead>
+    <tr>
+      <td><strong>A</strong></td>
+      <td><code>chat/tools/ToolRegistry.java</code></td>
+      <td>在 registerMemoryTools 旁新增 <code>registerKnowledgeTools()</code>，注入 KnowledgeSearchTool</td>
+      <td class="g">新增</td>
+    </tr>
+    <tr>
+      <td><strong>B</strong></td>
+      <td><code>chat/loop/TurnPromptBuilder.java</code></td>
+      <td>step=1 时调用 <code>RagService.Holder.INSTANCE.retrieve()</code>，注入 &lt;knowledge&gt; 块<strong>在 &lt;memory_preload&gt; 之前</strong></td>
+      <td class="g">新增</td>
+    </tr>
+    <tr>
+      <td><strong>C</strong></td>
+      <td><code>agt2java/pom.xml</code></td>
+      <td>新增 &lt;dependency&gt; agentrt-rag</td>
+      <td class="g">新增</td>
+    </tr>
+    <tr>
+      <td><strong>D</strong></td>
+      <td><code>pom.xml</code></td>
+      <td>&lt;modules&gt; 加 agentrt-rag</td>
+      <td class="g">新增</td>
+    </tr>
+  </table>
+
+  <div class="card" style="margin-top:10px">
+    <h3>上下文注入顺序 (体现优先级链)</h3>
+    <pre>
+<span class="cm">// TurnPromptBuilder, step=1:</span>
+<span class="hl">1. &lt;knowledge&gt; ... &lt;/knowledge&gt;</span>        <span class="cm">// Knowledge 优先级最高</span>
+<span class="cm">2. user core_slot (用户画像)</span>
+<span class="hl">3. &lt;memory_preload&gt; ... &lt;/memory_preload&gt;</span> <span class="cm">// 记忆系统次之</span>
+<span class="cm">4. workspace Atom / Episodic 原文</span>
+<span class="cm">5. system prompt</span></pre>
+  </div>
+</div>
+
+<!-- ═══════════ 9. TEST ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">9</span>测试与评估体系</div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>测试套件 (49 单测全绿)</h3>
+      <table style="font-size:11px">
+        <tr><td style="width:40%"><code>FixedSizeChunkerTest</code></td><td>6 tests</td><td>切块边界、overlap、标题保护</td></tr>
+        <tr><td><code>MockEmbedderTest</code></td><td>8 tests</td><td>向量维度、批量逻辑</td></tr>
+        <tr><td><code>MedicalEntityTaggerTest</code></td><td>5 tests</td><td>疾病/药物/科室标注</td></tr>
+        <tr><td><code>ContextualizerTest</code></td><td>3 tests</td><td>上下文前缀生成</td></tr>
+        <tr><td><code>PdfDocumentReaderTest</code></td><td>3 tests</td><td>PDF 解析 (真实 fixture)</td></tr>
+        <tr><td><code>ApiDtoTest</code></td><td>4 tests</td><td>DTO 序列化/反序列化</td></tr>
+        <tr><td><code>RagEvalBaselineTest</code></td><td>4 tests</td><td>recall@3, MRR, 降级, minScore</td></tr>
+        <tr><td><code>QueryTransformerTest</code></td><td>3 tests</td><td>Query 改写</td></tr>
+        <tr><td><code>RetrievalPipelineTest</code></td><td>7 tests</td><td>检索全链路</td></tr>
+        <tr><td><code>PgVectorStoreTest</code></td><td>6 tests</td><td>upsert/search/delete</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>黄金查询集 (20 queries, 4 领域文档)</h3>
+      <table style="font-size:11px">
+        <tr><td style="width:25%">心内科</td><td>"急性心梗的典型症状有哪些"</td></tr>
+        <tr><td>内分泌科</td><td>"二甲双胍的推荐起始剂量"</td></tr>
+        <tr><td>呼吸科</td><td>"社区获得性肺炎的经验性抗生素选择"</td></tr>
+        <tr><td>检验科</td><td>"空腹血糖的正常参考范围"</td></tr>
+      </table>
+      <p style="font-size:10px;color:#64748b;margin-top:6px">完整 20 条在 <code>docinfos/testcase/rag/golden-queries.md</code></p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <h3>一键评估命令</h3>
+    <pre>
+<span class="cm"># 单元测试</span>
+cd agentrt-rag && mvn test
+
+<span class="cm"># 评估测试 (带 @Tag("eval"))</span>
+mvn -Dtags=eval test
+
+<span class="cm"># 一键脚本</span>
+./agt2java/scripts/run-rag-eval.sh
+
+<span class="cm"># 端到端联调 (浏览器)</span>
+# 浏览器访问 http://127.0.0.1:3700/knowledge
+# 上传 → 列表 → 检索 → 删除 → 再检索验证不命中</pre>
+  </div>
+</div>
+
+<!-- ═══════════ 10. SOURCE INDEX ═══════════ -->
+<div class="sec">
+  <div class="sec-title"><span class="num">10</span>完整源码索引</div>
+  <table style="font-size:11px">
+    <thead><tr><th style="width:5%">#</th><th>文件</th><th>行数</th><th>职责</th></tr></thead>
+    <tr><td>1</td><td><code>agentrt-rag/pom.xml</code></td><td>-</td><td>Maven: tika 3.1.0 + jsoup 1.18.1 + spring-ai 1.1.7</td></tr>
+    <tr><td>2</td><td><code>api/RagService.java</code></td><td>~30</td><td>门面接口 (主系统唯一依赖)</td></tr>
+    <tr><td>3</td><td><code>api/RagQuery.java</code></td><td>~11</td><td>检索请求 DTO</td></tr>
+    <tr><td>4</td><td><code>api/KnowledgePassage.java</code></td><td>~10</td><td>检索结果 DTO</td></tr>
+    <tr><td>5</td><td><code>api/RetrieveMode.java</code></td><td>~8</td><td>VECTOR_ONLY / HYBRID / HYBRID_RERANK</td></tr>
+    <tr><td>6</td><td><code>api/IngestRequest.java</code></td><td>~15</td><td>摄入请求 DTO</td></tr>
+    <tr><td>7</td><td><code>api/IngestResult.java</code></td><td>~12</td><td>摄入结果 DTO (docs/chunks/embedded/failures)</td></tr>
+    <tr><td>8</td><td><code>config/RagProperties.java</code></td><td>~240</td><td>全部配置项 (@ConfigurationProperties)</td></tr>
+    <tr><td>9</td><td><code>spi/RagEmbedder.java</code></td><td>~8</td><td>向量化 SPI</td></tr>
+    <tr><td>10</td><td><code>spi/RagVectorStore.java</code></td><td>~10</td><td>向量存储 SPI</td></tr>
+    <tr><td>11</td><td><code>spi/RagChunker.java</code></td><td>~6</td><td>切分 SPI</td></tr>
+    <tr><td>12</td><td><code>spi/RagLexicalRetriever.java</code></td><td>~6</td><td>关键词检索 SPI</td></tr>
+    <tr><td>13</td><td><code>spi/RagReranker.java</code></td><td>~6</td><td>重排 SPI</td></tr>
+    <tr><td>14</td><td><code>spi/RagDocumentReader.java</code></td><td>~8</td><td>文档解析 SPI</td></tr>
+    <tr><td>15</td><td><code>ingest/IngestionPipeline.java</code></td><td>~223</td><td>摄入管线 (Reader→Chunk→Ctx→Tag→Embed→Store)</td></tr>
+    <tr><td>16</td><td><code>ingest/BgeEmbedder.java</code></td><td>~40</td><td>BGE-M3 真批量实现</td></tr>
+    <tr><td>17</td><td><code>ingest/FixedSizeChunker.java</code></td><td>~90</td><td>固定大小切块 (500t/80t + ## 边界保护)</td></tr>
+    <tr><td>18</td><td><code>ingest/Contextualizer.java</code></td><td>~70</td><td>LLM 上下文前缀生成 (Phase 2)</td></tr>
+    <tr><td>19</td><td><code>ingest/MedicalEntityTagger.java</code></td><td>~80</td><td>150+ 医疗实体字典标注 (Phase 3)</td></tr>
+    <tr><td>20</td><td><code>ingest/TikaDocumentReader.java</code></td><td>~130</td><td>Tika 兜底解析 (1000+ 格式 + 安全保护)</td></tr>
+    <tr><td>21</td><td><code>ingest/JsoupHtmlReader.java</code></td><td>~248</td><td>JSoup HTML 解析 + XSS 防护</td></tr>
+    <tr><td>22</td><td><code>ingest/ReaderRegistry.java</code></td><td>~130</td><td>MIME→Reader 分发注册中心</td></tr>
+    <tr><td>23</td><td><code>ingest/PdfDocumentReader.java</code></td><td>~60</td><td>PDFBox PDF 解析</td></tr>
+    <tr><td>24</td><td><code>retrieve/RetrievalPipeline.java</code></td><td>~170</td><td>检索管线 (双路→RRF→Rerank→TopK)</td></tr>
+    <tr><td>25</td><td><code>retrieve/PgLexicalRetriever.java</code></td><td>~35</td><td>Jieba + PG 全文 BM25 检索</td></tr>
+    <tr><td>26</td><td><code>retrieve/BgeReranker.java</code></td><td>~55</td><td>BGE-Reranker-v2-m3 精排</td></tr>
+    <tr><td>27</td><td><code>retrieve/QueryTransformer.java</code></td><td>~50</td><td>LLM Query 改写/扩展 (Phase 2)</td></tr>
+    <tr><td>28</td><td><code>store/PgVectorStore.java</code></td><td>~145</td><td>pgvector JDBC 直连 (建表/upsert/search/delete)</td></tr>
+    <tr><td>29</td><td><code>store/JDBCMappers.java</code></td><td>~80</td><td>JDBC 查询封装 (向量/BM25/分页)</td></tr>
+    <tr><td>30</td><td><code>autoconfigure/RagAutoConfiguration.java</code></td><td>~85</td><td>Spring Boot 自动装配</td></tr>
+    <tr><td>31</td><td><code>autoconfigure/DefaultRagService.java</code></td><td>~70</td><td>RagService 默认实现 (委托 Pipeline)</td></tr>
+  </table>
+</div>
+
+</div>
+</body>
+</html>

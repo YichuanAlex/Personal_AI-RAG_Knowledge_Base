@@ -1,0 +1,86 @@
+{
+  "docId" : "newspaper-thebostonglobe-2025-1-8-magazinesclubnew-page-033",
+  "sourcePath" : "omnidocbench:newspaper_TheBostonGlobe-2025-1-8@magazinesclubnew_page_033.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 40,
+      "text" : 55,
+      "table" : 0,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "figure", "text", "text", "text", "text", "title", "text", "figure", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "title", "text", "title", "text", "title", "text", "figure", "figure", "text", "title", "text", "title", "text", "text", "text", "title", "text", "title", "text", "text", "title", "text", "title", "text", "title", "text", "title", "text", "text", "title", "text", "text", "text", "title", "title", "title", "title", "title", "text", "title", "title", "title", "title", "title", "text", "title", "title", "title", "text", "title", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "10 new restaurants to try in the new year",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "►RESTAURANTS",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Continued from Page G1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "pork belly bao buns and tacos, miso eggplant, and grilled steak with chimichurri sauce.Chef Jesus Preciado's menu draws",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "647 Tremont St.,South End, Boston, 617-286-2333,www.desnudacoci- na.com.Smaller plates $\\$$6-$\\$$18, larger plates $\\$$1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Kaia",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The latest from Xenia Greek Hospitality,which brought us Bar Vlaha, Krasi,and more.This time,culinary director Brendan P",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "370 Harrison Ave.,South End,Boston,617-514-0700, www.kaiasouthend.com.Dishes $\\$$16-$\\$$44.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "WEDNESDAY, JANUARY 8, 2025",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "THE BOSTON GLOBE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "G5",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=34" ]
+  }
+}

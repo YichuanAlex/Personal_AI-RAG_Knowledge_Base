@@ -1,0 +1,91 @@
+{
+  "docId" : "newspaper-26f4ed67a5e8922e7d42b35d317ebf4b-1",
+  "sourcePath" : "omnidocbench:newspaper_26f4ed67a5e8922e7d42b35d317ebf4b_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 24,
+      "text" : 43,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text", "title", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "title", "title", "title", "text", "title", "text", "title", "text", "text", "text", "title", "text", "text", "text", "title", "figure", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "一坡一景胜一沟一乾坤",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "延庆县用青山绿水诠释发展新理念",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "郭东亮 王玉玲",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "既要绿水青山,又要金山银山.去年10月,北京市延庆县千家店全镇331平方公里晋身国家 4级景区,沟域经济发展领军全市;接待游客47.5万人次,千家店全镇实现旅游综合收入4800万元.“四季花海”大尺度打造花卉景观,全镇的花卉产业年收入突酸3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "几年来,延庆初步形成了千家店百里山水画廊”的自然山水模式,四海镇四季花海“的特色产业模式和”八达转择支坞音乐谷“的长城创意文化产业模式等沟域经济发展模式.蓬勃发展的沟域经济,也为延庆建设高端一流绿色北京示范区奠定了良好的基础.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "百里山水入画来",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“百里山水画廊”这个充满诗情画意的名字,已在不经意间走进了北京市民的生活,成为市民休闲旅游所向往的乐园.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "千家店镇位于延庆东部深山区,空气清新、山峦重叠、水景众多,林木绿化率达到 82%,拥有硅化木国家地质公园、滴水壶,乌龙峡谷等众多自然景观和朝阳寺等历史文化遗迹,形成了秀水湾、长寿岭、古家窑等特色民俗村.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "都市农业 7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月13日星期四编辑:董燕玲新闻热线:01084395244 Email: sls0318@sina.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "中共北京市委农村工作委员会、北京市农村工作委员会协办",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

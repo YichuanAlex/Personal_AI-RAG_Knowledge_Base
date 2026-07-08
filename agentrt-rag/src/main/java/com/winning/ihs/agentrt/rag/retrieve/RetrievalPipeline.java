@@ -13,6 +13,8 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
+import static java.util.stream.Collectors.toMap;
+
 public class RetrievalPipeline {
 
     private static final Logger log = LoggerFactory.getLogger(RetrievalPipeline.class);
@@ -186,15 +188,21 @@ public class RetrievalPipeline {
         };
     }
 
-    /** small-to-big 父块扩展：为每个命中的 chunk 拉取相邻 chunk 内容并拼接。 */
+    /** small-to-big 父块扩展：先用 parent-child mergeByParent，fallback 到 seq-adjacent。 */
     private List<KnowledgePassage> expandToAdjacentChunks(List<KnowledgePassage> hits,
                                                            String scope, String collection) {
+        // 先尝试 parent-child mergeByParent（hierarchical 路径）
+        if (properties.getSearch().getSmallToBig().isEnabled()) {
+            List<KnowledgePassage> merged = mergeByParent(hits, scope, collection);
+            if (merged != null) return merged;
+        }
+
         int adj = properties.getSearch().getSmallToBig().getAdjacentCount();
         if (adj <= 0) return hits;
 
+        // 原 seq-adjacent 兜底（legacy 数据或无 parent_id）
         List<KnowledgePassage> expanded = new ArrayList<>();
         for (var hit : hits) {
-            // 解析 chunk id：格式 docId#seq
             String chunkId = hit.id();
             int hashIdx = chunkId.lastIndexOf('#');
             if (hashIdx < 0) { expanded.add(hit); continue; }
@@ -204,12 +212,8 @@ public class RetrievalPipeline {
             catch (NumberFormatException e) { expanded.add(hit); continue; }
 
             List<Chunk> neighbors = vectorStore.getAdjacentChunks(docId, seq, adj, scope, collection);
-            if (neighbors.isEmpty()) {
-                expanded.add(hit);
-                continue;
-            }
+            if (neighbors.isEmpty()) { expanded.add(hit); continue; }
 
-            // 拼接相邻 chunk 内容
             StringBuilder sb = new StringBuilder();
             for (var n : neighbors) sb.append(n.content()).append("\n");
             sb.append(hit.content());
@@ -218,5 +222,105 @@ public class RetrievalPipeline {
         }
         log.debug("smallToBig: expanded {} hits (adj={})", expanded.size(), adj);
         return expanded;
+    }
+
+    /** parent-child mergeByParent：同一 parent 命中 ≥2 个 sibling child 且覆盖率 ≥30% 时，
+     * 用 parent chunk 替换碎片化 children。无 parent_id 数据返回 null 触发 seq-adjacent 兜底。 */
+    List<KnowledgePassage> mergeByParent(List<KnowledgePassage> hits,
+                                                  String scope, String collection) {
+        boolean hasParent = false;
+        for (var h : hits) {
+            if (h.metadata() != null && h.metadata().containsKey("parentChunkId")) {
+                hasParent = true;
+                break;
+            }
+        }
+        if (!hasParent) return null;
+
+        // Group hits by parentChunkId
+        Map<String, List<KnowledgePassage>> byParent = new LinkedHashMap<>();
+        for (var h : hits) {
+            String parentId = h.metadata() != null ? h.metadata().get("parentChunkId") : null;
+            if (parentId == null || parentId.isEmpty()) {
+                byParent.computeIfAbsent("__no_parent__", k -> new ArrayList<>()).add(h);
+            } else {
+                byParent.computeIfAbsent(parentId, k -> new ArrayList<>()).add(h);
+            }
+        }
+
+        List<KnowledgePassage> result = new ArrayList<>();
+        int mergedParents = 0;
+        int replacedChildren = 0;
+        for (var entry : byParent.entrySet()) {
+            if ("__no_parent__".equals(entry.getKey())) {
+                result.addAll(entry.getValue());
+                continue;
+            }
+            String parentId = entry.getKey();
+            List<KnowledgePassage> siblings = entry.getValue();
+
+            if (siblings.size() < 2) {
+                result.addAll(siblings);
+                continue;
+            }
+
+            // Get parent chunk to check children count
+            VectorRecord parent = vectorStore.getChunkById(parentId, scope, collection);
+            if (parent == null) {
+                result.addAll(siblings);
+                continue;
+            }
+
+            // Parse children_ids
+            String childrenJson = parent.childrenChunkIds();
+            List<String> allChildren = parseJsonStringArray(childrenJson);
+            if (allChildren.isEmpty()) {
+                result.addAll(siblings);
+                continue;
+            }
+
+            // Coverage check: ≥30% of children hit
+            double coverage = (double) siblings.size() / allChildren.size();
+            if (coverage >= 0.3) {
+                Map<String, String> parentMeta = parent.metadata();
+                if (parentMeta == null) parentMeta = new LinkedHashMap<>();
+                result.add(new KnowledgePassage(
+                        parent.id(), parent.docId(), parent.content(),
+                        siblings.get(0).score(), parentMeta, parent.sourceUri()
+                ));
+                mergedParents++;
+                replacedChildren += siblings.size();
+            } else {
+                result.addAll(siblings);
+            }
+        }
+
+        // Filter out header/footer chunks unless explicitly requested
+        result.removeIf(p -> {
+            if (p.metadata() == null) return false;
+            String role = p.metadata().get("blockRole");
+            return "header".equals(role) || "footer".equals(role);
+        });
+
+        log.info("mergeByParent: {} hits -> {} hits (merged {} parents, replaced {} children)", hits.size(), result.size(), mergedParents, replacedChildren);
+        return result;
+    }
+
+    private List<String> parseJsonStringArray(String json) {
+        if (json == null || json.isBlank() || "[]".equals(json)) return List.of();
+        List<String> result = new ArrayList<>();
+        try {
+            String inner = json.trim();
+            if (inner.startsWith("[") && inner.endsWith("]")) {
+                inner = inner.substring(1, inner.length() - 1);
+            }
+            for (String s : inner.split(",")) {
+                s = s.trim().replaceAll("^\"|\"$", "");
+                if (!s.isEmpty()) result.add(s);
+            }
+        } catch (Exception e) {
+            log.debug("parseJsonStringArray failed: {}", e.getMessage());
+        }
+        return result;
     }
 }

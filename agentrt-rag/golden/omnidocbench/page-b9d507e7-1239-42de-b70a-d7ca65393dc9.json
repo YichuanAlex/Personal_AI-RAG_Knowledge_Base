@@ -1,0 +1,122 @@
+{
+  "docId" : "page-b9d507e7-1239-42de-b70a-d7ca65393dc9",
+  "sourcePath" : "omnidocbench:page-b9d507e7-1239-42de-b70a-d7ca65393dc9.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 5,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table", "text", "text", "text", "title", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "比亞迪股份有限公司",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "財務報表附註",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "於二零零八年十二月三十一日",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "86",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "32. 遞延稅項(續)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "遞延稅項負債",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本集團於中國大陸產生的税項虧損為人民221,107,000元(二零零七年:人民幣176,254,000元)可於一至五年內抵銷未來應課税盈利.本集團於匈牙利產生的税項虧損為人民幣45,334,000元(二零零七年:無),可無限期用以抵銷發生虧",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根據中國企業所得税法,就於中國內地成立的外資企業向海外投資者宣派的股息徵收10%的預扣税.該規定於二零零八年一月一日起生效,適用於二零零七年十二月三十一日後錄得的盈利.倘若中國與外國投資者的司法權區簽訂税務協定,則可能採用較低預扣税税率.就",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "於二零零八年十二月三十一日,並無就確認該等附屬公司保留盈利未來分派產生的遞延税項負債計提撥備,原因為本公司控制該等附屬公司的股息政策,並認為盈利將不會於可預見未來予以分派.於二零零八年十二月三十一日,與於中國大陸的附屬公司的投資有關的暫時性",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "33. 股本",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "於二零零八年三月二十日舉行的股東大會上,本公司股東批准本公司透過將資本儲備資本化,增加本公司的註冊資本,據此,按本公司股東於二零零八年三月二十日每持有10股股份可獲配發及發行28股紅股的基準,向本公司股東轉增紅股,而本公司注册資本則由539",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 8,
+      "cols" : 4,
+      "html" : "<table><tr><td rowspan=\"2\">本集團</td><td rowspan=\"2\">建築合約收益$\\text{人民幣}^{\\prime}$000</td><td rowspan=\"2\">開發成本$\\text{人民幣}^{\\prime}$000</td><td rowspan=\"2\">總計$\\text{人民幣}^{\\prime}$000</td></tr><tr></tr><tr><td>於二零零八年一月一日</td><td>714</td><td>1,501</td><td>2,215</td></tr><tr><td>年內於損益表計入的遞延稅項(附註11)</td><td>(714)</td><td>(1,501)</td><td>(2,215)</td></tr><tr><td>於二零零八年十二月三十一日</td><td>—</td><td>—</td><td>—</td></tr><tr><td>於二零零七年一月一日</td><td>6,754</td><td>1,501</td><td>8,255</td></tr><tr><td>年內於損益表計入的遞延稅項(附註11)</td><td>(6,040)</td><td>—</td><td>(6,040)</td></tr><tr><td>於二零零七年十二月三十一日</td><td>714</td><td>1,501</td><td>2,215</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "本集團"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "建築合約收益$\\text{人民幣}^{\\prime}$000"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "開發成本$\\text{人民幣}^{\\prime}$000"
+      } ]
+    }, {
+      "tableId" : "tbox_id_7",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td rowspan=\"2\">股份</td><td rowspan=\"2\">二零零八年$\\text{人民幣}^{\\prime}$000</td><td rowspan=\"2\">二零零七年$\\text{人民幣}^{\\prime}$000</td></tr><tr></tr><tr><td>已註冊、發行及已繳足: 2,050,100,000股(二零零七年:539,500,000股)每股面值人民幣1元的普通股</td><td>2,050,100</td><td>539,500</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "股份"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "二零零八年$\\text{人民幣}^{\\prime}$000"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "二零零七年$\\text{人民幣}^{\\prime}$000"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

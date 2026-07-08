@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2008-solutions-2008s-page-004",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2008_Solutions_2008s_page_004.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 6
+    },
+    "readingOrder" : [ "text", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(by elementary algebra, or Cramer's rule), so the center of the circle is rational. This proves the desired result.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Remark: The above solution is deliberately more verbose than is really necessary. A shorter way to say this is that any",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Remark: A more explicit argument is to show that the equation of the circle through the rational points $(x1,y1),(x2,y2)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which has the form $a(x^2+y^2)+dx+ey+f=0$ for $a,d,e,f$ rational. The center of this circle is $(-d/(2a),-e/(2a))$, whic",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-2 We claim that $Fn(x) = (\\ln x - an)x^n/n!$, where $an = \\sum{k=1}^n 1/k$. Indeed, temporarily write $Gn(x) = (\\ln x",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Given the claim, we have $Fn(1) = -an/n!$ and so we need to evaluate $-\\lim{n\\to\\infty} \\frac{an}{\\ln n}$. But since the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-3 The largest possible radius is $\\frac{\\sqrt{2}}{2}$. It will be convenient to solve the problem for a hypercube of s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Choose coordinates so that the interior of the hypercube is the set $H = [-1, 1]^4$ in $\\mathbb{R}^4$. Let $C$ be a circ",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5" ]
+  }
+}

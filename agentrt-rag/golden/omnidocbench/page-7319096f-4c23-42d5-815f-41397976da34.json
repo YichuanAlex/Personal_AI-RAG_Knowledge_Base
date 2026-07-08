@@ -1,0 +1,86 @@
+{
+  "docId" : "page-7319096f-4c23-42d5-815f-41397976da34",
+  "sourcePath" : "omnidocbench:page-7319096f-4c23-42d5-815f-41397976da34.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "Section",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "省略句型",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "省略是为了突出关键词语,避免重上下文紧密连接,在句子中省去几个句子成分的句型.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一 简单句的省略",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1 省略主语:主语的省略在祈使句中经常出现",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(You)Come here",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "过来!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(It)Doesn’t matter!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "没关系!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "392",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

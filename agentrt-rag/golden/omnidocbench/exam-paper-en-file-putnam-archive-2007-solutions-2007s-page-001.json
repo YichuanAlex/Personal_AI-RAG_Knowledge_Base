@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2007-solutions-2007s-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2007_Solutions_2007s_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Solutions to the 68th William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 1, 2007",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Manjul Bhargava, Kiran Kedlaya, and Lenny Ng",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-1 The only such $\\alpha$ are $2/3, 3/2,(13 \\pm \\sqrt{601})/12$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "First solution: Let $C1$ and $C2$ be the curves $y = \\alpha x^2 + \\alpha x + \\frac{1}{24}$ and $x = \\alpha y^2 + \\alpha",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If $C{1}$ is tangent to $L$, then the point of tangency $(x,x)$ satisfies",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "by symmetry, $C2$ is tangent to $L$ there, so $C1$ and $C2$ are tangent. Writing $\\alpha = 1/(2x+1)$ in the first equati",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which simplifies to $0 = 24x^2 - 2x - 1 = (6x + 1)(4x - 1)$, or $x \\in \\{1/4, -1/6\\}$. This yields $\\alpha = 1/(2x + 1)",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

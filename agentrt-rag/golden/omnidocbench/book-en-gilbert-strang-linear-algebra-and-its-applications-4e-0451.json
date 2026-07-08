@@ -1,0 +1,76 @@
+{
+  "docId" : "book-en-gilbert-strang-linear-algebra-and-its-applications-4e-0451",
+  "sourcePath" : "omnidocbench:book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0451.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "text", "text", "formula", "formula", "text", "title", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "For linear programming, the important alternatives come when the constraints are inequalities. When is the feasible set",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "8J $Ax \\ge b$ has a solution $x \\ge 0$ or there is a $y \\le 0$ with $yA \\ge 0$ and $yb < 0$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proof. The slack variables $w = Ax - b$ change $Ax \\geq b$ into an equation. Use 8I:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It is this result that leads to a “nonconstructive proof\" of the duality theorem.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Problem Set 8.3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. What is the dual of the following problem: Minimize $x1 + x2$, subject to $x1 \\ge 0$, $x2 \\ge 0$, $2x1 \\ge 4$, $x1 +",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then, after computing $cx$ and $yb$, explain how you know they are optimal.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 8 Linear Programming and Game Theory",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "442",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=452" ]
+  }
+}

@@ -85,6 +85,10 @@ public class LazyRagService implements RagService {
                 r.getSummary() != null ? r.getSummary() : "", r.getCreatedAt(), r.getUpdatedAt())).toList();
     }
 
+    @Override public List<KnowledgeChunk> listChunks(String docId) {
+        return List.of();
+    }
+
     private static String nz(String s) { return s != null ? s : ""; }
 
     private boolean testEmbedder() { try { embedder.embed("healthcheck"); return true; } catch (Exception e) { return false; } }

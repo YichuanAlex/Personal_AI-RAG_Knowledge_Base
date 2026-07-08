@@ -1,0 +1,56 @@
+{
+  "docId" : "notes-9e951846094758afac08c620144e3a76-13",
+  "sourcePath" : "omnidocbench:notes_9e951846094758afac08c620144e3a76_13.jpg",
+  "docType" : "note",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "$ \\because $ AD//BC $ \\therefore \\triangle MAD\\sim \\triangle MBC $ $ \\therefore $相似比为 $ \\frac{AD}{BC} =\\frac{8}{10} =\\fr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "有道精品课",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "总结帝笔记—初三寒假班第三讲",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "51",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(微信公众号:实用视界)免费分享",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=14" ]
+  }
+}

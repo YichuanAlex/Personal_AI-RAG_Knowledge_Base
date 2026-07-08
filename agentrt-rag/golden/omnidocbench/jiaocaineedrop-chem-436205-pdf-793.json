@@ -1,0 +1,61 @@
+{
+  "docId" : "jiaocaineedrop-chem-436205-pdf-793",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_chem-436205.pdf_793.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Figure 7: The difference between d-orbitals in metal ions is $ \\triangle{0} $ which influences their electron spin.If $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Some of the factors that contribute to $ \\triangle{0} $ include the formal charge of the ion, the location of the ion on",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Ligand field stabilization energy (LFSE) can suggest the preferred geometry of an ion.The LFSE is calculated using the e",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "10.3.6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "https://chem.libretexts.org/@go/page/436352",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1658" ]
+  }
+}

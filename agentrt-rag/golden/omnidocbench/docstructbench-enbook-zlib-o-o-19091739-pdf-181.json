@@ -1,0 +1,91 @@
+{
+  "docId" : "docstructbench-enbook-zlib-o-o-19091739-pdf-181",
+  "sourcePath" : "omnidocbench:docstructbench_enbook-zlib-o.O-19091739.pdf_181.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 13
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "text", "formula", "formula", "text", "formula", "formula", "figure", "text", "text", "formula", "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Model We are asked to find the magnetic field due to a simple current distribution, so this example is a typical problem",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Analyse Let's start by considering a length element $ d \\vec{s} $ locateda distance r from P. The direction of the magne",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "From the geometry in Figure 29.3a, we can see that the angle between the vectors $ d \\vec{s} $ and $ \\mathrm\\; \\vec{\\bf",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Evaluate the cross product in the Biot-Savart law:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Substitute into Equation 29.1:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "From the geometry in Figure 29.3a, express r in terms of $ \\theta: $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "CHAPTER 29 MAGNETIC FIELDS",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "819",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Example 29.1 cont.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Copyright 2017 Cengage Learning.All Rights Reserved.May not be copied, scanned, or duplicated,in whole or in part. WCN 0",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=125" ]
+  }
+}

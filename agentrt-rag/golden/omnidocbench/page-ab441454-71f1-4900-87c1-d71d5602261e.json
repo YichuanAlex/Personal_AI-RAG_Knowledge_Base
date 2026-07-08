@@ -1,0 +1,82 @@
+{
+  "docId" : "page-ab441454-71f1-4900-87c1-d71d5602261e",
+  "sourcePath" : "omnidocbench:page-ab441454-71f1-4900-87c1-d71d5602261e.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "英文缩略语",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 15,
+      "cols" : 3,
+      "html" : "<table><tr><td>ASME</td><td>American Society of Mechanical Engineers</td><td>美国机械工程师协会</td></tr><tr><td>AES</td><td>Advanced Encryption Standard</td><td>高级加密标准</td></tr><tr><td>AS</td><td>Authentication Server</td><td>认证服务</td></tr><tr><td>AAA</td><td>Authentication、Authorization、Accounting</td><td>认证、授权和计费</td></tr><tr><td>AC</td><td>Attribute Certificate</td><td>属性证书</td></tr><tr><td>ADF</td><td>Access Control Decision Function</td><td>访问控制决策点</td></tr><tr><td>AEF</td><td>Access Control Enforcement Function</td><td>访问控制执行点</td></tr><tr><td>AH</td><td>Authentication Header</td><td>认证头协议</td></tr><tr><td>AP</td><td>Access Point</td><td>接入点</td></tr><tr><td>APT</td><td>Advanced Persistent Threat</td><td>高级持续性威胁</td></tr><tr><td>ARP</td><td>Address Resolution Protocol</td><td>地址解析协议</td></tr><tr><td>ALE</td><td>Annualized Loss Expectancy</td><td>年度损失期望</td></tr><tr><td>AICPA</td><td>American Institute of Certified Public Accountants</td><td>美国注册会计师协会</td></tr><tr><td>ANSI</td><td>American National Standards Institute</td><td>美国国家标准协会</td></tr><tr><td>ASTAP</td><td>Asia-Pacific Telecommunity Standardization Program</td><td>亚太地区电信标准化机构</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "ASME"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "American Society of Mechanical Engineers"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "美国机械工程师协会"
+      } ]
+    }, {
+      "tableId" : "tbox-tn22tc2f",
+      "rows" : 7,
+      "cols" : 3,
+      "html" : "<table><tr><td>BYOD</td><td>Bring Your Own Device</td><td>携带你自己的设备</td></tr><tr><td>BLP模型</td><td>Bell-LaPadula模型</td><td></td></tr><tr><td>BSS</td><td>Basic Service Set</td><td>基本服务集</td></tr><tr><td>BSA</td><td>Basic Service Area</td><td>基本服务区</td></tr><tr><td>BCP</td><td>Business Continuity Project</td><td>业务连续性计划</td></tr><tr><td>BCMS</td><td>Business Continuity Manager System</td><td>业务连续性管理系统</td></tr><tr><td>BCM</td><td>Business Continuity Manager</td><td>业务连续性管理</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "BYOD"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Bring Your Own Device"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "携带你自己的设备"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

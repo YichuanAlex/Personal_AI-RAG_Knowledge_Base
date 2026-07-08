@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-4125",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_4125.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "text", "figure", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "半角模型 - - - 邻补四边形",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "邻补四边形内含半角(邻边相等,对角互补的四边形)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 如图:四边形ABCD中,E、F分别是CD、AD上的点, $ \\angle ABC=\\angle ADC=90^{\\circ} $且 $ \\angle EBE=45^{\\circ} $ . 猜想并证明线段EF 、CE、AF之间的数量关系",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "备注:用旋转法和截长补短法两种方法证明.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 如图:四边形ABCD中,E、F分别是CD、AD上的点, $ \\angle ABC+\\angle ADC=180^{\\circ} $且 $ \\angle EBF=1/2 \\angle ABC^{\\circ} $ .猜想并证明线段EF 、",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "备注:用旋转法和截长补短法两种方法证明.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 如图:等腰直角中, $ \\angle ABC=90^{\\circ} $ ,E、F都是AC上的点,且 $ \\angle EBF=45^{\\circ} $ ,猜想并证明线段EF、CE、AF之间的数量关系.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "备注:用旋转法和截长补短法两种方法证明.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "知识点一",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "知识归纳",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4126" ]
+  }
+}

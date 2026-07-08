@@ -1,0 +1,41 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-2825",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_2825.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "“生物真是人类的好老师”:人类从大自然中得到启示,有所发明创造的事例还有很多,比如前面的课文一一《蝙蝠和雷达》等,大家还了解哪些事例?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Happy Summer Holiday Createdbywww.wallcoo.comAug2006",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2826" ]
+  }
+}

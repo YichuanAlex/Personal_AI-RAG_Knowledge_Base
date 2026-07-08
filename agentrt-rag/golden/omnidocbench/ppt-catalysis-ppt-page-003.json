@@ -1,0 +1,41 @@
+{
+  "docId" : "ppt-catalysis-ppt-page-003",
+  "sourcePath" : "omnidocbench:PPT_Catalysis.ppt_page_003.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Activation energy",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "• Molecules must be activated before they can undergo a reaction \\t– Reactants must absorb enough energy from surroundin",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

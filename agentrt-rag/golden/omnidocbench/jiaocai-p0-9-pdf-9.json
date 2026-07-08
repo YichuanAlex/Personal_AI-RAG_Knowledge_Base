@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocai-p0-9-pdf-9",
+  "sourcePath" : "omnidocbench:jiaocai_P0-9.pdf_9.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Day 2 Research Items Needed for Your Trip",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Estimate how long the trip will take if you travel 60 miles per hour. - Determine how many stops for gas you will need",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Day 3 What To Do When You Get There",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Research what you would like to do when you reach your final destination. - Design a calendar for the week.Account for",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Day 4 What Is the Cost?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Research prices for the hotel. Place this on the table from Day 1. - Calculate the total cost of the trip using the ta",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Day 5 Presentation Day",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Present your trip to the class. - Include a summary of where you would go, your calendar, the total cost, and the post",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Projects",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "P9",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1384" ]
+  }
+}

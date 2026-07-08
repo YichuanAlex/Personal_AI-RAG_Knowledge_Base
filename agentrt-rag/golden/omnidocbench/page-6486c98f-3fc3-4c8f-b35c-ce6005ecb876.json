@@ -1,0 +1,81 @@
+{
+  "docId" : "page-6486c98f-3fc3-4c8f-b35c-ce6005ecb876",
+  "sourcePath" : "omnidocbench:page-6486c98f-3fc3-4c8f-b35c-ce6005ecb876.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 13,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 12
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "text", "formula", "formula", "formula", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Hence, we know that for any $ n $ and $ \\underline{y} \\in {\\Sigma }^{ + } $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "18",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "KAO AND MARTONE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "By equation (5.2) and (5.3), we finally obtained",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which completes the proof of the claim. Then, we get",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which finishes the proof of the proposition.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Recall the notation $ {I}{\\xi ,m}^{2}\\left( t\\right) = \\left( {t,t + \\xi }\\right) \\times \\left( {{mt},{mt} + \\xi }\\right",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since we assume that $ {\\underline{z}}{p} $ is not periodic, if $ \\underline{y} \\in \\mathcal{W}\\left( {p,t}\\right) $then",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Observe that these sets are related to the quantities $ W\\left( {n,p,t}\\right) $ introduced in Section 4, and in particu",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We now derive a type of large deviation result which shows that the contribution to the growth of $ \\mathcal{W}\\left( {p",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

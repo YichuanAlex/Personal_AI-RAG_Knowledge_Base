@@ -1,0 +1,114 @@
+{
+  "docId" : "yanbaopptmerge-0c79d327060dbf9f1582d03c235dadb039533a19091d2c0d24f2ad95d267f79b-pdf-2",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_0c79d327060dbf9f1582d03c235dadb039533a19091d2c0d24f2ad95d267f79b.pdf_2.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "table", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "分析师承诺",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告署名分析师具有中国证券业协会授予的证券投资咨询执业资格并登记为注册分析师,基于认真审慎的工作态度、专业严谨的研究方法与分析逻辑得出研究结论,独立、客观地出具本报告,并对本报告的内容和观点负责.本报告清晰准确地反映了研究人员的研究观点,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "评级说明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "免责声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "民生证券股份有限公司(以下简称“本公司”)具有中国证监会许可的证券投资咨询业务资格",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告仅供本公司境内客户使用.本公司不会因接收人收到本报告而视其为客户.本报告仅为参考之用,并不构成对客户的投资建议,不应被视为买卖任何证券、金融工具的要约或要约邀请.本报告所包含的观点及建议并未考虑个别客户的特殊状况、目标或需要,客户应当",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告是基于已公开信息撰写,但本公司不保证该等信息的准确性或完整性.本报告所载的资料、意见及预测仅反映本公司于发布本报告当日的判断,且预测方法及结果存在一定程度局限性.在不同时期,本公司可发出与本报告所刊载的意见、预测不一致的报告,但本公司",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在法律允许的情况下,本公司及其附属机构可能持有报告中提及的公司所发行证券的头寸并进行交易,也可能为这些公司提供或正在争取提供投资银行、财务顾问、咨询服务等相关服务,本公司的员工可能担任本报告所提及的公司的董事.客户应充分考虑可能存在的利益冲",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "民生证券 MINSHENGSECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "中国神华(601088)/能源开采",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "证券研究报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本公司具备证券投资咨询业务资格,请务必阅读最后一页免责声明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t16",
+      "rows" : 8,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>投资建议评级标准</td><td colspan=\"2\">评级</td><td>说明</td></tr><tr><td rowspan=\"7\">以报告发布日后的12个月内公司股价（或行业 指数）相对同期基准指数的涨跌幅为基准。其 中：A股以沪深300指数为基准；新三板以三 板成指或三板做市指数为基准；港股以恒生指 数为基准；美股以纳斯达克综合指数或标普500指数为基准。</td><td rowspan=\"4\">公司评级</td><td>推荐</td><td>相对基准指数涨幅15%以上</td></tr><tr><td>谨慎推荐</td><td>相对基准指数涨幅5%~15%之间</td></tr><tr><td>中性</td><td>相对基准指数涨幅-5%~5%之间</td></tr><tr><td>回避</td><td>相对基准指数跌幅5%以上</td></tr><tr><td rowspan=\"3\">行业评级</td><td>推荐</td><td>相对基准指数涨幅5%以上</td></tr><tr><td>中性</td><td>相对基准指数涨幅-5%~5%之间</td></tr><tr><td>回避</td><td>相对基准指数跌幅5%以上</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "投资建议评级标准"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "评级"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "说明"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

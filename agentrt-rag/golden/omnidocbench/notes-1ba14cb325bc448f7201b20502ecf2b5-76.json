@@ -1,0 +1,84 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-76",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_76.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 4,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "table", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "庆等城市为中心的沿江经济发达地带.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3)沿海:集中了4个工业基地. 5个经济特区. 14个沿海开放城市等工业最发达的经济核心区.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(4)我国的四大工业基地",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 积极发展高新技术产业",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(1)涵义:以新的科学技术为基础,电子和信息为龙头、产品科技含量高的新兴产业. \\t(2)特点,科技人员比例大、研究开发费用高,产品更新换代快. \\t(3)布局:多依附于大城市,呈现出大分散,小集中的分布特点,北京中关村是我国第一个国家",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "71",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t11",
+      "rows" : 3,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td>工业基地</td><td>辽中南地区</td><td>京津唐地区</td><td>沪宁杭地区</td><td>珠江三角洲</td></tr><tr><td>工业中心</td><td>大连.沈阳.鞍山</td><td>北京.天津.唐山</td><td>上海.南京.杭州</td><td>广州.深圳.珠海</td></tr><tr><td>工业特色</td><td>我国著名的重工业基地</td><td>我国北方最大的综合性工业基地</td><td>我国最大的综合性工业基地</td><td>以轻工业为主的综合性工业基地</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "工业基地"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "辽中南地区"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "京津唐地区"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=77" ]
+  }
+}

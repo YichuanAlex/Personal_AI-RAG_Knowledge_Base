@@ -1,0 +1,56 @@
+{
+  "docId" : "ppt-lep-power-point-presentation-english-final-10-31-07-page-006",
+  "sourcePath" : "omnidocbench:PPT_LEP power point presentation-English-FINAL-10-31-07_page_006.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 4,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Who Are the Recipients of Federal Assistance?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Federal financial assistance includes: grants, training, use of equipment, donations or surplus property and other assis",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Recipients may include:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- State, county and local health agencies - State, county and local welfare agencies - Programs for families, youth and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Note: Subrecipients likewise are covered when federal funds are passed through from one recipient to a subrecipient. Cov",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

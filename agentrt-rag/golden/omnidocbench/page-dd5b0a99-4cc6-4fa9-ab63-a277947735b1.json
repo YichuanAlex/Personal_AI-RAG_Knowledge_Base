@@ -1,0 +1,109 @@
+{
+  "docId" : "page-dd5b0a99-4cc6-4fa9-ab63-a277947735b1",
+  "sourcePath" : "omnidocbench:page-dd5b0a99-4cc6-4fa9-ab63-a277947735b1.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 7,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "title", "title", "text", "title", "text", "text", "title", "text", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "36",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "河北农业大学学报(社会科学版)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2019年",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "表 2 变量描述性统计特征",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二、消费者的地理标志农产品认知分析",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(一) 消费者对地理标志农产品信息的关注程度",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在调查中,77.2%的被调查者选择“关注有关地理标志农产品的新闻报道信息”,而22.8%的被调查者选择了“不关注”,说明大部分的消费者对农产品的质量安全问题是普遍关注的.就消费者对地理标志农产品信息获取渠道而言,有21人选择“凭个人经验或亲",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二) 消费者对当前我国食品安全状况的评价",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "调查结果显示,大部分的消费者对当前市场上销售的农产品质量表示非常担忧.在回答“如何看待当前我国的食品安全状况?”时,选择“良好”的仅有7人,占3.63%.选择“一般”的占16.06%,选择“较差”和“非常差”的分别占30.57%和49.74",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "造成消费者对农产品质量安全状况信心不足.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(三) 消费者对地理标志农产品附加值信息的关注程度",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(C)1994-2023 China Academic Journal Electronic Publishing House. All rights reserved. http://www.cnki.net",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 11,
+      "cols" : 3,
+      "html" : "<table><tr><td>变量名称</td><td>变量符号</td><td>变量定义及说明</td></tr><tr><td>性别</td><td>$ {X}_{1} $</td><td>$1 = \\text{女}$; $2 = \\text{男}$</td></tr><tr><td>年龄</td><td>$ {X}_{2} $</td><td>$ 1 = {30} $ 岁及以下; $ 2 = {31} \\sim {40} $ 岁; $ 3 = {41} \\sim {50} $ 岁; $ 4 = {51} \\sim {60} $ 岁; $ 5 = {60} $ 岁以上</td></tr><tr><td>文化程度</td><td>$ {X}_{3} $</td><td>$1 = \\text{初中及以下}; 2 = \\text{高中或中专}; 3 = \\text{本科或大专}; 4 = \\text{硕士及以上}$</td></tr><tr><td>居住地</td><td>$ {X}_{4} $</td><td>$1 = \\text{城市}; 2 = \\text{村镇};$</td></tr><tr><td>消费者个人月收入</td><td>$ {X}_{5} $</td><td>$ 1=3000\\text{元以下}; 2 = 3001\\sim 5 000 \\text{元}; 3 = 5001\\sim 8 000 \\text{元}; 4 = 8000 \\text{元以上}$</td></tr><tr><td>职业</td><td>$ {X}_{6} $</td><td>$1 = \\text{政府或事业单位人员}; 2 = \\text{医生、教师、科技人员}; 3 = \\text{学生}; 4 = \\text{企业工作人员}; 5 = \\text{退休人员}; 6 = \\text{自由职业}$</td></tr><tr><td>认为当前我国市场农产品质量安全状况</td><td>$ {Y}_{1} $</td><td>$ 1=\\text{好}; 0=\\text{ 差}$</td></tr><tr><td>是否关注地理标志农产品信息</td><td>$ {Y}_{2} $</td><td>$1 = \\text{是}; 0 = \\text{否}$</td></tr><tr><td>是否认为地理标志农产品附加值更高</td><td>$ {Y}_{3} $</td><td>$1 = \\text{是}; 0 = \\text{否}$</td></tr><tr><td>是否关注地理标志农产品质量安全</td><td>$ {Y}_{4} $</td><td>$1 = \\text{是};0={否} $</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "变量名称"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "变量符号"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "变量定义及说明"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

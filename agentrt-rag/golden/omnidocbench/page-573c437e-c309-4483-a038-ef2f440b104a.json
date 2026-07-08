@@ -1,0 +1,79 @@
+{
+  "docId" : "page-573c437e-c309-4483-a038-ef2f440b104a",
+  "sourcePath" : "omnidocbench:page-573c437e-c309-4483-a038-ef2f440b104a.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 4,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 1
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "284",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "CHAP.5 CURVE FITTING",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 5.8 End-point Constraints for a Cubic Spline",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Equations (13) and (14) with (12) used for $ k = 2,3,\\ldots ,N\\quad2 $ form $ N\\quad1 $ linear equations involving the c",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Regardless of the particular strategy chosen in Table 5.8, we can rewrite equations 1 and $ N\\quad1 $ in (12) and obtain",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The linear system in (15) is strictly diagonally dominant and has a unique solution (see Chapter 3 for details). After t",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 6,
+      "cols" : 2,
+      "html" : "<table><tr><td>Description of the strategy</td><td>Equations involving $m_{0}$ and $m_{N}$</td></tr><tr><td>(i) Clamped cubic spline: specify $S^{\\prime }(x_{0})$, $S^{\\prime }(x_{n})$(the “best choice\" if the derivatives are known)</td><td>$m_{0}=\\frac {3}{h_{0}}(d_{0}\\quad S^{\\prime }(x_{0}))\\frac {m_{1}}{2}$$m_{N}=\\frac{3}{h_{N\\quad1}}(S^{\\prime}(x_{N})\\quad d_{N\\quad1})\\quad\\frac{m_{N\\quad1}}{2}$</td></tr><tr><td>(ii) Natural cubic spline(a\"relaxed curve\")</td><td>$m_{0}=0,m_{N}=0$</td></tr><tr><td>(iii) Extrapolate $S^{\\prime \\prime }(x)$to the<br/>endpoints</td><td>$m_{0}=m_{1}\\quad\\frac {h_{0}(m_{2}\\quad m_{1})}{h_{1}},$$m_{N}=m_{N\\quad1}+\\frac{h_{N\\quad1}(m_{N\\quad1}\\quad m_{N\\quad2})}{h_{N\\quad2}}$</td></tr><tr><td>(iv) $S^{\\prime \\prime }(x)$ is constant near the<br/>endpoints</td><td>$m_{0}=m_{1},m_{N}=m_{N\\quad1}$</td></tr><tr><td>(v) Specify $S^{\\prime \\prime }(X)$ at each<br/>endpoint</td><td>$m_{0}=S^{\\prime \\prime }(x_{0}),m_{N}=S^{\\prime \\prime }(x_{N})$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Description of the strategy"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Equations involving $m{0}$ and $m{N}$"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "(i) Clamped cubic spline: specify $S^{\\prime }(x{0})$, $S^{\\prime }(x{n})$(the “best choice\" if the derivatives are known)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

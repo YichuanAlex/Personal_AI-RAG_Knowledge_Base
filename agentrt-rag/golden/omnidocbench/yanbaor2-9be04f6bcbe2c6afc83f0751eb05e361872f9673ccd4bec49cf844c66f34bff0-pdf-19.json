@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaor2-9be04f6bcbe2c6afc83f0751eb05e361872f9673ccd4bec49cf844c66f34bff0-pdf-19",
+  "sourcePath" : "omnidocbench:yanbaor2_9be04f6bcbe2c6afc83f0751eb05e361872f9673ccd4bec49cf844c66f34bff0.pdf_19.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "扬帆远航,绽放多元魅力",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "陈晓颖女士 德勤中国税务总监",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“我很喜欢卡尔维诺的一段话——我对任何唾手可得、快速、出自本能、即兴、含混的事务没有信心.我相信缓慢、平和、细水长流的力量、踏实、冷静.我不相信缺乏自律精神、不自我建设和不努力,可以得到个人或集体的解放.”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "回顾2020年,突如其来的疫情对原有的工作方式及生活产生了不可忽视的影响,作为德勤税务总监,陈晓颖同样将这次挑战视为自我建设、自我解放的一股东风,乘风破浪.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在去年9月底,陈晓颖作为日本服务小组(JSG)世代领导者里唯一的女性成员受邀主持了全球JSG大会的亚太区会议,这也是全球JSG首次利用线上远程技术举办会议.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "面对疫情大环境给以往的工作方式带来的冲击,陈晓颖探寻新的方式来适应:“对外,我们通过推送线上网络直播会议增加客户粘性,待疫情趋于稳定以后,通过圆桌会议的形式去做更多线下的交流;对内,为了充分调动团队成员的主观能动性,在疫情大环境中迎难而上,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "作为女性领导者,陈晓颖不但在职业舞台上乘风破浪,在公益、生活、家庭舞台上同样扬帆远航.就如她所言“女性的领导风采是多元的,刚柔并济的.”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "作为新一届的德勤“智启非凡”大使,从参与“新一千零一夜”项目担任“德勤好声音”,为乡村寄宿制学校学生录制睡前故事,到筹划全国爱心日“良师益友”活动,帮助特殊青少年融入上海生活,陈晓颖从一名志愿者成长为组织者.在公益道路上,陈晓颖特别感谢来自",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "德勤中国年度女性影响力年度报告因“她”不同----影响力杰出女性",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "17",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4063" ]
+  }
+}

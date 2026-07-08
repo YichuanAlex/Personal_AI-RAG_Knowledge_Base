@@ -1,0 +1,94 @@
+{
+  "docId" : "page-c9614e79-fb1f-46ef-a660-0f8de860ae30",
+  "sourcePath" : "omnidocbench:page-c9614e79-fb1f-46ef-a660-0f8de860ae30.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 9,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text", "title", "text", "text", "text", "text", "title", "text", "figure", "title", "title", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "注:在足背部和小腿下半部,肝经在前缘,脾经在中线,至内踝上八寸处交叉之后,脾经在前缘,肝经在中线.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(三)表里关系",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "手足三阴、三阳经,通过经别和别络互相沟通,组合成六对“表里相合”关系.它们具有以下特点:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 手、足太阳与手、足少阴为表里;手、足少阳与手、足厥阴为表里;手、足阳明与手、足太阴为表里.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2) 表里二经在四肢末端交接,分别循于四肢内外侧面的相对位置上.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3)在与内脏衔接中互相络属,络属的规律为:阴经属脏络腑(与该脏相表里的腑),阳经属腑络脏(与该腑相表里的脏).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(四)流注次序",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "十二经脉的流注次序,是从手太阴肺经起始,依次传至足厥阴肝经,再传至手太阴肺经,首尾相贯,如环无端.其具体流注次序见下表:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "47",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_0",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table><tr><td></td><td>阴经(属脏)</td><td>阳经(属腑)</td><td colspan=\"2\">循行部位 (阴经行于内侧,阳经行于外则)</td></tr><tr><td rowspan=\"3\">手</td><td>太阴肺经</td><td>阳明大肠经</td><td rowspan=\"3\">上肢</td><td>前 缘</td></tr><tr><td>厥阴心包经</td><td>少阳三焦经</td><td>中 线</td></tr><tr><td>少阴心经</td><td>太阳小肠经</td><td>后 缘</td></tr><tr><td rowspan=\"3\">足</td><td>太阴脾经</td><td>阳明胃经</td><td rowspan=\"3\">下肢</td><td>前 缘</td></tr><tr><td>厥阴肝经</td><td>少阳胆经</td><td>中 线</td></tr><tr><td>少阴肾经</td><td>太阳膀胱经</td><td>后 缘</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "阴经(属脏)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "阳经(属腑)"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "循行部位 (阴经行于内侧,阳经行于外则)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

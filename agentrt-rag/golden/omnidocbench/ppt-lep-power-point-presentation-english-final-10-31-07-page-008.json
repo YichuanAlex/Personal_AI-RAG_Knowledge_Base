@@ -1,0 +1,61 @@
+{
+  "docId" : "ppt-lep-power-point-presentation-english-final-10-31-07-page-008",
+  "sourcePath" : "omnidocbench:PPT_LEP power point presentation-English-FINAL-10-31-07_page_008.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Policy Guidance:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Enforcement of Title Ⅵ of the Civil Rights Act of 1964",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "DOJ recommends an analysis of four factors:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. Identifying the number or proportion of LEP persons eligible to be served or likely to be encountered by the program",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "* Initial guidance document published January 16, 2001; revised version went into effect June 12, 2002",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Department of Justice",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=9" ]
+  }
+}

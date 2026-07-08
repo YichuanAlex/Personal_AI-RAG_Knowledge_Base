@@ -1,0 +1,41 @@
+{
+  "docId" : "ppt-fundamental-theorem-of-calculus-page-006",
+  "sourcePath" : "omnidocbench:PPT_fundamental_theorem_of_calculus___page_006.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 1
+    },
+    "readingOrder" : [ "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "After an lot of algebra, it would probably come to an expression similar to this:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Unfortunately, simplyfying the expression into something like the above is extremely difficult. (see pages 285 – 288 in",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

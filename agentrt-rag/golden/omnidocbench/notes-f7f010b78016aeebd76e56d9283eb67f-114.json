@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-114",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_114.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(5) As a proverb says,Where there is a will,there is a way?例:As is well known to us, it is important for the students to",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中考作文分类总结型模板",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一. 解决方法题型",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "考生要列举出解决问题的多种途径",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 问题现状 2. 怎样解决(解决方案的优缺点)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ln recent days ,we have to face problem——A,which is becoming more and more serious. First, ——(说明A的现状). Second —(举例进一步说明现",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Confronted with A, we should take a series of effective measures to cope with the situation. For one thing, ——(解决方法一).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For another——(解决方法二). Finally——(解决方法三)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "109",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=115" ]
+  }
+}

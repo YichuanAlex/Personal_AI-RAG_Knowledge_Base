@@ -1,0 +1,76 @@
+{
+  "docId" : "page-27a46d41-49b5-4562-a546-6cbbafd23a81",
+  "sourcePath" : "omnidocbench:page-27a46d41-49b5-4562-a546-6cbbafd23a81.png",
+  "docType" : "book",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 12,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 9
+    },
+    "readingOrder" : [ "text", "text", "text", "formula", "figure", "text", "text", "formula", "text", "formula", "text", "text", "title", "formula", "text", "formula", "text", "text", "formula", "formula", "formula", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "*Remark* 2.2. We have used the version of the vector representation $ {\\mathcal{V}}{{q}{1}}^{ * } $ that is dual to the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Using Theorem 2.1 it is easy to find the $ R $-matrix acting on $ {\\left( {\\mathcal{V}}{{q}{1}}^{ * }\\right) }^{\\otimes",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Definition 2.3. *Let $ \\mathcal{O}\\left( {\\overrightarrow{x} \\mid v}\\right):{\\left( {\\mathcal{V}}{{q}{1}}^{ * }\\right) }",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*where $ {x}{i} $ is understood as the variable on which the functions in the $ i $ -th $ {\\mathcal{V}}{{q}{1}}^{ * } $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Definition 2.4. *Trigonometric Ruijsenaars-Schneider Hamiltonians $ {}^{1} $ are the following difference operators*",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Trigonometric RS Hamiltonians commute [3] and their common polynomial eigenfunctions are given by Macdonald symmetric po",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ {u}{i} = {q}{1}^{{\\lambda }{i}}{q}{2}^{i - N} $ for $ i = 1,\\ldots ,N,{e}{k} $ are elementary symmetric function",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We notice that $ {\\mathcal{O}}{N}\\left( {\\vec{x} \\mid v}\\right) $ is the generating function of tRS Hamiltonians:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

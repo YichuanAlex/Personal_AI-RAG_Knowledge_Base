@@ -1,0 +1,109 @@
+{
+  "docId" : "eastmoney-7c25f92e2ab21d83e1eada0e40a68e3151e7c1c2d673ddb12b0242fa3ab931ab-pdf-13",
+  "sourcePath" : "omnidocbench:eastmoney_7c25f92e2ab21d83e1eada0e40a68e3151e7c1c2d673ddb12b0242fa3ab931ab.pdf_13.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 9,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "table", "text", "title", "title", "text", "text", "title", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "六、附录",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "市场行情",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "截至2023年2月24日,上证综指年初至今累计上涨 5.76% ,汽车(申万)指数累计上涨 10.85%;沪深300指数上涨 4.89% ;创业板指数上涨 3.50% ;深证成指上涨 7.00%.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表8:汽车与 A 股综合指数行情回顾",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "资料来源:wind,中国银河证券研究院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "行业重要政策发布及新闻",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1、关于支持新能源商品汽车铁路运输服务新能源汽车产业发展的意见 2023.01.30",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "积极鼓励铁路运输企业开展新能源商品汽车铁路运输业务,对纳入工业和信息化部《道路机动车辆生产企业及产品公告》范围(出口新能源商品汽车产品不受此限制),采用锂离子电池驱动的插电式混合动力或纯电动新能源商品汽车,依据《铁路安全管理条例》《铁路危险",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "中国银河证券 CHINA GALAXY SECURITIES研究院",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "行业研究报告/汽车行业",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "请务必阅读正文最后的中国银河证券股份有限公司免责声明.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "13",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t6",
+      "rows" : 6,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>证券代码</td><td>证券简称</td><td>收盘价 (2023-2-24)</td><td>5日涨跌幅(%)</td><td>20日涨跌幅(%)</td><td>年初至今涨跌幅(%)</td></tr><tr><td>801880.SI</td><td>汽车(申万)</td><td>5,922.84</td><td>0.70</td><td>4.83</td><td>10.85</td></tr><tr><td>000001.SH</td><td>上证综指</td><td>3,267.16</td><td>0.56</td><td>0.83</td><td>5.76</td></tr><tr><td>000300.SH</td><td>沪深300</td><td>4,061.05</td><td>-0.79</td><td>-2.28</td><td>4.89</td></tr><tr><td>399006.SZ</td><td>创业板指</td><td>2,428.94</td><td>-3.33</td><td>-5.54</td><td>3.50</td></tr><tr><td>399001.SZ</td><td>深证成指</td><td>11,787.45</td><td>-1.01</td><td>-1.06</td><td>7.00</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "证券代码"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "证券简称"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "收盘价 (2023-2-24)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=14" ]
+  }
+}

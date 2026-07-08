@@ -1,0 +1,66 @@
+{
+  "docId" : "page-c7fec126-2adb-4094-8110-5d81a92e05b0",
+  "sourcePath" : "omnidocbench:page-c7fec126-2adb-4094-8110-5d81a92e05b0.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 18
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "text", "formula", "formula", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Given the proof of Lemma A.1, it suffices to establish",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For brevity, we bound only $ {\\mathbb{E}}{j - 1}{\\left {\\bar{\\alpha }}{j,2}\\right }^{k} $ and $ {\\mathbb{E}}{j - 1}{\\lef",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2) We expand $ {\\bar{\\alpha }}{j,2} $ using the identity $ {\\mathbf{R}}{0} = {\\mathbf{R}}{0, - j} - {\\mathbf{R}}{0}\\lef",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The component of ${\\bar{\\alpha }}{j,2} $ involving$ {\\bar{\\delta }}{j,1} $is bounded similarly to (A.26): denoting ${\\wi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Together with Lemma A.9, these bounds yield",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now,we consider $ {\\bar{\\delta }}{j,2} $ . By Lemma A. 13 and the independence of$ {{z}}{j} $ and$ \\left( {{\\bar{\\Gamma",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "43",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

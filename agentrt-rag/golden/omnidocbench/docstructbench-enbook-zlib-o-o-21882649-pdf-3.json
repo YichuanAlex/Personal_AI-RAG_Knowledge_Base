@@ -1,0 +1,76 @@
+{
+  "docId" : "docstructbench-enbook-zlib-o-o-21882649-pdf-3",
+  "sourcePath" : "omnidocbench:docstructbench_enbook-zlib-o.O-21882649.pdf_3.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 5,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "figure", "text", "text", "figure", "text", "text", "figure", "text", "text", "figure", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Top 10 Best Seller Books",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[PDF] Where the Crawdads Sing",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "SOON TO BE A MAJOR MOTION PICTURE—The 1 New York Times bestselling worldwide sensation with more than 12 million copies",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[PDF] The Summer I Turned Pretty",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now a streaming series in Summer 2022! Belly has an unforgettable summer in this stunning start to the Summer I Turned P",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[PDF] The Inn on Harmony Island",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "----- \"I've binged it in a day, I love these characters, I love their dynamics, I love the mysteriousness of their backg",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[PDF] It's Not Summer Without You",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "PDF File: It Happened One Summer",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

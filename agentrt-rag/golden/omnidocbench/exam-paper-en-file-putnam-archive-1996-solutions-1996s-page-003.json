@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-1996-solutions-1996s-page-003",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_1996_Solutions_1996s_page_003.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 16,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 8
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text", "formula", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "tiating and taking square roots,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "using the fact that $1 < e < 3$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-3 View $x1,\\ldots,xn$ as an arrangement of the numbers $1,2,\\ldots,n$ on a circle. We prove that the optimal arrangeme",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To show this, note that if ${ a, b }$ is a pair of adjacent numbers and $c, d$ is another pair (read in the same order a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now relabel the numbers so they appear in order as follows:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where without loss of generality we assume $a{n-1} > a{n-2}$. By considering the pairs $a{n-2}, an$ and $a{n-1}, a{n-3}$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Alternate solution: We prove by induction that the value given above is an upper bound; it is clearly a lower bound beca",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "when $x$ and $y$ equal $n - 1$ and $n - 2$. Fortunately, this yields precisely the difference between the claimed upper",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

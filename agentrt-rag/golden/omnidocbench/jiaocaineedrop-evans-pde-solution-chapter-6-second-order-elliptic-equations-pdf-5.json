@@ -1,0 +1,76 @@
+{
+  "docId" : "jiaocaineedrop-evans-pde-solution-chapter-6-second-order-elliptic-equations-pdf-5",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_Evans_PDE_Solution_Chapter_6_Second-Order_Elliptic_Equations.pdf_5.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "10. Proof. We omit (a) since is standard. For (b), if u attains an interior maximum, then the conclusion follows from st",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If not, then for some $ x^{0}\\in\\partial U,u(x^{0})>u(x)\\;\\forall x\\in U. $ Then Hopf's lemma implies $ \\frac{\\partial u",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Remark 2. A generalization of this problem to mixed boundary conditions is recorded in Gilbarg-Trudinger, Elliptic PDEs",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "11. Proof. Define",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By Exercise 5.17, $ \\phi(u)\\in H^{1}(U). $ . Then, for all $ v\\in C{c}^{\\infty}(U),\\,v\\geq0, $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(We don't know whether the product of two $ H^{1} $ functions is weakly differentiable. This is why we do not take $ \\bo",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proof. Given $ u\\in C^{2}(U)\\cap C(\\bar{U}) $ with $ L u\\le0 $ in U and $ u\\leq0 $ on $ \\partial U $ . Since $ \\bar{U} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Therefore,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1701" ]
+  }
+}

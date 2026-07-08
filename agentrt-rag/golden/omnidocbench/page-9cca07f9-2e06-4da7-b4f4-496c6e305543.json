@@ -1,0 +1,81 @@
+{
+  "docId" : "page-9cca07f9-2e06-4da7-b4f4-496c6e305543",
+  "sourcePath" : "omnidocbench:page-9cca07f9-2e06-4da7-b4f4-496c6e305543.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 11
+    },
+    "readingOrder" : [ "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "title", "title", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "ON THE CONVERGENCE OF MIN-MAX LANGEVIN DYNAMICS AND ALGORITHM",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "Then we can compute:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "as desired.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "F.2. One-Step Recurrence for the Biased Convergence of the Finite-Particle Algorithm",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "F.2.1. ONE-STEP RECURRENCE IN $ {W}{2} $ DISTANCE",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Lemma 22 *Assume Assumption 1. Let $ {\\mathbf{z}}{k} \\sim {\\rho }{k}^{\\mathbf{z},\\eta } $ for any $ {\\rho }{k}^{\\mathbf{",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proof We consider a continuous-time interpolation of one step of the algorithm (20) as follows. Let $ {\\mathbf{Z}}{0} \\s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ {\\left( {W}{t}^{\\mathbf{Z}}\\right) }{t \\geq 0} $ is the standard Brownian motion in $ {\\mathbb{R}}^{2dN} $ which",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ \\mathbf{\\zeta } \\sim \\mathcal{N}\\left( {0,I}\\right) $ is an independent Gaussian random variable in $ {\\mathbb{R",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "49",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "docId" : "ppt-13-fallacies-lalt2012-page-010",
+  "sourcePath" : "omnidocbench:PPT_13 fallacies LALT2012_page_010.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "9. References",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Baxter, J. 1991.‘How should I speak English? Americanly, Japanesely, or internationally?' in Brown, A. (ed.) 1991: op. c",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Brown, A. (ed.) 1991. Teaching English Pronunciation: a book of readings. London: Routledge.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Campbell, D., P. Ekniyom, A. Haque, and L. E. Smith. 1983. 'English in international settings: problems and their causes",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Smith, L. E. (ed.) 1983. Readings in English as an international language. Oxford: Pergamon Press.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Gnutzmann, C. 1999. 'English as a global language: Perspectives for English language teaching and for teacher education",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Gnutzmann, C. (ed.) 1999. Teaching and learning English as a Global Language.: native and non-native perspectives. Tübin",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Guerra, L. 2009. Teaching and Learning English as an International Language in Portugal: Policy, practice and perception",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Thirteen Fallacies about the Users and Uses of EIL",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=11" ]
+  }
+}

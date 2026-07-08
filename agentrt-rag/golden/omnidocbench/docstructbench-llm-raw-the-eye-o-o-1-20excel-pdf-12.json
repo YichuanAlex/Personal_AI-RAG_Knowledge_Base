@@ -1,0 +1,76 @@
+{
+  "docId" : "docstructbench-llm-raw-the-eye-o-o-1-20excel-pdf-12",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-the-eye-o.O-1%20Excel.pdf_12.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "text", "figure", "text", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Formula Bar",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The formula bar appears below the Ribbon (Figure 1-12 a).As you type, Excel displays the entry in the formula bar. You c",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Mini Toolbar and Shortcut Menus",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The Mini toolbar, which appears automatically based on tasks you perform (such as selecting text), contains commands rel",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "When the Mini toolbar appears, it initially is transparent (Figure 1-12 a). If you do not use the transparent Mini toolb",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure 1-12",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure 1-13",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A shortcut menu, which appears when you right-click an object,is a list of frequently used commands that relate to the r",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "EX 12 Excel Chapter 1 Creating a Worksheet and an Embedded Chart",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=332" ]
+  }
+}

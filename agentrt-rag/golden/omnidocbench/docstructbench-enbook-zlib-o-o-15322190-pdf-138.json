@@ -1,0 +1,74 @@
+{
+  "docId" : "docstructbench-enbook-zlib-o-o-15322190-pdf-138",
+  "sourcePath" : "omnidocbench:docstructbench_enbook-zlib-o.O-15322190.pdf_138.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "表 6-5 分离后齿面1齿廓偏差数据(右齿面)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "齿廓偏差曲线图",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 6-11分离后齿面 1 齿廓偏差曲线图",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "128",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "大型齿轮在机测量原理与技术",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 9,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>序号</td><td>齿轮分度转角/（°）</td><td>齿廓偏差/mm</td><td>序号</td><td>齿轮分度转角/（°）</td><td>齿廓偏差/mm</td></tr><tr><td>1</td><td>1</td><td>0.032</td><td>9</td><td>2.6</td><td>0.026</td></tr><tr><td>2</td><td>1.2</td><td>0.043</td><td>10</td><td>2.8</td><td>0.008</td></tr><tr><td>3</td><td>1.4</td><td>0.036</td><td>11</td><td>3.0</td><td>0.022</td></tr><tr><td>4</td><td>1.6</td><td>0.056</td><td>12</td><td>3.2</td><td>0.026</td></tr><tr><td>5</td><td>1.8</td><td>0.041</td><td>13</td><td>3.4</td><td>0.012</td></tr><tr><td>6</td><td>2.0</td><td>0.032</td><td>14</td><td>3.6</td><td>0.003</td></tr><tr><td>7</td><td>2.2</td><td>0.039</td><td>15</td><td>3.8</td><td>-0.016</td></tr><tr><td>8</td><td>2.4</td><td>0.021</td><td>16</td><td>4.0</td><td>-0.022</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "序号"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "齿轮分度转角/(°)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "齿廓偏差/mm"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=139" ]
+  }
+}

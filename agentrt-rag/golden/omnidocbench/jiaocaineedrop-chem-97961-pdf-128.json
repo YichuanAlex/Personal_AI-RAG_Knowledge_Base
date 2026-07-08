@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-chem-97961-pdf-128",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_chem-97961.pdf_128.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 4,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 2
+    },
+    "readingOrder" : [ "formula", "formula", "figure", "text", "text", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(5.1.2)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Video 5.1.2: A science experiment in the kitchen shows what happens to sugar molecules when they are heated. The experim",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "As with salt, sugar has radically different properties (both physical and chemical) than its constituent elements. This",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Contributions & Attributions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "· Wikipedia",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5.1: Sugar and Salt is shared under a CC BY-NC-SA 4.0 license and was authored, remixed, and/or curated by LibreTexts.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "· 5.1: Sugar and Salt by Henry Agnew, Marisa Alviar-Agnew is licensed CK-12. Original source: https:/www.ck12.org/c/chem",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5.1.2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "https://chem.libretexts.org/@go/page/98005",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1648" ]
+  }
+}

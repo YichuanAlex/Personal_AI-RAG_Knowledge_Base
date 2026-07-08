@@ -1,0 +1,95 @@
+{
+  "docId": "book-en-3473-reactive-programming-with-rxjs-2015-page-021",
+  "sourcePath": "omnidocbench:book_en_搬书匠-3473-Reactive Programming with RxJS-2015-英文版_page_021.png",
+  "docType": "book",
+  "difficulty": [
+    "plain_text"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 0,
+        "text": 7,
+        "table": 0,
+        "figure": 0,
+        "formula": 0
+      },
+      "readingOrder": [
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "Using RxJS, we would write something like this:",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "\"var button = document.getElementById('retrieveDataBtn');\\nvar source1 = Rx.DOM.getJSON('/resource1').pluck('name');\\nva",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Don't worry about understanding what's going on here; let's focus on the 10,000-foot view for now. The first thing you s",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "An Observable represents a stream of data. Programs can be expressed largely as streams of data. In the preceding exampl",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Reactive programming is expressive. Take, for instance, throttling mouse clicks in our example. Imagine how complex it w",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "With the reactive approach, we use the method debounce to throttle the stream of clicks. This ensures that there is at l",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "It gets much more interesting. Next you'll see how reactive programming can help us make our programs more efficient and",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "Chapter 1. The Reactive Way ● 2",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=22"
+    ]
+  }
+}

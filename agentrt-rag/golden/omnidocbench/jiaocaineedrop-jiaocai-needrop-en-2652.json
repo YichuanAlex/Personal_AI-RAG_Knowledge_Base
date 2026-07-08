@@ -1,0 +1,109 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2652",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2652.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text", "text", "figure", "text", "text", "text", "title", "text", "table", "figure", "text", "title", "text", "text", "figure", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "第9课时 用估算解决问题( 2 )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "基础训练",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t1.我会选.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t( 1 )下面各除法算式的商最接近80的是( ). A. $ 5 0 0 \\div7 $ B. $ 5 6 2 \\div7 $ C. $ 6 2 0 \\div8 $ D. $ 7 0 0 \\div9 $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "( 2 )有156颗糖果,每8颗装一盒,大约可以装( )盒. A. 15 B. 20 C. 25 D. 30",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 估一估,连一连.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 水果店运来 306 千克苹果,每筐装 9 千克,一共有 42 个筐,够装吗?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 小丽每分钟能打82个字,一篇文章有450个字,小丽6分钟能打完吗?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "除数是一位数的除法",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "17",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号 “教辅资料站” 获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 4,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>姓名</td><td>时间/小时</td><td>纸鹤/只</td></tr><tr><td>小琳</td><td>4</td><td>162</td></tr><tr><td>小颖</td><td>3</td><td>100</td></tr><tr><td>小霞</td><td>5</td><td>248</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "姓名"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "时间/小时"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "纸鹤/只"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2270" ]
+  }
+}

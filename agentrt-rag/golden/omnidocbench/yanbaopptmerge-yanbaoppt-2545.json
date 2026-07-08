@@ -1,0 +1,51 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-2545",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_2545.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "学习目标",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 通过操作活动,认识平角、周角,知道角之间的大小关系,掌握平角与周角的特征. 2. 在具体情境中,感知角与生活的密切联系,培养观察能力、动手操作能力及合作交流能力. 3. 感受数学与实际生活的联系,激发学习兴趣,培养动手动脑的良好学习习",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第二单元第4课",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第2页",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2546" ]
+  }
+}

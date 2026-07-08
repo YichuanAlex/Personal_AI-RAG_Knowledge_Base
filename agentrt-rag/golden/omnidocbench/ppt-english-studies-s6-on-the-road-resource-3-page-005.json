@@ -1,0 +1,41 @@
+{
+  "docId" : "ppt-english-studies-s6-on-the-road-resource-3-page-005",
+  "sourcePath" : "omnidocbench:PPT_english-studies-s6-on-the-road-resource-3_page_005.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "What would I pack in my suitcase?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Write a list of what you would pack in your suitcase if you were to take this trip. - Think about not only the essenti",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=6" ]
+  }
+}

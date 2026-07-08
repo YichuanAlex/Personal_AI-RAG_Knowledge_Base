@@ -1,0 +1,174 @@
+{
+  "docId" : "page-632fad6b-6da9-4567-bd2d-a4763a03a314",
+  "sourcePath" : "omnidocbench:page-632fad6b-6da9-4567-bd2d-a4763a03a314.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 6,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text", "table", "text", "table", "text", "table", "text", "table", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "公告编号:2020-100",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "(十九)其他流动负债",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二十)股本",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二十一)资本公积",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二十二)盈余公积",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二十三)未分配利润",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "99",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 6,
+      "cols" : 3,
+      "html" : "<table><tr><td>项目</td><td>期末余额</td><td>未偿还或结转的原因</td></tr><tr><td>广州中医药大学第一附属医院</td><td>10,010,800.59</td><td>招标增值服务代收款</td></tr><tr><td>广州市市政管理局市园林局</td><td>3,859,096.03</td><td>招标增值服务代收款</td></tr><tr><td>广西四维源电子科技有限公司</td><td>2,092,869.53</td><td>招标增值服务代收款</td></tr><tr><td>湛江环球钢轮制造有限公司</td><td>1,120,541.72</td><td>招标增值服务代收款</td></tr><tr><td>合 计</td><td>17,083,307.87</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "项目"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "期末余额"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "未偿还或结转的原因"
+      } ]
+    }, {
+      "tableId" : "tbox_id_3",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td>项目</td><td>期末余额</td><td>期初余额</td></tr><tr><td>待转销项税</td><td>4,132,162.39</td><td></td></tr><tr><td>合 计</td><td>4,132,162.39</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "项目"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "期末余额"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "期初余额"
+      } ]
+    }, {
+      "tableId" : "tbox_id_5",
+      "rows" : 4,
+      "cols" : 6,
+      "html" : "<table><tr><td rowspan=\"2\">投资者</td><td colspan=\"2\">期初余额</td><td rowspan=\"2\">本期增(减)额</td><td colspan=\"2\">期末余额</td></tr><tr><td>投资额</td><td>比例(%)</td><td>投资额</td><td>比例(%)</td></tr><tr><td>股份总数</td><td>140,020,000.00</td><td>100.00</td><td></td><td>140,020,000.00</td><td>100.00</td></tr><tr><td>合 计</td><td>140,020,000.00</td><td>100.00</td><td></td><td>140,020,000.00</td><td>100.00</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "投资者"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "期初余额"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "本期增(减)额"
+      } ]
+    }, {
+      "tableId" : "tbox_id_7",
+      "rows" : 3,
+      "cols" : 5,
+      "html" : "<table><tr><td>项目</td><td>期初余额</td><td>本期增加</td><td>本期减少</td><td>期末余额</td></tr><tr><td>资本溢价(股本溢价)</td><td>140,677,674.54</td><td></td><td></td><td>140,677,674.54</td></tr><tr><td>合 计</td><td>140,677,674.54</td><td></td><td></td><td>140,677,674.54</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "项目"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "期初余额"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "本期增加"
+      } ]
+    }, {
+      "tableId" : "tbox_id_9",
+      "rows" : 3,
+      "cols" : 6,
+      "html" : "<table><tr><td>项目</td><td>期初余额</td><td>会计政策变更调增</td><td>本期增加</td><td>本期减少</td><td>期末余额</td></tr><tr><td>法定盈余公积</td><td>31,671,820.72</td><td></td><td>4,789,464.48</td><td></td><td>36,461,285.20</td></tr><tr><td>合 计</td><td>31,671,820.72</td><td></td><td>4,789,464.48</td><td></td><td>36,461,285.20</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "项目"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "期初余额"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "会计政策变更调增"
+      } ]
+    }, {
+      "tableId" : "tbox_id_11",
+      "rows" : 4,
+      "cols" : 3,
+      "html" : "<table><tr><td>项目</td><td>本期发生额</td><td>上期发生额</td></tr><tr><td>调整前年初未分配利润</td><td>33,835,091.40</td><td>10,671,854.81</td></tr><tr><td>会计政策变更的影响</td><td></td><td></td></tr><tr><td>调整后年初未分配利润</td><td>33,835,091.40</td><td>10,671,854.81</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "项目"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "本期发生额"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "上期发生额"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

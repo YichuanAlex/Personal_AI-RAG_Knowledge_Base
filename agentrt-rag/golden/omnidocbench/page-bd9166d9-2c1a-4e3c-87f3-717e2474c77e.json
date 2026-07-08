@@ -1,0 +1,81 @@
+{
+  "docId" : "page-bd9166d9-2c1a-4e3c-87f3-717e2474c77e",
+  "sourcePath" : "omnidocbench:page-bd9166d9-2c1a-4e3c-87f3-717e2474c77e.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 16,
+      "text" : 21,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "title", "text", "title", "title", "text", "title", "title", "text", "text", "title", "title", "text", "title", "title", "text", "title", "title", "text", "title", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "You may recall that in Chapter 1 I asked you to compose a list of questions that you would like to have answered by the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Should I use my cell phone while I drive?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Can memory research help me study for exams?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- How can I become more creative?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Is it okay to put kids in day care?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In this chapter, we consider how psychologists generate answers to questions that matter most to students. The focus wil",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "search-based conclusions that confront you in everyday life.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "THE PROCESS OF RESEARCH",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "The Process of Research",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "21",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

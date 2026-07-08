@@ -1,0 +1,116 @@
+{
+  "docId": "book-en-6-complex-analysis-elias-m-stein-page-205",
+  "sourcePath": "omnidocbench:book_en_6.Complex.Analysis.-.Elias.M..Stein_page_205.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 0,
+        "text": 10,
+        "table": 0,
+        "figure": 0,
+        "formula": 6
+      },
+      "readingOrder": [
+        "text",
+        "formula",
+        "text",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "text",
+        "formula",
+        "text",
+        "formula",
+        "text",
+        "formula",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "which holds for $0 \\leq x < 1$, we find that",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Since the double sum converges absolutely, we need not specify the order of summation. See the Note at the end of this c",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "where $c{n} = 1/m$ if $n = p^{m}$ and $c{n} = 0$ otherwise.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "The proof of the theorem we shall give depends on a simple trick that is based on the following inequality.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Lemma 1.4 If $\\theta \\in \\mathbb{R}$, then $3 + 4 \\cos \\theta + \\cos 2\\theta \\geq 0$.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "This follows at once from the simple observation",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Corollary 1.5 If $\\sigma > 1$ and $t$ is real, then",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Proof. Let $s=\\sigma+it$ and note that",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "Chapter 7. THE ZETA FUNCTION AND PRIME NUMBER THEOREM",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        },
+        {
+          "type": "must_not_contain",
+          "value": "186",
+          "page": 1,
+          "reason": "OmniDocBench marks as page_number"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=206"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-96",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_96.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(2) 酸雨一PH值小于5.6的雨雪或其它形式的降水,分布于华中. 西南. 华东.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "91",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 3,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>洪涝灾害（中下游）</td><td>①人民生命财产遭到巨大损失②生态环境遭受创伤，难以恢复</td><td>①自然因素-降水量大且集中，多暴雨。②人文因素-上游水土流失导致湖泊淤塞，加上围垦造成调洪能力降低，河道防洪能力减弱，加上防洪工程标准低，年久失修，险工隐患多。</td><td>①兴建水利措施，对长江河道及平原湖区进行综合治理。②对年久失修，功能不高的水库、堤坝进行加固，提高防洪标准。③抓好清淤疏浚，恢复河道防洪能力④严禁围垦湖泊、侵占江河、滩地，封堵江河湖泊水道，乱采江河砂石的行为。</td></tr><tr><td>水体污染</td><td>水质下降，危害人体健康，影响水生物生存</td><td>工农业迅速发展，城市规模不断扩大，经济发展与环境保护没有同步。</td><td>①加强工业污染防治，做好环境整治工作，对现有污染源采取切实有效措施限期治理，按期达标。②对新建项目要做到生产与“三废”防治同时规划，同步建设。③对上海等工业聚集程度高的地区，做好城市规划工作，把环境保护和环境建设作为城市建设的重要内容。</td></tr><tr><td>酸雨</td><td>导致水体、土壤、酸化，对植物、建筑物造成腐蚀性危害。</td><td>耗煤量大，煤的含硫量高。</td><td>调整能源消费结构，使用清洁能源。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "洪涝灾害(中下游)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "①人民生命财产遭到巨大损失②生态环境遭受创伤,难以恢复"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "①自然因素-降水量大且集中,多暴雨.②人文因素-上游水土流失导致湖泊淤塞,加上围垦造成调洪能力降低,河道防洪能力减弱,加上防洪工程标准低,年久失修,险工隐患多."
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=97" ]
+  }
+}

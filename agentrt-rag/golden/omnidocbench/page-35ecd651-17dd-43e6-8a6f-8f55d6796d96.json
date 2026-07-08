@@ -1,0 +1,94 @@
+{
+  "docId" : "page-35ecd651-17dd-43e6-8a6f-8f55d6796d96",
+  "sourcePath" : "omnidocbench:page-35ecd651-17dd-43e6-8a6f-8f55d6796d96.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 4,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "PLOS",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ONE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Osteobiography of Allumiere community",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 5. Amount of starch granules (per taxonomic group or total) and other microremains detected in dental calculus. Th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Stratigraphic unit (SU): Morphotype I, Avena sp. (I); Morphotype II, Hordeum sp. (II); Morphotype III, Myristica fragran",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "https://doi.org/10.1371/journal.pone.0205362.t005",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "lixiviation) markedly involved the shoulder girdle, the different scheme of enthesal changes and osteoarthritis pattern",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "PLOS ONE https://doi.org/10.1371/journal.pone.0205362 October 11, 2018",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "18/29",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 37,
+      "cols" : 14,
+      "html" : "<table><tr><td>SU</td><td>I</td><td>II</td><td>III</td><td>IV</td><td>V</td><td>VI</td><td>VII</td><td>VIII</td><td>IX</td><td>UN</td><td>TS</td><td>PO</td><td>PG</td></tr><tr><td>110</td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td>1</td><td></td><td>1</td><td>3</td><td></td><td></td></tr><tr><td>139</td><td>1</td><td></td><td></td><td></td><td>1</td><td></td><td>1</td><td>1</td><td></td><td></td><td>4</td><td>$\\mathrm {2\\;P+1\\;OCa}$</td><td></td></tr><tr><td>147</td><td></td><td></td><td></td><td>3</td><td></td><td></td><td>2</td><td>1</td><td>1</td><td></td><td>7</td><td></td><td></td></tr><tr><td>158</td><td></td><td></td><td>4</td><td></td><td>1</td><td></td><td></td><td></td><td></td><td></td><td>5</td><td>1 OCa</td><td></td></tr><tr><td>159</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>169</td><td>1</td><td></td><td></td><td></td><td></td><td>3</td><td></td><td></td><td>1</td><td>1</td><td>6</td><td>1 P</td><td></td></tr><tr><td>173</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>176</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td>1</td><td></td><td></td></tr><tr><td>185</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td></td><td>2</td><td></td><td>1 A</td></tr><tr><td>192</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td></td><td></td></tr><tr><td>198</td><td></td><td>1</td><td>24</td><td></td><td></td><td>1</td><td>194</td><td></td><td></td><td></td><td>220</td><td></td><td></td></tr><tr><td>204</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td></td><td>2</td><td></td><td></td></tr><tr><td>213</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>221</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td>1</td><td></td><td></td></tr><tr><td>239</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td>1</td><td>3P</td><td></td></tr><tr><td>245</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td>1P</td><td></td></tr><tr><td>256</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>269</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td></td><td></td></tr><tr><td>272</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>290</td><td></td><td></td><td></td><td>1</td><td>1</td><td></td><td></td><td></td><td></td><td>1</td><td>3</td><td></td><td></td></tr><tr><td>303</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>304</td><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td></tr><tr><td>307</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td>2</td><td>1 P</td><td></td></tr><tr><td>308</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td>1 OCa</td><td></td></tr><tr><td>317</td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td></td><td>1</td><td>1 OCa</td><td></td></tr><tr><td>318</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td>1 OCa</td><td></td></tr><tr><td>319</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>2</td><td></td><td>2</td><td></td><td></td></tr><tr><td>320 Tb.47</td><td></td><td></td><td>2</td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td>3</td><td></td><td></td></tr><tr><td>325</td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td></td><td>1</td><td></td><td></td></tr><tr><td>330</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>333</td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td></td><td>1</td><td>2</td><td></td><td>2 L</td></tr><tr><td>334 Tb.51</td><td></td><td>1</td><td></td><td>2</td><td></td><td></td><td></td><td></td><td></td><td>2</td><td>5</td><td>$\\mathrm{1~OCa}+\\mathrm {1C}$</td><td>1 Nd</td></tr><tr><td>343 Tb.53</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>346 Tb.54</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>356</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>0</td><td></td><td></td></tr><tr><td>TOTAL</td><td>3</td><td>2</td><td>30</td><td>6</td><td>3</td><td>6</td><td>199</td><td>6</td><td>11</td><td>11</td><td>277</td><td></td><td>4</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "SU"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "I"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "II"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

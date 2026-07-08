@@ -1,0 +1,81 @@
+{
+  "docId" : "magazine-theeconomist-2023-11-25-page-093",
+  "sourcePath" : "omnidocbench:magazine_TheEconomist.2023.11.25_page_093.png",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "figure", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Resilient Cities Index",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A global benchmark of urban risk, response and recovery",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Top five",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Cities across America, Europe and Asia have successfully built infrastructural, environmental, social and economic resil",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Resilient cities continue to adapt and grow amid uncertainty and change. They identify risks and create systems that ena",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The research highlights the following strategies to build resilience:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Incentivise businesses and residents to guard against future risks by using financial rewards for hitting targets. - P",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"A resilience strategy is not something developed at a desk by a city official. Cities need to bring a variety of stakeh",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ECONOMIST IMPACT",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ADVERTISEMENT",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=94" ]
+  }
+}

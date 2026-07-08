@@ -1,0 +1,91 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1303",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1303.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "title", "text", "title", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "五、时评写作(范例借鉴巩固提高----模仿而后创新)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "美育是一种刚需",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“桃李春风一杯酒,江湖夜雨十年灯”这是久别重逢之美;“庄生晓梦迷蝴蝶,望帝春心托杜鹃”,这是典雅含蓄之美;“生命给了我黑色的眼睛,我却用它寻找光明”,这是求真理之美.而我们要能体会这种美,就要知道什么是美,什么是不美,这就需要美的教育.换句",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "美育是一种刚需,它能让我们发现生活中的美,从而更加热爱生活.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "罗丹说:“生活不是缺少美,而是缺少发现美的眼睛”.我们经历了美的教育,我们就更能体会到生活中的种种美好.春天的花,夏天的雨,秋天的月亮,冬天的雪,自然万物,无一不美.东晋的谢安一日在雪际举行家庭聚会,便问子侄:“白雪纷纷何所似?”,谢安哥哥",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "美育是一种刚需,它能给我们更加健康的人生和健全的人格.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "与美相对的是丑.一个人如果能从小接受关于美的教育,那么它大概率会成为一个正直、善良、有责任心的人,成为一个心怀理想和理想主义的人.相反,一个人如果生长在诸如自私、野蛮、剥夺遍地的环境里,从来没有人告诉他什么是真,什么是善,什么是美,那么他大",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "美育是一种刚需,它有利于社会正能量的积聚与传播.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- ---千淘万漉虽辛苦 吹尽狂沙始到金----",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "勤学如春起之苗,不见其增,日有所进",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "缀学如磨刀之砥,不见其减,日有所亏",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- 4 -",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2007" ]
+  }
+}

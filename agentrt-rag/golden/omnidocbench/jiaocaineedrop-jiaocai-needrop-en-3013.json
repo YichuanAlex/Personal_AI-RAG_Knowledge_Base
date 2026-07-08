@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-3013",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_3013.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "figure", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "1. 获取已知数 $ x{0}, y{0}, f, X{\\mathrm{s 1}}, Y{\\mathrm{s 1}}, Z{\\mathrm{s 1}}, \\phi{1}, \\omega{1}, \\kappa{1}, X{\\mathrm{s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 量测像点坐标 $ x{1}, y{1}, x{2}, y{2} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 由外方位线元素计算基线分量 $ B{x}, B{y}, B{z} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 由外方位角元素计算像空间辅助坐标 $ X{1}, Y{1}, Z{1}, X{2}, Y{2}, Z{2} $ (需要旋转矩阵 R)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5. 计算投影系数 $ N{1}, N{2} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6. 计算地面坐标 $ X{A}, Y{A}, Z{A} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "利用立体像对确定地面点",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 共线条件严密解法 - 空间后方交会-空间前方交会解法",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2341" ]
+  }
+}

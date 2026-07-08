@@ -1,0 +1,89 @@
+{
+  "docId" : "exam-paper-2018-page-003",
+  "sourcePath" : "omnidocbench:exam_paper_2018年广西北海、钦州、南宁、来宾、崇左、防城港、北部湾经济区中考英语试题（空白卷）_page_003.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "title", "text", "title", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "learning Chinese languages in class.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "This year, Russian middle school students will have some Chinese textbooks. People's Education Press(出版社) in China helpe",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Chinese language test will be in their exams in 2018.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“Our cooperation with China is growing.” said an education officer in Russia. “And the Chinese language becomes more imp",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根据上述内容,判断下列句子正误,正确的在答题卡上将\"T\"涂黑,错误的在答题卡上将\"F\"涂黑.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "21. Learning foreign languages may help us live and work in other countries. 22. Russian is now a popular foreign langua",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根据文章内容,请选择最佳选项,并在答题卡上将选定答案的字母标号涂黑.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "t8",
+      "rows" : 1,
+      "cols" : 3,
+      "html" : "<table><thead>\n<tr><td>Dear students,<br/>          An English talk will be held in the school hall from 4 to 6 p.m. on March 7. It will be given by professor Li Ping from Peking University. It is about \"How to learn English well\". You may take notes if you like. And you may ask questions about learning English during the break. If you are interested, please attend the talk on time.<br/> <br/>        English Club<br/>        March 3, 2018            </td>\n<td>Dear all students,<br/>         March 12 is Tree Planting Day. We have decided to go and plant trees that day. All the students in our school should take part in this activity. We are going to meet at the school gate at 7:00 tomorrow morning.<br/>And then, we will take our<br/>school bus to West Hill.<br/>Please don’t be late or<br/>absent. Pay attention to safety during the planting.<br/>Please wear sports shoes as well.<br/> <br/>        Students’ Union<br/>        March 11, 2018            </td><td>                  Found       <br/>        A jacket was found on<br/>  the playground on the afternoon of March 1. It is a new black jacket. There is a key in the pocket. The owner can come to Room 201, Building 3 to get it.<br/> <br/>             Chen Dong<br/>             Class 3, Grade 8<br/>            March 2, 2018            </td></tr>\n</thead></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Dear students, An English talk will be held in the school hall from 4 to 6 p.m. on March 7. It will be given by professor Li Ping from Peking University. It is about \"How to learn English well\". You may take notes if you like. And you may ask questions about learning English during the break. If you are interested, please attend the talk on time. English Club March 3, 2018"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Dear all students, March 12 is Tree Planting Day. We have decided to go and plant trees that day. All the students in our school should take part in this activity. We are going to meet at the school gate at 7:00 tomorrow morning. And then, we will take our school bus to West Hill. Please don’t be late or absent. Pay attention to safety during the planting. Please wear sports shoes as well. Students’ Union March 11, 2018"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Found A jacket was found on the playground on the afternoon of March 1. It is a new black jacket. There is a key in the pocket. The owner can come to Room 201, Building 3 to get it. Chen Dong Class 3, Grade 8 March 2, 2018"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

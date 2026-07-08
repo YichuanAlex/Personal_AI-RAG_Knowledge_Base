@@ -1,0 +1,100 @@
+{
+  "docId" : "jiaocaineedrop-55196913-pdf-0",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_55196913.pdf_0.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 15,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "table", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2023年1月份成都市高三第一次诊断文理试卷",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数学",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本试卷共4页,22题.全卷满分150分,考试用时120分钟,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注意事项:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 答卷前,考生务必将自己的姓名、准考证号填写在答题卡上, 2. 回答选择题时,用铅笔把答题卡上对应题目的答案标号涂黑,写在本试卷上无效. 3. 考试结束后,将本试卷和答题卡一并交回. 4. 本试卷由 kmath.cn 自动生成.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、 单选题:本题共12小题,每小题5分,共40分. 在每小题给出的四个选项中,只有一项是符合题目要求的.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 设集合 $ \\{x \\mid-1 < x \\leqslant2 \\} $ $ \\{x \\mid x^{2}-4 x+3 \\leqslant0 \\} $ , 则 $ A \\cap B= $ A. $ \\{x \\mid-1 < x \\le",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 满足 (1+i)z=3+i (i为虚数单位)的复数 z= A. 2-i B. 2+i C. 1+2i D. 1-2i [答案]:A [解析]:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "此 卷 只 装 订 不 密 封姓名准考证号考场号座位号",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第 2 页(共 6 页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第 1 页(共 6 页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>得分</td><td></td></tr><tr><td>阅卷人</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "得分"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "阅卷人"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1537" ]
+  }
+}

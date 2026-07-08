@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaor2-6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644-pdf-11",
+  "sourcePath" : "omnidocbench:yanbaor2_6895262fb7b86d4e1dbb324a50fae4294eaf0713d2e1796866cb9f7ecb88d644.pdf_11.jpg",
+  "docType" : "book",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "图三:主流汽车制造商电子电气架构升级路径对比",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数据来源:东吴证券、德勤研究",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根据车企的公开规划,我们总结出了三种升级类型:第一类“一步到位型”,即跳过域集中阶段,直接走向车载中央计算,典型代表是特斯拉.以特斯拉为例,Model3采用了区控制器(Zone Controller)配合车载中央计算处理器(CCM,Cent",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "汽车将遵循IT行业规律,软硬件解耦整车电子电气架构升级的另一个驱动因素来自于软件层面.目前,无论是离散式的电子电气架构,还是汽车软件开发模式 (ECU控制器采用嵌入式系统,即软硬件高度耦合,多以“黑盒模式”由供应商交付给主机厂),都很大程度",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "首先,汽车软件的模块化、平台化程度低,导致软件资源无法集中调度、协作性差.主机厂的ECU通常来自于不同的零部件供应商,事实上控制器上许多底层软件的重复性很高,这些代码主要保障控制器的正常运行,例如CAN总线信号的收发、",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "任务进程的调度、Flash数据的读写等等.但碍于每一家供应商的软件编程语言不同、接口标准不同,而且软件又和硬件高度依赖,使得这些底层代码无法被复制和移植,从而造成ECU软件开发的大量重复和资源利用的低效.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "其次,软硬件高度嵌套、主机厂无法执行大规模、深层次的更新和升级或定制化开发工作.分布式软件架构是一种面向信号的架构,控制器之间通过信号来传递信息,但整个系统是封闭、静态的,在编译阶段就被定义死,因此当发生例如主机厂要修改或增加某个控制器的功",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "软件定义汽车——箭在弦上的产业变革 3.现状与未来的差距",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "软件定义汽车—箭在弦上的产业变革是一本德勤独立出 斯拉、宝马、奔驰、大众等公司的授权,赞助或官方认证.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "8",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=12" ]
+  }
+}

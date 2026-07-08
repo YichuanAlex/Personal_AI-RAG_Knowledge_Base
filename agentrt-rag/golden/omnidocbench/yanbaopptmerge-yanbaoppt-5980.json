@@ -1,0 +1,46 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-5980",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_5980.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "我的家乡在江南.家乡的小河像一条条血脉 (mài) ,网布在大地母亲的身上.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "小河长,小桥多.桥连接着一个个村庄,连接着一户户人家.如果提个篮子赶集去,不经过十座八座小桥才怪呢!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "小河长,桥随处可见一一桥是我们生活中不可缺的一部分.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5981" ]
+  }
+}

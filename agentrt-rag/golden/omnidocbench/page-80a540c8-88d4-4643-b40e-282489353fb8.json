@@ -1,0 +1,51 @@
+{
+  "docId" : "page-80a540c8-88d4-4643-b40e-282489353fb8",
+  "sourcePath" : "omnidocbench:page-80a540c8-88d4-4643-b40e-282489353fb8.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 11
+    },
+    "readingOrder" : [ "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "THE MULTILINEAR FRACTIONAL SPARSE OPERATOR THEORY ...",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "43",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "Next we set $ {\\lambda }{Q}^{\\prime } \\mathrel{\\text{:=}} \\mu {\\left( Q\\right) }^{\\eta \\cdot \\gamma }{\\left\\langle {\\sig",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Thus, it follows from (4.8) and (4.13) that",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

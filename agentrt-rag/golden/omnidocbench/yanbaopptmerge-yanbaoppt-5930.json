@@ -1,0 +1,41 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-5930",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_5930.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "地衣",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "地衣是由真菌和藻类或蓝细菌共生的复合体.有500多属,26000多种.地衣适应环境能力很强,能耐高温、低温、干旱等,因此,无论高山还是平原,是森林还是沙漠,从严寒的南北两极到酷热赤道,都能找到地衣的踪迹.在岩石上、在树皮上、在苔藓上、在土壤",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5931" ]
+  }
+}

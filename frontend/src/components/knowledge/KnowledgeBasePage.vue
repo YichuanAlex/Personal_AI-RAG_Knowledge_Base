@@ -7,17 +7,17 @@ import { C } from '@/theme/colors'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useKnowledgeList } from '@/composables/useKnowledgeList'
 import { useKnowledgeHealth } from '@/composables/useKnowledgeHealth'
-import { deleteKnowledge, retrieveTest, getKnowledgeConfig, saveKnowledgeConfig, pingKnowledge } from '@/api/knowledgeApi'
-import type { KnowledgePingResult } from '@/api/knowledgeApi'
+import { deleteKnowledge, retrieveTest, getKnowledgeConfig, saveKnowledgeConfig, pingKnowledge, getDocumentDetail, getParserStatus } from '@/api/knowledgeApi'
+import type { KnowledgePingResult, ParserStatus } from '@/api/knowledgeApi'
 import {
   formatRelativeTime, ALL_COLLECTIONS, formatScore, RETRIEVE_MODES,
 } from '@/components/knowledge/knowledgeMeta'
-import type { RetrieveMode, KnowledgeRetrieveHit, KnowledgeDocView } from '@/types/knowledge'
+import type { RetrieveMode, KnowledgeRetrieveHit, KnowledgeDocView, DocumentDetailResponse } from '@/types/knowledge'
 import {
   Search, Trash2, FlaskConical, FileText, Settings,
   AlertTriangle, RotateCw, CheckCircle2, X,
   Activity, Package, Cpu, Eye, EyeOff, Save, Zap, ChevronDown,
-  Plus, Loader2, Library, BookOpen,
+  Plus, Loader2, Library, BookOpen, ScanText, ServerCog,
 } from 'lucide-vue-next'
 import KnowledgeUploadModal from './KnowledgeUploadModal.vue'
 
@@ -37,12 +37,31 @@ const {
 
 const { health, healthLoading, healthError, fetchHealth } = useKnowledgeHealth()
 
+// ── 解析引擎状态 ──
+interface ParserEngineInfo {
+  name: string; version: string; available: boolean; mimeTypes: string[]
+  serverUrl?: string; model?: string; dpi?: number; healthCheck?: { ok: boolean; latencyMs: number; error?: string }
+}
+const parserEngines = ref<ParserEngineInfo[]>([])
+const parserStatusLoading = ref(false)
+async function fetchParserStatus() {
+  parserStatusLoading.value = true
+  try {
+    const res = await fetch('/api/knowledge/parser-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    const json = await res.json()
+    if (json.success) parserEngines.value = (json.data?.engines || []) as ParserEngineInfo[]
+  } catch { /* ignore */ } finally { parserStatusLoading.value = false }
+}
+const primaryParser = computed(() => parserEngines.value.find(e => e.available) || parserEngines.value[0] || null)
+
 const activeTab = ref<KnowledgeTab>('docs')
 const deleting = ref<string | null>(null)
 const searchPending = ref(false)
 
 const drawerMode = ref<DrawerMode>(null)
 const selectedDoc = ref<KnowledgeDocView | null>(null)
+const docDetail = ref<DocumentDetailResponse | null>(null)
+const detailLoading = ref(false)
 const showUploadModal = ref(false)
 
 // ── 知识库选择器 ──
@@ -165,7 +184,15 @@ function scoreColor(s: number) { return s > 0.8 ? C.accentStrong : s > 0.5 ? C.a
 function scoreBarW(s: number) { return Math.min(100, Math.max(0, s * 100)) + '%' }
 
 function openUpload() { showUploadModal.value = true }
-function openDetail(doc: KnowledgeDocView) { selectedDoc.value = doc; drawerMode.value = 'detail' }
+async function openDetail(doc: KnowledgeDocView) {
+  selectedDoc.value = doc; drawerMode.value = 'detail'; docDetail.value = null; detailLoading.value = true
+  const dir = resolveDirectory()
+  if (!dir) { detailLoading.value = false; return }
+  try {
+    docDetail.value = await getDocumentDetail(doc.docId, dir)
+  } catch { /* ignore */ }
+  finally { detailLoading.value = false }
+}
 function closeDrawer() { drawerMode.value = null }
 function onUploadDone() { load() }
 
@@ -206,7 +233,7 @@ async function doRetrievalSearch() {
 
 watch(() => activeTab.value, (tab) => {
   if (tab === 'docs') load()
-  if (tab === 'settings') loadConfig()
+  if (tab === 'settings') { loadConfig(); fetchParserStatus() }
 })
 
 async function loadConfig() {
@@ -251,6 +278,12 @@ function onKeywordInput(e: Event) {
         <h2 class="page-title">知识库管理</h2>
         <span v-if="summary" class="chip chip-accent">{{ summary.totalDocCount }} 文档</span>
         <span v-if="summary" class="chip chip-muted">{{ summary.totalChunkCount }} 片段</span>
+        <!-- 解析引擎徽章 -->
+        <span v-if="primaryParser" class="parser-status-badge" :class="primaryParser.available ? 'parser-status-ok' : 'parser-status-err'" :title="primaryParser.available ? primaryParser.name + ' 运行中' : primaryParser.name + ' 不可用'">
+          <ScanText :size="11" />
+          {{ primaryParser.name }}
+          <span class="parser-status-dot" :class="primaryParser.available ? 'dot-ok' : 'dot-err'" />
+        </span>
       </div>
       <div class="header-actions">
         <button class="btn btn-secondary" @click="load"><RotateCw :size="14" /> 刷新</button>
@@ -325,10 +358,15 @@ function onKeywordInput(e: Event) {
             <FileText :size="15" class="doc-icon" />
             <span class="doc-title">{{ doc.title }}</span>
             <span v-if="doc.collection && doc.collection !== 'default'" class="collection-badge">{{ doc.collection }}</span>
+            <span v-if="doc.parserName" :class="['parser-badge', doc.parserAvailable ? 'parser-ok' : 'parser-err']" :title="`解析引擎: ${doc.parserName} ${doc.parserVersion || ''}`">
+              {{ doc.parserName }}
+            </span>
           </div>
           <span class="col-center mute">{{ doc.summary?.length || '-' }}</span>
           <span class="col-center mute">{{ formatRelativeTime(doc.updatedAt) }}</span>
-          <div class="col-center"><span class="status-badge">可用</span></div>
+          <div class="col-center">
+            <span :class="['status-badge', doc.chunkCount > 0 ? 'status-ok' : 'status-empty']">{{ doc.chunkCount > 0 ? doc.chunkCount + ' 块' : '空' }}</span>
+          </div>
           <div class="col-act">
             <button class="btn-icon danger" :disabled="deleting === doc.docId" @click.stop="handleDelete(doc)" :aria-label="`删除 ${doc.title}`">
               <Trash2 :size="14" />
@@ -445,6 +483,46 @@ function onKeywordInput(e: Event) {
         </div>
       </div>
       <div class="settings-body">
+        <!-- ⓪ 解析引擎状态 -->
+        <div class="cfg-card parser-engine-card">
+          <div class="cfg-card-header" style="cursor:default">
+            <ScanText :size="15" class="cfg-card-icon" />
+            <span class="cfg-card-title">文档解析引擎</span>
+            <span v-if="parserStatusLoading" class="chip chip-muted" style="font-size:11px">加载中…</span>
+            <button class="btn btn-secondary btn-xs" style="margin-left:auto" @click="fetchParserStatus" :disabled="parserStatusLoading">
+              <RotateCw :size="12" :class="parserStatusLoading ? 'spin' : ''" /> 刷新
+            </button>
+          </div>
+          <div class="parser-engine-body">
+            <div v-if="parserEngines.length === 0 && !parserStatusLoading" class="parser-engine-empty">
+              <ServerCog :size="28" :style="{ color: C.textFaint }" />
+              <span>未检测到解析引擎</span>
+            </div>
+            <div v-for="eng in parserEngines" :key="eng.name" class="parser-engine-row">
+              <div class="parser-engine-left">
+                <span class="parser-engine-dot" :class="eng.available ? 'dot-ok' : 'dot-err'" />
+                <span class="parser-engine-name">{{ eng.name }}</span>
+                <span class="parser-engine-ver">v{{ eng.version }}</span>
+              </div>
+              <div class="parser-engine-desc">{{ eng.description }}</div>
+              <div class="parser-engine-tags">
+                <span v-for="m in eng.mimeTypes.slice(0,4)" :key="m" class="mime-tag">{{ m.split('/')[1] || m }}</span>
+                <span v-if="eng.mimeTypes.length > 4" class="mime-tag">+{{ eng.mimeTypes.length - 4 }}</span>
+              </div>
+              <span class="parser-engine-status" :class="eng.available ? 'status-ok' : 'status-err'">
+                <component :is="eng.available ? CheckCircle2 : AlertTriangle" :size="12" />
+                {{ eng.available ? '运行中' : '不可用' }}
+              </span>
+            </div>
+          </div>
+          <!-- OCR Server 启动命令提示 -->
+          <div v-if="parserEngines.some(e => !e.available)" class="parser-engine-hint">
+            <AlertTriangle :size="12" />
+            OCR Server 未运行。启动命令：
+            <code>cd .run/models/paddleocr-vl && nohup llama-server -m PaddleOCR-VL-1.6.gguf --mmproj PaddleOCR-VL-1.6-mmproj.gguf --port 8127 --temp 0 -ngl 99 --jinja -c 16384 --parallel 1 > ~/.run/logs/paddleocr-vl-server.log 2>&1 &</code>
+          </div>
+        </div>
+
         <!-- ① Embedding -->
         <div class="cfg-card">
           <div class="cfg-card-header" :class="{ expanded: expandedCards.embedding }" role="button" tabindex="0"
@@ -547,27 +625,35 @@ function onKeywordInput(e: Event) {
     <Transition name="drawer-fade">
       <div v-if="drawerMode === 'detail'" class="drawer-overlay" @click.self="closeDrawer">
         <Transition name="drawer-slide">
-          <div v-if="drawerMode === 'detail'" class="drawer-panel" :style="{ zIndex: Z.drawer }">
+          <div v-if="drawerMode === 'detail'" class="drawer-panel-wide" :style="{ zIndex: Z.drawer }">
             <div class="drawer-header">
               <h3>{{ selectedDoc?.title || '文档详情' }}</h3>
               <button class="btn-icon" @click="closeDrawer"><X :size="18" /></button>
             </div>
-            <div v-if="selectedDoc" class="drawer-body">
+            <div v-if="selectedDoc" class="drawer-body-wide">
               <div class="drawer-tags">
                 <span class="chip chip-accent">{{ selectedDoc.collection }}</span>
                 <span class="chip chip-muted">{{ selectedDoc.mountLabel }}</span>
-                <span class="chip chip-muted">{{ selectedDoc.chunkCount }} 片段</span>
+                <span class="chip chip-muted">{{ docDetail?.chunkCount ?? selectedDoc.chunkCount }} 片段</span>
                 <span class="chip chip-muted">{{ formatRelativeTime(selectedDoc.updatedAt) }}</span>
               </div>
-              <div class="drawer-meta">
-                <div><span class="meta-label">docId: </span>{{ selectedDoc.docId }}</div>
-                <div v-if="selectedDoc.sourceUri"><span class="meta-label">来源: </span>{{ selectedDoc.sourceUri }}</div>
-                <div v-if="selectedDoc.sourceHint"><span class="meta-label">格式: </span>{{ selectedDoc.sourceHint }}</div>
+              <div v-if="detailLoading" class="detail-loading">加载中…</div>
+              <div v-else-if="docDetail" class="detail-split">
+                <div class="detail-left">
+                  <div class="detail-panel-title">源文件</div>
+                  <pre class="detail-source">{{ docDetail.sourceContent || '(空)' }}</pre>
+                </div>
+                <div class="detail-right">
+                  <div class="detail-panel-title">处理后 Markdown</div>
+                  <div class="detail-chunks">
+                    <div v-for="c in docDetail.chunks" :key="c.seq" class="detail-chunk">
+                      <div v-if="c.contextPrefix" class="chunk-prefix">{{ c.contextPrefix }}</div>
+                      <div class="rag-md" v-html="renderMarkdown(c.content)" />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <div class="drawer-section-title">内容预览</div>
-                <div class="rag-md drawer-content" v-html="renderMarkdown(selectedDoc.summary || '')" />
-              </div>
+              <div v-else class="detail-loading">无法加载文档详情</div>
             </div>
             <div v-if="selectedDoc" class="drawer-footer">
               <button class="btn btn-danger" :disabled="deleting === selectedDoc.docId" @click="handleDelete(selectedDoc)">
@@ -656,6 +742,11 @@ function onKeywordInput(e: Event) {
 .doc-title { font-size: 13px; font-weight: 500; color: var(--lx-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .collection-badge { font-size: 10px; color: var(--lx-accent-strong); background: var(--lx-accent-soft); padding: 1px 6px; border-radius: 3px; flex-shrink: 0; }
 .status-badge { font-size: 11px; font-weight: 500; color: var(--lx-accent-strong); background: var(--lx-accent-soft); padding: 2px 8px; border-radius: 999px; }
+.status-badge.status-ok { color: #059669; background: #d1fae5; }
+.status-badge.status-empty { color: var(--lx-text-dim); background: var(--lx-panel-alt); }
+.parser-badge { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; flex-shrink: 0; }
+.parser-badge.parser-ok { color: #059669; background: #d1fae5; }
+.parser-badge.parser-err { color: #dc2626; background: #fee2e2; }
 .pagination-row { display: flex; justify-content: flex-end; }
 
 .retrieval-root { gap: 0; flex: 1; min-height:0; display: flex; flex-direction: column; overflow: hidden; }
@@ -746,6 +837,22 @@ function onKeywordInput(e: Event) {
 .drawer-slide-leave-active { transition: transform 0.2s cubic-bezier(0.4,0,1,1); }
 .drawer-slide-enter-from, .drawer-slide-leave-to { transform: translateX(100%); }
 
+.drawer-panel-wide { position: relative; width: 860px; max-width: 94vw; height: 100%; background: var(--lx-panel); box-shadow: -4px 0 24px rgba(0,0,0,0.10); display: flex; flex-direction: column; overflow: hidden; }
+.drawer-body-wide { flex: 1; overflow: hidden; padding: 16px 24px 0; display: flex; flex-direction: column; gap: 12px; }
+.detail-loading { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--lx-text-mute); font-size: 13px; }
+.detail-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; overflow: hidden; }
+.detail-left, .detail-right { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.detail-panel-title { font-size: 11px; font-weight: 700; color: var(--lx-text-mute); text-transform: uppercase; letter-spacing: .06em; padding-bottom: 6px; border-bottom: 1px solid var(--lx-border); margin-bottom: 8px; flex-shrink: 0; }
+.detail-source { flex: 1; overflow: auto; padding: 12px; border-radius: 6px; background: var(--lx-panel-alt); border: 1px solid var(--lx-border); font-size: 12px; font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace; color: var(--lx-text-dim); line-height: 1.6; white-space: pre-wrap; word-break: break-all; margin: 0; }
+.detail-chunks { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+.detail-chunk { padding: 12px; border-radius: 6px; background: var(--lx-panel-alt); border: 1px solid var(--lx-border); }
+.chunk-prefix { font-size: 10px; font-weight: 600; color: var(--lx-accent-strong); padding: 3px 8px; border-radius: 4px; background: var(--lx-accent-soft); margin-bottom: 8px; display: inline-block; }
+.rag-md { font-size: 13px; color: var(--lx-text); line-height: 1.7; word-break: break-word; }
+.rag-md :deep(h1), .rag-md :deep(h2), .rag-md :deep(h3) { margin: 8px 0 4px; font-weight: 600; color: var(--lx-text); }
+.rag-md :deep(p) { margin: 4px 0; }
+.rag-md :deep(code) { background: var(--lx-panel); padding: 2px 5px; border-radius: 3px; font-size: 12px; }
+.rag-md :deep(pre) { background: var(--lx-panel); padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+
 .rag-md :deep(h1), .rag-md :deep(h2), .rag-md :deep(h3) { margin: .6em 0 .3em; font-weight: 600; }
 .rag-md :deep(p) { margin: .3em 0; }
 .rag-md :deep(ul), .rag-md :deep(ol) { padding-left: 1.4em; margin: .3em 0; }
@@ -755,4 +862,30 @@ function onKeywordInput(e: Event) {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .animate-spin { animation: spin 0.8s linear infinite; }
+.spin { animation: spin 0.8s linear infinite; }
+
+/* ── Header 解析引擎徽章 ── */
+.parser-status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
+.parser-status-ok { color: #059669; background: #d1fae5; border: 1px solid #6ee7b730; }
+.parser-status-err { color: #dc2626; background: #fee2e2; border: 1px solid #fca5a530; }
+.parser-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot-ok { background: #10b981; box-shadow: 0 0 4px #10b98180; }
+.dot-err { background: #ef4444; }
+
+/* ── 解析引擎卡片 ── */
+.parser-engine-card { border-color: var(--lx-border); }
+.parser-engine-body { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--lx-border); }
+.parser-engine-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; color: var(--lx-text-mute); font-size: 12px; }
+.parser-engine-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; background: var(--lx-panel-alt); border: 1px solid var(--lx-border); flex-wrap: wrap; }
+.parser-engine-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.parser-engine-name { font-size: 13px; font-weight: 700; color: var(--lx-text); }
+.parser-engine-ver { font-size: 11px; color: var(--lx-text-mute); }
+.parser-engine-desc { flex: 1; min-width: 0; font-size: 12px; color: var(--lx-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.parser-engine-tags { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+.mime-tag { font-size: 10px; background: var(--lx-panel); border: 1px solid var(--lx-border); color: var(--lx-text-mute); padding: 1px 6px; border-radius: 3px; }
+.parser-engine-status { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; flex-shrink: 0; padding: 2px 8px; border-radius: 999px; }
+.parser-engine-status.status-ok { color: #059669; background: #d1fae5; }
+.parser-engine-status.status-err { color: #dc2626; background: #fee2e2; }
+.parser-engine-hint { margin: 0 16px 12px; padding: 10px 12px; border-radius: 7px; background: #fef3c7; border: 1px solid #fcd34d40; font-size: 11px; color: #92400e; display: flex; gap: 6px; align-items: flex-start; }
+.parser-engine-hint code { font-family: 'SF Mono', 'Cascadia Code', monospace; font-size: 10px; background: rgba(0,0,0,.06); padding: 2px 4px; border-radius: 3px; word-break: break-all; }
 </style>

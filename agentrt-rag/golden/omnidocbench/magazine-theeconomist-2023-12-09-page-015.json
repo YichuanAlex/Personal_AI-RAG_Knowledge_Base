@@ -1,0 +1,81 @@
+{
+  "docId" : "magazine-theeconomist-2023-12-09-page-015",
+  "sourcePath" : "omnidocbench:magazine_TheEconomist.2023.12.09_page_015.png",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "title", "text", "text", "text", "text", "text", "text", "figure", "title", "title", "title", "text", "text", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Senior Adviser, Innovation",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Basel, Switzerland",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Bank for International Settlements (BIS)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Promoting global monetary and financial stability through international cooperation",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Shape the future monetary and financial system as part of the BlS’s mission to support central banks' pursuit of monetar",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The Monetary and Economic Department of the BIS seeks a Senior Adviser to spearhead work on issues of innovation, digita",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The successful candidate will:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Have a PhD or equivalent experience in economics, finance, engineering or computer science and an outstanding publicat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Executive focus",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "15",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=16" ]
+  }
+}

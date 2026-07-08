@@ -1,0 +1,86 @@
+{
+  "docId" : "newspaper-daily-mirror-2025-1-8-magazinesclubnew-page-058",
+  "sourcePath" : "omnidocbench:newspaper_Daily Mirror 2025-1-8@magazinesclubnew_page_058.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 14,
+      "text" : 31,
+      "table" : 0,
+      "figure" : 6,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "title", "title", "text", "title", "text", "figure", "title", "text", "title", "text", "title", "figure", "text", "title", "title", "text", "title", "text", "figure", "figure", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "figure", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "ARSENAL 0 NEWCASTLE UNITED 2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Isak 37, Gordon 51",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ON HOWAY TO",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Isak and Gordon on target to give Howe's heroes the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ARSENAL",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Raya ... 5 Lewis-Skelly...7 Gabriel... 6 Saliba.............................6 Timber... 5 Partey ... 5 Rice... 6 Trossar",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "SUBS",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Jorginho (Partey 59)...6 Gabriel Jesus (Trossard 59)...5 Zinchenko (Lewis-Skelly78)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "DMLI",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "58",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "DAILY MIRROR WEDNESDAY 08.01.2025",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=59" ]
+  }
+}

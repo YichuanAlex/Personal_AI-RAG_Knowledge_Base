@@ -1,0 +1,76 @@
+{
+  "docId" : "page-404e0471-bd71-426a-8e5a-81b8327f88e5",
+  "sourcePath" : "omnidocbench:page-404e0471-bd71-426a-8e5a-81b8327f88e5.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 16,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 19
+    },
+    "readingOrder" : [ "formula", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "title", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "formula", "formula", "text", "formula", "text", "formula", "formula", "text", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "By Young’s inequality [7], for any $ \\epsilon > 0 $ , we have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and hence,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By inserting Inequality (A.4) in Inequality (A.2), we get (34).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Part II. From the Parseval-Plancheral identity, we have (A.1), which can be written as",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By Young’s inequality [7], for any $ \\epsilon > 0 $, we have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and hence,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By inserting Inequality (A.7) in Inequality (A.5), we get (35). $\\square$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B Proof of Lemma 10",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "12",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

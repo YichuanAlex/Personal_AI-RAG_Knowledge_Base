@@ -1,0 +1,36 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-985",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_985.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "9、北京天坛的回音壁应用的声学原理是:(A) A、声音的反射; B、声音在不同介质里传播速度不同; C 回声增强原声: D 声音的传播速度随温度而改变:",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=986" ]
+  }
+}

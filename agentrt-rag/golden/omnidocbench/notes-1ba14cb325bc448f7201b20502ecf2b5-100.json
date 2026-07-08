@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-100",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_100.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "有利于因地制宜进行产业结构的调整,使农林牧副渔全面发展,可以增加农民收入,促进当地经济发展,改善农民生活条件,提高生活质量;有利于保护土地资源改善当地的生态环境;有利于促进生态和经济可持续发展.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 干旱缺水问题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我国典型地区:华北地区、西北、长江中下游地区",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "产生原因:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(1)自然原因:温带季风气候,全年降水少,河流径流量小;降水变率大;春季蒸发旺盛. \\t(2)人为原因:人口稠密,工农业发达,需水量大;水污染严重;浪费多,利用率低;春季春种用水量大.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "治理措施:南水北调;修建水库;控制人口数量,提高素质;减小水污染;减少浪费,提高利用率;限制高耗水工业的发展;发展节水农业;采用滴灌、喷灌农业灌溉技术,提高利用率;实行水价调节,树立节水意识;海水淡化等.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 土壤次生盐碱化",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我国典型地区:黄淮海平原、宁夏平原、河县平原等",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "95",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=101" ]
+  }
+}

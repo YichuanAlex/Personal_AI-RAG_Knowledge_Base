@@ -1,0 +1,74 @@
+{
+  "docId" : "page-112859dc-07d9-473a-a027-94904db8fd84",
+  "sourcePath" : "omnidocbench:page-112859dc-07d9-473a-a027-94904db8fd84.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "资料来源:德勤研究与分析",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "企业/品牌私域的优势在于:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 内容传播和社交裂变,受限于不同电商平台与微信产品的壁垒,传统公域电商并不擅长内容及内容传播;私域的内容传播、社交裂变属性能够更充分地发挥企业品牌宣传和市场营销的功能,让企业的品牌、营销相关经费能够更加有效得反映在流量的变化上;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 小程序可以承载多种形式的交易和互动,如小游戏、新品预定、促销、清仓、客服以及会员服务等",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 提升门店竞争力,传统公域电商与线下门店为不同的渠道,有时甚至互相竞争;而微信/企业微信和社群则能赋能门店,盘活资源,让导购人员在线上继续进行客户互动和服务",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_0",
+      "rows" : 5,
+      "cols" : 3,
+      "html" : "<table><tr><td>客服(含售后)</td><td>小程序(电商客服功能或独立客服小程序),微信/企业微信(销售人员进行客户服务)</td><td><ul><li>售前客服,询问答,引导销售转化</li><li>售后客服,解决售后问题,客户投诉等</li></ul></td></tr><tr><td>电商</td><td>小程序 <br/>社群(含企业微信社群)视频号</td><td><ul><li>引流拉新</li><li>线上店铺运营</li><li>直播销售</li><li>新品上新</li><li>节点大促</li></ul></td></tr><tr><td>会员</td><td>小程序,<br/>SCRM</td><td><ul><li>会员的招募和推广</li><li>会员等级权益</li><li>会员权益兑换及专属活动</li><li>会员相关服务等</li></ul></td></tr><tr><td>仓储物流</td><td>小程序</td><td><ul><li>仓储及调拨</li><li>订单处理及交付</li><li>退换货</li></ul></td></tr><tr><td>门店</td><td>小程序 <br/>社群(含企业微信社群)<br/>微信/企业微信</td><td><ul><li>门店日常运营</li><li>门店导购管理</li><li>门店销售及服务</li></ul></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "客服(含售后)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "小程序(电商客服功能或独立客服小程序),微信/企业微信(销售人员进行客户服务)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "售前客服,询问答,引导销售转化 售后客服,解决售后问题,客户投诉等"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

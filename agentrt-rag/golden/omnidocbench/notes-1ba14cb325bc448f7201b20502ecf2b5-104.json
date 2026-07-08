@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-104",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_104.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "title", "text", "text", "title", "text", "title", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "平高;交通便利;市场广阔;工业比较发达;农业生产过程的自然条件相似.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "不同点:经营方式不同,美国以家庭农场主生产为主,我国以国营农场为主;科技水平存在差异;专业代水平不高;粮食单产不同,美国粮食单产高",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 我国水稻种植业",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "典型地区:太湖平原,珠江三角洲等",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "分析区位因素:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t (1)自然因素:热量充足,雨热同期;三角洲地形平坦;土壤肥沃;河网密布,水源充足. \\t (2)社会经济因素:机械化水平高;交通便利;市场广阔;工业比较发达;科技发达;国家政策扶持.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "不足:人多地少;受台风,暴雨造成的洪涝灾害影响;酸雨危害.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 畜牧业",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "99",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=105" ]
+  }
+}

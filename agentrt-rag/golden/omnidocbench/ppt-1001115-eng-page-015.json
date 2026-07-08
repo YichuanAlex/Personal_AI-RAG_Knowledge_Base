@@ -1,0 +1,41 @@
+{
+  "docId" : "ppt-1001115-eng-page-015",
+  "sourcePath" : "omnidocbench:PPT_1001115_eng_page_015.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "English Pronunciation American English Accent",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "• Resources \\t–http://www.uiowa.edu/acadtech/phonetics/english/frameset.html • Tools \\t– Audacity",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=16" ]
+  }
+}

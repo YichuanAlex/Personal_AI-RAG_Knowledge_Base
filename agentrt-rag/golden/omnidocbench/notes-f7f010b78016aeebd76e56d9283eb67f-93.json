@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-93",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_93.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "title", "text", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "1. 通读全文.首先要通读全文,弄清段落大意及文章中心,以及作者的基本观点、态度、正确理解语境. 2. 按题查读,即根据问题去寻找答案.认真阅读问题,充分理解问题,准确理解所问的内容,确定要在文章中查找的对象,避免答非所问. 3. 简练作答",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "如何应对阅读理解中的细节题和推理题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一. 做细节事实题的方法",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在阅读理解题中,有相当一部分是考查细节和事实的题目.这类题相对容易一些.这类题有两个共同特点:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)凡属针对细节的考题,正确答案大都可以在阅读材料中找到对应的文字部分作为验征,可能是一个词或短语,也可能是一个句子或若干句子.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)干扰项往往是主体思想与细节混杂,正确答案细节和非正确答案的细节混杂,甚至真假混杂.因此一要在文中找出相应的信息点,二要排除干扰项.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二. 做推理题的方法",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "所谓推断,是根据材料中提供的信息,推断出未知信息.即把有关",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "88",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=94" ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-443",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_443.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 7,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "title", "text", "text", "text", "text", "text", "title", "text", "figure", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "笔试部分( 60分 )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "五、判断下列单词画线部分的发音是(Y)否(N)相同.(5分)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "( )1. what who ( )2. where which ( )3. when whose ( )4. white wall ( )5. wait wash",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "六、将下列短语与其对应的图片连线.( 5分 )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. watch TV 2. clean the room 3. have an English class 4. drink water 5. draw pictures",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "70",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信必众号“教辅资料站”获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1844" ]
+  }
+}

@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import java.util.Map;
 public class PoiDocxReader implements RagDocumentReader {
 
     private static final Logger log = LoggerFactory.getLogger(PoiDocxReader.class);
+    private static final long MAX_INLINE_IMAGE_BYTES = 2L * 1024 * 1024;
 
     @Override
     public List<String> supportedMimeTypes() {
@@ -36,12 +38,21 @@ public class PoiDocxReader implements RagDocumentReader {
 
         try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(rawBytes))) {
             StringBuilder sb = new StringBuilder();
+            int imageCount = 0;
 
             for (IBodyElement el : doc.getBodyElements()) {
                 if (el instanceof XWPFParagraph para) {
-                    appendParagraph(para, sb);
+                    imageCount += appendParagraph(para, sb);
                 } else if (el instanceof XWPFTable table) {
                     appendTable(table, sb);
+                }
+            }
+
+            List<XWPFPictureData> allPics = doc.getAllPictures();
+            if (imageCount == 0 && allPics != null && !allPics.isEmpty()) {
+                for (XWPFPictureData pic : allPics) {
+                    appendInlineImage(pic, sb);
+                    imageCount++;
                 }
             }
 
@@ -54,8 +65,9 @@ public class PoiDocxReader implements RagDocumentReader {
             Map<String, String> meta = new LinkedHashMap<>();
             meta.put("format", "docx");
             meta.put("extractionMethod", "native");
+            if (imageCount > 0) meta.put("embeddedImages", String.valueOf(imageCount));
 
-            log.info("PoiDocxReader: extracted {} chars from '{}'", text.length(), docTitle);
+            log.info("PoiDocxReader: extracted {} chars {} images from '{}'", text.length(), imageCount, docTitle);
             return new ParsedDocument(docTitle, text, meta, uri);
 
         } catch (Exception e) {
@@ -64,13 +76,29 @@ public class PoiDocxReader implements RagDocumentReader {
         }
     }
 
-    private void appendParagraph(XWPFParagraph para, StringBuilder sb) {
+    private int appendParagraph(XWPFParagraph para, StringBuilder sb) {
         String style = para.getStyle();
-        String text = para.getText();
+        int imgCount = 0;
 
+        List<XWPFRun> runs = para.getRuns();
+        if (runs != null) {
+            for (XWPFRun run : runs) {
+                List<XWPFPicture> pictures = run.getEmbeddedPictures();
+                if (pictures == null || pictures.isEmpty()) continue;
+                for (XWPFPicture pic : pictures) {
+                    XWPFPictureData picData = pic.getPictureData();
+                    if (picData != null) {
+                        appendInlineImage(picData, sb);
+                        imgCount++;
+                    }
+                }
+            }
+        }
+
+        String text = para.getText();
         if (text == null || text.isBlank()) {
             sb.append("\n");
-            return;
+            return imgCount;
         }
 
         int headingLevel = detectHeadingLevel(style);
@@ -79,6 +107,7 @@ public class PoiDocxReader implements RagDocumentReader {
         } else {
             sb.append(text.trim()).append("\n\n");
         }
+        return imgCount;
     }
 
     private int detectHeadingLevel(String style) {
@@ -94,6 +123,20 @@ public class PoiDocxReader implements RagDocumentReader {
             return Integer.parseInt(s);
         }
         return 0;
+    }
+
+    private void appendInlineImage(XWPFPictureData picData, StringBuilder sb) {
+        byte[] data = picData.getData();
+        if (data == null || data.length == 0) return;
+        String ext = picData.suggestFileExtension();
+        if (ext == null || ext.isBlank()) ext = "png";
+        String mime = "image/" + ("jpg".equals(ext) ? "jpeg" : ext);
+        if (data.length > MAX_INLINE_IMAGE_BYTES) {
+            sb.append("\n\n[Image: ").append(ext).append(" (").append(data.length / 1024).append(" KB) — too large to inline]\n\n");
+            return;
+        }
+        String b64 = Base64.getEncoder().encodeToString(data);
+        sb.append("\n\n<img src=\"data:").append(mime).append(";base64,").append(b64).append("\">\n\n");
     }
 
     private void appendTable(XWPFTable table, StringBuilder sb) {

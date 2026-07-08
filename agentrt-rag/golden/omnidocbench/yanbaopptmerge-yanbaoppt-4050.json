@@ -1,0 +1,66 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-4050",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_4050.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "传统文化类材料一一寓言故事类作文材料审读",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "三、寓言故事类作文材料审读",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "阅读下面的材料,根据要求写作.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "有一只猫头鹰打算飞往东方,途中遇到一只鸽子.双方停在一棵树上休息,鸽子看见猫头鹰飞得很辛苦,关心地问:“你要飞到哪里去?”猫头鹰愤愤不平地说:“其实我不想离开,可是这个地方的居民都嫌我的叫,所以我想飞到别的地方去.”鸽子好心地告诉猫头鹰:“",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "要求:综合材料内容及含意,选好角度,确定立意,明确文体,自拟标题;不要套作,不得抄袭;不少于800字.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "关键句:因为如果你不改变你的声音,飞到哪儿都不会受欢迎的 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "关键词:改变",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4051" ]
+  }
+}

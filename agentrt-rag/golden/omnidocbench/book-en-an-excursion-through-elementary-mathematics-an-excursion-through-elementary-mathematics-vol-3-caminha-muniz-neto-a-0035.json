@@ -1,0 +1,113 @@
+{
+  "docId": "book-en-an-excursion-through-elementary-mathematics-an-excursion-through-elementary-mathematics-vol-3-caminha-muniz-neto-a-0035",
+  "sourcePath": "omnidocbench:book_en_国外数学教材-An Excursion through Elementary Mathematics（初等数学漫游）-An excursion through elementary mathematics, Vol.3 (Caminha Muniz Neto A)_0035.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 0,
+        "text": 11,
+        "table": 0,
+        "figure": 0,
+        "formula": 2
+      },
+      "readingOrder": [
+        "text",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "Moreover, for $1 \\leq k \\leq n$ such numbers satisfy the recurrence relation",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "which is known as Stifel's relation and allows us to prove that $\\binom{n}{k} \\in \\mathbb{N}$ for every $n$ and $k$ as a",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Proposition 1.26 If $A$ is a finite set with $n$ elements and $0 \\le k \\le n$, then $A$ possesses exactly $\\binom{n}{k}$",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "*Proof* If $k = 0$ there is nothing to do, for $\\emptyset$ is the only subset of $A$ having 0 elements and ${\\binom{n}{0",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "For a fixed $x \\in A$, there are two kinds of subsets of $A$ with $k$ elements: those which do not contain $x$ and those",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "On the other hand, if $B \\subset A$ has $k$ elements and $x \\in B$, then $B \\setminus \\{x\\} \\subset A \\setminus \\{x\\}$ h",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Taking these two contributions into account, we obtain for $1 \\leq k \\leq n$ the recurrence relation",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "which is identical to Stifel's relation for the binomial numbers $\\binom{n}{k}$. Finally, since $C0^n = 1 = \\binom{n}{0}",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "25",
+          "page": 1,
+          "reason": "OmniDocBench marks as page_number"
+        },
+        {
+          "type": "must_not_contain",
+          "value": "1.4 Arrangements, Combinations and Permutations",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=36"
+    ]
+  }
+}

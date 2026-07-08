@@ -1,0 +1,91 @@
+{
+  "docId" : "page-b13fef06-6ae9-4b2d-a948-0340e03f97ce",
+  "sourcePath" : "omnidocbench:page-b13fef06-6ae9-4b2d-a948-0340e03f97ce.png",
+  "docType" : "book",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 2
+    },
+    "readingOrder" : [ "formula", "title", "text", "figure", "text", "figure", "text", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "7-4 毕奥-萨伐尔定律",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "267",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "例3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "载流直螺线管内部的磁场. 如图7-15所示,有一长为$l$、半径为$R$的载流密绕直螺线管,螺线管的总匝数为$N$,通有电流$I$.设把螺线管放在真空中,求管内轴线上一点处的磁感强度.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(a)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(b)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 7-15",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "解 因为直螺线管上线圈是密绕的,所以每匝线圈上的电流可近似当作闭合的圆形电流于是,轴线上任意点$P$处的磁感强度$B$,可以认为是N个圆电流在该点各自激发的磁感强度的叠加.现取图7-15(a)中轴线上的点$P$为坐标原点$O$,并以轴线为$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\mathrm{d} B$的方向沿$Ox$轴正向.考虑到螺线管上各小段载流线圈在$Ox$轴上点$P$所激发的磁感强度的方向相同,均沿$Ox$轴正向,所以整个载流螺线管在点$P$处的磁感强度为",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "代找电子书书 100%找到",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "V : jysd330",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "公众号:鲸鱼书单",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

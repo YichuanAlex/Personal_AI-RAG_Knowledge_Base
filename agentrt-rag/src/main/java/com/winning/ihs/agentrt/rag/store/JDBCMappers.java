@@ -61,6 +61,31 @@ public class JDBCMappers {
         } catch (Exception e) { log.error("JDBC listDocs failed", e); return List.of(); }
     }
 
+    public List<KnowledgeChunkRow> listChunksByDocId(String docId) {
+        String sql = """
+            SELECT id, doc_id, seq, content, context_prefix, token_count, status
+            FROM agentrt_knowledge_chunk
+            WHERE doc_id = ? AND status = 'active' ORDER BY seq""";
+        try (var c = ds.getConnection(); var ps = c.prepareStatement(sql)) {
+            ps.setString(1, docId);
+            try (var rs = ps.executeQuery()) {
+                var rows = new ArrayList<KnowledgeChunkRow>();
+                while (rs.next()) {
+                    rows.add(new KnowledgeChunkRow(
+                            rs.getString("id"), rs.getString("doc_id"),
+                            rs.getInt("seq"), rs.getString("content"),
+                            rs.getString("context_prefix"), rs.getInt("token_count"),
+                            rs.getString("status")));
+                }
+                return rows;
+            }
+        } catch (Exception e) { log.error("JDBC listChunksByDocId failed", e); return List.of(); }
+    }
+
+    public record KnowledgeChunkRow(String id, String docId, int seq,
+                                     String content, String contextPrefix,
+                                     int tokenCount, String status) {}
+
     public List<KnowledgeChunkEntity> searchByVector(String queryVector, int limit, String scope, String collection) {
         String sql = """
             SELECT id, doc_id, content, context_prefix, metadata, source_uri,

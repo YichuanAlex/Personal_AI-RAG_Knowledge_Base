@@ -1,0 +1,114 @@
+{
+  "docId": "book-en-5-advanced-modern-algebra-j-rotman-2003-page-572",
+  "sourcePath": "omnidocbench:book_en_5.Advanced.Modern.Algebra.-.J.Rotman.2003_page_572.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 0,
+        "text": 11,
+        "table": 0,
+        "figure": 0,
+        "formula": 3
+      },
+      "readingOrder": [
+        "text",
+        "formula",
+        "text",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "text",
+        "text",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "ring, and Jacobson semisimple, by Corollary 8.35(ii)]. The factor module $J^q/J^{q+1}$ is an $(R/J)$-module; hence, by C",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Throwing away one simple summand at a time yields a series of $J^q/J^{q+1}$ whose $i$th factor module is",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Now the simple $(R/J)$-module $S{i}$ is also a simple $R$-module, for it is an $R$-module annihilated by $J$, so that we",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Of course, the converse of Theorem 8.46 is false. The next result is fundamental.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Theorem 8.47 (Maschke's Theorem). If $G$ is a finite group and $k$ is a field whose characteristic does not divide $ G $",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Remark. The hypothesis always holds if $k$ has characteristic 0.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Proof. By Proposition 8.42, it suffices to prove that every left ideal $I$ of $kG$ is a direct summand. Since $k$ is a f",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Define $D : kG \\to kG$ by",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "Algebras Ch.8",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        },
+        {
+          "type": "must_not_contain",
+          "value": "556",
+          "page": 1,
+          "reason": "OmniDocBench marks as page_number"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=573"
+    ]
+  }
+}

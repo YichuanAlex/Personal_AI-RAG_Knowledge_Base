@@ -1,0 +1,84 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-31",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_31.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "table", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "笔记七 我们邻近的国家和地区",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "日本",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 多火山. 地震的岛国",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 发达的加工贸易经济",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)地位:仅次于美国的经济强国 (2)条件:不利一一资源贫乏,原料,燃料主要靠进口 有利—— $ \\textcircled{1} $海岸线曲折,多优良港湾 $ \\textcircled{2} $劳动力资源丰富 $ \\textcircled",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "26",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t7",
+      "rows" : 10,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td rowspan=\"2\">位置</td><td>海陆位置</td><td colspan=\"2\">亚洲东部，太平洋西岸，中国一衣带水的邻邦</td></tr><tr><td>纬度位置</td><td colspan=\"2\">23°N-46°N，位于北温带</td></tr><tr><td colspan=\"2\">领土组成</td><td colspan=\"2\">由北海道、本州岛、四国和九州四个大岛，数千个小岛及其周围海域组成</td></tr><tr><td colspan=\"2\">地形</td><td colspan=\"2\">以山地、丘陵为主，占3/4，平原狭小；富士山3776米，著名的活火山，为其最高峰；关东平原是日本最大的平原</td></tr><tr><td colspan=\"2\">海岸线</td><td colspan=\"2\">曲折，多优良港湾</td></tr><tr><td colspan=\"2\">气候</td><td colspan=\"2\">温带、亚热带季风气候</td></tr><tr><td colspan=\"2\" rowspan=\"4\">多火山、地震</td><td>称号</td><td>火山之国，地震之邦，“世界火山博物馆”</td></tr><tr><td>原因</td><td>位于亚欧板块和太平洋板块交界处，处于环太平洋火山地震带上。</td></tr><tr><td>有益影响</td><td>火山灰是肥沃的土壤，旅游、地学科研基地</td></tr><tr><td>预防措施</td><td>建筑多采用轻质的材料，防震演习</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "位置"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "海陆位置"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "亚洲东部,太平洋西岸,中国一衣带水的邻邦"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=32" ]
+  }
+}

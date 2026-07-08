@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-119",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_119.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 4,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "中考满分作文背诵",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Great changes in my hometown",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "More than twenty years ago, my hometown was just a small,old and poor town. Most of people were farmers. There were few",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Great changes have taken place in the past twenty years. The people have found a lot of ways of making money. Now there",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[译文]",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在我的家乡发生了很大的变化",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二十多年来,我的家乡只是个又老又穷的小镇.大多数人都是农民.有几个工厂.人们没有足够的食物吃,把旧衣服穿在身上.他们有一个艰苦的生活.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在过去的二十年,发生了巨大的变化.人们已经发现很多的赚钱途径.现在有许多高大的建筑物,他们很漂亮.道路宽阔,又干净.人们可以搭公车或驾驶自己的汽车上班.许多人有手机和个人电脑.人民的生活条件有了很大的进步.由于政府的努力, 我的家乡正变得越",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "114",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=120" ]
+  }
+}

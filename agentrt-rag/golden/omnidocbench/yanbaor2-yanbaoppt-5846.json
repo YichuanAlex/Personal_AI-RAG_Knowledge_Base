@@ -1,0 +1,91 @@
+{
+  "docId" : "yanbaor2-yanbaoppt-5846",
+  "sourcePath" : "omnidocbench:yanbaor2_yanbaoPPT_5846.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "text", "figure", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "电商发展促进商业数字化升级,并加速新品孵化及流通",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "稳健的GDP上涨离不开消费“马车”的牵引,线上零售持续升温为经济增长注入强心剂.电商的发展不仅助力商品流通效率大幅提升,电商经济下的商业数字化升级也为新品高效孵化夯实了基础.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2016-2020实物商品线上零售额占社会消费品总额比重",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数据来源:国家统计局",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "库存周转周期",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数据来源:公开资料整理",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "商业模式的升级",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 商品流通效率大幅提升:传统的商品流通需要经历多环节的商品流通体系,而如今的D2C模式更为高效 - 商业数据化+智能化:电商经济下的流程借助大数据与平台优势提高了准确度和效率 - 全渠道营销:全互联网都是营销种草的阵地 - 营运精细化:供",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "CB DATA天猫TMALL.COM第一财经商业数据中心",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- 2021线上新品消费趋势报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "大数据 · 全洞察",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5847" ]
+  }
+}

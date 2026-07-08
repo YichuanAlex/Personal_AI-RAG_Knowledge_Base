@@ -1,0 +1,106 @@
+{
+  "docId" : "newspaper-0b1bb8d03b4287eb95f67b68c2cf9f92-1",
+  "sourcePath" : "omnidocbench:newspaper_0b1bb8d03b4287eb95f67b68c2cf9f92_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "title", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2010年全国粮食生产先进单位、个人及标兵名单",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、全国粮食生产先进县(农场)标兵",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "河北省赵县 河北省临漳县 山西省永济市 内蒙古自治区莫力达瓦达尔族白治旗 内蒙古自治区科尔沁左翼中族 辽宁省昌图县 辽宁省阜新蒙古族白治县 吉林省榆树市 吉林省农安县 黑龙江省肇东市 黑龙江省五常市 黑龙江省龙江县 江苏省东海县 江苏省兴化",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二、全国粮食生产先进工作者标兵",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "郭天财 河南农业大学 陈 农业大学 赵明 中国农业科学院作物科学研究所 张文军 河北省农业厅 兰惊雷 山西省农业技术推广总站 王建明 内蒙古自治区呼伦贝尔市阿荣旗农牧业局 陈健 辽宁省农村经济委员会 刘明富 吉林省四平市公主岭市农业局 李烔",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "三、全国粮食生产大户标兵",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "辛俊烔 河北省唐山市玉田县杨家板桥镇辛庄户村 曾桂清 山西省期州市山阴县阴固乡白坊村 吕文彬 内蒙古自治区呼伦贝尔市陈巴尔虎旗都克苏 木恩和查 周文江 辽宁省锦州市北镇市柳家乡东青村 宋相池 吉林省松原市前郭尔罗斯蒙古族自治县平凤乡 嫩江村",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "四、全国粮食生产先进县(农场)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "专题",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:李朝民 校对:李柏 部技钢 电话:(010)84395043",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mzbs225@283.式作:刘",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第3版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第2版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月24日 星期五",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

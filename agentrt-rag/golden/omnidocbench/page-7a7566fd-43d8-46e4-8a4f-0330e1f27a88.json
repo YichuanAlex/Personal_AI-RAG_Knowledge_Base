@@ -1,0 +1,76 @@
+{
+  "docId" : "page-7a7566fd-43d8-46e4-8a4f-0330e1f27a88",
+  "sourcePath" : "omnidocbench:page-7a7566fd-43d8-46e4-8a4f-0330e1f27a88.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 14
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Proof. For any $ {z}{1},{z}{2} \\in \\mathbb{C} $ , let $ {z}^{\\theta } = \\left( {1 - \\theta }\\right) {z}{1} + \\theta {z}{",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "with",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then we have, since $ \\sigma > 0 $ ,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which completes the proof.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We say $ F : \\mathbb{C} \\rightarrow \\mathbb{C} $ is (globally) $ p $ -Hölder continuous with $ 0 < p \\leq 1 $ if",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ C $ is a constant independent of $ {z}{1} $ and $ {z}{2} $ .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Lemma 3.2. Let $ \\frac{\\alpha }{4} < \\sigma \\leq \\frac{1}{2} $ and $ F $ be $ {2\\sigma } $ -Hölder continuous. For any $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

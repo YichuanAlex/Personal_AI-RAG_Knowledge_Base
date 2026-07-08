@@ -1,0 +1,91 @@
+{
+  "docId" : "newspaper-thewashingtonpost-2025-01-08-magazinesclubnew-page-009",
+  "sourcePath" : "omnidocbench:newspaper_TheWashingtonPost-2025-01-08@magazinesclubnew_page_009.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 49,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "7.1-magnitude quake kills at least 95 in southern Tibet",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "BY LYRIC LI AND CHRISTIAN SHEPHERD",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "An earthquake killed at least 95 people and left 130 injured after it struck a remote area of southern Tibet near China'",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Liu Huazhong, deputy mayor of Shigatse, broke into tears during a news conference Tuesday afternoon while announcing the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Emergency responders were still assessing the extent of the damage in Dingri county from the quake, which struck at 9:05",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The tremor brought down",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "more than 1,700 homes in a county that is home to 60,000 people, according to the Chinese People's Liberation Army's Tib",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The China Earthquake Networks Center has recorded multiple aftershocks and expects more in coming days. Tibet sits on th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "RE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "WEDNESDAY, JANUARY 8, 2025 · THE WASHINGTON POST",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "A9",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "EZ",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=10" ]
+  }
+}

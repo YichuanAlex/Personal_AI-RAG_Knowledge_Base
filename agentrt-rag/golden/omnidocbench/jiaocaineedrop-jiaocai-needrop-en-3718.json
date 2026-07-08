@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-3718",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_3718.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 6,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "figure", "figure", "title", "text", "text", "figure", "figure", "text", "text", "figure", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "High-Frequency-Words Memory Game",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "FLUENCY is when a child can see a word and instantly recognize it.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A child may need to see a word twenty,thirty or forty times before it becomes\"automatic\". If a child has a learning disa",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Tests have shown that children have about ten seconds of\"working memory\"-if a child can read a sentence in ten or less s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If a child has to struggle to read each word in a sentence,by the time the child reaches the end of the sentence,he/she",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "There are 220 \"high frequency\"words that make up 50-70% of almost all written sentences.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If a child can automatically read these words, then a child has a better chance of reading a sentence in ten seconds or",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "【更多课程加微信:1354622】",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2479" ]
+  }
+}

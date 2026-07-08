@@ -1,0 +1,106 @@
+{
+  "docId" : "newspaper-a105e3b0ddb10be6a596f76407c79180-1",
+  "sourcePath" : "omnidocbench:newspaper_a105e3b0ddb10be6a596f76407c79180_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 40,
+      "text" : 121,
+      "table" : 0,
+      "figure" : 19,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "强农惠农政策力度不断加大稳粮增收创新实践扎实推进",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "——部分省(区、市)领导访谈",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "安徽省委常委、副省长赵树丛——",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "为保障国家粮食安全做出新贡献",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报记者 夏树",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "坚持把发展粮食生产作为现代农业建设的首要任务,千方百计保证农业持续增产、农民持续增收.”安徽省委常委,副省长赵树丛介绍说,从2005年开始,安徽省先后开展了以”小麦高产攻关,水稻",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "产业提升,玉米振兴计划等粮食生产三大行动为主体的高产创建活动,着力按变农业发展方式,走出了一条“依靠科技,主攻单产,增产增效”的所路子.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "赵树从说,安激坚持护政等渐励作为高产创建的重要手段,着力调动仅民和基层干部的粮食生产积极性.全省“四补贴“资金由2005年14.58亿元增加到今年的71.36亿元.全面落实最低收购价政策,发挥国有粮食企业政策收购和市场主渠道作用,5年累计收",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "专题",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:李朝民赵经平校对:李柏部技网电话:(010)84395043",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E一m8本82250穿2630时版式制作:刘提",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第2版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第3版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月21日星期二",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "docId" : "newspaper-9729b78cbf9f2820b9f257fff7e3171b-1",
+  "sourcePath" : "omnidocbench:newspaper_9729b78cbf9f2820b9f257fff7e3171b_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 14,
+      "text" : 58,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "title", "figure", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "写在前面的话",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在高原荒漠拓开发展空间",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "克孜勒苏柯尔克孜自治州确定发展新思路",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "头枕天山、脚踏昆仑、横卧帕采尔高原、位于我国最西都的新疆克孜勒苏柯尔克孜自治州,是世界历史文化遗产《玛纳斯》英雄史诗的故乡.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "境内属干早内陆荒漠气候,春季多风沙浮尘,冬季少雪,光热充沛,干早少雨,蒸发强烈,昼夜温差大,木纳格萄萄、无花果、巴仁杏等名优农产品享誉全国.边境线长达1195公里,农村人口近38万,仅有4472万亩高山荒漠性草地和47万亩耕地,是一个典型的",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "戈壁产业 兴民富边",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在人称“有地无土、有场无草、有山无果、产业单一”的乌恰县,走出大山的牧民操持起和祖辈完全不同的营生",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "古称捐毒国、曾是丝路南道重镇的新疆乌恰县,将牧民定居工程与发展戈壁产业相结合,实现了少数民族牧民搬得出、定得住、快立业,早致富.有些定居牧民已成为建设现代农业,发展农村经济的技术能手,柯尔克孜族牧民阿迪力·托洪巴依等知识青年还组织成立了农民",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "新疆特色农业",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "8",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月13日星期四编辑:李锐 新闻热线:01084395255 Email: lirui0722@sohu.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "新疆维吾尔自治区农业厅协办",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

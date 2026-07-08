@@ -1,0 +1,101 @@
+{
+  "docId" : "newspaper-5a8b7563a3262beecbecd7ddd3ef8827-1",
+  "sourcePath" : "omnidocbench:newspaper_5a8b7563a3262beecbecd7ddd3ef8827_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 10,
+      "text" : 68,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2011年全国“三下乡”活动在福建启动",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯[记者 蔡茂楷]12月24日,由中宣部等8部委和福建省委,省政府联合举办的全国文化科技卫生“三下乡”活动启动仪式,在福建省平潭综合实验区举行,标志着2011年全国“三下乡”活动正式拉开帷幕.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "十七届五中全会精神宣讲,科技“大篷车”、医疗义诊、书写春联,发放药品,提供法律,农业、计生咨询······平潭县一中操场上,来自宣传、科技、卫生、计生、农业、司法等数十个部门的专家露天“摆摊设点”,吸引了来",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "自社区街道,农村地头的5千多名群众前来咨询或接受服务.图书,医疗仪器设备,电脑,药品等入户慰问小分队,把物资和慰问金送进乡村,医院和学校.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "此次“三下乡”活动中,中宣部、科技部司法部、农业部、文化部、卫生部、国家人口计生委和中国科协等8个部门,向平潭捐赠了总价值近800万元的慰问金及实物,项目,并带来中央歌舞歌剧院艺术家的专场演出,组织专家开展形势政策、农业技术、科技普及、",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "义务诊疗等方面的现场咨询和服务.8部委领导和福建省领导还参加了现场植树活动并深入农村慰问贫困户.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中宣部副部长申维辰在启动仪式上说,文化科技卫生“三下乡”活动开展15年来,始终坚持为农民群众办实事、办好事,在促进农村经济社会发展,满足农民群众物质文化需求等方面,发挥了积极作用,已成为全国上下非常关注,基层群众十分欢迎的惠民活动.实现全面",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "任务在农村.“三下乡”活动,就是要为推进农业现代化,促进发展农村经济、满足农民精神文化需求提供支持,搞好服务.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "要闻·综合",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:刘远校对:李柏电话:(010)84395043",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail: zbs2250@263.net 版式制作:邱丽",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第3版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月25日星期六",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "docId" : "yanbaopptmerge-2b8553b00244437fa3e502aa2d3d319ed74459a1e264a4fdd9ecc14ce46609d5-pdf-2",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_2b8553b00244437fa3e502aa2d3d319ed74459a1e264a4fdd9ecc14ce46609d5.pdf_2.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "figure", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "表1:2023年以来部分上市800V车型",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "资料来源:太平洋汽车网,ITBEAR 科技资讯,一同选车,易车,民生证券研究院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图1:吉利银河 E8",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "资料来源:ZAKER,民生证券研究院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图2:理想 MEGA",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "资料来源:理想汽车官网,民生证券研究院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "民生证券 MINSHENG SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "行业点评/电力设备及新能源",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "证券研究报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本公司具备证券投资咨询业务资格,请务必阅读最后一页免责声明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 7,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>车型</td><td>上市时间</td><td>动力及续航表现</td><td>上市价格 (万元)</td></tr><tr><td>小鹏G6</td><td>2023/6/29</td><td>动力方面，新车基于800V高压Sic碳化硅平台打造，标配3C电芯，使用87.5千瓦时的电池，最高续航可达755公里。充电方面，快充峰值功率可以达到280千瓦，最快可以实现10分钟完成300公里的补能。</td><td>20.99-27.69</td></tr><tr><td>智界S7</td><td>2023/11/28</td><td>动力方面，配备业界最薄800V高压电池包，电池包厚度仅117mm，电池来自宁德时代，CLTC工况纯电续航里程超800km。充电方面，智界S7配备了华为超充，充电5分钟增加200+km续航里程，充电15分钟增加400+km续航里程。</td><td>24.98-34.98</td></tr><tr><td>星纪元ES</td><td>2023/12/20</td><td>动力方面，星纪元ES Max+超长续航版配备了97.7kWh超大电池包，CLTC综合工况续航里程甚至达到了905km。充电方面，可实现充电5分钟续航218km、充电15分钟补能30%到80%。</td><td>22.58-33.98</td></tr><tr><td>问界M9</td><td>2023/12/26</td><td>动力方面，搭载华为巨鲸800V高压电池平台，提供增程版和纯电版车型，分别搭载42kWh和100kWh三元锂电池组，对应的WLTC工况纯电续航分别为190km和630km。充电方面，充电5分钟续航150km。</td><td>46.98-56.98</td></tr><tr><td>极氪007</td><td>2023/12/27</td><td>动力方面，搭载容量为75.6千瓦时磷酸铁锂电池组，以及可选装100.01千瓦时三元锂电池组，CLTC工况纯电续航里程分别为688km和870km。</td><td>20.99-29.99</td></tr><tr><td>吉利银河E8</td><td>2024/1/5</td><td>动力方面，提供了550km、620km以及665km三个续航版本。充电方面，可以实现充电5分钟续航180km。</td><td>17.58-22.58</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "车型"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "上市时间"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "动力及续航表现"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

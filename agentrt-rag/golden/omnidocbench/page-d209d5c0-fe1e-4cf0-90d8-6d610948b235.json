@@ -1,0 +1,81 @@
+{
+  "docId" : "page-d209d5c0-fe1e-4cf0-90d8-6d610948b235",
+  "sourcePath" : "omnidocbench:page-d209d5c0-fe1e-4cf0-90d8-6d610948b235.png",
+  "docType" : "book",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "text", "figure", "text", "text", "text", "figure", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "50",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "SOPHIE RAYNOR",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "Pairs $ \\left( {{\\mathcal{X}}^{1},{f}^{1}}\\right) $ and $ \\left( {{\\mathcal{X}}^{1},{f}^{2}}\\right) $ represent the same",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "in $ {\\mathrm{{Gr}}}{ * } $ such that $ {g}^{j} $ are similarity morphisms in $ X– {\\mathrm{{Gr{sim}}}}$for $ j = 1,2 $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In particular, for all $ \\mathcal{H},e \\in E( \\mathcal{H}) $ and $ m \\geq 1 $ , the following special case of (8.9) comm",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since $ \\Xi ^ { \\times } ( \\mathcal { G } , \\mathcal { H } ) \\cong \\widetilde L T { * } \\Upsilon { * } \\mathcal { H } (",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The following lemma generalises [36, Lemma 8.9], and is proved in exactly the same manner.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Lemma 8.11. Let $ \\mathcal{G} $ and $ \\mathcal{H} $ be graphs and, for $ i = 1,2 $ , let $ {\\mathbf{\\Gamma }}^{i} $be a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where the morphisms in the top row are vertex deletion morphisms (including $ z : {\\mathcal{C}}{\\mathbf{0}} \\rightarrow",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The following terminology is from [22].",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

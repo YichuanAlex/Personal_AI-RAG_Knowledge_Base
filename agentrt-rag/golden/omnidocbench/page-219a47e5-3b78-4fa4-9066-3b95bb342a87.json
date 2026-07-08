@@ -1,0 +1,132 @@
+{
+  "docId" : "page-219a47e5-3b78-4fa4-9066-3b95bb342a87",
+  "sourcePath" : "omnidocbench:page-219a47e5-3b78-4fa4-9066-3b95bb342a87.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "table", "text", "title", "text", "text", "table", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "东方财富证券",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Eastmoney Securities",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "电气设备行业专题研究",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "开始逐步推进量产工作.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图表 17:卫蓝新能源产业进展",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "资料来源:卫蓝新能源公司官方网站,东方财富证券研究所",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.3. 天目先导:尖端人才,助力固态电池深度创新",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "溧阳天目先导电池材料科技有限公司成立于2017年,是一家专注于锂离子电池新型高端纳米硅碳负极材料研发、生产和销售的国家高新技术企业.公司核心技术源于中国科学院物理研究所自1996年起在纳米硅碳负极材料方面的持续研发积累和工程化放大经验,拥有",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图表 18:天目先导发展历程",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "资料来源:天目先导公司官方网站,东方财富证券研究所",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "天目先导以中科院物理所陈立泉院士、李泓研究员为技术带头人,组建了以罗飞博士为主体的技术开发团队.公司中的研发人员长期处于硅基负极科研、销售和生产的前线,在科研和生产中积累出了大量的经验.公司自成立以来,在研发方面投入大量经费,现拥有1500",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "敬请阅读本报告正文后各项声明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "18",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 6,
+      "cols" : 2,
+      "html" : "<table><tr><td>时间</td><td>发展进程</td></tr><tr><td>2019 年 3 月 29 日</td><td>总投资 5 亿元固态电池项目,1.8 亿元一期项目奠基。预计 2020 年 3 月投产,形成年产1 亿瓦时固态电池的生产规模</td></tr><tr><td>2020 年</td><td>完成了原位固态化技术、原子级键合技术、复合金属锂技术、固态电解质技术、离子导电膜技术、三维集流体技术等研究,实现了 270Wh/kg 无人机电池量产,300Wh/kg 动力电池 C 样、400Wh/kg电池 A 样、500Wh/kg 原理样机的开发。</td></tr><tr><td>2021 年 11 月 1 日</td><td>携手恩捷集团、天目先导,共同投资 13 亿元,建设固态电解质涂层隔膜项目</td></tr><tr><td>2022 年 2 月 1 日</td><td>100GWH 固态锂电池项目开工。项目总投资 400 亿元,一期投资 102 亿元,占地 550 亩,预计年产混合固液电解质电池和全固态电池 20GWH。项目当年签约、当年建设、当年投产。</td></tr><tr><td>2022 年 11 月 1 日</td><td>湖州基地车规级固态动力电芯产业化工程项目成功建成,卫蓝湖州基地第一颗固态动力电芯正式下线</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "时间"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "发展进程"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "2019 年 3 月 29 日"
+      } ]
+    }, {
+      "tableId" : "tbox_id_7",
+      "rows" : 5,
+      "cols" : 2,
+      "html" : "<table><tr><td>时间</td><td>发展进程</td></tr><tr><td>1996年</td><td>在国际上较先对纳米基负极材料开展了基础研究,深化关键科学与技术问题的认识,实施了材料组与结构的专利布局。</td></tr><tr><td>2013年</td><td>完成纳米硅基负极材料的小试放大,为中试生产奠定基础。</td></tr><tr><td>2017年</td><td>溧阳天目先导电池材料科技有限公司成立,致力于硅基负极材料的规模生产及应用; 完成千吨级销售,客户包括ATL、三星、LG、特斯拉等众多国内外知名企业。</td></tr><tr><td>2022年</td><td>启动 IPO上市计划,实现上游产业链全套布局。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "时间"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "发展进程"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "1996年"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

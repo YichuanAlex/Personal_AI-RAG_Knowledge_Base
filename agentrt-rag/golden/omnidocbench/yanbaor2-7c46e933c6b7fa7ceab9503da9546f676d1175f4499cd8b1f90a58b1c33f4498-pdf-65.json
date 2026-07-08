@@ -1,0 +1,71 @@
+{
+  "docId" : "yanbaor2-7c46e933c6b7fa7ceab9503da9546f676d1175f4499cd8b1f90a58b1c33f4498-pdf-65",
+  "sourcePath" : "omnidocbench:yanbaor2_7c46e933c6b7fa7ceab9503da9546f676d1175f4499cd8b1f90a58b1c33f4498.pdf_65.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 4,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "购买偏好",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中超官方线上平台受到球迷的青睐,主要倾向购买的品类集中在运动服饰类.同时,与中超元素连接紧密的电子数码产品、周边衍生纪念品等也受到忠实中超球迷的喜爱",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "球迷调研:您如果购买中超联赛或中超俱乐部特许产品会更倾向于哪些渠道? (N=3,060)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "球迷调研:您更倾向于购买以下哪些品类的中超联赛或中超俱乐部特许产品? (N=3,060)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "信息来源:德勤访谈、研究与分析",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "中超联赛2020年商业价值白皮书",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2021.欲了解更多信息,请联系德勤中国.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "66",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=66" ]
+  }
+}

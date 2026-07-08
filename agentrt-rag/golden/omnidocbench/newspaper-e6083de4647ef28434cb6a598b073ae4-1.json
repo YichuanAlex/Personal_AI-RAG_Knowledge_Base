@@ -1,0 +1,91 @@
+{
+  "docId" : "newspaper-e6083de4647ef28434cb6a598b073ae4-1",
+  "sourcePath" : "omnidocbench:newspaper_e6083de4647ef28434cb6a598b073ae4_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 9,
+      "text" : 43,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "title", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text", "title", "text", "text", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "全国政协举行新年茶话会",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据新华社北京1月1日电(记者张宗堂 吴晶晶)新年伊始,万象更新.中国人民政治协商会议全国委员会1日上午在全国政协礼堂举行新年茶话会.胡锦涛、吴邦国、温家宝、贾庆林、李长春、习近平、李克强、贺国强、周永康等党和国家领导人同各民主党派中央、全国",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中共中央总书记、国家主席、中央军委主席胡锦涛在茶话会上发表重要讲话(讲话全文另发).他强调,经过 5年不懈努力,“十一五”规划确定的目标任务胜利完成,我国经济实力,综合国力、人民生活水平迈上新的台阶.5年的实践再次证明,有中国共产党的坚强领",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "社会进程,朝着中华民族伟大复兴的光明前景阔步前进.我们必须再接再厉、同心协力、锐意进取,增强全党全国各族人民走中国特色社会主义道路和实现中华民族伟大复兴的理想信念,紧紧依靠最广大人民群众,勇于变革、勇于创新,奋发有为开创党和国家各项工作新局",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "茶话会上,胡锦涛等领导同志来到各界人士中间,亲切地同大家握手交谈,互致问候.文艺工作者表演了歌舞、曲艺等精彩节目.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我国食用菌年产值预计1500亿元",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯(记者 林东升)日前,记者从 “全国第三届食用菌工厂化生产论坛”上获悉,预计2010年全国食用菌总产量达 2200万吨、产值1500亿元,110月出口创汇17亿美元.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "近几年,随着国家对发展特色农业和设施农业扶持力度的不断加大,食用菌传统的季节性生产模式已经被打破,工厂化生产得以迅速发展.据中国食用菌协会统计,目前全国在建和已建成投产的工厂化企业已达到442家,年总产量由2009年的40万吨上升到65万吨",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "FARMERS' DAILY中国农业新闻网:www.farmer.com.cn",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月3日星期一农历庚寅年十一月廿九十二月初三小寒第8716期(今日八版)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国内统一刊号:CN11-0055邮发代号:1-39新闻热线:01085831572 Email:zbs2250@263.net",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

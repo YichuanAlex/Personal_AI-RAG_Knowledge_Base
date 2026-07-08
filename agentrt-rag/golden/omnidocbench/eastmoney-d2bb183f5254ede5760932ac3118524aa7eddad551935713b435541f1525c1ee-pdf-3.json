@@ -1,0 +1,94 @@
+{
+  "docId" : "eastmoney-d2bb183f5254ede5760932ac3118524aa7eddad551935713b435541f1525c1ee-pdf-3",
+  "sourcePath" : "omnidocbench:eastmoney_d2bb183f5254ede5760932ac3118524aa7eddad551935713b435541f1525c1ee.pdf_3.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "title", "text", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "图表2:全国R&D经费投入强度(%)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "来源:国家统计局、农银国际证券",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "四、专利密集型产业步入快速增长轨道,成为拉动经济增长的重要因素",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "要将研发成果商业化,推动经济增长,关键因素是专利保护.专利是企业业务的一条护城河,专利也是研发活动的成果.有了专利保护,商业化价值就会提升.据国家统计局的数据,2022年专利密集型产业增加值占GDP的比重为 12.71% ,而2018年为",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图表3:专利密集型产业增加值",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "新装备制造业、新材料制造业和医药医疗产业增速较慢",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "来源:国家统计局、农银国际证券",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農銀國際 ABC INTERNATIONAL ABCI SECURITIES COMPANY LIMITED",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t10",
+      "rows" : 9,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td>(亿元)</td><td>2018</td><td>2020</td><td>2022</td><td>2018-2022 复合年增长率</td></tr><tr><td>专利密集型产业增加值</td><td>107,090</td><td>121,289</td><td>153,176</td><td>9.4%</td></tr><tr><td>新装备制造业</td><td>32,833</td><td>34,194</td><td>41,643</td><td>6.1%</td></tr><tr><td>信息通信技术服务业</td><td>19,472</td><td>26,415</td><td>33,888</td><td>14.9%</td></tr><tr><td>信息通信技术制造业</td><td>21,551</td><td>24,177</td><td>31,818</td><td>10.2%</td></tr><tr><td>新材料制造业</td><td>14,130</td><td>14,064</td><td>18,575</td><td>7.1%</td></tr><tr><td>医药医疗产业</td><td>9,465</td><td>10,984</td><td>12,880</td><td>8.0%</td></tr><tr><td>研发、设计和技术服务业</td><td>7,215</td><td>8,708</td><td>10,953</td><td>11.0%</td></tr><tr><td>环保产业</td><td>2,424</td><td>2,748</td><td>3,419</td><td>9.0%</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "(亿元)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2018"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2020"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

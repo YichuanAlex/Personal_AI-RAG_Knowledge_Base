@@ -1,0 +1,64 @@
+{
+  "docId" : "yanbaor2-ey-global-fintech-adoption-index-pdf-30",
+  "sourcePath" : "omnidocbench:yanbaor2_ey-global-fintech-adoption-index.pdf_30.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "FIGURE 18 List of SME FinTech services",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Global FinTech Adoption Index2019",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "31",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t3",
+      "rows" : 13,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>Catergories</td><td>Services</td></tr><tr><td rowspan=\"4\">Banking and payments</td><td>Online foreign exchange</td></tr><tr><td>Digital-only branchless business bank</td></tr><tr><td>Online payments processors</td></tr><tr><td>Mobile Point of Sale(mPOS)payment machines and readers</td></tr><tr><td rowspan=\"3\">Financial management</td><td>Online billing and invoice management tools</td></tr><tr><td>Online cashflow and liquidity management tools</td></tr><tr><td>Online bookkeeping and payroll tools</td></tr><tr><td rowspan=\"4\">Financing</td><td>Online lending platforms</td></tr><tr><td>Online marketplaces,aggregators and brokers</td></tr><tr><td>Online equity (including equity crowdfunding)and debt securities</td></tr><tr><td>Online invoice financing and dynamic discounting</td></tr><tr><td>Insurance</td><td>Insurance premium comparison sites</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Catergories"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Services"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Banking and payments"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=31" ]
+  }
+}

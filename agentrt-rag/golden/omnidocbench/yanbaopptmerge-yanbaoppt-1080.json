@@ -1,0 +1,41 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-1080",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_1080.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "三、解题要领",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "最后,从比对文章的角度分析,要有整体的大局观.客观题错误项的设误点往往很小,阅读时一定要仔细阅读每一个词语,将选项还原到原文对应位置,对文章内容进行的细部阅读.比对时,要有整体观照的大局意识,把选项中出现的词语放在全文中理解,在整体中观照细",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1081" ]
+  }
+}

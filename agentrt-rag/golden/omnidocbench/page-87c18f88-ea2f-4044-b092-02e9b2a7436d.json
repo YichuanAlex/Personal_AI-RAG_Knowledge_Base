@@ -1,0 +1,71 @@
+{
+  "docId" : "page-87c18f88-ea2f-4044-b092-02e9b2a7436d",
+  "sourcePath" : "omnidocbench:page-87c18f88-ea2f-4044-b092-02e9b2a7436d.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "title", "text", "formula", "text", "figure", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Fermat Calabi-Yaus have much larger symmetries inherited from the embedding in $ {\\mathbb{P}}^{n} $ . This stands to sig",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.2 Salience of Symmetric Features",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To estimate the impact of different features on the loss, we train a model that uses many features with different symmet",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which we normalise to ensure they are degree 0 homogeneous. These are real polynomials, so they do not form a basis for",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure 4. Computation graph of attribution weights, with arrows denoting dependencies. Left: differentiation with respec",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The saliencies $ {a}{i} $ cannot be computed in the PhiModel, as $ g $ and $ {\\mathcal{L}}{\\sigma } $ are obtained by di",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ \\phi : {\\mathbb{R}}^{m} \\rightarrow \\mathbb{R} $ is now a function of real features $ x\\left( {z,\\bar{z}}\\right)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "-10-",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

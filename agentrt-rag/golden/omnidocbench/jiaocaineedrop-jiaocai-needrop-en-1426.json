@@ -1,0 +1,112 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1426",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1426.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 8,
+      "table" : 2,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "table", "title", "text", "text", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "【例9】每年年初召开的市人代会上,北京市财政局都要报告上一年度市财政预算执行情况和当年预算情况.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "以下是根据2004-2008年度报告中的有关数据制作的市财政教育预算与实际投入统计图表的一部分.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2004-2008年北京市财政教育预算与实际投入对比统计图",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2004-2008年北京市财政教育实际投入与预算差值统计表(单位 :亿元)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "请根据以上信息解答下列问题:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(1)请在上表的空格内填入2004年市财政教育实际投入与预算的差值;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(2)求2004-2008年北京市财政教育实际投入与预算差值的平均数;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(3)已知2009年北京市财政教育预算是141.7亿元.在此基础上 ,如果2009年北京市财政教育实际投入按照(2)中求出的平均数增长,估计它的金额可能达到多少亿元?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 2,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>年份</td><td>2004</td><td>2005</td><td>2006</td><td>2007</td><td>2008</td></tr><tr><td>教育实际投入与预算的差值</td><td></td><td>6.7</td><td>5.7</td><td>14.6</td><td>7.3</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "年份"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2004"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2005"
+      } ]
+    }, {
+      "tableId" : "t2",
+      "rows" : 2,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>体重(千克)</td><td>40</td><td>42</td><td>44</td><td>46</td><td>51</td></tr><tr><td>人数(人)</td><td>1</td><td>0</td><td>3</td><td>2</td><td>1</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "体重(千克)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "40"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "42"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2032" ]
+  }
+}

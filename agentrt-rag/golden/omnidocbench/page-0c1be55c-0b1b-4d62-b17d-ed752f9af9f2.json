@@ -1,0 +1,74 @@
+{
+  "docId" : "page-0c1be55c-0b1b-4d62-b17d-ed752f9af9f2",
+  "sourcePath" : "omnidocbench:page-0c1be55c-0b1b-4d62-b17d-ed752f9af9f2.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 1,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "附件 3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "第四届全国高校教师教学创新大赛评分标准",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(第 1-5 组)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、课堂教学实录视频 (40 分)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "13",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_3",
+      "rows" : 14,
+      "cols" : 2,
+      "html" : "<table><tr><td>评价维度</td><td>评价要点</td></tr><tr><td>教学理念</td><td>教学理念体现“学生中心”教育理念,体现立德树人思想,符合学科特色与课程要求;以“四新”建设为引领,推动教育教学改革、提高人才培养能力。</td></tr><tr><td rowspan=\"2\">教学内容</td><td>教学内容有深度、广度,体现高阶性、创新性与挑战度;反映学科前沿,渗透专业思想,使用质量高的教学资源;充分体现“四新”建设的理念和成果。</td></tr><tr><td>教学内容满足行业与社会需求,教学重、难点处理恰当,关注学生已有知识和经验,教学内容具有科学性。</td></tr><tr><td rowspan=\"2\">课程思政</td><td>落实立德树人根本任务,将价值塑造、知识传授和能力培养融为一体,显性教育与隐性教育相统一,实现“三全育人”。</td></tr><tr><td>结合所授课程特点、思维方法和价值理念,深挖课程思政元素,有机融入课程教学。</td></tr><tr><td rowspan=\"5\">教学过程</td><td>注重以学生为中心创新教学,体现教师主导、学生主体。</td></tr><tr><td>教学目标科学、准确,符合大纲要求、学科特点与学生实际,体现对知识、能力与思维等方面的要求。</td></tr><tr><td>教学组织有序,教学过程安排合理;创新教学方法与策略,注重教学互动,启发学生思考及问题解决。</td></tr><tr><td>以信息技术创设教学环境,支持教学创新。</td></tr><tr><td>创新考核评价的内容和方式,注重形成性评价与生成性问题的解决和应用。</td></tr><tr><td rowspan=\"3\">教学效果</td><td>课堂讲授富有吸引力,课堂气氛融洽,学生思维活跃,深度参与课堂。</td></tr><tr><td>学生知识、能力与思维得到发展,实现教学目标的达成。</td></tr><tr><td>形成适合学科特色、学生特点的教学模式,具有较大借鉴和推广价值。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "评价维度"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "评价要点"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "教学理念"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

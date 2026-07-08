@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaor2-0ef01b835238626f3589faa671abdfb832f2b98987eadad53cb2e35699dcc039-pdf-18",
+  "sourcePath" : "omnidocbench:yanbaor2_0ef01b835238626f3589faa671abdfb832f2b98987eadad53cb2e35699dcc039.pdf_18.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 15,
+      "table" : 0,
+      "figure" : 13,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "title", "figure", "text", "figure", "text", "figure", "text", "title", "figure", "text", "figure", "text", "figure", "text", "text", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "法律",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Tejaswi Nimmagadda 合伙人 程伟宾律师事务所 +852 2833 4908 tejaswi.nimmagadda@ tiangandpartners.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Michelle Taylor 合伙人 程伟宾律师事务所 +852 2833 4994 michelle.a.taylor@ tiangandpartners.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Nai Kwok 注册外国律师 程伟宾律师事务所 +852 2289 4939 nai.kwok@ tiangandpartners.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "李江陵 合伙人 程伟宾律师事务所 +852 2833 4938 chiang.ling.li@tiangandp artners.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "朱煦欣 律师 程伟宾律师事务所 +852 2833 4914 charissa.hy.chu@ tiangandpartners.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "曾家瑋 顾问律师 程伟宾律师事务所 +852 2833 4902 kevin.kw.tsang@tiangan dpartners.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ESG可持续发展",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "普华永道航空简讯(第八期),2022年1月",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "18",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3874" ]
+  }
+}

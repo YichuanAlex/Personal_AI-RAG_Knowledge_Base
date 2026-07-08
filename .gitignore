@@ -21,7 +21,13 @@ agt2java/data/
 .pi/
 temp/
 agentrt-rag/target/
+agentrt-rag/golden/omnidocbench-full/
 agt2java/git_dspace/
 /desktop/resources/
 /material/
 /default/
+.omo/
+__pycache__/
+*.pyc
+docinfos/testcase/rag/datasets/CMB-main/
+docinfos/testcase/rag/datasets/cmb_clin.zip

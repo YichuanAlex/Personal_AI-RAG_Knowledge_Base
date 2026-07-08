@@ -1,0 +1,81 @@
+{
+  "docId" : "page-7e4386d0-51fa-49cc-ad79-dc011a0772d9",
+  "sourcePath" : "omnidocbench:page-7e4386d0-51fa-49cc-ad79-dc011a0772d9.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 6,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "title", "text", "text", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "PROCESS 环节设计",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "抽签着装类别",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "预热环节-Dresscode主题:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "《一代宗师》 近代港风武侠",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "《东邪西毒》 古装武侠",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "《仙剑奇侠传》仙侠风",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "《笑傲江湖》综合武侠",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "抽签方式:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1)在晚宴预热长图中发布Dresscode主题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2)组织各大区BU的大区经理及BP通过小程序 进行抽签选择主题",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

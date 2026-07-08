@@ -1,0 +1,66 @@
+{
+  "docId" : "page-21967f5d-667d-488e-a5b3-76b9d6f53656",
+  "sourcePath" : "omnidocbench:page-21967f5d-667d-488e-a5b3-76b9d6f53656.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 22
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "EINSTEIN-YANG-MILLS IN THE LORENZ GAUGE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "Lemma 2.1. *We have*",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "On one hand, the Einstein-Yang-Mills system in Lorenz gauge imply that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ P $ and $ Q $ are defined as follows:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "On the other hand, assume that we are given an initial data set $( {\\Sigma ,\\overline{A},\\overline{E},\\overline{g},\\over",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

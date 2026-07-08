@@ -1,0 +1,94 @@
+{
+  "docId" : "page-5d58cdf7-6d00-4ea5-97b2-358cbc0cab21",
+  "sourcePath" : "omnidocbench:page-5d58cdf7-6d00-4ea5-97b2-358cbc0cab21.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "R.H.A.J. Ogink et al.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Technovation 119 (2023) 102621",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "this respect, regions are meaningful loci of innovation, especially when they have developed into industrial clusters. S",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "that public policies aiming to increase openness tend to positively impact the regional innovation system.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4.5.3. Society-level consequences of OI",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Finally, we observe how OI activities affect society-level outcomes.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Key mechanisms in current OI literature.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "9",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_5",
+      "rows" : 16,
+      "cols" : 4,
+      "html" : "<table><tr><td>Category</td><td>Mechanism</td><td>Definition</td><td>Referrals</td></tr><tr><td rowspan=\"6\">Governance &<br/>policies</td><td>1. Formal contracting</td><td>The negotiation process leading to a legal binding agreement that<br/>establishes a collaboration between two or more parties and specifies<br/>the rights and obligations of each party, including ownership, resource commitment, IPR, exclusivity, and termination procedures, as well as the structure and process of collaboration (Hagedoorn and Zobel, <br/>2015).</td><td>2.5; 2.13; 2.21; 2.22; 3.18; 3.19; 3.21; 3.22; 3.27; 4.3; <br/>4.5; 5.7; 5.9; 5.11; 5.14</td></tr><tr><td>2. Organizational<br/>permeability</td><td>The degree of organizational openness, that is, the extent to which<br/>external ideas, trends and/or actors can affect and change operational, strategic or other key characteristics of the organizational system, e.g., firm, ecosystem, value chain (Aldrich and Herker, 1977; Colignon, <br/>1987; Power, 2018).</td><td>2.7; 3.3; 3.4; 3.5; 3.6; 3.7; 3.28; 3.29; 4.1; 4.3; 4.9; <br/>4.19; 4.25</td></tr><tr><td>3. Value capturing</td><td>The strategies, practices, and processes of securing financial or non-<br/>financial returns from joint value creation activities (Chesbrough et al., 2018).</td><td>2.13; 2.17; 2.21; 2.22; 3.1; 3.3; 3.18; 3.19; 3.20; 3.27; <br/>3.30; 4.4; 4.5</td></tr><tr><td>4. Collaborative IP<br/>protection</td><td>The set of instruments available to protect critical ideas, technology<br/>and know-how while still enabling the originating entity to use them in open innovation collaborations (Manzini and Lazzarotti, 2016).</td><td>2.4; 2.5; 2.13; 2.21; 2.22; 3.6; 3.19; 3.25; 3.28; 4.3; <br/>4.5; 5.7; 5.9</td></tr><tr><td>5. Risk reduction and<br/>sharing</td><td>A set of practices intended to reduce the likelihood or impact of<br/>foreseeable adverse contingencies on open innovation projects (Bowers and Khorakian, 2014).</td><td>2.13; 2.14; 2.21; 3.15; 4.4; 4.5; 4.18; 5.7; 5.9; 5.10; <br/>5.11; 5.13; 5.14; 5.15; 5.16; 5.18</td></tr><tr><td>6. (Integrated)<br/>standardization</td><td>The process of developing and implementing technical standards based on the consensus of different parties that include firms, users, interest groups, standards organizations and governments to facilitate a<br/>normalization of formerly custom processes or new, not yet existing<br/>processes (Blind, 2004; Xie et al., 2016).</td><td>1.4; 2.11; 3.1; 3.19; 3.30; 4.5</td></tr><tr><td rowspan=\"4\">Interactions &<br/>dynamics</td><td>7. Entrainment</td><td>The synchronization of activity cycles of one system to those of<br/>another, by matching speed and aligning phases to accomplish<br/>temporal fit between various actors and their activities (Ancona and<br/>Chong 1996; Khavul et al., 2010).</td><td>1.4; 2.1; 2.2; 2.3; 2.4; 2.14; 2.15; 2.18; 3.1; 3.7; 3.8; <br/>3.9; 3.20; 5.4; 5.7; 5.11; 5.13</td></tr><tr><td>8. Orchestration</td><td>The activities to purposefully build a semi-permanent interfirm<br/>innovation network, aimed to ensure the creation and extraction of<br/>value by leveraging dynamic capabilities related to knowledge<br/>mobility, innovation appropriability, and network stability, without<br/>the benefit of hierarchical authority (Dhanaraj and Parkhe, 2006; <br/>Klerkx and Aarts, 2013).</td><td>1.1; 1.2; 1.3; 1.4; 1.5; 1.6; 1.7; 1.14; 2.6; 2.13; 2.15; <br/>2.19; 2.22; 2.23; 3.2; 3.7; 3.31; 3.14; 3.25; 4.2; 4.13; <br/>4.14; 4.16; 4.17; 4.19; 4.20; 4.22; 4.23; 5.19</td></tr><tr><td>9. Scouting of technology, knowledge, and partners</td><td>The activity of seeking new ideas, knowledge, technologies and<br/>potential innovation partners for further development and<br/>commercialization, through a matching process between external<br/>resources and internal requirements of an existing organization for<br/>strategic purposes (Brenner, 1996; Holzmann et al., 2014; Rohrbeck, <br/>2010).</td><td>1.9; 1.10; 2.16; 2.19; 3.12; 3.15; 3.17; 3.27; 4.15; <br/>4.23; 4.25</td></tr><tr><td>10. Innovation<br/>intermediation</td><td>Buildingtemporary bridges by acting as broker between enterprises, <br/>universities and public research organizations, when some developers of new technologies are not well-connected to potential users or developers with complementary expertise, knowledge and resources (Howells, 2006; Katzy et al., 2013; Stewart and Hyysalo, 2008).</td><td>1.6; 1.7; 2.6; 2.13; 2.19; 2.22; 2.23; 3.2; 3.31; 3.25; <br/>4.2; 4.3; 4.9; 4.14; 4.16; 4.17; 4.19; 4.20; 4.22; 4.23; <br/>5.19</td></tr><tr><td rowspan=\"3\">Knowledge, skills<br/>and capabilities</td><td>11. Absorptive capacity</td><td>The ability of a firm to recognize the value of new (external)<br/>information, assimilate it, and apply it to commercial ends, which is a function of the entity's prior related knowledge and structures and<br/>processes for scanning, selection, and application external knowledge ( Cohen and Levinthal, 1990).</td><td>1.7; 1.8; 2.16; 2.17; 3.10; 3.12; 3.14; 3.15; 3.24; 3.25; <br/>3.31; 4.3; 4.13; 4.15</td></tr><tr><td>12. Endowed knowledge<br/>base</td><td>The breadth-range of fields - and depth - novelty or quality -of the<br/>available body of knowledge about technologies, products and markets (Van der Borgh et al., 2012; Zhang et al., 2007).</td><td>1.14; 2.19; 2.21; 3.14; 3.15; 3.16; 3.31; 4.10; 5.5; 5.6; <br/>5.8; 5.12; 5.16; 5.17; 5.18</td></tr><tr><td>13. Collaborative trust</td><td>A willingness to accept vulnerability based on positive expectation of a (potential) collaborator, related to the uncertainty stemming from the risk of failure or harm to the trustor if the trustee does not behave as desired (Piezunka and Dahlander, 2015; Wyrwich et al., 2022).</td><td>1.1; 1.2; 1.5; 1.14; 2.15; 2.17; 2.20; 3.5; 3.6; 3.32; <br/>4.4; 4.8; 5.1; 5.2; 5.16</td></tr><tr><td rowspan=\"2\">Learning by doing</td><td>14. Tacit knowledge<br/>transfer</td><td>The process of replicating tacit knowledge - intangible, practical, and context-specific knowledge - held by one individual, team, or<br/>organization to another individual, team, or organization (Ambrosini<br/>and Bowman, 2001; Szulanski, 1996)</td><td>1.7; 1.9; 1.10; 1.12; 2.9; 2.11; 2.12; 2.17; 2.23; 3.6; <br/>3.10; 3.11; 3.12; 3.14; 3.15; 3.24; 4.10; 4.12; 4.13; <br/>4.14; 4.15; 4.25; 5.10; 5.16</td></tr><tr><td>15. Collaborative<br/>prototyping</td><td>The joint development of early-stage versions of a new product or<br/>service in order to test and evaluate its functionality, design, and<br/>production process, and to enable design team members, users and<br/>clients to gain first-hand appreciation through active engagement with<br/>the prototype (Bogers and Horst, 2014; Buchenau and Suri, 2000; <br/>Budde et al., 1992).</td><td>1.10; 1.11; 1.12; 2.11; 2.20; 2.23; 3.6; 3.25; 3.28; 4.6; <br/>4.12; 4.20; 4.22; 4.25</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Category"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Mechanism"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Definition"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

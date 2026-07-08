@@ -1,0 +1,97 @@
+{
+  "docId": "book-en-3473-reactive-programming-with-rxjs-2015-page-003",
+  "sourcePath": "omnidocbench:book_en_搬书匠-3473-Reactive Programming with RxJS-2015-英文版_page_003.png",
+  "docType": "book",
+  "difficulty": [
+    "plain_text"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 1,
+        "text": 8,
+        "table": 0,
+        "figure": 0,
+        "formula": 0
+      },
+      "readingOrder": [
+        "title",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "Early praise for Reactive Programming with RxJS",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Every significant shift in software development demands rethinking our approaches.Real-time and asynchronous web applica",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Zef Hemel VP engineering, STX Next",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "This book is as hot as reactive programming itself! With great writing, clear explanations,and practical examples, this",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Fred Daoud Software-development contractor",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Be proactive and learn reactive programming with this book before it's too late. Rx.Observable.fromBook(book).subscribe(",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Javier Collado Cabeza Senior software developer, NowSecure, Inc",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "A very readable book with great content. This book is eminently useful and provides a clear roadmap for learning reactiv",
+          "page": 1,
+          "reason": null
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=4"
+    ]
+  }
+}

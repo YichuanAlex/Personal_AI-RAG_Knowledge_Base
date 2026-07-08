@@ -1,0 +1,91 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1564",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1564.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 20,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2021年秋期高中三年级期终质量评估",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数学试题(文)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注意事项:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 本试卷分第卷(选择题)和第卷(非选择题)两部分.考生做题时将答案答在答题卡的指定位置上,在本试卷上答题无效. 2. 答题前,考生务必先将自己的姓名、准考证号填写在答题卡上. 3. 选择题答案使用2B铅笔填涂,非选择题答案使用0.5毫米",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "第卷选择题(共60分)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、选择题(本大题共12小题,每小题5分,共60分.在每小题给出的四个选项中,只有一项是符合题目要求的)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 复数 $ z\\!=\\!\\frac{2i}{1\\!+\\!i} $ ,则z的模为 A. 1-i B. 1+i C. $ {\\sqrt{2}} $ D. 2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 已知集合 $ A\\!=\\!\\{(x,y)\\,\\,x^{2}+y^{2}\\!=\\!1\\} $ $ B\\!=\\!\\{y\\,\\,y\\!=\\!x\\} $ ,则 $ A\\cap B $中元素的个数为 A.3 B.2 C.1 D.0",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第2页 (共4页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "高三数学(文)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第1页(共4页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "高三数学(文)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2058" ]
+  }
+}

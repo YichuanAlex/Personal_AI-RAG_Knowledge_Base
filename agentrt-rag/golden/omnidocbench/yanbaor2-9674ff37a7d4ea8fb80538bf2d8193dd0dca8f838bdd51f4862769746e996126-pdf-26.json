@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaor2-9674ff37a7d4ea8fb80538bf2d8193dd0dca8f838bdd51f4862769746e996126-pdf-26",
+  "sourcePath" : "omnidocbench:yanbaor2_9674ff37a7d4ea8fb80538bf2d8193dd0dca8f838bdd51f4862769746e996126.pdf_26.jpg",
+  "docType" : "book",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "text", "title", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Retail revenue growth and profitability by primary product sector , FY2018",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{1} $ Sales-weighted, currency-adjusted composites $ ^{2} $ Compound annual growth rate",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Source:Deloitte Touche Tohmatsu Limited.Global Powers of Retailing 2020.Analysis of financial performance and operations",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Apparel and accessories",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Retailers in apparel and accessories recorded the best bottom-line performance among the four product sectors,with a com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Some of the key factors that have led to the sector's positive momentum,amid store closures of various department stores",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fast-moving consumer goods",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "With the largest number of companies (136) in the list, the fast-moving consumer goods (FMCG) product sector is the main",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Global Powers of Retailing 2020 Product sector analysis",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "27",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=27" ]
+  }
+}

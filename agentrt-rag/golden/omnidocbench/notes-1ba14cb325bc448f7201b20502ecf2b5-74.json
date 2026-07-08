@@ -1,0 +1,99 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-74",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_74.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "table", "text", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(3) 西部地区农业分布",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\textcircled{1} $天然草场广布,以畜牧业为主,种植业只分布在有灌溉水源的平原、河谷和绿洲. $ \\textcircled{2} $我国四大牧区:内蒙古牧区、新疆牧区,青海牧区、西藏牧区.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(4) 南北差异:以秦岭——淮河一线为界.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我国三大产棉区:新疆南部、黄河流域.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 发展农业要因地制宜",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\textcircled{1} $宜林则林:地形陡峭、水土容易流失,但是发展林业可以保持水土. $ \\textcircled{2} $宜粮则粮:地形平坦,土壤肥沃,水源丰富,利于耕作的地方,适宜种粮. $ \\textcircled{3}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 我国农业面临的挑战与对策",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 问题:耕地减少,水土流失,自然灾害,环境污等. (2) 对策: $ \\textcircled{1} $退耕还林还草. 植树造林种草. $ \\textcircled{2} $科技兴农,运用现代科学技术发展优质、高产、高效农业. $ \\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "69",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t10",
+      "rows" : 3,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td></td><td>耕地类型</td><td>作物熟制</td><td>主要农作物</td></tr><tr><td>北方地区</td><td>旱地</td><td>东北平原：一年一熟\n华北平原：两年三熟或一年两熟</td><td>小麦、花生、大豆、甜菜、棉花</td></tr><tr><td>南方地区</td><td>水田</td><td>长江中下游平原：一年两熟\n华南及海南岛：一年三熟</td><td>水稻、油菜、甘蔗、棉花</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "耕地类型"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "作物熟制"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "主要农作物"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=75" ]
+  }
+}

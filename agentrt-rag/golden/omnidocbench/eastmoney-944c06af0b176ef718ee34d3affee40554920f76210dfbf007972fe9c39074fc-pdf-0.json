@@ -1,0 +1,127 @@
+{
+  "docId" : "eastmoney-944c06af0b176ef718ee34d3affee40554920f76210dfbf007972fe9c39074fc-pdf-0",
+  "sourcePath" : "omnidocbench:eastmoney_944c06af0b176ef718ee34d3affee40554920f76210dfbf007972fe9c39074fc.pdf_0.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 14,
+      "table" : 2,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table", "text", "figure", "text", "text", "text", "text", "text", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "利润率维持稳定,利润符合预期",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "投资评级:买入(维持)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "公司价格与沪深 300 走势比较",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "分析师:张帆",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "执业证书号:S0010522070003",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "邮箱:zhangfan@hazq.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "相关报告",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 《智能传感器方兴未艾,汽车智能化驱动新发展》2022-08-27",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "华安证券 HUAAN SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "奥迪威(832491)公司研究/公司点评",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "敬请参阅末页重要声明及评级说明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "证券研究报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t19",
+      "rows" : 8,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>报告日期：</td><td>2022-10-26</td></tr><tr><td>收盘价（元）</td><td>10.25</td></tr><tr><td>近12个月最高/最低（元）</td><td>15.06/9.98</td></tr><tr><td>总股本（百万股）</td><td>141.16</td></tr><tr><td>流通股本（百万股）</td><td>83.14</td></tr><tr><td>流通股比例（%）</td><td>58.90</td></tr><tr><td>总市值 (亿元）</td><td>14.47</td></tr><tr><td>流通市值 (亿元）</td><td>8.52</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "报告日期:"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2022-10-26"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "收盘价(元)"
+      } ]
+    }, {
+      "tableId" : "t13",
+      "rows" : 11,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td>主要财务指标</td><td>2021</td><td>2022E</td><td>2023E</td><td>2024E</td></tr><tr><td>营业收入</td><td>416</td><td>399</td><td>462</td><td>575</td></tr><tr><td>收入同比(%)</td><td>24.0%</td><td>-4.2%</td><td>15.9%</td><td>24.6%</td></tr><tr><td>归属母公司净利润</td><td>60</td><td>59.3</td><td>78.9</td><td>104.9</td></tr><tr><td>净利润同比(%)</td><td>57.1%</td><td>-0.7%</td><td>33.0%</td><td>33.0%</td></tr><tr><td>毛利率(%)</td><td>34.5%</td><td>34.9%</td><td>36.6%</td><td>37.6%</td></tr><tr><td>ROE(%)</td><td>11.2%</td><td>8.3%</td><td>8.7%</td><td>10.7%</td></tr><tr><td>每股收益(元)</td><td>0.42</td><td>0.42</td><td>0.56</td><td>0.74</td></tr><tr><td>P/E</td><td>24.18</td><td>24.36</td><td>18.34</td><td>13.79</td></tr><tr><td>P/B</td><td>2.59</td><td>1.66</td><td>1.54</td><td>1.41</td></tr><tr><td>EV/EBITDA</td><td>16.99</td><td>14.61</td><td>11.74</td><td>8.50</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "主要财务指标"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2021"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2022E"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

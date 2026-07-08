@@ -1,0 +1,104 @@
+{
+  "docId" : "jiaocaineedrop-chem-323236-pdf-183",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_chem-323236.pdf_183.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 9,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "text", "figure", "text", "text", "title", "text", "figure", "text", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "5.8:Naming Molecular (Covalent) Compounds",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Learning Objectives",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Determine the name of a simple molecular compound from its chemical formula.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Molecular Compounds",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Molecular compounds are inorganic compounds that take the form of discrete molecules. Examples include such familiar sub",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "So what holds the atoms of a molecule together? Rather than forming ions, the atoms of a molecule share their electrons",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure 5.8.1: Carbon dioxide molecules consist of a central carbon atom bonded to 2 oxygen atoms.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Larger molecules can have many, many bonds that serve to keep the molecule together. In a large sample of a given molecu",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5.8.1",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "https://chem.libretexts.org/@go/page/323290",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t15",
+      "rows" : 7,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>Number of Atoms in Compound</td><td>Prefix on the Name of the Element</td></tr><tr><td>1</td><td>$mono-^*$</td></tr><tr><td>2</td><td>di-</td></tr><tr><td>3</td><td>tri-</td></tr><tr><td>4</td><td>tetra-</td></tr><tr><td>5</td><td>penta-</td></tr><tr><td>6</td><td>hexa-</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Number of Atoms in Compound"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Prefix on the Name of the Element"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "1"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1655" ]
+  }
+}

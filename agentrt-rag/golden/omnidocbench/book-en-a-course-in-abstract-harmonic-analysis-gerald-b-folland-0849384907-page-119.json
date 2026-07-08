@@ -1,0 +1,116 @@
+{
+  "docId": "book-en-a-course-in-abstract-harmonic-analysis-gerald-b-folland-0849384907-page-119",
+  "sourcePath": "omnidocbench:book_en_A.Course.in.Abstract.Harmonic.Analysis.-.Gerald.B.Folland.0849384907_page_119.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 0,
+        "text": 13,
+        "table": 0,
+        "figure": 0,
+        "formula": 3
+      },
+      "readingOrder": [
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "formula",
+        "text",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "Let $g, h$ be the inverse Fourier transforms of $\\chiU, \\chi{UK}$ (as given by the Plancherel theorem), and let $f = U^{",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(4.51) Theorem. If $N \\subset \\widehat{G}$ is closed, then $\\nu(\\iota(N)) = N$.",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Proof: If $\\xi \\notin N$, take $K = \\{\\xi\\}$ and $W = \\widehat{G} \\setminus N$ in Lemma (4.50) to obtain $f \\in \\iota(N)",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "When $G$ is compact, the other half of the correspondence is easily analyzed. First, a simple lemma that will also be us",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(4.52) Lemma. If $f \\in L^1(G)$ and $\\xi \\in \\widehat{G}$ ($\\subset L^\\infty(G)$) then $f * \\xi = \\widehat{f}(\\xi)\\xi.$",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Proof: For any $x \\in G$,",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(4.53) Theorem. If $G$ is compact, then $\\iota(\\nu(\\mathcal{I})) = \\mathcal{I}$ for every closed ideal $\\mathcal{I} \\sub",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Proof: Since $G$ is compact, we have $\\widehat{G} \\subset L^{\\infty} \\subset L^2 \\subset L^1$. Suppose $f \\in \\iota(\\nu(",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "Analysis on Locally Compact Abelian Groups",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        },
+        {
+          "type": "must_not_contain",
+          "value": "109",
+          "page": 1,
+          "reason": "OmniDocBench marks as page_number"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=120"
+    ]
+  }
+}

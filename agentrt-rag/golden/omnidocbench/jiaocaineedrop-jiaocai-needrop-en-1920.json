@@ -1,0 +1,99 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1920",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1920.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "table", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "一轮复习 :中考化学基本理论有关化学式的计算",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例1】氮肥中的含氮量可以使用这样的方法鉴定 :将氮肥( 有效成分为铵盐 )配制成溶液,向溶液中滴加过量的 NaOH溶液,可以发生如下反应 ( 以 $ \\mathbf{N H}{4} \\mathbf{C} \\mathbf{l} $为例 )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例2】将铜和活泼金属R的合金 5 g ,放入 25 g 20 %的稀盐酸中,恰好完全反应,经测定R的氯化物中氯元素的质量分数为 52.2% ,则样品中金属R的质量分数约为 ( ) A. 96% B. 89% C. 45% D. 29%",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例3】将一定质量的高锰酸钾放在试管内加热一段时间后,测得反应后生成氧气的质量小于原高锰酸钾质量的 10% ,则反应后的固体物质与原高锰酸钾的质量比可能是 ( ) A. 71 : 75 B.71 : 79 C. 80 : 79 D. 81",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例4】实验室用氯酸钾和二氧化锰制取氧气,加热一段时间后剩余固体混合物 10g ,继续加热至完全反应后固体变为 9.04g ,再将固体加水充分溶解、过滤、干燥得到 1.59g黑色固体.求 10g剩余固体混合物中氯元素的质量分数为 ( ) A",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例5】过氧化氢的水溶液俗称双氧水,在放置过程中会缓慢分解.某 100g30%的双氧水放置一段时间后,经实验测定其溶质质量分数变为 25% ,则分解掉的过氧化氢的质量是( ) A. 5 g B. 5.3 g C. 5.67 g B. 6.5",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例6】(2012东城一模)一定温度下,硫酸铜受热分解生成CuO、 $ \\mathrm{S O}{2} $ 、 $ \\mathbf{S O}{3} $和 $ \\mathbf{O}{2} $ .已知 : $ \\mathrm{S O}{2} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "请通过计算,推断出该实验条件下硫酸铜分解的化学方程式是 ( ) A. $ \\mathbf{3 C u S O{4}} \\stackrel{\\triangle} {=} \\mathbf{3 C u O}+\\mathbf{S O{3} \\upa",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "学而思网校学习有意思 xueersi.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t11",
+      "rows" : 3,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>装置</td><td>A（试管+粉末）</td><td>B</td><td>C</td></tr><tr><td>反应前</td><td>42.0g</td><td>75.0g</td><td>140.0g</td></tr><tr><td>反应后</td><td>37.0g</td><td>79.5g</td><td>140.0g</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "装置"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "A(试管+粉末)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "B"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2128" ]
+  }
+}

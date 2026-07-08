@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca-pdf-2",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca.pdf_2.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 12,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "figure", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Environmental Research Group",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In our advanced research laboratories, WRI conducts sophisticated and comprehensive environmental analyses and research.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"The data we are able to extract from thorough testing procedures provides vital input in decisions that affect our choi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "An Interview with Dr. Rick Rediske, Program Manager",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Why is it important for WRI to continue to investigate the presence of chemical contaminates in the environment?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The testing we do serves two purposes.First,it helps define the nature and the extent of a problem or a potential proble",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second,it provides important information that will help decision-makers identify what should happen next. Without adequa",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Has your lab developed any new testing systems or procedures?",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1427" ]
+  }
+}

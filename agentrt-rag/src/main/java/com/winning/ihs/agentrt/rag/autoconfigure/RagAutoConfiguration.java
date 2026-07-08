@@ -34,7 +34,13 @@ public class RagAutoConfiguration {
         return svc;
     }
 
-    @Bean @ConditionalOnMissingBean RagChunker chunker() { return new FixedSizeChunker(); }
+    @Bean @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "agentrt.rag.chunk", name = "hierarchical-enabled", havingValue = "false")
+    RagChunker fixedSizeChunker() { return new FixedSizeChunker(); }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "agentrt.rag.chunk", name = "hierarchical-enabled", havingValue = "true", matchIfMissing = true)
+    RagChunker hierarchicalChunker() { return new HierarchicalChunker(); }
 
     @Bean @ConditionalOnMissingBean
     RagReranker reranker(RagProperties p) { return p.getRerank().isEnabled() ? new BgeReranker(p) : new NoopReranker(); }
@@ -99,12 +105,6 @@ public class RagAutoConfiguration {
     }
 
     @Bean @ConditionalOnMissingBean
-    PdfDocumentReader pdfReader() {
-        log.info("RAG reader: PdfDocumentReader registered (application/pdf)");
-        return new PdfDocumentReader();
-    }
-
-    @Bean @ConditionalOnMissingBean
     PoiDocxReader docxReader() {
         log.info("RAG reader: PoiDocxReader registered (docx)");
         return new PoiDocxReader();
@@ -154,6 +154,68 @@ public class RagAutoConfiguration {
 
     @Bean @ConditionalOnMissingBean MedicalEntityTagger tagger() { return new MedicalEntityTagger(); }
 
+    @Bean @ConditionalOnMissingBean
+    QualityGate qualityGate(RagProperties p) {
+        return new DefaultQualityGate(p.getQuality());
+    }
+
+    @Bean @ConditionalOnMissingBean
+    VisionCrossChecker visionCrossChecker(RagProperties p) {
+        return new VisionCrossChecker(p.getVision());
+    }
+
+    @Bean @ConditionalOnMissingBean
+    ArtifactPersister artifactPersister(RagProperties p) {
+        return new ArtifactPersister(p.getArtifact());
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(100)
+    @ConditionalOnProperty(prefix = "agentrt.rag.docling", name = "enabled", havingValue = "true", matchIfMissing = true)
+    ParserEngine doclingParserEngine(RagProperties p) {
+        log.info("RAG parser engine: DoclingParserEngine (fallback)");
+        return new DoclingParserEngine(
+            p.getDocling().getPythonPath(),
+            p.getDocling().getTimeoutSeconds()
+        );
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(50)
+    @ConditionalOnProperty(prefix = "agentrt.rag.paddle-ocr-vl", name = "enabled", havingValue = "true")
+    ParserEngine paddleOcrVlEngine(RagProperties p) {
+        log.info("RAG parser engine: PaddleOcrVlEngine (primary, layout pipeline)");
+        RagProperties.PaddleOcrVl c = p.getPaddleOcrVl();
+        return new PaddleOcrVlEngine(
+            c.getPipelineUrl(), c.getTimeoutSeconds(), c.getMaxPages()
+        );
+    }
+
+    @Bean
+    @org.springframework.core.annotation.Order(200)
+    @ConditionalOnProperty(prefix = "agentrt.rag.miner-u", name = "enabled", havingValue = "true")
+    ParserEngine mineruParserEngine(RagProperties p) {
+        log.info("RAG parser engine: MinerUParserEngine enabled");
+        return new MinerUParserEngine(
+            p.getMinerU().getApiUrl(),
+            p.getMinerU().getTimeoutSeconds()
+        );
+    }
+
+    @Bean @ConditionalOnMissingBean
+    ParserEngineRegistry parserEngineRegistry(List<ParserEngine> engines) {
+        // 按 @Order 排序：paddle-ocr-vl(50) 先注册,docling(100) 后注册。
+        // registry 同 MIME 后注册覆盖前注册,故用倒序让高优先级引擎最后 put(生效)。
+        ParserEngineRegistry registry = new ParserEngineRegistry();
+        List<ParserEngine> ordered = new java.util.ArrayList<>(engines);
+        java.util.Collections.reverse(ordered);
+        for (ParserEngine engine : ordered) {
+            registry.register(engine);
+        }
+        log.info("RAG parser engine registry: {} engine(s) registered", engines.size());
+        return registry;
+    }
+
     @Bean @ConditionalOnMissingBean @ConditionalOnBean(org.springframework.ai.chat.model.ChatModel.class)
     Contextualizer ctx(org.springframework.ai.chat.client.ChatClient.Builder b, RagProperties p) { return new Contextualizer(b, p); }
 
@@ -163,8 +225,11 @@ public class RagAutoConfiguration {
     @Bean @ConditionalOnMissingBean
     IngestionPipeline ip(RagChunker c, RagEmbedder e, RagVectorStore vs, RagProperties p,
                          @org.springframework.beans.factory.annotation.Autowired(required = false) Contextualizer ctx,
-                         ReaderRegistry readerRegistry, MedicalEntityTagger t) {
-        return new IngestionPipeline(c, e, vs, p, ctx, readerRegistry, t);
+                         ReaderRegistry readerRegistry, MedicalEntityTagger t,
+                         ParserEngineRegistry parserEngineRegistry, QualityGate qualityGate,
+                         VisionCrossChecker visionCrossChecker,
+                         ArtifactPersister artifactPersister) {
+        return new IngestionPipeline(c, e, vs, p, ctx, readerRegistry, t, parserEngineRegistry, qualityGate, visionCrossChecker, artifactPersister);
     }
 
     @Bean @ConditionalOnMissingBean

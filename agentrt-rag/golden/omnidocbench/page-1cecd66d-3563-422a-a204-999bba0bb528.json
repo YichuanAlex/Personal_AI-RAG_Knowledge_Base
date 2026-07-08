@@ -1,0 +1,84 @@
+{
+  "docId" : "page-1cecd66d-3563-422a-a204-999bba0bb528",
+  "sourcePath" : "omnidocbench:page-1cecd66d-3563-422a-a204-999bba0bb528.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "Frontiers in Medicine www.frontiersin.org",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "January 2018 Volume 4 Article 242",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "TABLE 1 Continued",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(Continued)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Choy, et al.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Melatonin and the Management of Delirium",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 5,
+      "cols" : 9,
+      "html" : "<table><tr><td>Study</td><td>Study design</td><td>Sample size ($n$)</td><td>Study setting</td><td>Patient characteristics</td><td>Delirium diagnosis tool</td><td>Treatment</td><td>Results</td><td>Adverse effects ($n$)</td></tr><tr><td>(38); Egypt</td><td>Double-blind RCT</td><td>Total (203) Control (49) Melatonin (53) Midazolam (50) Clonidine (51)</td><td>Scheduled hip arthroplasty underspinal anesthesia; compared with 3 groups: control, midazolam, clonidine</td><td>Mean age (years)<ul><li>72.3 in control group</li><li>70.4 in melatonin group</li><li>69.9 in midazolam group</li><li>71.5 in clonidine group Gender (M/F)</li><li>22/27 in control group</li><li>24/29 in melatonin group</li><li>26/24 in midazolam group</li><li>27/24 in clonidine group Dementia excluded</li></ul>Delirium subtype not stated</td><td>AMT</td><td>$5 \\ mg$ melatonin at sleep time and $ {90}\\mathrm{\\;{min}} $ before operative time (compared to no premedication; $7.5 \\ mg$ midazolam and $ {100\\mu }\\mathrm{g} $ clonidine given at similar times); patients with postoperative delirium received $5\\ m g$ melatonin for 3 days</td><td><ul><li>Melatonin was associated with a lower rate of postoperative delirium ($9.43\\%$; $ p = {0.003} $ ) compared to $ {33}\\% $ in control group; $44\\%$ in midazolam group and $37\\%$ in clonidine group</li><li>Melatonin treated $58.06\\%$ of patients with postoperative delirium (36/62) with no significant group differences</li></ul></td><td>Not reported</td></tr><tr><td>(42); Poland</td><td>Single-center prospective non- randomized observation study</td><td>Total (500) Control (250) melatonin (250)</td><td>Various elective and urgent cardiac surgery</td><td>Mean age (years)<ul><li>65.2 in control group</li><li>64.3 in melatonin group Gender (M/F):</li><li>171/79 in control group</li><li>179/71 in melatonin group</li></ul>All had hyperactive delirium</td><td>CAM-ICU; RASS</td><td>$5 \\ m g$ melatonin vs. control, given the evening before surgery and continued until day 3 postoperative</td><td><ul><li>Melatonin was associated with lower incidence of postoperative delirium (8.4 vs. $20.8\\%$, $ p = {0.001} $ )</li><li>Predictors of delirium in melatonin group were age $ \\left( {p = {0.001}}\\right) $ and higher EuroSCORE II $ {}^{a} $ value $ \\left( {p = {0.001}}\\right) $</li></ul></td><td>Not reported</td></tr><tr><td>(43); Japan</td><td>Retrospective analysis of medical records</td><td>Total (65) minor transquilizers (24) rameIteon (25) rameIteon and suvorexant (16)</td><td>Post pharygolaryngectomy with esophagectomy</td><td>Mean age: 66 yearsGender (M/F): 56/9Delirium subtype not stated</td><td>DSM-V</td><td>Minor transquilizers (mainly zolpidem) vs. $8 \\ m g$ rameIteon vs. rameIteon and $ {20}\\mathrm{{mg}} $ suvorexant throughout the duration of hospital stay</td><td><ul><li>Ramelteon with or without suvorexant was associated with a decreased rate of postoperative delirium compared to minor transquilizers $ \\left( {p = {0.001}}\\right) $</li><li>8/24 patients (33.3%) on minor transquilizers had delirium in comparison to 1/25 (4.0%) on ramelteon and 0/16 on ramelteon and suvorexant (0.0%)</li><li>Most delirium cases occurred between days 1 and 3 postoperatively</li></ul></td><td>Not reported</td></tr><tr><td>(45); Japan</td><td>Retrospective analysis of medical records</td><td>Total (82)Control (58)Ramelteon (24)</td><td>Post pulmonary resection of lung cancer (ICU and inpatient ward setting)</td><td>Mean age (years)<ul><li>76.5 in control group</li><li>79 in ramelteon group Gender (M/F):</li><li>43/15 in control group</li><li>21/3 in rameIteon group</li></ul>Delirium subtype not stated</td><td>ICDSC</td><td>$8 \\ m g$ ramelteon was administered daily for 7 days after surgery vs. control</td><td><ul><li>Ramelteon was associated with a trend of lower incidence of ICDSC $ {}^{c} $ events but was not statistically significant (recovery index: $ {0.25} + {0.74} $ vs. $ {1.58} + {4.93} $ , $ P = {0.061}) $</li><li>Time to complete recovery of delirium was 1 day and 8 days in the rameIteon and control groups, respectively</li></ul></td><td>One patient in rameIteon group had dizziness on day 2</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Study"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Study design"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Sample size ($n$)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

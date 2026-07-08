@@ -1,0 +1,91 @@
+{
+  "docId" : "newspaper-c9147e07a59fdd1194da22f2ec07dd1c-1",
+  "sourcePath" : "omnidocbench:newspaper_c9147e07a59fdd1194da22f2ec07dd1c_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 23,
+      "text" : 47,
+      "table" : 0,
+      "figure" : 10,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "title", "title", "figure", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "创新工作方法谋求突破发展",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "10省区新闻出版局负责人农家书屋建设经验谈",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本版文章由周刊编辑部整理,本报记者王诚祖影",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "精挑细选符合农民“口味”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "四川省新闻出版局王道全",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "为确保工程质量,我们把握好出版物选配这个关键,为全省农家书屋统一配备图书报刊和电子音像制品,并按照”一书一册无复本”的原则,实现品种.数量最",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "大化,最大限度地满足群众多群性,多层次需求,力争使选配的出版物更加适应农村经济和社会事业发展的新要求,符合农民”口味”.针对民族地区特殊情祝.还将加强藏区、彝区农家书屋双语出",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "版物的配备,确保农收民群众看得懂,听得懂和用得上.针对灾后恢复重建的实际,将为灾区农家书屋选配一批心理抚慰,卫生防疫、灾后重建以及残疾人生活护理类的出版物,以满足不同群体的特殊阅读要求.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "专题报道",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日报",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月13日星期四编辑:周涵维新闻热线:01084395244 E-mail: sls0318@sina.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

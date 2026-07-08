@@ -1,0 +1,56 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-60832903-pdf-88",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-60832903.pdf_88.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "text", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "\"Who are you?\" said Lucie. \"Have you seen my pocket-handkins?\"",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The little person made a bob-curtsey—\"Oh, yes, if you please'm; my name is Mrs. Tiggy-winkle; oh, yes if you please'm, I",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"What's that thing?\" said Lucie—\"that's not my pocket-handkin?\"",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"Oh no, if you please'm; that's a little scarlet waistcoat belonging to Cock Robin!\"",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "And she ironed it and folded it, and put it on one side.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=89" ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "docId" : "book-zh-hgt51022016-extracted-page-12",
+  "sourcePath" : "omnidocbench:book_zh_HGT51022016_extracted_page_12.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "title", "text", "text", "formula", "formula", "text", "text", "title", "title", "text", "text", "table", "text", "text", "text", "text", "title", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "5.4.3 操作",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在GB/T 2918规定的标准状态下,测定试样的质量及表面积.在$60^{\\circ}\\mathrm{C} \\pm 1^{\\circ}\\mathrm{C}$的温度下,将试样 在表7规定的试验液中浸渍8h,然后用流动水冲洗大约5s.用干布擦干",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "试验结果按公式(2)分别计算出各种试验液所使用的各2个试样在表面积不变的情况下的质量 变化,取其平均值.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "式中:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$M1$——浸渍前的质量的数值,单位为毫克(mg); $M2$——浸渍后的质量的数值,单位为毫克(mg); A—试验片试验前的全部表面积的数值,单位为平方厘米($cm^2$).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6 检验规则",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6.1 检验分类与项目",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(12)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "HG/T 5102-2016",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t10",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table><thead><tr><th colspan=\"2\">要求的条文和名称</th><th>对应的试验方法条文</th><th>出厂检验</th><th>型式检验</th></tr></thead><tbody><tr><td colspan=\"2\">4. 1 外现</td><td>5. 1 外观检查</td><td>√</td><td>√</td></tr><tr><td colspan=\"2\">4. 2 尺寸</td><td>5. 2 尺寸检查</td><td>√</td><td>√</td></tr><tr><td rowspan=\"4\">4.3性能</td><td>拉伸强度</td><td>5. 3. 2 拉伸强度试验</td><td></td><td>√</td></tr><tr><td>维卡软化温度</td><td>5. 3. 3 维卡软化温度试验</td><td></td><td>√</td></tr><tr><td>线热收缩率</td><td>5. 3. 4 线热收缩率试验</td><td></td><td>√</td></tr><tr><td>化学性能（耐腐蚀性）</td><td>5. 4 化学性能（耐腐蚀性）试验</td><td></td><td>√</td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "要求的条文和名称"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "对应的试验方法条文"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "出厂检验"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=13" ]
+  }
+}

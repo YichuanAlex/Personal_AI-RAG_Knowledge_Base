@@ -1,0 +1,109 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-ceat-200600266-pdf-2",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-ceat.200600266.pdf_2.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 14,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "title", "text", "text", "text", "figure", "text", "text", "text", "text", "title", "text", "text", "table", "title", "title", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "chemical reaction on the sides of electrode, resulting in corrosion. It was concluded that pulse direct current field mi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2 Experimental Setup and Sewage Properties",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2.1 Experimental Setup",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The reactor was made of plastic with dimensions of $ 4 0 \\times3 0 \\times4 2 \\mathrm{c m} $ .The effective volume was 40",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The polypropylene hollow fibrous membrane assembly was purchased from Zheda Kaihua Technical Co. Ltd. The inner and oute",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Activated sludge was taken from Wuhan Shahu Sewage Treatment Plant. The initial incubation concentration was 4.5 g/L . T",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure 1. Schematic of the new style membrane bioreactor after applying the appending direct pulse current field.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Hydraulic retention time was set to 8 h .The effluent was pumped under an operating pressure of $ \\Delta P \\,=\\, 0. 1 \\,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Membrane bioreactor 1263",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chem. Eng. Technol. 2007, 30, No. 9 1262-1265",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "http://www.cet-journal.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "$ \\textcircled{c} $ 2007 WILEY-VCH Verlag GmbH & Co. KGaA, Weinheim",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t13",
+      "rows" : 2,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>$\\text{COD}_{cr}$(mg/L)</td><td>pH</td><td>Turbidity(NTU)</td><td>SS(mg/L)</td><td>$\\zeta$-potential(mV)</td><td>Water Temperature($^{\\circ}$C)</td></tr><tr><td>310-740</td><td>5-8</td><td>100-500</td><td>400-800</td><td>-18.4--22.6</td><td>15-25</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "$\\text{COD}{cr}$(mg/L)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "pH"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Turbidity(NTU)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

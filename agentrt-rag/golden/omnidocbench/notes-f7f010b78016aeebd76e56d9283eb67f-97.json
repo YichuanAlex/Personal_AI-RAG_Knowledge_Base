@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-97",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_97.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "over the death of ,my bird explained what had happened .\"A mother mocking bird ,finding her young in a cage, will someti",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "An ornithologist is probably a person who.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A. studies birds B. loves creatures C. majors in habit D. takes care of trees",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ornithologist 这个词从未见过,但通过他的语言,可判断出这是一个对鸟很有研究的人.我很爱鸟,把鸟装在笼里,细心照料,而且鸟的母亲也飞过来喂这只鸟,但这只鸟却死了,我很不理解.到我家来的这个人给我详细解释了鸟死的原因,说明这个人非",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "利用主题句解阅读理解题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "最有效的办法是找出主题句,一篇文章通常都是围绕一个中心意思展开的.而这个中心意思往往由一个句子来概括.这个能概括文章或段落中心意思的句子叫主题句.因此,理解一个段落或一篇文章的中心意思首先要学会寻找主题句.主题句一般具有三个特点:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)概括性强:表述的意思比较概括.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)结构简单:句子结构较简单,多数都不采用长、难句的形式.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "92",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=98" ]
+  }
+}

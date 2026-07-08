@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-63688445-pdf-489",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-63688445.pdf_489.jpg",
+  "docType" : "book",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "text", "title", "text", "text", "figure", "text", "text", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "使用也可一起使用.IKE则提供加密算法、密钥等的协商.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 安全关联和安全策略",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "安全关联(Security Association,SA)是指提供通信安全服务的发送方和接收方之间的一种单向关系.安全关联是构成 IPSec 的基础,它是进行通信的双方经协商建立起来的一种协定.安全关联可以用一个 32 位的安全参数索引 (",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "安全策略 (Security Policy) 定义了两个 IPSec 系统之间的安全通信特征,并决定在该通信中为数据包提供的安全服务.一个 IPSec 系统的所有安全策略都存放在安全策略数据库中,根据选择符 (包括源地址、目的地址、协议、端",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. AH",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "AH 协议先将数据进行校验和加密,然后封装为 IP 包,从而实现无连接通信的数据完整性、数据源认证和防止重放攻击.AH 能完成除数据加密外的所有的 ESP 所能提供的功能.在认证机制上, 它所覆盖的范围比 ESP 的广, 包括对 IP 头中",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "为了应用 IPSec 协议,IP 数据包的格式要有所改变,即在 IP 头和被保护的数据之间插入一个 AH 头,如图 16-3所示.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 16-3用 AH 保护的 IP 数据包格式示意图",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "系统架构 设计师教程(第4版)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "472",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=490" ]
+  }
+}

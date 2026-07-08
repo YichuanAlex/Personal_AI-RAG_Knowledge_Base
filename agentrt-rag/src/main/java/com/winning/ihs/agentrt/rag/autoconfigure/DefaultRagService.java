@@ -72,6 +72,13 @@ public class DefaultRagService implements RagService {
                 r.getChunkCount(), r.getSourceUri(), nz(r.getSummary()), r.getCreatedAt(), r.getUpdatedAt())).toList();
     }
 
+    @Override public List<KnowledgeChunk> listChunks(String docId) {
+        if (!(vectorStore instanceof PgVectorStore p)) { return List.of(); }
+        var rows = p.mappers().listChunksByDocId(docId);
+        return rows.stream().map(r -> new KnowledgeChunk(
+                r.seq(), r.content(), r.contextPrefix(), r.tokenCount())).toList();
+    }
+
     private static String nz(String s) { return s != null ? s : ""; }
 
     private boolean testEmbedder() { try { embedder.embed("healthcheck"); return true; } catch (Exception ex) { return false; } }

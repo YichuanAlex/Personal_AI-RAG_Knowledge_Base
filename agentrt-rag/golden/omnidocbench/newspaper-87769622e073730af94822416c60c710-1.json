@@ -1,0 +1,146 @@
+{
+  "docId" : "newspaper-87769622e073730af94822416c60c710-1",
+  "sourcePath" : "omnidocbench:newspaper_87769622e073730af94822416c60c710_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 15,
+      "text" : 57,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "title", "title", "text", "title", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "行业 经纬",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“大厂肥牛”通过地理标志认证",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "日前,河北省大厂回族自治县申报的大厂肥牛”地理标志顺利通过专家组审查,正式成为国家地理标志保护产品,标志着肥牛发源地格上大厂印”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据了解,“大厂肥牛“始创于1992年,因最先为大厂开发而得名.纯正的“大厂肥牛”色泽鲜艳,颜色柔和,呈大理石花纹,口感细嫩多汁,入口绵润,回味无穷.此次通过审查的 “大厂肥牛”地理标志产品保护区域范围为大厂县辖行政区,包括大厂镇,祁各庄镇、",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "大厂县牧产业历史悠久,远近闻名,全县畜牧业产值占农业总产值比重的64%,畜牧产业化经营率达到 66%.目前,县域内现代化肥牛加工企业达60余家,年屠宰量达120万头 (只),占额了首都牛羊肉市场 70%份额,年产值超10亿元.县域内福华肉牛",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "刘亮 王福龙",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "牛古吐乡推进农区畜牧业",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "内蒙古敖汉旗牛古吐乡依托农区资源优势,大力发展农区牧业,促适农牧民增产增收.今年 1-10月,全乡生猪出栏6万口,肉牛出栏3000头.肉羊出栏8万只,肉鸡出栏40万只,畜牧业产值达8000万元,占全乡农牧业总产值的 50%.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "畜牧饲料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail:iwds1955@126.com版式制作:赵旭",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:王东生电话:(010)84395248",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第6版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "农业部畜牧业司 全国畜牧总站 中国饲料工业协会指导 ·第176期",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月23日",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "星期四",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "克劳沃集团是以北京克劳沃草业技术开发中心为核心的综合性企业,旗下汇集了多家控股公司和分支机构.克劳沃集团通过发展草产业,致力于生态保护、国土绿化、水土保持、防沙治沙、牧业发展和农业结构调整等与国家和人民息息相关的宏伟事业.业务涉及种业、花卉",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "集团与国际著名专业公司和科研机构合作,持续稳定地向国内草原、畜牧、园林、体育、交通和水保等行业提供优质产品和服务,业务遍及全国各地.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "优质牧草",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "高效生态草",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "北京市工商行政管理局守信企业国际高品质的产品务源自克劳沃 ISO9001国际质量体系认证单位",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "详情请垂询:北京克劳沃草业技术开发中心",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "电话:(010)64943017/64943037/3013/3035传真:(010)64899278http://www.bjclover.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "docId" : "page-b2cc5729-a6b2-49ba-af62-788bf069b617",
+  "sourcePath" : "omnidocbench:page-b2cc5729-a6b2-49ba-af62-788bf069b617.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 16
+    },
+    "readingOrder" : [ "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "formula", "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "40",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "where in the fourth equality $ O\\left( {\\chi }^{m}\\right) $takes account of the approximation error of $ {\\Gamma }{0}^{{",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For (2), $ k - h > {2m} $. In the subsequent analysis, we consider $ \\left\\{ {\\left( {i - {s}{n}}\\right) \\vee 1}\\right\\}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Therefore, we have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Similarly, if $ {l}^{\\prime } - h < l - k - m $ ,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We proceed to consider $ k - h - m \\leq l - {l}^{\\prime } \\leq k - h + m $ . If $ {l}^{\\prime } - h \\geq i - k - m $ , t",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

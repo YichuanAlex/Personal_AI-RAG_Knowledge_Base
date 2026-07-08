@@ -155,7 +155,6 @@ class RagEvalRealBgeTest extends RagEvalTestBase {
         // ReaderRegistry
         var registry = new ReaderRegistry();
         registry.register(new JsoupHtmlReader());
-        registry.register(new PdfDocumentReader());
         registry.register(new TikaDocumentReader());
 
         var ingester = new IngestionPipeline(new FixedSizeChunker(), embedder, store, hybProps, null, registry, null);

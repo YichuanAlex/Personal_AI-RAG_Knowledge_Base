@@ -1,0 +1,86 @@
+{
+  "docId" : "color-textbook-1-1-page-067",
+  "sourcePath" : "omnidocbench:color_textbook_教材全解1+1二年级上册英语上海牛津版_page_067.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 9,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "figure", "text", "title", "text", "text", "title", "title", "title", "title", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "互动学习",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "重点讲解 · 吃透教材",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "认读和书写:Mm 和 Nn并掌握其基本读音",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "英语字母分为大写字母和小写字母,都写在四线三格中.大写字母占一二两格,小写字母大部分都在四线三格的第二格中.书写时要注意笔顺.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "指点迷津·提升能力",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "字母M的发音是浊辅音/m/,双唇轻合,舌面平放,气流 通过鼻腔,振动声带发音.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "字母N的发音是浊辅音/n/,唇齿微开,舌前端抵上门齿, 软腭下垂,气流通过鼻腔,振动声带发音.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "小试牛刀",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "63",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Module 3 Places and activities",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号 “教辅资料站” 获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=68" ]
+  }
+}

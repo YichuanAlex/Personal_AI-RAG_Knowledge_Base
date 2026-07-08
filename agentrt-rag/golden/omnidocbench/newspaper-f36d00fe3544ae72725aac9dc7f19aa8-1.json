@@ -1,0 +1,81 @@
+{
+  "docId" : "newspaper-f36d00fe3544ae72725aac9dc7f19aa8-1",
+  "sourcePath" : "omnidocbench:newspaper_f36d00fe3544ae72725aac9dc7f19aa8_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 17,
+      "text" : 67,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "title", "title", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "title", "text", "title", "title", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "农经观察",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本版编辑:何定明电话:(010)84395251 E-mail:xlmmi@sohu.com",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "广西名特优新农产品将亮相北京",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "由广西壮族自治区人民政府,国家农业部主办的“广西名特优新农产品北京展销周”,即将于 12月28日在北京全国农业展览馆新馆举行.这次展销周旨在推动广西农产品进入北京市场,促进产销对接,推动特色农业产业助农增收.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "味甜汁多的沙田柚、皮薄肉厚的香蕉、粉松不粘的荔浦芋头、清香润喉的罗汉果……眼下正值广西不少特色农产品的上市旺季.据了解,展销周期间将有 200多家企业组织的近千个产品参展,都是广西当前上市的名特优新农产品及加工精品,包括种",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "植类、渔牧业类和加工类农产品.其中,代表广西农业科技创新和栽培技术推广成果的冬葡葡,体现广西生态养殖及食品加工处理成就的淡水鱼产品,代表桑蚕业产业链条延伸成果的丝绵被等,都反映了广西农业发展的新水平.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "近年来,广西培育了一大批具有浓郁地方民族特色的名特优产品.目前,广西每年主要农产品标准化生产应用面积达4000万亩;通过无公害认证的农牧渔业产品超过1000个,有效使用绿色食品标志的农业企业56家产品 193个,32家企业188个产品获有机",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报记者 王瑜",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月23日星期四第5版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

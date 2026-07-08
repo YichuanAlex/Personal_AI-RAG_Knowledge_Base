@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-669",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_669.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "title", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "16. A. if B. what C. that D. whether 17. A.ears B. eyes C. body D. head 18. A. feel B. stop C. keep D.forget 19. A. worr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二、阅读理解(共15小题;每小题2分,满分30分)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "阅读下列短文,从每题所给的四个选项(A、B、C和D)中,选出最佳选项,并在答题卡上将该项涂黑.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Mary Cassatt is considered one of America's most famous female artists.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "She was born inPennsylvania in 1844.When she was a child, Mary and her family spent fiveyears travelling and living in E",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "When she was seventen, she said that she wanted to go to Paris to study art. At that time people thought that only men c",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "At her graduation (毕业) in 1866, she again said that she had to go abroad to learn more about painting. Her father agreed",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Jinghua",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- 第4页-",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "版权所有 北京天地精华教育科技有限公司 www.Jinghua.com咨询电话:400-650-7766",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1889" ]
+  }
+}

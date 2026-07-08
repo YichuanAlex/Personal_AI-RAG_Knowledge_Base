@@ -1,0 +1,66 @@
+{
+  "docId" : "docstructbench-enbook-zlib-o-o-17208435-pdf-105",
+  "sourcePath" : "omnidocbench:docstructbench_enbook-zlib-o.O-17208435.pdf_105.jpg",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "New World, 12:252-253, 12:257-263, 12:264t-265t shrew, 12:268, 12:270 Otaridae, 14:397-398,14:402-406 pacaranas, 16:387",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "tuco-tucos, 16:427, 16:429-430, 16:430t-431t ungulates, 15:141-142 Viverridae, 14:337, 14:340-343, 14:344t-345t walruses",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "true limpets, 2:424, 2:426-427 tusk shells, 2:470, 2:473-474 Vestimentifera, 2:92, 2:94-95 Vetigastropoda, 2:430, 2:433-",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Vol. 17: Cumulative Index",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Feeding ecology",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "99",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Grzimek's Animal Life Encyclopedia",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=106" ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "docId" : "page-e13fef95-c179-4a0f-94f9-1cc970aab788",
+  "sourcePath" : "omnidocbench:page-e13fef95-c179-4a0f-94f9-1cc970aab788.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 16
+    },
+    "readingOrder" : [ "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "$ T $ , we obtain",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $( ^ { * } )$ comes since $F { \\mu { 0 } } ( { \\pmb x } { 0 } ) \\leq F ( { \\pmb x } { 0 } ) + L { F } \\sqrt { d }",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "23",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

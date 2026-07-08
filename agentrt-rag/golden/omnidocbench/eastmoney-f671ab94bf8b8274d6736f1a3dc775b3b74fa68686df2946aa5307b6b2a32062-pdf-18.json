@@ -1,0 +1,132 @@
+{
+  "docId" : "eastmoney-f671ab94bf8b8274d6736f1a3dc775b3b74fa68686df2946aa5307b6b2a32062-pdf-18",
+  "sourcePath" : "omnidocbench:eastmoney_f671ab94bf8b8274d6736f1a3dc775b3b74fa68686df2946aa5307b6b2a32062.pdf_18.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 7,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text", "text", "title", "title", "text", "title", "text", "text", "table", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "数据来源:公司官网,东吴证券研究所",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "低利率环境和权益市场大幅波动环境下增额终身寿险安全性、收益性和流动性的综合优势受到青睐.2021年初重疾新老定义切换提前消耗部分消费需求,2022年初以来队伍规模持续下降进一步拖累价值型业务增速,由于增额终身寿价值率水平介于长期重疾险与短储",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.2. 保险 +健康管理:升级平安RUN",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.2.1. 公众健康需求提升催动保险产品变革",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "全链条的健康管理需求是健康险发展到一定阶段的必然产物.随着公众对健康重视度的不断提升与健康风险的日益复杂化,传统保障型保险产品的事后型补偿已无法完全满足消费者需要,用户更希望能够在事前将健康风险控制在萌芽状态.在这一需求驱动下,涵盖事前、事",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.2.2. 全国广泛布局,线上线下强势护航",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“平安臻享RUN”是基于重疾险的一项全新服务保障计划,为持有平安有效重疾类保险的被保险人提供家庭医生、线上线下结合、健康医疗管理三方面的保障.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表8:“平安臻享RUN” 健康管理计划的保障内容",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "东吴证券 SOOCHOW SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "公司深度研究",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "19 / 30",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "东吴证券研究所",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "请务必阅读正文之后的免责声明部分",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t9",
+      "rows" : 3,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td></td><td>-18周岁及以后身故:MAX(所交保费比例，现价，当年度保额)18-40岁为所交保费的160%;41-60岁为140%;61岁及以上为120%\n-增加全残责任(新残标1-3级)</td></tr><tr><td>特色权益</td><td>可选单/双被保险人\n在生效满7年且交费期满后，双被可以调整为单被，同时补退费</td></tr><tr><td>减少基本保额</td><td>同一保单年度内申请减少的基本保险金额之和不得超过本主险合同生效时基本保险金额的 20%</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "-18周岁及以后身故:MAX(所交保费比例,现价,当年度保额)18-40岁为所交保费的160%;41-60岁为140%;61岁及以上为120% -增加全残责任(新残标1-3级)"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "特色权益"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "可选单/双被保险人 在生效满7年且交费期满后,双被可以调整为单被,同时补退费"
+      } ]
+    }, {
+      "tableId" : "t5",
+      "rows" : 4,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>服务板块</td><td>家庭医生</td><td>线上线下结合</td><td>健康医疗管理</td></tr><tr><td rowspan=\"3\">保障内容</td><td>为每名客户匹配一名专职医生</td><td>7*24h，2500+疾病在线问诊服务</td><td>日常5维健康测评与计划定制</td></tr><tr><td>建立个人专属健康账户</td><td>提供就医协助服务</td><td>35种慢病风险预测与预警干预</td></tr><tr><td>提供家庭医生式一站式管理服务</td><td>提供药品快速配送与上门护理服务</td><td>9 大专科精准治疗重疾与就医绿\n通</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "服务板块"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "家庭医生"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "线上线下结合"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=19" ]
+  }
+}

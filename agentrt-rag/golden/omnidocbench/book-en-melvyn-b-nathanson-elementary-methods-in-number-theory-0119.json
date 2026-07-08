@@ -1,0 +1,81 @@
+{
+  "docId" : "book-en-melvyn-b-nathanson-elementary-methods-in-number-theory-0119",
+  "sourcePath" : "omnidocbench:book_en_国外数学教材-数论-Melvyn B. Nathanson—Elementary Methods in Number Theory_0119.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "8. Let $p$ be an odd prime. Prove that the Legendre symbol is a homomorphism from the multiplicative group $(\\mathbf{Z}/",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "9. For every odd prime $p$, define the Mersenne number",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A prime number of the form $Mp$ is called a Mersenne prime (see Exercise 5 in Section 1.5).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Let $q$ be a prime divisor of $Mp$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(a) Prove that 2 has order $p$ modulo $q$, and so $p$ divides $q - 1$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*Hint: Fermat's theorem.*",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(b) Prove that $p$ divides $(q-1)/2$, and so",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "107",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3.4 Quadratic Residues",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=120" ]
+  }
+}

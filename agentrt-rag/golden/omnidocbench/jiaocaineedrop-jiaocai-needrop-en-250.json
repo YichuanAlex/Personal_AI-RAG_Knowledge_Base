@@ -1,0 +1,76 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-250",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_250.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "title", "formula", "figure", "text", "title", "text", "title", "title", "text", "text", "formula", "text", "figure", "text", "title", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "的组成条件是什么?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "化学电池的反应本质是氧化还原反应",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-10水果电池",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "实践活动",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "利用水果如苹果、柑橘、柠檬或番茄等制作原电池.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二、发展中的化学电源",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 干电池",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "最早使用的化学电池是锌锰电池,也是最普通的干电池,构造如图2-11所示.它是一种一次性电池,放完电之后不能再使用(内部的氧化还原反应是不可逆的).电池在使用过程中,锌会逐渐溶解",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第二节 化学能与电能",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1805" ]
+  }
+}

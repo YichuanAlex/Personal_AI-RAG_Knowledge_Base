@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-1991-problems-1991-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_1991_Problems_1991_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 24,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "The 52nd William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 7, 1991",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-1 A $2 \\times 3$ rectangle has vertices as (0,0), (2,0), (0,3), and (2,3). It rotates $90^{\\circ}$ clockwise about the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-2 Let $\\mathbf{A}$ and $\\mathbf{B}$ be different $n \\times n$ matrices with real entries. If $\\mathbf{A}^3 = \\mathbf{B",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-3 Find all real polynomials p(x) of degree $n \\geq 2$ for which there exist real numbers $r1 < r2 < \\cdots < rn$ such",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. $p(ri) = 0$, $i = 1, 2, \\dots, n$, and 2. $p'\\left(\\frac{ri + r{i+1}}{2}\\right) = 0 \\quad i=1,2,\\ldots,n-1,$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $p^ { \\prime } ( x )$ denotes the derivative of $p ( x ) $.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-4 Does there exist an infinite sequence of closed discs $D1,D2,D3,\\ldots$ in the plane, with centers $c1,c2,c3,\\ldots$",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

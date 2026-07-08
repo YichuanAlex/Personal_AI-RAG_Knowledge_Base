@@ -1,0 +1,104 @@
+{
+  "docId" : "page-7a8cfa1e-c76b-4449-a38f-497648074cd1",
+  "sourcePath" : "omnidocbench:page-7a8cfa1e-c76b-4449-a38f-497648074cd1.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 12,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "figure", "title", "title", "title", "title", "figure", "text", "title", "text", "table", "title", "title", "figure", "text", "title", "text", "title", "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "第七单元",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "人体的奥秘",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "——比",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "第1课时",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "比的意义和基本性质[教材8589页]",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "课前预习",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "全解",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "预习题卡",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "185",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“小考教辅站”获取更多小学教辅资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "七单元",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_6",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table><tr><td>学习目标</td><td>重难点</td></tr><tr><td>1 .结合具体情境认识比,理解比的意义,掌握比的读、写方法,知道比的各部分名称以及比与分数、除法的关系。<br/>2 .理解并掌握比的基本性质,能应用比的意义和基本性质求比值、化简比。3 .在探究活动中,感受生活与数学的密切联系,激发学习兴趣。(德育目标)</td><td>重点:掌握比的意义和基本性质。<br/>难点:能正确运用比的基本性质化简比。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "学习目标"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "重难点"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "1 .结合具体情境认识比,理解比的意义,掌握比的读、写方法,知道比的各部分名称以及比与分数、除法的关系. 2 .理解并掌握比的基本性质,能应用比的意义和基本性质求比值、化简比.3 .在探究活动中,感受生活与数学的密切联系,激发学习兴趣.(德育目标)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

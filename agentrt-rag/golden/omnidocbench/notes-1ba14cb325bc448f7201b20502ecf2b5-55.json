@@ -1,0 +1,94 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-55",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_55.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 3,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text", "table", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "笔记十一从世界看中国( “金砖四国” 之一)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "辽阔的疆域",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 位置优越",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 半球位置:东半球. 北半球. (2) 海陆位置:亚洲东部. 太平洋西岸 (3) 纬度位置:大部分位于中纬度地区. 属北温带. 南部少数地区位于北回归线以南的热带. 没有寒带.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(4) 位置优点",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 国土辽阔",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 陆地面积:约960万 $ Km^{2} $ . 差不多与整个欧洲的面积相等,仅次于俄罗斯. 加拿大. 在世界各国中居第3位. 是世界上面积较大的国家. (2) 领土四至: 最东:黑龙江与乌苏里江主航道中心线的相交处( $ 135 \\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "50",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t2",
+      "rows" : 4,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>发展农业生产</td><td>我国地域广大，南北、东西气候差异大，为发展多种农业经济提供了有利条件。</td></tr><tr><td>对外交往与合作</td><td>东濒太平洋，多优良港湾，海上交通便利，有利于同海外各国友好往来；西部深入亚欧大陆内部，与多国接壤，使我国陆上交通能与中亚、西亚、欧洲直接往来。</td></tr><tr><td>发展海洋事业</td><td>东临太平洋，沿海多优良港湾，便于开发各种海洋资源。</td></tr><tr><td>其他</td><td>造就了我国丰富的旅游资源，如北国冰雪、南国热带风光。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "发展农业生产"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "我国地域广大,南北、东西气候差异大,为发展多种农业经济提供了有利条件."
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "对外交往与合作"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=56" ]
+  }
+}

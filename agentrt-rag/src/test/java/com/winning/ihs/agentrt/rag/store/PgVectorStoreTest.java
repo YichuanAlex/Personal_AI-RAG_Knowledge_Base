@@ -2,6 +2,8 @@ package com.winning.ihs.agentrt.rag.store;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /** PgVectorStore 工具方法单测 */
@@ -42,5 +44,12 @@ class PgVectorStoreTest {
         String hash = PgVectorStore.hashContent("");
         assertNotNull(hash);
         assertFalse(hash.isEmpty());
+    }
+
+    @Test
+    void shouldSerializeMetadataJson() {
+        String json = PgVectorStore.metadataJson(Map.of("page_number", "3", "block_id", "b\"1"));
+        assertTrue(json.contains("\"page_number\":\"3\""));
+        assertTrue(json.contains("\"block_id\":\"b\\\"1\""));
     }
 }

@@ -1,0 +1,64 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-s001280000131-pdf-5",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-s001280000131.pdf_5.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 1.The mean pH values, organic matter content(%), metal contents ( $ \\mu g $ $ g^{-1} $ )in sediments fractions and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fraction $ \\mathrm {I} $ = Exchangeable Fraction Fraction $ \\mathrm {II} $ = Organically Bound Fraction Fraction $ \\math",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "326",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 8,
+      "cols" : 11,
+      "html" : "<table><tr><td rowspan=\"2\">Station</td><td rowspan=\"2\">pH</td><td rowspan=\"2\">Organic matter (%)</td><td colspan=\"4\">Cd($\\mu g g^{-1}$ dry weight)</td><td colspan=\"4\">Pb ($\\mu g g^{-1}$ dry weight)</td></tr><tr><td>Fraction I</td><td>Fraction II</td><td>Fraction III</td><td>Total metal concentration</td><td>Fraction I</td><td>Fraction II</td><td>Fraction III</td><td>Total metal concentration</td></tr><tr><td>D1</td><td>7.2</td><td>16.3</td><td>1.55 $(\\pm1.10)$</td><td>2.89 $(\\pm0.34)$</td><td>7.03 $(\\pm1.11)$</td><td>8.56 $(\\pm2.95)$</td><td>8.53 $(\\pm6.93)$</td><td>221.71 $(\\pm28.79)$</td><td>147.16 $(\\pm26.33)$</td><td>361.66 $(\\pm56.51)$</td></tr><tr><td>D2</td><td>7.1</td><td>17.9</td><td>1.77$(\\pm1.59)$</td><td>2.94 $(\\pm0.27)$</td><td>6.13 $(\\pm0.81)$</td><td>8.57 $(\\pm2.46)$</td><td>8.88 $(\\pm6.17)$</td><td>184.40 $(\\pm19.17)$</td><td>119.62 $(\\pm17.49)$</td><td>314.91 $(\\pm32.70)$</td></tr><tr><td>D3</td><td>7.1</td><td>11.4</td><td>1.54 $(\\pm1.40)$</td><td>2.11 $(\\pm0.59)$</td><td>3.72 $(\\pm1.68)$</td><td>6.22 $(\\pm3.29)$</td><td>9.44 $(\\pm6.43)$</td><td>127.68 $(\\pm85.72)$</td><td>50.55 $(\\pm42.46)$</td><td>172.72 $(\\pm125.11)$</td></tr><tr><td>D4</td><td>7.0</td><td>18.9</td><td>1.46 $(\\pm1.27)$</td><td>2.98 $(\\pm0.35)$</td><td>6.04 $(\\pm2.18)$</td><td>7.77 $(\\pm1.56)$</td><td>9.32 $(\\pm7.00)$</td><td>159.05 $(\\pm11.13)$</td><td>81.11 $(\\pm26.18)$</td><td>237.55 $(\\pm23.98)$</td></tr><tr><td>D5</td><td>7.1</td><td>11.7</td><td>1.48 $(\\pm1.33)$</td><td>2.15 $(\\pm1.00)$</td><td>4.55 $(\\pm2.07)$</td><td>6.18 $(\\pm3.89)$</td><td>10.0 $(\\pm6.62)$</td><td>131.39 $(\\pm74.64)$</td><td>67.60 $(\\pm54.43)$</td><td>197.67 $(\\pm131.68)$</td></tr><tr><td>$D5^{*}$</td><td>5.8</td><td>16.8</td><td>3.05 $(\\pm0.16)$</td><td>1.42 $(\\pm0.21)$</td><td>5.83 $(\\pm0.51)$</td><td>10.28 $(\\pm0.72)$</td><td>7.29 $(\\pm0.12)$</td><td>105.92 $(\\pm13.22)$</td><td>51.18 $(\\pm3.32)$</td><td>122.00 $(\\pm1.49)$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Station"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "pH"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Organic matter (%)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=244" ]
+  }
+}

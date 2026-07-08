@@ -1,0 +1,101 @@
+{
+  "docId" : "newspaper-d1716a12000a38e1e4c0bf66309558db-1",
+  "sourcePath" : "omnidocbench:newspaper_d1716a12000a38e1e4c0bf66309558db_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 18,
+      "text" : 66,
+      "table" : 0,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "title", "title", "title", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "title", "title", "title", "text", "text", "text", "text", "figure", "title", "title", "text", "text", "text", "text", "text", "figure", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "title", "title", "text", "text", "text", "text", "text", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "中共中央国务院中央军委举行大会",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "隆重庆祝探月工程嫦娥二号任务圆满成功",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "新华社北京12月20日电 中共中央、国务院和中央军委20日上午在人民大会堂举行大会,隆重庆祝我国探月工程嫦娥二号任务圆满成功.中共中央总书记、国家主席、中央军委主席胡锦涛发表重要讲话,他强调,嫦娥二号任务圆满成功,是我国探月工程取得的又一成",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "技高峰的又一壮举,谱写了中华民族自强不息,锐意创新的壮丽篇章.这一重大成就,对推动我国航天事业发展、引领我国科技创新,对激励全党全军全国各族人民意气风发地投身改革开放和社会主义现代化事业具有十分重要的意义.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中共中央政治局常委、全国人大常委会委员长吴邦国主持庆祝大会.中共中央政治",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "局常委、国务院总理温家宝,中共中央政治局常委、全国政协主席贾庆林,中共中央政治局常委李长春,中共中央政治局常委、中央书记处书记,国家副主席、中央军委副主席习近平,中共中央政治局常委、国务院副总理李克强,中共中央政治局常委、中央纪委书记贺国强",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "巩固“十一五”好势头实现“十二五”好开局",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "——写在中央农村工作会议召开之际",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "FARMERS' DAILY",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月21日星期二农历庚寅年十一月十六明日冬至",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "三農在线本报网址 www.farmer.com.cn",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国内统一刊号:CN11-0055 邮发代号:1-39第8705期{今日八版}",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "新闻热线:010-85831572传真:010-85832154 E-mall:zbs2250@263.net",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

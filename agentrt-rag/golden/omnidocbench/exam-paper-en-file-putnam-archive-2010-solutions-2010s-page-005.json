@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2010-solutions-2010s-page-005",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2010_Solutions_2010s_page_005.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "B-5 First solution. The answer is no. Suppose otherwise. For the condition to make sense, $f$ must be differentiable. Si",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For any $x0 \\geq -1$, if $f(x0) = b$ and $f^{\\prime}(x0) = a > 0$, then $f^{\\prime}(x) > a$ for $x > x0$ and thus $f(x)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It must then be the case that $f(f(x)) = f'(x) \\leq 1$ for all $x$, since otherwise $f(x) > x + 1$ for large $x$. Now by",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second solution. (Communicated by Catalin Zara.) Suppose such a function exists. Since $f$ is strictly increasing and di",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In particular, for some $M' > M$, we have $f(x) \\geq \\alpha x^{2}$ for all $x \\geq M'$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Pick $T > 0$ so that $\\alpha T^2 > M'$. Then for $x \\geq T$, $f(x) > M'$ and so $f'(x) = f(f(x)) \\geq \\alpha f(x)^2$. No",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "however, as $T \\to \\infty$, the left side of this inequality tends to 0 while the right side tends to $+\\infty$, a contr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Third solution. (Communicated by Noam Elkies.) Since $f$ is strictly increasing, for some $y{0}$, we can define the inve",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=6" ]
+  }
+}

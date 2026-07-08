@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-amc8-v5-pdf-64",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_AMC8_V5.pdf_64.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "text", "formula", "formula", "figure", "text", "figure", "title", "text", "text", "text", "text", "formula", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Solution: A.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "As shown in the figure, $ \\Delta A B C $ is similar to $ \\Delta B D C $ .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Example 7. In the following diagram (not necessarily to scale), $ \\angle A B E=\\angle A D C $ AE=6 , BC=2 , BE=3 ,and CD",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Solution: A.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We separate two triangles and label each segments as shown in the figure.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We know that $ \\Delta A B E=\\Delta A D C. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\mathrm{S o} \\ {\\frac{5} {3}}={\\frac{x+2} {6}} \\quad\\Rightarrow\\qquad x=8. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\mathrm{S o} \\frac{5} {3}=\\frac{y} {x}=\\frac{y} {8} \\Rightarrow y=\\frac{4 0} {3} \\,. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 27 Similar Triangles",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "AMC 8 Preparation",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "61",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1580" ]
+  }
+}

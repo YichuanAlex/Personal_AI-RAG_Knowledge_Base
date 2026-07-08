@@ -1,0 +1,114 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-ceat-200407001-pdf-3",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-ceat.200407001.pdf_3.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 13,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 14
+    },
+    "readingOrder" : [ "formula", "formula", "text", "formula", "formula", "formula", "formula", "text", "text", "text", "text", "formula", "formula", "text", "text", "title", "text", "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(17)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The damping function f(R-r) remains the same as for the mass transfer (Eq.(11)), while the slope parameter and the dampi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(18)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(19)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The heat release by adsorption, see [19] for $ \\Delta H{\\mathrm{a d}} $ , is derived in the last term on the right-hand",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "On the basis of the above described general model various reductions are possible by neglecting thermal effects, the rad",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1) plug-flowmodel (1-D) with local equilibrium between the gas and the solids, 2) plug-flow model (1-D) with mass transf",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In our terminology \"plug flow\" means that every influence of the radial coordinate is neglected, including the influence",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "FullPaper",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chem. Eng. Technol. 2004, 27. No. 11",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1181",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "$ \\textcircled{c} $ 2004 WILEY-VCH Verlag GmbH & Co. KGaA, Weinheim",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "http://www.cet-journal.de",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t14",
+      "rows" : 5,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>t &gt; 0</td><td>$0 \\leq r \\leq R$</td><td>z = 0</td><td></td><td>\\( Y = Y_{\\text{in}} \\) or \\( u_{0}(Y_{\\text{in}} - Y) = -D_{\\text{ax}} \\frac{\\partial Y}{\\partial z} \\)</td><td>T = $T_{\\text{in}}$</td></tr><tr><td></td><td></td><td>z = L</td><td>\\( \\frac{\\partial X}{\\partial z} = 0 \\)</td><td>\\( \\frac{\\partial Y}{\\partial z} = 0 \\)</td><td>\\( \\frac{\\partial T}{\\partial z} = 0 \\)</td></tr><tr><td>t &gt; 0</td><td>$0 \\leq z \\leq L$</td><td>r = 0</td><td>\\( \\frac{\\partial X}{\\partial r} = 0 \\)</td><td>\\( \\frac{\\partial Y}{\\partial r} = 0 \\)</td><td>\\( \\frac{\\partial T}{\\partial r} = 0 \\)</td></tr><tr><td></td><td></td><td>r = R</td><td>\\( \\frac{\\partial X}{\\partial r} = 0 \\)</td><td>\\( \\frac{\\partial Y}{\\partial r} = 0 \\)</td><td>T = T_{w}</td></tr><tr><td>t = 0</td><td>$0 \\leq r \\leq R$</td><td>$0 \\leq z \\leq L$</td><td>X(r, z) = X_{0}</td><td>Y(r, z) = Y_{0}</td><td>T(r, z) = T_{0}</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "t > 0"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "$0 \\leq r \\leq R$"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "z = 0"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=202" ]
+  }
+}

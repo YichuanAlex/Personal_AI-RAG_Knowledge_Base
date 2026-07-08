@@ -1,0 +1,81 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-67",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_67.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 12,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(1) When,while,as都表示“当···时”,When 从句谓语动词既可以是瞬间动词也可以是延续性动词,可用于主从句动作同时发生或从句动作先于主句动作发生, while从句谓语动词只能是延续性动词,侧重主从句动作同时发生.as引导",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2) until用法:当主句谓语动词是连续性动词时,主从句都用肯定式,译为“直到···为止”; 当主句谓语动词是瞬间动词时,主句用否定式,从句用肯定式,即not···until,译为“直到···才”.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Mr. Green waited until his children came back. (格林先生一直等到他的孩子们回来.)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Mr. Green didn't go to bed until his children came back. (格林先生直到他的孩子们回来才睡觉.)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6. 引导条件状语从句的从属连词有:if(如果),unless (除非,如果···不) 等. If you don't go soon you'll be late.= Unless you go soon you'll be late",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "7. 引导原因状语从句的从属连词有 because,as,since等. because “因为” 语气最强,回答Why提问时只能用because ,其引导的从句可放在句首或句末; as “由于”、since “既然” 语气不如becaus",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "8. 引导让步状语从句的从属连词有:although / though (虽然、尽管),even though / if (即使)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Although / Though it is a very young country, it is very rich.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "62",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=68" ]
+  }
+}

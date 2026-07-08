@@ -1,0 +1,86 @@
+{
+  "docId" : "magazine-theeconomist-2023-12-02-page-056",
+  "sourcePath" : "omnidocbench:magazine_TheEconomist.2023.12.02_page_056.png",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "in 2018. In July the American retailer increased its interest by buying the stakes held by two American tech-investment",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "One last important group is staying put—firms that are already big in India. Often, says the India head of a sovereign w",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "stan Unilever or Maruti Suzuki, have been in the country for decades. Many Indians would consider them homegrown.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Some are not so well liked, at least at first. Since it entered India ten years ago, Amazon has faced limits on local ac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "panding its ecommerce distribution network and building cloud-computing data centres. In November it launched FanCode, a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "This resolute approach appears to be paying off. Resistance to Amazon's Indian growth seems to be easing among governmen",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Bartleby Models and management",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Generative AI asks particularly difficult questions of bosses",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "56",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "The Economist December 2nd 2023",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Business",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=57" ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-455",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_455.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "figure", "title", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "单击此处添加文字标题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "标题文字内容",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "单击此处添加文字,添加具体文字内容,您的说明文字在此处添加 ,此处输入详细的说明文字.单击此处添加文字,添加具体文字内容,您的说明文字在此处添加,此处输入详细的说明文字.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "单击此处添加文字,添加具体文字内容,您的说明文字在此处添加,此处输入详细的说明文字.单击此处添加文字,添加具体文字内容,您的说明文字在此处添加,此处输入详细的说明文字.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=456" ]
+  }
+}

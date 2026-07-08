@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2005-solutions-2005s-page-006",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2005_Solutions_2005s_page_006.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 11
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text", "formula", "text", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "B-5 First solution: Put $Q = x1^2 + \\cdots + xn^2$. Since $Q$ is homogeneous, $P$ is divisible by $Q$ if and only if eac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Suppose that we have a factorization $P = \\mathcal{Q}^m R$ for some $m > 0$, where $R$ is homogeneous of degree $d$ and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Write $\\nabla^2$ as shorthand for $\\frac{\\partial^2}{\\partial x1^2} + \\cdots + \\frac{\\partial^2}{\\partial xn^2}$; then",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since $m > 0$, this forces $R$ to be divisible by $\\mathcal{Q}$, contradiction.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second solution: (by Noam Elkies) Retain notation as in the first solution. Let $Pd$ be the set of homogeneous polynomia",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Consider the operator $Q\\nabla^2$ (i.e., apply $\\nabla^2$ then multiply by $\\mathcal{Q}$) on $Pd$; its zero eigenspace i",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Consequently, $Q^j H{d-2j}$ is contained in the eigenspace of $Q\\nabla^2$ on $Pd$ of eigenvalue",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In particular, the $Q^j H^{d-2j}$ lie in distinct eigenspaces, so are linearly independent within $Pd$. But by dimension",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

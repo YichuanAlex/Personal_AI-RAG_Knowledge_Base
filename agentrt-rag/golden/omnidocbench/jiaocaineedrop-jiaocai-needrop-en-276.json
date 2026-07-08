@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-276",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_276.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "figure", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "蕉扇,幌一幌,一扇阴风,把行者扇得无影无形,莫想收留得住.这罗刹得胜回归.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "那大圣飘飘荡荡,左沉不能落地,右坠不得存身,就如旋风翻败叶,流水淌残花.滚了一夜,直至天明,方才落在一座山上,双手抱住一块峰石.定性良久,仔细观看,却才认得是小须弥山.大圣长叹一声道:“好厉害妇人!怎么就把老孙送到这里来了?我当年曾记得在此",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "......",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "行者辞了灵吉,驾筋斗云,径返翠云山,顷刻而至.使铁棒打着洞门叫道:“开门!开门!老孙来借扇子使使哩!”慌得那门里女童即忙来报:“奶奶,借扇子的又来了!”罗刹闻言,心中悚惧道:“这泼猴真有本事!我的宝贝,扇着人,要去八万四千里,方能停止;他怎",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "罗刹又骂道:“泼孙!好没道理,没分晓 $ ^{\\textcircled{3}} $ !夺子之仇,尚未报得;借扇之意,岂得如心!你不要走!吃我老娘一剑!”大圣公然不惧,使铁棒劈手相迎.他两个往往来来,战经五七回合,罗刹女手软难轮,孙行者身强善",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{\\textcircled{3}} $ 〔没分晓〕没道理.分晓,道理,多用于否定式.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{\\textcircled{1}} $ 〔结束〕装束,打扮. $ ^{\\textcircled{2}} $ 〔志诚〕诚实.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "137",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "名著导读",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号 “教辅资料站” 获取更多官习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1809" ]
+  }
+}

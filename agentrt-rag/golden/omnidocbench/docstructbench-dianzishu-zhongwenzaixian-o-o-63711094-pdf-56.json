@@ -1,0 +1,69 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-63711094-pdf-56",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-63711094.pdf_56.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(续表)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在 2017 年 5 月 1 日至 2020 年 4 月 30 日这三年的期间内,持续跟踪能源一能源行业并作出每股收益预测的分析师有 65 名.由表 2-41、表 2-42 可以看出,从平均预测准确性角度来看,排在前五名的分析师分别是:太平",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2 三年期证券分析师预测准确性评价",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- 49 -",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 18,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>分析师姓名</td><td>最佳表现排名</td><td>平均跟踪股票数量</td><td>所属证券公司</td></tr><tr><td>谢建斌</td><td>4</td><td>5</td><td>上海申银万国证券研究所有限公司</td></tr><tr><td>王强</td><td>5</td><td>9</td><td>招商证券股份有限公司</td></tr><tr><td>张樨樨</td><td>6</td><td>7</td><td>天风证券股份有限公司</td></tr><tr><td>祖国鹏</td><td>7</td><td>12</td><td>中信证券股份有限公司</td></tr><tr><td>黄莉莉</td><td>8</td><td>10</td><td>中信证券股份有限公司</td></tr><tr><td>邓勇</td><td>9</td><td>10</td><td>海通证券股份有限公司</td></tr><tr><td>刘兰程</td><td>10</td><td>3</td><td>中国银河证券股份有限公司</td></tr><tr><td>徐睿潇</td><td>11</td><td>4</td><td>上海申银万国证券研究所有限公司</td></tr><tr><td>任志强</td><td>12</td><td>5</td><td>华创证券有限责任公司</td></tr><tr><td>安鹏</td><td>13</td><td>17</td><td>广发证券股份有限公司</td></tr><tr><td>黄琨</td><td>14</td><td>2</td><td>国泰君安证券股份有限公司</td></tr><tr><td>刘国清</td><td>15</td><td>2</td><td>太平洋证券股份有限公司</td></tr><tr><td>罗健</td><td>16</td><td>4</td><td>群益证券(香港)有限公司</td></tr><tr><td>唐倩</td><td>17</td><td>3</td><td>中银国际证券股份有限公司</td></tr><tr><td>杨侃</td><td>18</td><td>4</td><td>民生证券股份有限公司</td></tr><tr><td>罗立波</td><td>19</td><td>3</td><td>广发证券股份有限公司</td></tr><tr><td>李舜</td><td>20</td><td>4</td><td>招商证券股份有限公司</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "分析师姓名"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "最佳表现排名"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "平均跟踪股票数量"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=57" ]
+  }
+}

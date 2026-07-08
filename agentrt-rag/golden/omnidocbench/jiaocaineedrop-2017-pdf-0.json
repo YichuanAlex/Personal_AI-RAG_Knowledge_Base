@@ -1,0 +1,94 @@
+{
+  "docId" : "jiaocaineedrop-2017-pdf-0",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_2017.pdf_0.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 10,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "title", "text", "table", "title", "text", "text", "text", "text", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "浙江大学2016-2017学年春夏学期 《电磁场与电磁波》课程期中考试试卷",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "课程号:11120010,开课学院:信电学院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "考试形式:一纸开卷,允许带一张A4大小手写稿入场",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "考试日期:2016年4月26日,考试时间:120分钟(14:00-16:00)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "诚信考试,沉着应考,杜绝违纪.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "考生姓名:学号:所属专业:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、选择题(每题2分,共20分):",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 传输线特征阻抗为 $ Z{0} $ ,负载阻抗为 $ R{L} $ ,且 $ \\mathrm{Z}{0} \\neq\\mathrm{R}{L} $ ,若用特性阻抗为 $ \\mathbf{Z}{0 1} $的 1/4波长阻抗变换器进行匹配",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t5",
+      "rows" : 3,
+      "cols" : 9,
+      "html" : "<table border=\"1\"><tr><td>题序</td><td>一</td><td>二</td><td>三</td><td>四</td><td>五</td><td>六</td><td>七</td><td>总分</td></tr><tr><td>得分</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>评卷人</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "题序"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "一"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "二"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1490" ]
+  }
+}

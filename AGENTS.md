@@ -1,7 +1,7 @@
-# AgentRT 项目协作说明 v1
+# AgentRT 项目协作说明 v2
 
 > **Claude Code / Cursor 共享主文档（SSOT）**  
-> 流程型操作见 [`.agents/skills/`](.agents/skills/)；细节见 [`agt2java/docs/`](agt2java/docs/)。
+> 流程型操作见 `devctl.sh`；设计 / spec 见 [`agt2java/docs/superpowers/`](agt2java/docs/superpowers/)。
 
 ## 文档地图
 
@@ -9,11 +9,10 @@
 |--------|------|
 | 边界、架构摘要、风格、启停 | **本文件 AGENTS.md** |
 | Claude 入口 | [`CLAUDE.md`](CLAUDE.md) |
-| 启停 / 验收 / 排 bug 流程 | [`.agents/skills/`](.agents/skills/) |
-| 测试用例 / 记录 / 报告 | [`agt2java/docs/testcase/`](agt2java/docs/testcase/)（见 [README](agt2java/docs/testcase/README.md)） |
-| 架构（按架构点） | [`agt2java/docs/architecture/`](agt2java/docs/architecture/) |
-| 代码规范细节 | [`agt2java/docs/conventions.md`](agt2java/docs/conventions.md) |
+| 启停 / 验收 / 排 bug 流程 | [`devctl.sh`](devctl.sh) |
 | 设计 / 对齐 spec | [`agt2java/docs/superpowers/`](agt2java/docs/superpowers/) |
+| RAG / Knowledge 模块 | [`agentrt-rag/`](agentrt-rag/)（见内部 Package） |
+| RAG 架构设计文档 | [`docinfos/设计方案/RAG实施规格.md`](docinfos/设计方案/RAG实施规格.md) |
 
 ---
 
@@ -21,12 +20,12 @@
 
 | 路径 | 说明 |
 |------|------|
-| `/Users/admin/Documents/agentrt` | IDE 工作区根 |
-| `agentrt/` | **Git 仓库根** |
+| `agentrt/` | **Git 仓库根**（当前工作区） |
 | `agentrt/agt2java` | Java Runtime（**默认改动范围**） |
+| `agentrt/agentrt-rag` | RAG / Knowledge 模块 |
 | `agentrt/chatmsg` | 前端，**禁止改代码** |
 | `ihsmdt/mdt-agt` | MDT bundle / 默认 workspace |
-| TS 基线 | `/Users/admin/Documents/github/wxp-ont/ihs_mdt/agentrt` |
+| `backend/` | Spring Boot 应用主入口 |
 
 ## 2. 目标与原则
 
@@ -91,13 +90,12 @@ TS 迁移（/command 等）:
 | PostgreSQL | 5434 / `agserver` | |
 
 - 数据：`agt2java/.run/data`；记忆：`agt2java/.run/data/memory`；日志：`agt2java/.run/logs`
-- 默认 workspace：`/Users/admin/Documents/agentrt/ihsmdt/mdt-agt`
+- 默认 workspace：`ihsmdt/mdt-agt`
 - `memory.enabled`：`application.yml` 为 false，`application-local.yml` 为 true
 
 ### 启停（常用）
 
 ```bash
-cd /Users/admin/Documents/agentrt
 ./devctl.sh restart all    # 不确定时
 ./devctl.sh status
 ./devctl.sh stop all       # 停止
@@ -119,7 +117,7 @@ cd /Users/admin/Documents/agentrt
 
 ## 8. 测试
 
-- 用例 / 脚本 / 记录 / 报告：`agt2java/docs/testcase/`（[README](agt2java/docs/testcase/README.md)）
+- 用例 / 脚本：`agentrt-rag/src/test/`
 - SSE 对齐设计：`agt2java/docs/superpowers/specs/`
 
 ## 9. 共享 Skills
@@ -130,12 +128,11 @@ cd /Users/admin/Documents/agentrt
 | `agentrt-verify` | 改代码后的 restart + 浏览器验收 |
 | `agentrt-bugfix` | 排查 bug → 最小修复 → 回归 |
 
-路径：`.agents/skills/<name>/SKILL.md`
-
-## 10. Maven（在 `agt2java` 下）
+## 10. Maven（在项目根或 `agt2java` 下）
 
 ```bash
-mvn test
+mvn -pl agentrt-rag test
+mvn -pl backend test
 mvn -Dtest=ResumeWorkerTest test
 mvn clean package
 ```

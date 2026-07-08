@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2005-solutions-2005s-page-004",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2005_Solutions_2005s_page_004.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 21,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "so",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Remarks: The first two solutions are related by the fact that if $x = \\tan(\\theta)$, then $1-x/(1+x) = \\tan(\\pi/4 - \\the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-6 First solution: The angle at a vertex $P$ is acute if and only if all of the other points lie on an open semicircle.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It follows that if the polygon has at least one acute angle, then it has either one acute angle or two acute angles occu",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Hence the probability that the polygon has at least one acute angle with a given choice of which two points will act as",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since there are $n(n-1)$ choices for which two points act as $Q1$ and $Q2$, the probability of at least one acute angle",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second solution: (by Calvin Lin) As in the first solution, we may compute the probability that for a particular one of t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "member of each pair. Let $R2, \\ldots, Rn$ be the points of the pairs which lie in the semicircle, taken in order away fr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5" ]
+  }
+}

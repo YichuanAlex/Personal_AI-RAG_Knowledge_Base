@@ -1,0 +1,107 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-j-eswa-2008-01-070-pdf-5",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-j.eswa.2008.01.070.pdf_5.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text", "text", "text", "text", "table", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Fig. 2. The training matrix.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "as input 1 of the training matrix has six different values, six processing units are built. However, the actual value is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The prior codification is necessary because FANNs only handle values within the closed interval [0,1]. Therefore the act",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 1 Codification of the raw material family set",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "codified in a similar way. Tables 2-6 show the resultant codification.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Consequently, the number of processing units in the input layer of the FANN equals the number of codified input values.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "O. Lopez-Ortega, I. Villar-Medina/Expert Systems with Applications 36 (2009) 2937-2946",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2941",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 52,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td colspan=\"5\">INPUTS</td><td>OUTPUT</td></tr><tr><td>RAW MATERIAL FAMILY</td><td>NUMBER OF TINTS</td><td>RES(DPI)</td><td>FINISHING TYPE</td><td>NUMBER OF TOOLS</td><td>MACHINE</td></tr><tr><td>FABRIC</td><td>0</td><td>N.E.</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>FABRIC</td><td>0</td><td>280</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>FABRIC</td><td>1</td><td>280</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>FABRIC</td><td>2</td><td>360</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>FABRIC</td><td>3</td><td>360</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>FABRIC</td><td>3</td><td>400</td><td>LAMINATED</td><td>1</td><td>2200</td></tr><tr><td>FABRIC</td><td>3</td><td>400</td><td>LAMINATED</td><td>2</td><td>NILPETER</td></tr><tr><td>FABRIC</td><td>3</td><td>400</td><td>LAMINATED</td><td>2</td><td>NILPETER</td></tr><tr><td>FABRIC</td><td>4</td><td>700</td><td>N.E.</td><td>2</td><td>2200</td></tr><tr><td>FABRIC</td><td>4</td><td>700</td><td>N.E.</td><td>2</td><td>2200</td></tr><tr><td>FABRIC</td><td>4</td><td>700</td><td>N.E.</td><td>2</td><td>2200</td></tr><tr><td>FABRIC</td><td>7</td><td>800</td><td>LAMINATED</td><td>2</td><td>NILPETER</td></tr><tr><td>FABRIC</td><td>7</td><td>800</td><td>N.E.</td><td>2</td><td>NILPETER</td></tr><tr><td>FABRIC</td><td>7</td><td>800</td><td>N.E.</td><td>1</td><td>NILPETER</td></tr><tr><td>CARDBOARD</td><td>0</td><td>280</td><td>N.E</td><td>1</td><td>830</td></tr><tr><td>CARDBOARD</td><td>1</td><td>360</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>CARDBOARD</td><td>3</td><td>360</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>CARDBOARD</td><td>4</td><td>500</td><td>LAMINATED</td><td>1</td><td>2200</td></tr><tr><td>CARDBOARD</td><td>4</td><td>360</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>CARDBOARD</td><td>5</td><td>600</td><td>LAMINATED</td><td>1</td><td>2200</td></tr><tr><td>CARDBOARD</td><td>6</td><td>700</td><td>N.E.</td><td>2</td><td>NILPETER</td></tr><tr><td>CARDBOARD</td><td>5</td><td>800</td><td>N.E.</td><td>3</td><td>NILPETER</td></tr><tr><td>CARDBOARD</td><td>6</td><td>700</td><td>LAMINATED</td><td>2</td><td>NILPETER</td></tr><tr><td>CARDBOARD</td><td>5</td><td>800</td><td>LAMINATED</td><td>2</td><td>NILPETER</td></tr><tr><td>KIMDURA</td><td>0</td><td>360</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>KIMDURA</td><td>1</td><td>400</td><td>LAMINATED</td><td>1</td><td>2200</td></tr><tr><td>KIMDURA</td><td>1</td><td>400</td><td>LAMINATED</td><td>2</td><td>2200</td></tr><tr><td>KIMDURA</td><td>1</td><td>400</td><td>LAMINATED</td><td>1</td><td>2200</td></tr><tr><td>KIMDURA</td><td>5</td><td>360</td><td>N.E.</td><td>1</td><td>NILPETER</td></tr><tr><td>KIMDURA</td><td>6</td><td>360</td><td>N.E.</td><td>1</td><td>NILPETER</td></tr><tr><td>BOPP</td><td>0</td><td>280</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>BOPP</td><td>1</td><td>360</td><td>LAMINATED</td><td>1</td><td>830</td></tr><tr><td>BOPP</td><td>3</td><td>400</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>BOPP</td><td>3</td><td>400</td><td>LAMINATED</td><td>1</td><td>2200</td></tr><tr><td>BOPP</td><td>5</td><td>500</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>BOPP</td><td>6</td><td>700</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>BOPP</td><td>7</td><td>800</td><td>N.E.</td><td>2</td><td>NILPETER</td></tr><tr><td>PAPER</td><td>0</td><td>280</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>PAPER</td><td>0</td><td>280</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>PAPER</td><td>1</td><td>360</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>PAPER</td><td>2</td><td>360</td><td>N.E.</td><td>1</td><td>830</td></tr><tr><td>PAPER</td><td>3</td><td>500</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>PAPER</td><td>3</td><td>600</td><td>SULFATED</td><td>1</td><td>2200</td></tr><tr><td>PAPER</td><td>3</td><td>700</td><td>LAMINATED</td><td>2</td><td>2200</td></tr><tr><td>PAPER</td><td>3</td><td>600</td><td>LAMINATED</td><td>2</td><td>2200</td></tr><tr><td>PAPER</td><td>6</td><td>360</td><td>LAMINATED</td><td>1</td><td>NILPETER</td></tr><tr><td>PAPER</td><td>5</td><td>700</td><td>N.E.</td><td>2</td><td>NILPETER</td></tr><tr><td>PAPER</td><td>6</td><td>800</td><td>N.E.</td><td>3</td><td>NILPETER</td></tr><tr><td>OTHER</td><td>0</td><td>N.E..</td><td>N.E.</td><td>1</td><td>2200</td></tr><tr><td>OTHER</td><td>4</td><td>500</td><td>N.E.</td><td>3</td><td>NILPETER</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "INPUTS"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "OUTPUT"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "RAW MATERIAL FAMILY"
+      } ]
+    }, {
+      "tableId" : "t6",
+      "rows" : 7,
+      "cols" : 7,
+      "html" : "<table border=\"1\"><tr><td colspan=\"6\">Input stream</td><td>Raw material family</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>Paper</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>Fabric</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>Kimdura</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>Cardboard</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>BOPP</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>Other</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Input stream"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Raw material family"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "0"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=224" ]
+  }
+}

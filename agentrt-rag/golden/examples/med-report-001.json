@@ -1,0 +1,61 @@
+{
+  "docId": "med-report-001",
+  "sourcePath": "golden/pdfs/med-report-001.pdf",
+  "docType": "lab_report",
+  "difficulty": ["complex_table", "scanned"],
+  "language": "zh",
+  "pageCount": 3,
+  "annotator": "annotator-a",
+  "reviewedBy": "reviewer-b",
+  "annotatedAt": "2026-07-08",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": { "title": 1, "text": 4, "table": 1, "figure": 0, "formula": 0 },
+      "readingOrder": ["title", "text", "text", "table", "text"],
+      "textAnchors": [
+        { "type": "must_contain", "value": "血常规检查报告", "page": 1 },
+        { "type": "must_contain", "value": "白细胞计数", "page": 1 },
+        { "type": "must_not_contain", "value": "第1页 共3页", "page": 1, "reason": "页脚不应进正文" }
+      ],
+      "tables": [
+        {
+          "tableId": "t1",
+          "rows": 8,
+          "cols": 4,
+          "html": "<table><tr><td>项目</td><td>结果</td><td>参考值</td><td>提示</td></tr><tr><td>白细胞计数</td><td>6.5</td><td>3.5-9.5</td><td>正常</td></tr></table>",
+          "keyCells": [
+            { "row": 2, "col": 2, "value": "6.5" }
+          ]
+        }
+      ],
+      "formulas": []
+    },
+    {
+      "page": 2,
+      "regions": { "title": 0, "text": 3, "table": 1, "figure": 0, "formula": 0 },
+      "readingOrder": ["text", "table", "text"],
+      "textAnchors": [
+        { "type": "must_contain", "value": "肝功能", "page": 2 }
+      ],
+      "tables": [
+        {
+          "tableId": "t2",
+          "rows": 6,
+          "cols": 4,
+          "keyCells": [
+            { "row": 1, "col": 1, "value": "ALT" },
+            { "row": 3, "col": 3, "value": "偏高" }
+          ]
+        }
+      ],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": false,
+    "expectedOcr": true,
+    "knownIssues": ["第2页表格跨页", "第3页有手写签名"]
+  }
+}

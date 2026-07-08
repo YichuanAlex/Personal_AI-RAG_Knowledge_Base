@@ -1,0 +1,94 @@
+{
+  "docId" : "color-textbook-zhonggaokao-13-4-5-5a-page-056",
+  "sourcePath" : "omnidocbench:color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语上册_课本_人教新起点英语5A电子课本_page_056.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "figure", "text", "text", "text", "text", "title", "figure", "title", "text", "title", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "C Read,choose and write.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Lucy",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Tomorrow is my first day back at school. I want to buy a new schoolbag. First my mum and I go to Xinxin Stationery Shop.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then we go to Headstart School Shop. There is a blue bag there. It's 110 yuan, but I only have 100 yuan.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then we go to Kids Right Shop. There is a blue bag there. It's small, but it's 60 yuan. I buy it. I'm very happy.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Which bag does Lucy buy?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "D Answer the questions and draw your bag.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. What colour is your school bag? . 2. How much is it? . 3. Do you like it? .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "53",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t14",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table><thead><tr><th>structures</th><th>vocabulary</th></tr></thead><tbody><tr><td>How much is it? <br>It's...</td><td>exercise book, pencil sharpener, <br>a pair of scissors, pencil box, <br>a box of crayons, please</td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "structures"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "vocabulary"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "How much is it? It's..."
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=57" ]
+  }
+}

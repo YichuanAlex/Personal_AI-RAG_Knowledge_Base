@@ -1,0 +1,71 @@
+{
+  "docId" : "page-ad96cd76-ac99-45cc-94d1-f9c0451fbc6c",
+  "sourcePath" : "omnidocbench:page-ad96cd76-ac99-45cc-94d1-f9c0451fbc6c.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "第1章",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "学会提问有什么用",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "好问则裕,自用则小.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "——《尚书》",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "有天清晨,在结束了连续十几天的授课后,原本计划在家睡个懒觉,偷得浮生半日闲.结果被楼下孩子外婆的声音吵醒了.外婆是个急性子,而早上叫小朋友起床上学又偏偏是个世界难题,于是我就听到了外婆对孩子的催促声:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“快点起来了!不要再赖床.”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“动作快点,赶紧刷牙洗脸,不要磨磨蹭蹭了!”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“一会儿要快点吃早饭,鸡蛋和牛奶都要吃完啊!”",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

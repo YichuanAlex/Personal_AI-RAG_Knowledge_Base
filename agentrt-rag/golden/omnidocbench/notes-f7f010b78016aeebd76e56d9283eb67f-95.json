@@ -1,0 +1,86 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-95",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_95.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "4. 对作者的意图和态度的推断",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "这类题大都要求考生就作者对论述对象持什么样的态度做出推断,如作者对所陈述的观点是赞同,反对,还是犹豫不定,对记述或描写的人,物或事件是赞颂、同情、冷漠,还是厌恶,作者的这种思想倾向和感情色彩不一定直接表述出来,而往往隐含在字里行间.因此,进",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "如何猜测阅读理解中的生词词义",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "词汇是阅读理解的基础.我们必须掌握教材中所学所有的单词和词组; 了解构词法知识,如熟记一些常见的前缀,后缀,以及词语的合成和转化等; 并且要进行大量的课外阅读扩大自己的词汇量.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "要阅读需要一定的词汇量,同时在大量阅读的同时不仅可以复习学过的词汇而且还可扩大自己的词汇量,尽管如此,在阅读中还是不可避免会遇到生词或熟词生义,在阅读理解试题中猜测词义也是必不可少的题目,因此,须学会如何猜测词义.猜测词义时,可从以下几个方",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、根据定义或解释猜测词义",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A bag is useful and the word \" bag \" is useful. It gives us some interesting phrases(短语). One is “ to let the cat out of",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在这篇文章里,\" let the cat out of the bag ” 虽然是一个新出现的短语,但紧接着后面就给出解释:It's the same as “ to tell a secret \" 根据这",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "90",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=96" ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "docId" : "ppt-lecture1-page-009",
+  "sourcePath" : "omnidocbench:PPT_lecture1_page_009.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 4
+    },
+    "readingOrder" : [ "formula", "formula", "text", "text", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Changing the coefficient of $x{2}$ from 2 to 1.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- The purpose of this step is to simplify the calculation in the next steps. - To do it, we multiply the $2^{nd}$ equati",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=10" ]
+  }
+}

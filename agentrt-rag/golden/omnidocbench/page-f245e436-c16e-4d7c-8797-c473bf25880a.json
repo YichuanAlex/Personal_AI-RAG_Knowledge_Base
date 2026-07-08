@@ -1,0 +1,87 @@
+{
+  "docId" : "page-f245e436-c16e-4d7c-8797-c473bf25880a",
+  "sourcePath" : "omnidocbench:page-f245e436-c16e-4d7c-8797-c473bf25880a.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "title", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(二)关联交易",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 购销商品、提供和接受劳务的关联交易",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 采购商品/接受劳务",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "84",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_0",
+      "rows" : 21,
+      "cols" : 2,
+      "html" : "<table><tr><td>其他关联方名称</td><td>与本公司关系</td></tr><tr><td>何立芝</td><td>董事(公司股东东方金海投资(北京)有限公司的法人代表、总经理)</td></tr><tr><td>刘志平</td><td>董事</td></tr><tr><td>彭跃</td><td>董事、副总经理</td></tr><tr><td>王吉坤</td><td>独立董事</td></tr><tr><td>安树昆</td><td>独立董事</td></tr><tr><td>钟德红</td><td>独立董事</td></tr><tr><td>杨先明</td><td>独立董事</td></tr><tr><td>刘杨</td><td>董事(公司股东昆明理工大学科技产业经营管理有限公司派出代表)</td></tr><tr><td>陈静</td><td>监事(公司股东天赢投资的派出代表)</td></tr><tr><td>黄峰</td><td>职工代表监事、公司股东</td></tr><tr><td>董劲</td><td>职工代表监事</td></tr><tr><td>深圳市正申金属有限公司</td><td>公司董事刘志平在该公司任总经理、控股股东</td></tr><tr><td>昆明理工大学科技产业经营管理有限公司</td><td>持有公司股份 7.78%的股东</td></tr><tr><td>昆明理工大学设计研究院</td><td>持股 5%以上股东昆明理工大学科技产业经营管理有限公司控制的企业</td></tr><tr><td>昆明明德知识产权事务代理有限公司</td><td>持股 5%以上股东昆明理工大学科技产业经营管理有限公司控制的企业</td></tr><tr><td>昆明高聚科技有限公司</td><td>本公司 2016 年的联营企业、本公司核心技术人员曾投资的企业</td></tr><tr><td>湖南瑞源新材料有限公司</td><td>本公司董事彭跃控制的企业</td></tr><tr><td>昆明亘宏源科技有限公司</td><td>本公司最终控制方施加重大影响的其他企业</td></tr><tr><td>王荣昆</td><td>公司副总经理、公司股东黄太祥的近亲属</td></tr><tr><td>汪飞</td><td>副总经理、公司股东</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "其他关联方名称"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "与本公司关系"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "何立芝"
+      } ]
+    }, {
+      "tableId" : "tbox_id_4",
+      "rows" : 5,
+      "cols" : 4,
+      "html" : "<table><tr><td>关联方</td><td>关联交易内容</td><td>本年发生额</td><td>上年发生额</td></tr><tr><td>昆明高聚科技有限公司</td><td>采购材料</td><td>41,708.62</td><td>80,394. 88</td></tr><tr><td>湖南瑞源新材料有限公司</td><td>采购材料</td><td>494,864.99</td><td></td></tr><tr><td>昆明亘宏源科技有限公司</td><td>购买专利</td><td></td><td>115,835.73</td></tr><tr><td>昆明明德知识产权事务代理有限公司</td><td>接受劳务</td><td>3,301.89</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "关联方"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "关联交易内容"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "本年发生额"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

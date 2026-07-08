@@ -1,0 +1,96 @@
+{
+  "docId" : "newspaper-354720d92a632709eb8e61795b191390-1",
+  "sourcePath" : "omnidocbench:newspaper_354720d92a632709eb8e61795b191390_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 8,
+      "text" : 40,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "title", "figure", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "title", "text", "title", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "黑龙江农发行贷款规模突破千亿元",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯(记者刘伟林)截至去年12月 28日,黑龙江省农发行各项贷款规模突破千亿元,余额达到1004.86亿元.排名列全省各金融机构第二位",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "该行贷款规模扩大,一方面是因为秋粮收购信贷资金增加,从2010年9月1日收购开始,到12月20日投放2010年粮食收购贷款111.63亿元,同比多放贷55.06亿元,支持企业收购粮食87.93亿斤,同比多收购40.10亿斤:另一方面是该行积",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "柯城区助农进京卖柑橘",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "近日,浙江省衢州市柯城区区长等人来到北京新发地农产品批发市场调研“衢州桂柑”市场销售情况.同时,还帮助销售商解决市场行为当中遇到的疑难问题.因为柯域区澳林奇柑橘专业合作社负责人卢志成(右一)在向区领导分绍精品橙柑的推广和销售情况.本报记者",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "宁夏将举办大型休闲文化贺岁活动",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯(记者张国凤)为丰富辛卯春节节日休闲旅游文化商业活动,由宁夏自治区文明办公室、财政厅,旅游局主办的 “我们的节日·辛即春节一一宁夏旅游休闲贺岁嘉年华活动”,活动将于1月26日至2月17日在银川市宁夏农博园举办.搁了解,这是宁夏首次举办",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据介绍,活动主题是“玉免临塞上、欢乐闹新春”,具体内容包括6大主题展区,分别是:贺岁祈福馆、欢乐嘉年华游乐馆,民俗年货馆、品质生活大卖场,迎春花市和绿色食品馆、辛卯春节迎喜大庙会.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "综合新闻",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月12日 星期三",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "编辑:李朝民校对:李柏新闻热线:01085831572 Email: zbs2250@263.net",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

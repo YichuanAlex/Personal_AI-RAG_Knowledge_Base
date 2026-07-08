@@ -1,0 +1,66 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-2950",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_2950.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "四、典题导引",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "高加林一直低着头,像一个受审的犯人一样.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "老半天,他才抬起头,叹了一口气说, “你们说得也许都对,但我已经上了这钩杆,下不来了.再说,你们有你们的活法,我有我的活法!我不愿意再像你们一样,就在咱高家村的土里刨挖一生......我给你们买饭去......” 两个老人看他们再说什么也不",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "两位老人心情相当沉重地走了.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "高加林自己也很难过.德顺爷和他爸说的话,听起来道理很一般,但却像铅一样,沉甸甸地灌在了他的心里......",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "不久,一个新的消息突然又使高加林欣喜若狂了:省报要办一个短期新闻培训班,让各县去一个人学习,时间是一个月.县委宣传部已决定让他去.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "他一晚上高兴得没睡着觉——这可是他有生以来第一次出远门,进省会,去逛大城市呀 !",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2951" ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1812",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1812.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 4,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "我国从两汉时期始已有多种金属材料,金属工艺品也日趋精巧,精美的工艺品被广泛应用于人们生活中的各个领域.唐代是金属工艺品,尤其是金银器的鼎盛期,创造了浮雕般的金银錾工艺.金属工艺品主要有铜镜和金银器皿.至宋、元、明、清时期,随着冶炼技术的不断",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "错金银四龙四凤方案座「 战国 ]高 36.2 cm ,长 7.5 cm,宽 47 cm金银器 河北博物院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "鎏金银鸡冠壶 [ 辽 ] 高 26.3 cm ,口径 5.5 cm,底长 21.2 cm金银器 中国国家博物馆",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "鎏金舞马衔杯纹银壶 [ 唐 ] 通高 14.8 cm ,口径 2.3 cm,短径 9 cm ,腹长径 11.1 cm ,壁厚 0.12 cm金银器陕西历史博物馆",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "铜冲耳乳足炉「 明 ]高 11.2 cm ,口径 14.3 cm铜器 故宫博物院",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "The fine arts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "16",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2107" ]
+  }
+}

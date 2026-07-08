@@ -1,0 +1,99 @@
+{
+  "docId" : "scihub-j-ejcts-2011-04-042-pdf-3",
+  "sourcePath" : "omnidocbench:scihub_j.ejcts.2011.04.042.pdf_3.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "figure", "text", "text", "text", "title", "text", "figure", "text", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 3: The frequency of in-hospital mortality, right-ventricular failure and the 1-and 5-year actuarial survival and s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The figures are given as the percentage of the denominator available. RV: right ventricle.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure 1: Kaplan-Meier survival plots of the overall actuarial survival accord ing to the weight mismatch tertile group,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "tertile groups. Plotting survival to the end of the follow-up period (Fig. 2 and Table 3) showed that there was no stati",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Of the 104 patients who had received an ambulatory bloodpressure analysis during their follow-up period, 25 (18.4%) were",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Secondary outcome measures",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Data on postoperative RV function was available in 158 out of 161 patients. Thirty-eight patients (24%) developed RV fai",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Figure2: Kaplan-Meier survival plots of the midterm survival according to the weight mismatch tertile group, on the cond",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "430",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "M.Kanani et al. / European Journal of Cardio-Thoracic Surgery",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t8",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td></td><td>Lower tertile</td><td>Middle tertile</td><td>Upper tertile</td><td>p Value</td></tr><tr><td>Ih-hospital mortality % (no. available)</td><td>5.6 (53)</td><td>0 (53)</td><td>5.7(52)</td><td>0.20</td></tr><tr><td>In-hospital RV failure %(no. available)</td><td>18.9(53)</td><td>24.5(53)</td><td>28.8 (52)</td><td>0.48</td></tr><tr><td>1-year actuarial survival %</td><td>92.5</td><td>100</td><td>100</td><td>See Fig. 1</td></tr><tr><td>5-year actuarial survival %</td><td>75.2</td><td>91.2</td><td>89.2</td><td>See Fig. 1</td></tr><tr><td>1-year actuarial survival on condition of hospital discharge %</td><td>97.9</td><td>100</td><td>100</td><td>See Fig. 2</td></tr><tr><td>5-year actuarial survival on condition of hospital discharge %</td><td>84.4</td><td>91.2</td><td>94.6</td><td>See Fig. 2</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Lower tertile"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Middle tertile"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "Upper tertile"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2872" ]
+  }
+}

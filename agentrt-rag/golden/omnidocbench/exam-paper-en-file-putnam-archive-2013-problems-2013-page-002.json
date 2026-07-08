@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2013-problems-2013-page-002",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2013_Problems_2013_page_002.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "B4 For any continuous real-valued function $f$ defined on the interval $[0, 1]$, let",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Show that if $f$ and $g$ are continuous real-valued functions defined on the interval $[0, 1]$, then",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B5 Let $X = \\{1,2,...,n\\}$, and let $k \\in X$. Show that there are exactly $k \\cdot n^{n-1}$ functions $f : X \\to X$ suc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B6 Let $n \\geq 1$ be an odd integer. Alice and Bob play the following game, taking alternating turns, with Alice play",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ing first. The playing area consists of $n$ spaces, arranged in a line. Initially all spaces are empty. At each turn, a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- places a stone in an empty space, or - removes a stone from a nonempty space $s$, places a stone in the nearest empty",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Furthermore, a move is permitted only if the resulting position has not occurred previously in the game. A player loses",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

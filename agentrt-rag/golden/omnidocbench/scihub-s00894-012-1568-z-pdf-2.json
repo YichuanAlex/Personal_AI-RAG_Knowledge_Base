@@ -1,0 +1,104 @@
+{
+  "docId" : "scihub-s00894-012-1568-z-pdf-2",
+  "sourcePath" : "omnidocbench:scihub_s00894-012-1568-z.pdf_2.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 8,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "text", "title", "text", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 1 The atomic fractional coordinates and equilibrium lattice parameters of the ZB, $ {\\mathrm{I \\bar{4} m}} 2 $ and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "performed the total energy of these phases as a function of volume and their energy-volume relations were fit to the thi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Simple comparison of the static lattice enthalpies of ZB state, $ {\\mathrm{I \\bar{4} m}} 2 $ (binary $ \\beta\\mathrm{-t i",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "53.2 GPa,which is relatively close to the theoretical values 46 GPa and 48.98 GPa[18, 19]. The bulk modulus can vary in",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Parinello Rahman simulation",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The pressure-volume relation of CdTe obtained through the constant pressure simulation can be seen in Fig.4. As can be s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In this study, we are particularly interested in understanding the transformation mechanism to control structural phase",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fig. 2 The computed energies of ZB, $ {\\mathrm{I \\bar{4} m}} 2 $ and Imm2 phase of CdTe phases as a function of volume",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "J Mol Model(2013)19:421-426",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "423",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Springer",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 7,
+      "cols" : 7,
+      "html" : "<table><tr><td>Structure</td><td>a ($\\mathring{A}$)</td><td>b ($\\mathring{A}$)</td><td>c ($\\mathring{A}$)</td><td>x</td><td>y</td><td>z</td></tr><tr><td>ZB</td><td>6.4266</td><td>6.4266</td><td>6.4266</td><td>Cd: 0.000</td><td>0.000</td><td>0.000</td></tr><tr><td></td><td></td><td></td><td></td><td>Te: 0.250</td><td>0.250</td><td>0.250</td></tr><tr><td>$I\\overline{4}m2$</td><td>5.2482</td><td>5.2482</td><td>3.1639</td><td>Cd: 0.000</td><td>0.000</td><td>0.000</td></tr><tr><td></td><td></td><td></td><td></td><td>Te: 0.000</td><td>0.500</td><td>0.750</td></tr><tr><td>Imm2</td><td>5.0492</td><td>5.2145</td><td>2.7446</td><td>Cd: 0.000</td><td>0.000</td><td>0.000</td></tr><tr><td></td><td></td><td></td><td></td><td>Te: 0.000</td><td>0.500</td><td>0.8472</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Structure"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "a ($\\mathring{A}$)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "b ($\\mathring{A}$)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2997" ]
+  }
+}

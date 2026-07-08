@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-61564860-pdf-81",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-61564860.pdf_81.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "text", "text", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "32飞",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "从原有棋子出发,向“日”字形的对角线交点处下一子叫 “飞”,也叫“小飞”.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-116相对于图中原有的白棋一子来说,无论白方在 A、B、C、D、E、F、G、H这些字母代表的位置上任意一处行棋,都可以称其为飞.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-116",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-117相对于白方原有的一子来说,白 $ \\triangle $是飞.反过来,相对于白方 $ \\triangle $一子,白原有的一子也叫作飞.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "飞的形式里还有“大飞”.它是指在原有棋子呈“目”字形的对角线交点处行棋.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-118白 $ \\triangle $就叫白棋原有一子的大飞.同样,假若白方今后在A、B、C、D、E、F、G任何一处行棋,都叫大飞.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-117",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "围棋定式解密",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "$ \\bullet $ 072",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=51" ]
+  }
+}

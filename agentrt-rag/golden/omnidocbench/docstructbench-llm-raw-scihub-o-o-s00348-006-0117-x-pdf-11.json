@@ -1,0 +1,76 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-s00348-006-0117-x-pdf-11",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-s00348-006-0117-x.pdf_11.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 4
+    },
+    "readingOrder" : [ "title", "text", "text", "title", "text", "text", "formula", "formula", "figure", "text", "text", "formula", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2.9 Elimination of secondary structures",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Based on the superposition principle, vortices and vortical shear layers from blades passing the measurement window are",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "An example is given in Fig. 10a where two vortices of opposite sense of rotation are close to each other, and both are a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2.10 Identification of vortex parameters",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The identification of the swirl and the axial velocity profiles, the core radius and the circulation is often hindered b",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Using a best fit of a Vatistas vortex swirl model [26], the parameters describing the vortex are identified. This model",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fig. 10 Elimination of disturbing structures. BL, pos. 47 of Fig.1, simple average",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Alternatively, the Lamb-Oseen [10, 18] or Newman [17] vortex can be fitted to the data. These are also written in terms",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "808",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=12" ]
+  }
+}

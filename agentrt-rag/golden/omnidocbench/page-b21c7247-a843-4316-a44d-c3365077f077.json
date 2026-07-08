@@ -1,0 +1,76 @@
+{
+  "docId" : "page-b21c7247-a843-4316-a44d-c3365077f077",
+  "sourcePath" : "omnidocbench:page-b21c7247-a843-4316-a44d-c3365077f077.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "text", "text", "text", "text", "text", "formula", "text", "formula", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2.3.11【构造函数法之双根式】",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\blacktriangle$适用题型:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "常用于单调性未知的根式型 $f \\left( x \\right) = \\sqrt { a \\left( x - b \\right) } + \\sqrt { c \\left( d - x \\right) } \\left( a c > 0 \\r",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\blacktriangle$方法原理:构造一个满足三个条件的新函数:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "①与原函数定义域一致 ②在定义域上单调 ③且与原函数平方和为定常数,即可利用所构造函数的值域求出 $f ( x )$ 的值域.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "怎么构造?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "比如:求 $f \\left( x \\right) = { \\sqrt { 3 x - 6 } } + { \\sqrt { 8 - 2 x } } , x \\in \\left[ 2 , 4 \\right]$ 值域",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)由于$f \\left( x \\right) = \\sqrt { 3 \\left( x - 2 \\right) } + \\sqrt { 2 \\left( 4 - x \\right) }$前后平方后出现$3 ( x - 2 )$和$2 (",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "94",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

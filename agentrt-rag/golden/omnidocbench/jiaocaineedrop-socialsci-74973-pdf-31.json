@@ -1,0 +1,140 @@
+{
+  "docId" : "jiaocaineedrop-socialsci-74973-pdf-31",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_socialsci-74973.pdf_31.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 9,
+      "table" : 3,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "table", "title", "text", "text", "text", "table", "title", "text", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "TeamOne: Julian and Anne",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Julian,from Team One,is a white, senior English/Comparative Literature major who had worked in the EWC for two years, in",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Anne is a white, third year TA in English Language and Rhetoric. She had one year of teaching experience with first-year",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 2-2.Team One descriptions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Team Two: Megan and Laura",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Team Two includes Megan and Laura. Megan attended class every day and worked one-to-one with students at the EWC. Megan",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Laura is a second year TA and Chinese International student, focusing on postcolonial studies and Asian-American literat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 2-3: Team Two descriptions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "https://socialsci.libretexts.org/@go/page/74986",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1.3.4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t14",
+      "rows" : 2,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>The Model</td><td>The Tutor</td><td>The Instructor</td></tr><tr><td>Writing Advisor Tutor\nTutor commented on papers and met one-to-one with students at the English Department Writing Center (EWC). He attended two in- class peer response sessions.</td><td>Julian is a white, senior English/Comparative Literature major who had worked in the EWC for two years, including a prior quarter as an in-class tutor. He had the most experience tutoring one-to-one and in the classroom of all the tutors.</td><td>Anne is a white, third year TA in Language and Rhetoric. She had taught two years of traditional FYC prior to this pairing. She had extensive training and experience in tutoring one-to-one for the EWC.</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "The Model"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "The Tutor"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "The Instructor"
+      } ]
+    }, {
+      "tableId" : "t1",
+      "rows" : 2,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>The Model</td><td>The Tutor</td><td>The Instructor</td></tr><tr><td>In-Class Tutor\nTutor attended class every day and worked one-to-one with students at the English Department Writing Center (EWC).</td><td>Megan is a white, senior Communications/ English major with two years tutoring in the EWC. She planned to pursue K-12 teaching. Like all the EWC tutors (except Sam) she took a 5-credit course in writing center theory and practice.</td><td>Laura is a second year, Chinese international grad student and TA in English Literature. She had one year of teaching experience in a traditional first-year composition (FYC) classroom prior to this pairing.</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "The Model"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "The Tutor"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "The Instructor"
+      } ]
+    }, {
+      "tableId" : "t10",
+      "rows" : 2,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>The Model</td><td>The Tutor</td><td>The Instructor</td></tr><tr><td></td><td></td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "The Model"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "The Tutor"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "The Instructor"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2598" ]
+  }
+}

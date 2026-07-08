@@ -1,0 +1,86 @@
+{
+  "docId" : "newspaper-d6cd76e5afe881630173bd4921531a4b-1",
+  "sourcePath" : "omnidocbench:newspaper_d6cd76e5afe881630173bd4921531a4b_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 12,
+      "text" : 58,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "FARMERS' DAILY",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“赣鄱粮仓”稻谷香",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一一商品粮调出大省江西的稳粮增粮创新实践",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报记者 吴秀龙 朱先春",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "冯克 文洪英",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在我国粮食生产创造“七连增”奇迹的伟大实践中,各个粮食主产省功不可没,“中原粮仓”、“北大仓”等名号标注了它们在中国粮食生产版图上的功劳和荣耀.与之相比,江西省虽在全国粮食产量排名第11位,但仍以其独特的优势为国家粮食安全作出了巨大的贡献一",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "江西以约占全国1.8%的耕地,生产了占全国4%的粮食,水稻人均占有量全国第一位,是现有6个粮源净调出省之一,也是新中国成立以来从未间断地向省外调出粮食的仅有的2个省份之一,特别是从2004年以来,年外调优质商品粮保持在100亿斤以上.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月 27日星期一农历庚寅年十一月廿二十二月初三小寒",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国内说一刊号:CN 11-0055 邮发代号:1-39第8710期 [今日八题]",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "新闻热线:010-85331572传真;010-85832154 E-mail:zbs2250@263.net",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

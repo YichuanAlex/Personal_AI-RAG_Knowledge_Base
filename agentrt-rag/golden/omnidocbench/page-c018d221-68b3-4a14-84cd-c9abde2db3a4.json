@@ -1,0 +1,91 @@
+{
+  "docId" : "page-c018d221-68b3-4a14-84cd-c9abde2db3a4",
+  "sourcePath" : "omnidocbench:page-c018d221-68b3-4a14-84cd-c9abde2db3a4.png",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "title", "text", "text", "title", "text", "text", "title", "text", "text", "title" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "下篇 货运案例",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "案例38.托架、集装箱号等申报不实案例",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、基本案情",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2019年×月×日,司机张某某驾驶粤ZXX港车,捆绑××号载货清单,从皇岗口岸承运货物出境.经查,该车集装箱申报重量5500KG,实际重量4700KG.广东鸿兴运输有限公司在舱单确报环节传输集装箱重量的电子数据不准确,被查获.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "二、案件办理分析",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(一)定性判断.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "首先,《海关法》第十四条规定了运输工具负责人的申报义务,因此,未按规定时限传输电子数据、传输的舱单电子数据不准确,其行为已构成违法.其次,在现有证据材料的基础上,无法充分证明涉案公司的申报不实存在故意违反海关法律法规规定的主观意图,其行为不",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "《海关法》第十四条规定“进出境运输工具到达或者驶离设立海关的地点时,运输工具负责人应当向海关如实申报,交验单证,并接受海关监管和检查······”、《中华人民共和国海关行政处罚实施条例》第十二条规定“违反海关法及其他有关法律、行政法规和规章",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二)立案判断.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "162",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第六章 违反海关法及海关行政处罚实施条例案例",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "163",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

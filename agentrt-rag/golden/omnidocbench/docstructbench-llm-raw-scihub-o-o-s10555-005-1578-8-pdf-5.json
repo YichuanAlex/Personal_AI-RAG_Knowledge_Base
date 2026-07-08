@@ -1,0 +1,107 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-s10555-005-1578-8-pdf-5",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-s10555-005-1578-8.pdf_5.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 2. (Continued)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "* N: Northern blot, F: Flow cytometry, W: Western blot, R: Reverse transcription-polymerase chain reaction. Not determin",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "the $ \\beta $ isoform in melanocytes [49], and further showed that PKC inhibitor reduces pigmentation in murine skin in",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "PKC isoform enhances the melanin synthesis, suggesting the involvement of the $ \\alpha $ isoform in melanogenesis [38].T",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 3. The expression of PKC isoforms in human melanoma cells in vivo",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{*} $ ALM: acral lentiginous melanoma: SSM: superficial spreading melanoma, NS: not stated. $ ^{} $ W:Western blot, I",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Protein kinase C in melanoma",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "291",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t8",
+      "rows" : 18,
+      "cols" : 12,
+      "html" : "<table border=\"1\"><tr><td></td><td colspan=\"9\">PKC isoform</td><td></td><td></td></tr><tr><td>Cell line</td><td>$\\alpha$</td><td>$\\beta$ I/$\\beta$ II</td><td>$\\gamma$</td><td>$\\delta$</td><td>$\\varepsilon$</td><td>$\\eta$</td><td>$\\theta$</td><td>$\\zeta$</td><td>$\\lambda$ / $\\iota$</td><td>Detection $^{*}$</td><td>Reference</td></tr><tr><td>WM115 (primary)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[36]</td></tr><tr><td>WM1205Lu (metastatic)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[36]</td></tr><tr><td>SK-Mel 28 (metastatic)</td><td>+</td><td>-</td><td>-</td><td>+</td><td>+</td><td>ND</td><td>+</td><td>+</td><td>ND</td><td>W, R</td><td>[29]</td></tr><tr><td>A375 (primary)</td><td>+</td><td>-</td><td>-</td><td>+</td><td>+</td><td>ND</td><td>+</td><td>+</td><td>ND</td><td>W, R</td><td>[29]</td></tr><tr><td>Murine</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>-</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>N</td><td>[37]</td></tr><tr><td>B16-F1 (metastatic)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[38]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>-</td><td>-</td><td>+</td><td>+</td><td>ND</td><td>ND</td><td>+</td><td>ND</td><td>N</td><td>[39]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>-</td><td>-</td><td>-</td><td>-</td><td>ND</td><td>ND</td><td>+</td><td>ND</td><td>W</td><td>[30]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[40]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>-</td><td>-</td><td>-</td><td>+</td><td>+</td><td>+</td><td>ND</td><td>+</td><td>W</td><td>[41]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[42]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>+</td><td>+</td><td>+</td><td>+</td><td>+</td><td>+</td><td>ND</td><td>ND</td><td>W</td><td>[43]</td></tr><tr><td>B16 (metastatic)</td><td>+</td><td>-</td><td>-</td><td>+</td><td>+</td><td>-</td><td>ND</td><td>+</td><td>ND</td><td>W</td><td>[44]</td></tr><tr><td>B16-BL6 (metastatic)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[45]</td></tr><tr><td>B16-BL6 (metastatic)</td><td>ND</td><td>ND</td><td>ND</td><td>-</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>W</td><td>[46]</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "PKC isoform"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Cell line"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "$\\alpha$"
+      } ]
+    }, {
+      "tableId" : "t6",
+      "rows" : 14,
+      "cols" : 13,
+      "html" : "<table border=\"1\"><tr><td></td><td colspan=\"9\">PKC isoform</td><td></td><td></td><td></td></tr><tr><td>Origin</td><td>Clinical type$^{*}$</td><td>$\\alpha$</td><td>$\\beta$I/$\\beta$II</td><td>$\\gamma$</td><td>$\\delta$</td><td>$\\varepsilon$</td><td>$\\eta$</td><td>$\\theta$</td><td>$\\zeta$</td><td>$\\lambda$/$\\iota$</td><td>Detection$^{**}$</td><td>Reference</td></tr><tr><td>Primary</td><td>ALM</td><td>+</td><td>-</td><td>-</td><td>+</td><td>+</td><td>ND$^{***}$</td><td>ND</td><td>+</td><td>ND</td><td>W</td><td>[25]</td></tr><tr><td>Metastatic</td><td>Unknown</td><td>+</td><td>-</td><td>-</td><td>+</td><td>+</td><td>ND</td><td>ND</td><td>+</td><td>ND</td><td>W</td><td>[25]</td></tr><tr><td>Metastatic</td><td>NS (5 cases)</td><td>ND</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[27]</td></tr><tr><td>Metastatic</td><td>NS (5 cases)</td><td>ND</td><td>-</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[27]</td></tr><tr><td>Metastatic</td><td>SSM</td><td>+</td><td>+</td><td>-</td><td>+</td><td>+</td><td>+</td><td>-</td><td>+</td><td>+</td><td>W</td><td>[28]</td></tr><tr><td>Metastatic</td><td>NS (5 cases)</td><td>+</td><td>+</td><td>-</td><td>+</td><td>+</td><td>+</td><td>-</td><td>+</td><td>+</td><td>W</td><td>[28]</td></tr><tr><td>Metastatic</td><td>ALM (2 cases)</td><td>+</td><td>+</td><td>-</td><td>+</td><td>+</td><td>+</td><td>-</td><td>+</td><td>+</td><td>W</td><td>[28]</td></tr><tr><td>Primary</td><td>ALM</td><td>-</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[36]</td></tr><tr><td>Primary</td><td>ALM (11 cases)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[36]</td></tr><tr><td>Primary</td><td>SSM (7 cases)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[36]</td></tr><tr><td>Metastatic</td><td>ALM (2 cases)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[36]</td></tr><tr><td>Metastatic</td><td>SSM (2 cases)</td><td>+</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>ND</td><td>I</td><td>[36]</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "PKC isoform"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Origin"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "Clinical type$^{*}$"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=276" ]
+  }
+}

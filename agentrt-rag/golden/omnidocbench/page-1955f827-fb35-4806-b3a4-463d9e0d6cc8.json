@@ -1,0 +1,84 @@
+{
+  "docId" : "page-1955f827-fb35-4806-b3a4-463d9e0d6cc8",
+  "sourcePath" : "omnidocbench:page-1955f827-fb35-4806-b3a4-463d9e0d6cc8.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 0,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "Author Manuscript",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Author Manuscript",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Author Manuscript",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Author Manuscript",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chang et al.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Page 26",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Expert Opin Investig Drugs. Author manuscript; available in PMC 2019 January 01.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_3",
+      "rows" : 25,
+      "cols" : 12,
+      "html" : "<table><tr><td>Study Title</td><td>Identifier</td><td>Intervention</td><td>Planned enrollment</td><td>Population(s) (n)</td><td>ORR n (%)</td><td>CR n (%)</td><td>SD n (%)</td><td>PFS</td><td>OS</td><td colspan=\"2\">AEs n(%)</td></tr><tr><td>Untreated Patients With Chronic Lymphocytic Leukemia (CLL)$^{90}$</td><td></td><td></td><td></td><td>CLL with PR on ibrutinib (3)</td><td>3/3 (100%)</td><td>0/3 (0%)</td><td>0/3 (0%)</td><td></td><td></td><td>Tumor flare</td><td>1 (8%)</td></tr><tr><td rowspan=\"4\">PD-1 blockade with nivolumab in relapsed/refractory primary central nervous system and testicular lymphoma$^{99}$</td><td rowspan=\"4\">Case series</td><td rowspan=\"4\">Nivolumab 3 mg/kg q 2 weeks $\\pm$ rituximab or radiation</td><td rowspan=\"4\">5</td><td>Primary refractory</td><td rowspan=\"4\">5/5 (100%) [radiographic response]</td><td rowspan=\"4\">4/5 (80%) [radiographic response]</td><td rowspan=\"4\">--</td><td rowspan=\"4\">13+ to 17+mo</td><td rowspan=\"4\">--</td><td>All Grades</td><td></td></tr><tr><td>PCNSL (1)</td><td>Pruritus-G2</td><td>1</td></tr><tr><td>Recurrent PCNSL (3)</td><td>Fatigue-G2</td><td>1</td></tr><tr><td>CNS recurrence of PTL (1)</td><td>Worsened baseline renal insufficiency - G4</td><td>1</td></tr><tr><td colspan=\"11\">Pembrolizumab</td><td></td></tr><tr><td rowspan=\"10\">A Trial of Pembrolizumab (MK-3475) in Participants With Blood Cancers (MK-3475-013) (KEYNOTE-013)$^{68,102}$</td><td rowspan=\"10\">NCT01953692 Phase 1b</td><td rowspan=\"7\">Pembrolizumab 10 mg/kg q 2 weeks</td><td rowspan=\"7\">222</td><td rowspan=\"7\">rr cHL (after BV) (31)</td><td rowspan=\"7\">20/31 (65%)</td><td rowspan=\"7\">5/31 (16%)</td><td rowspan=\"7\">7/31 (23%)</td><td rowspan=\"7\">69% (24 wk)</td><td rowspan=\"7\">100% (24 wk)</td><td>Grade $\\geq3$</td><td></td></tr><tr><td>AST/ALT increased</td><td>1 (3%)</td></tr><tr><td>Axillary pain</td><td>1 (3%)</td></tr><tr><td>Back pain</td><td>1 (3%)</td></tr><tr><td>Colitis</td><td>1 (3%)</td></tr><tr><td>Joint swelling</td><td>1 (3%)</td></tr><tr><td>Nephrotic syndrome</td><td>1 (3%)</td></tr><tr><td rowspan=\"3\">Pembrolizumab 200 mg q 3 weeks</td><td rowspan=\"3\">222</td><td rowspan=\"3\">rrPMBCL (19)</td><td rowspan=\"3\">7/17 (41%)</td><td rowspan=\"3\">2/17 (12%)</td><td rowspan=\"3\">6/17 (35%)</td><td rowspan=\"3\">--</td><td rowspan=\"3\">--</td><td>Grade$\\geq3$</td><td></td></tr><tr><td>Neutropenia</td><td>1 (6%)</td></tr><tr><td>VOD</td><td>1 (6%)</td></tr><tr><td rowspan=\"8\">Study of Pembrolizumab (MK-3475) in Participants With Relapsed or Refractory Classical Hodgkin Lymphoma (MK-3475-087/KEYNOTE-087)$^{69}$</td><td rowspan=\"8\">NCT02453594 Phase 2</td><td rowspan=\"8\">Pembrolizumab 200 mg q 3 weeks</td><td rowspan=\"8\">210</td><td>rr cHL (210)</td><td>145/210 (69%)</td><td>47 (22%)</td><td>31 (15%)</td><td rowspan=\"8\">63.4% (9 mo)</td><td rowspan=\"8\">97.5% (9 mo)</td><td>Grade $\\geq3$</td><td></td></tr><tr><td>ASCT+BV (69)</td><td>51/69 (73.9%)</td><td>15/69 (22%)</td><td>11 (16%)</td><td>Neutropenia</td><td>5 (2%)</td></tr><tr><td>Salvage +BV (81)</td><td>52/81 (64.2%)</td><td>20/81 (25%)</td><td>10 (12%)</td><td>Vomiting</td><td>2 (1%)</td></tr><tr><td>ASCT (60)</td><td>42/60 (70%)</td><td>12/60 (20%)</td><td>10 (17%)</td><td>Dyspnea</td><td>2 (1%)</td></tr><tr><td></td><td></td><td></td><td></td><td>Hypothyroidism</td><td>1 (0.5%)</td></tr><tr><td></td><td></td><td></td><td></td><td>Pyrexia</td><td>1 (0.5%)</td></tr><tr><td></td><td></td><td></td><td></td><td>Cough</td><td>1 (0.5%)</td></tr><tr><td></td><td></td><td></td><td></td><td>Fatigue</td><td>1 (0.5%)</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Study Title"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Identifier"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Intervention"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

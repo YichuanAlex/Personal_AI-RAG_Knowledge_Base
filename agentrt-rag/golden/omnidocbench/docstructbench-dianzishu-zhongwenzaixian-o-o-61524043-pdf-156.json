@@ -1,0 +1,76 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-61524043-pdf-156",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-61524043.pdf_156.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "figure", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "台东盛产一种叫“释迦”的水果,我在广州也见过,叫 “番荔枝”.对它印象深刻,不是因为名字古怪,而是因为价格非一般的贵.这种水果,外皮突起恰似佛头,故有赖球果、佛头果、释迦果之称.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "沿途经过村镇时,不时见",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "到路边有摆卖释迦的农舍.我在心中琢磨着,到这里了还不品尝一下,似乎太对不起自己.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "看中一个大户人家,大大的凉棚,路边摆放着一筐筐的释迦,平板上也摆满了,个个硕大饱满,颇为招惹人啊!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一打听,价格果然不菲,新台币要100元一斤.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我让老板娘特意挑选了一粒成熟的释迦给我,75元成交.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“这个怎么吃啊?!”我也不怕老板娘笑话我,没吃过就是没吃过,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第 10 天 释迦便当皆美味 浮潜露营印象深",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "143",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=47" ]
+  }
+}

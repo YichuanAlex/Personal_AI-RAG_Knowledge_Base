@@ -1,0 +1,96 @@
+{
+  "docId" : "newspaper-a15057349a86850e55b084c235fa2f22-1",
+  "sourcePath" : "omnidocbench:newspaper_a15057349a86850e55b084c235fa2f22_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 15,
+      "text" : 65,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "江西推广烟草种植机械见成效",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "近年来,江西省农机局在大力推广水稻、油菜生产农业机械的同时,大力调整优化农机装备结构,把新型农用机具推广与发展特色产业有机地结合起来.继成功推广果业、茶叶、花生等经济作物机具、技术后,如今烟草种植机械正在如火如茶的推广使用,不仅为广大烟农解",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "强度大的实际问题,提供了农业创业的有效平台,更带来了可观的经济效益.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "江西省农机局和省烟草专卖局(公司)分别整合农机购置补贴资金和烟草种植补贴资金,扩大补贴范围,用足补贴标准,对耕整机、开沟机和烟草培土机等烟草种植通用、非通用机械进行累加",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "补贴,全省共补贴各类烟草种机械2.6万台套,完成购机补贴资金390.3万元烟草种植补贴资金 300万元,拉动烟农投入2100万元.广昌县农机局在充分发挥购置补贴政策的强力拉动基础上,取得了烟草,财政部门资金扶持严格执行补贴标准,积极整合资金",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "当年实现烤烟收获面积25270万亩,总产量达5.91万担,产值4335万元,均价7.32元/斤,户均1.9万元,创税600多万元.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据统计,2010年,江西省烟草种植面积为23.71万亩.烟草种植主要分布在赣州、抚州、吉安等赣南、赣中山区的石城、广昌、黎川、瑞金、峡江等16个主产县,烟草种植机械的大力推广使全省烟农都基本上用上新型农业机械,烟草种植成为农民增收的一项支柱",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "各地信息",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "农民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第5版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月21日星期二",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "产经资讯",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:高文电话:{010}84395251 E-mail:gaowen149@aina.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

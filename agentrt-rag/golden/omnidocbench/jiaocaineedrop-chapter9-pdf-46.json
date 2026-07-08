@@ -1,0 +1,104 @@
+{
+  "docId" : "jiaocaineedrop-chapter9-pdf-46",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_Chapter9.pdf_46.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 10,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "figure", "text", "figure", "text", "text", "text", "text", "table", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "ISAT Practice Cumulative, Chapters 1-9",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "PART 1 Multiplc Choice",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Read each question. Then fill in the correct answer on the answer sheet provided by your teacher or on a sheet of paper.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. Sancho picked up a handful of coins from a jar without looking.He got 7 pennies,5 nickels, 3 dimes, and 2 quarters.Wh",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. Paige cut a cake into 20 pieces. If 14 pieces have been eaten, what fraction of the cake remains? F $ \\frac{1}{10} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. Natalie has washed the dishes 8 out of the last 12 nights.Which fraction shows the portion of time spent washing dish",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A $ \\frac{1}{3} $ C $ \\frac{2}{3} $ B $ \\frac{1}{2} $ D $ \\frac{5}{6} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. Emilia used 4 of her 8 stamps to mail letters.Which fraction is less than $ \\frac{4}{8} $ F $ \\frac{5}{8} $ H $ \\frac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "IL Math Online macmillanmh.com - Test Practice",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 9 Use Factors and Multiples",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "416",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t15",
+      "rows" : 6,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">Birthday Money</td></tr><tr><td>Value of Bill</td><td>Number of bills</td></tr><tr><td>$5</td><td>5</td></tr><tr><td>$10</td><td>3</td></tr><tr><td>$20</td><td>2</td></tr><tr><td>$50</td><td>1</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Birthday Money"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Value of Bill"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "Number of bills"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1645" ]
+  }
+}

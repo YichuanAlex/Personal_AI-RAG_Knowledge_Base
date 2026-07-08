@@ -1,0 +1,76 @@
+{
+  "docId" : "page-d43b98f8-6a96-44f8-a3cf-65de9397f582",
+  "sourcePath" : "omnidocbench:page-d43b98f8-6a96-44f8-a3cf-65de9397f582.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2.3.17【柯西不等式法】",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "▲适用题型:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "常用于根式中有和为定值时,比如求 $f ( x ) = { \\sqrt { m { \\bigl ( } x + p { \\bigr ) } } } + { \\sqrt { n { \\bigl ( } - x + q { \\bigr ) }",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "▲方法原理:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 二维柯西不等式:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "设 $ a , b , c , d$ 均为实数,有 $( a ^ { 2 } + b ^ { 2 } ) ( c ^ { 2 } + d ^ { 2 } ) \\geq ( a c + b d ) ^ { 2 }$ 当且仅当 ${ \\frac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "向量法证明: $\\begin{cases} \\vec{m} = (a, b), \\vec{n} = (c, d), \\cos \\theta \\leq 1 \\\\ \\Rightarrow \\vec{m} \\cdot \\vec{n} = \\\\ve",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "解答题用到柯西不等式,即可用此证明;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "102",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

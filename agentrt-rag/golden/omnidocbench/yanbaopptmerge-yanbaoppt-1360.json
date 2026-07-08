@@ -1,0 +1,51 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-1360",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_1360.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "帝亲自变服临丧送葬,赐冢茔于首山之阳.子郁当嗣,让其兄子泛;帝不许 ,郁乃受封,而悉以租入与之.帝以郁为侍中.上以中山王焉,郭太后少子 ,(阴)太后尤爱之,故独留京师,至是始与诸王俱就国,赐以虎责、官骑 ,恩宠尤厚,独得往来京师.帝礼待阴、",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(选自《资治通鉴》,有删改)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【注】上,指汉明帝.太常府,官署名,桓荣任太常,太常府为其办公场所 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "五、随堂演练 (三)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1361" ]
+  }
+}

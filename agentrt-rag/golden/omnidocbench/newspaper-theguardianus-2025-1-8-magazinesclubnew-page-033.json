@@ -1,0 +1,86 @@
+{
+  "docId" : "newspaper-theguardianus-2025-1-8-magazinesclubnew-page-033",
+  "sourcePath" : "omnidocbench:newspaper_TheGuardianUS-2025-1-8@magazinesclubnew_page_033.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 34,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "compassion.\" When she tried this on herself, Beck says she could “dramatically feel this shift in my psychology, my body",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We're speaking over Zoom, with Beck at home in Pennsylvania. One of her paintings, of the forest that surrounds her hous",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Beck's previous book, The Way of Integrity – which summed up her philosophy of achieving happiness through being true to",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "She swapped an anxiety spiral for a creativity spiral, losing herself in drawing and painting, which she still makes tim",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Beck is routinely described as \"Oprah Winfrey's life coach\" – she first appeared on Winfrey's TV show in 2000, and for a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "▲ 'A life without anxiety is not just OK – it's euphoric'... Martha Beck at home in New Hope, Pennsylvania. Photograph:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "must be pleased with the success she's had? “I don't care,\" she says with a laugh. \"I do not freakin' care. You know wha",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It's an understatement to say that Beck does not follow the script, but she stopped caring what people thought long ago.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "33",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Features",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Wednesday 8 January 2025 The Guardian",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=34" ]
+  }
+}

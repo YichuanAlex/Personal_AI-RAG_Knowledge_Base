@@ -1,0 +1,66 @@
+{
+  "docId" : "jiaocaineedrop-bde81e42743067b574946698491d7f19-pdf-14",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_bde81e42743067b574946698491d7f19.pdf_14.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 8,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "figure", "figure", "figure", "figure", "figure", "figure", "text", "text", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "THANK YOU!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We would like to thank the following for their tremendous help with anwsering our questions, reviewing this book and dev",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Jason Sylvan Katie Inderbitzen Rosalynn Sylvan Roman Barco Stephanie Schroeder Carly Buchwald SharonKatz Cooper Adrienne",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ABOUT THE AUTHOR",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Kevin Kurtz is the author of the nonfiction children's books A Day in the Deep, A Day on the Mountain, and A Day in the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "ABOUT THE ILLUSTRATOR",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Alice Feagan specializes in Traditional and digital cut paper illustration. She has illustrated picture books, chapter b",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1595" ]
+  }
+}

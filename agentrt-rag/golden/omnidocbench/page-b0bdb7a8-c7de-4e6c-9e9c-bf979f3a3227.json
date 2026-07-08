@@ -1,0 +1,81 @@
+{
+  "docId" : "page-b0bdb7a8-c7de-4e6c-9e9c-bf979f3a3227",
+  "sourcePath" : "omnidocbench:page-b0bdb7a8-c7de-4e6c-9e9c-bf979f3a3227.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 12
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "text", "formula", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "UNIVERSAL $\\overline { { \\partial } }$ SOLUTION ON STRONGLY PSEUDOCONVEX",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "9",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "Proof. By compactness of $ {b\\Omega } $ we can take a finitely many ${\\zeta }{1},\\ldots ,{\\zeta }{M} $ such that $ {b\\Om",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We need to apply Proposition 2.3. Set",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Therefore by Lemma A.13, we have ${\\mathscr {X}}{q}^{-\\infty } = {\\mathscr {S}}^{\\prime }\\left( {\\Omega ;{ \\land }^{0,q}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We define operators ${P}^{\\prime },{H}{q}^{\\prime } $ and$ {R}{q}^{\\prime } $on$ \\Omega $ by the following:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Here$ {\\mathcal{B}}{q} $ are the Bochner-Martinelli integral operators from (A.23). Recall (see Lemmas A.29 and A.30) th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We define$ {\\left( {R}{q}\\right) }{q = 0}^{n} $ by $ {R}{0}f \\mathrel{\\text{:=}} f - {P}^{\\prime }f - {H}{1}^{\\prime }\\b",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To verify (C), we adapt the standard convention for forms of mixed degree from Convention 1.3: for form$ f = {\\sum }{{q",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Note that by (2.11) and (2.3) we have",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

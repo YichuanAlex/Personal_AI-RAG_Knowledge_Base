@@ -1,0 +1,86 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-61570552-pdf-129",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-61570552.pdf_129.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "figure", "text", "title", "text", "text", "text", "text", "text", "figure", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "附 子",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【来源】毛茛植物乌头的子根的加工品.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【采收加工】夏秋季采挖,除去主根、须根及泥沙,习称 “泥附子” .以不同的方法加工制成盐附子、黑顺片、白附片直接入药.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【质量标志】盐附子以个大、体重、色灰黄、表面起盐霜者为佳.黑顺片以片大、厚薄均匀、切面油润有光泽者为佳.白附片以片大、色白、油润、半透明者为佳.水分不得超过 15%.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【饮片特征】 $ \\textcircled{1} $盐附子:呈圆锥形,顶端凹陷,高 5 8 cm .表面黑褐色,粗糙,附有盐粒结晶,可见突起的支根及支根痕,断面色略淡,有 1 个多角形环纹.体重,质稍坚.气微,味咸而麻舌. $ \\textc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【贮藏要求】置干燥处,防潮.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 2-168黑顺片",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "肉 桂",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "七、温里药",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "118",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "连锁药店店员中药基础训练手册",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=55" ]
+  }
+}

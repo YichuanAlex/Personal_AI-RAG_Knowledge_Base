@@ -1,0 +1,91 @@
+{
+  "docId" : "newspaper-5e8bcc55b922fd521a667c6ef01027d5-1",
+  "sourcePath" : "omnidocbench:newspaper_5e8bcc55b922fd521a667c6ef01027d5_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 21,
+      "text" : 38,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "title", "text", "text", "text", "text", "title", "title", "text", "title", "text", "text", "text", "title", "text", "title", "text", "text", "figure", "text", "text", "title", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "title", "text", "text", "title", "text", "figure", "text", "text", "text", "text", "text", "text", "title", "title", "text", "title", "text", "title", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "农家书屋周刊",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "全国农家书屋工程协调小组办公室指导",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一句话新闻",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "对农家书屋进行分析评估",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1月12日在京举行的全国农家书屋工程建设工作会议上,柳斌杰署长在讲话中透露,新闻出版总署",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "考虑委托有关单位做一份关于农家书屋的评估报告,重点对农家书屋已产生的影响和发挥的作用进",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "行分析评估,柳斌杰说:“这也是对我们工作的检验.”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "王斌",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月13日星期四",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日报",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "编辑:孙菁新闻热线:01084395234 Email; nmrbnjsw@126.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

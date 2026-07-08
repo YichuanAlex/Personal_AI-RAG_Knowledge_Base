@@ -1,0 +1,100 @@
+{
+  "docId" : "docstructbench-llm-raw-the-eye-o-o-tft-traveller-pdf-6",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-the-eye-o.O-TFT-Traveller.pdf_6.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 3,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "text", "text", "table", "figure", "text", "table", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "*Explosive Ammo Heavy Weapon *Crew Served Weapon",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Grenades",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Armor",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "t2",
+      "rows" : 11,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td>PG-12</td><td>6</td><td>-</td><td>20</td><td>AP ammo</td></tr><tr><td>PG-13</td><td>7</td><td>-</td><td>20</td><td>AP ammo</td></tr><tr><td>PG-14</td><td>8</td><td>-</td><td>20</td><td>AP ammo</td></tr><tr><td>FG-14</td><td>9</td><td>-</td><td>20</td><td>AP ammo</td></tr><tr><td>FG-15</td><td>10</td><td>-</td><td>20</td><td>AP ammo</td></tr><tr><td>Low Tech Machinegun$^{**}$</td><td>3</td><td>+5</td><td>10 bursts</td><td></td></tr><tr><td>High Tech Machinegun$^{**}$</td><td>3</td><td>+5</td><td>20 bursts</td><td>AP ammo</td></tr><tr><td>Rocket Launcher$^{**}$</td><td>Sp</td><td>sp</td><td>4 shots</td><td>Explosive (12 dice)</td></tr><tr><td>Heavy Machinegun$^{***}$</td><td>3</td><td>+7</td><td>20 bursts</td><td></td></tr><tr><td>Autocannon$^{***}$</td><td>3</td><td>+10</td><td>20 bursts</td><td>AP ammo</td></tr><tr><td>VRF Gauss Gun$^{***}$</td><td>4</td><td>+12</td><td>20 bursts</td><td>AP ammo</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "PG-12"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "6"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "-"
+      } ]
+    }, {
+      "tableId" : "t3",
+      "rows" : 5,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>Tech Level</td><td>Damage</td></tr><tr><td>6-</td><td>3</td></tr><tr><td>7-8</td><td>4</td></tr><tr><td>9-10</td><td>6</td></tr><tr><td>11-12</td><td>8</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Tech Level"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Damage"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "6-"
+      } ]
+    }, {
+      "tableId" : "t0",
+      "rows" : 9,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>Armor</td><td>Protection</td><td>Notes</td></tr><tr><td>flak jacket</td><td>2</td><td></td></tr><tr><td>nylon</td><td>3</td><td></td></tr><tr><td>combat TL11</td><td>4</td><td></td></tr><tr><td>combat TL12</td><td>5</td><td></td></tr><tr><td>combat TL13</td><td>6</td><td></td></tr><tr><td>battle TL13</td><td>6</td><td>Doubles wearer's ST</td></tr><tr><td>combat TL14</td><td>7</td><td></td></tr><tr><td>battle TL14</td><td>7</td><td>Triples wearer's ST</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Armor"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Protection"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Notes"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=492" ]
+  }
+}

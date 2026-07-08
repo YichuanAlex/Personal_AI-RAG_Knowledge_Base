@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-eng-45646-pdf-30",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_eng-45646.pdf_30.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Figure 1.4.1.1: DoD Risk Model. (\"DoD Risk Model\" by Unknown, U.S. Naval Academy - Cyber Science Dept is in the Public D",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In the cyber domain, just as in all domains, there are various factors that go into assessing risk. Risk Assessment can",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Intuitively, if we increase the likelihood of a negative event occurring, the risk severity increases, and vice versa. T",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Likelihood of Occurrence",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Likelihood of occurrence can be decomposed into two main components: threat and vulnerability. Threat is any circumstanc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Not all vulnerabilities are equal, there are factors that we can assess a vulnerability with.The risk assessment team wi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- (Discoverable)How easy is it for an adversary to discover the vulnerability? - (Exploitable) How easy is it for an adv",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Just as vulnerabilities, threats are also assessed using various factors.The risk assessment team will ask and answer qu",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts $ ^{TM} $",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "httpps://eng.libretexts.org/@go/page/45756",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1.4.1.3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1679" ]
+  }
+}

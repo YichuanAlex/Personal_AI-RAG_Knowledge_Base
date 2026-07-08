@@ -1,0 +1,109 @@
+{
+  "docId" : "scihub-jps-21547-pdf-7",
+  "sourcePath" : "omnidocbench:scihub_jps.21547.pdf_7.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 8,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "title", "text", "text", "text", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 3. Formulation Compositions of Solid Microemulsion Preconcentrate (SM)and Solid Dispersion(SD)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "other parts.The SEM pictures in Figure 6 show that the liquid preconcentrate exists as a separate phase trapped into sol",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Characterization of Drug-Loaded Solid Microemulsion Preconcentrates by Confocal Raman Microscopy",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The compositions of the solid microemulsion preconcentrate with 4% and 8% drug loads selected for further evaluation as",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "One well-established technique for identification and characterization of the solid state of pharmaceutical specimens is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In combination with an optical microscope Raman spectroscopy can be implemented to map a specimen andto provide spatiall",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "charge couple device(CCD)technology has led to an advent of Raman microscopy.Employing the principle of confocality,mode",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In the present investigation,Raman spectra of the components of solid microemulsions in their pure form were first colle",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1757",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NOVEL SOLID MICROEMULSION PRECONCENTRATE SYSTEM",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "JOURNAL OF PHARMACEUTICAL SCIENCES,VOL.98,NO.5,MAY 2009",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "DOI 10.1002/jps",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t14",
+      "rows" : 6,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td>Component</td><td colspan=\"2\">Solid Microemulsion Preconcentrate</td><td colspan=\"2\">PEG-Surfactant-based Solid Dispersion</td></tr><tr><td>Compound 1 (%,w/w)</td><td>4</td><td>8</td><td>4</td><td>8</td></tr><tr><td>Capmul PG8 (%,w/w)</td><td>28.8</td><td>27.6</td><td>—</td><td>—</td></tr><tr><td>Cremophor EL (%,w/w)</td><td>28.8</td><td>27.6</td><td>—</td><td>—</td></tr><tr><td>Polysorbate 80 (%,w/w)</td><td>—</td><td>—</td><td>24</td><td>23</td></tr><tr><td>PEG 3350 (%,w/w)</td><td>38.4</td><td>36.8</td><td>72</td><td>69</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Component"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Solid Microemulsion Preconcentrate"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "PEG-Surfactant-based Solid Dispersion"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2932" ]
+  }
+}

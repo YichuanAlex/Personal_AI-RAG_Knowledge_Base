@@ -1,0 +1,109 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-4065",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_4065.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "table", "text", "text", "text", "figure", "text", "figure", "text", "text", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "三、解答题:共70分.解答应写出文字说明、证明过程或演算步骤,第1721题为必考题,每个试题考生都必须作答.第22、23题为选考题,考生根据要求作答.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(一)必考题:共60分",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t17. (本小题12分)2022年2月4日北京冬奥运会正式开幕,“冰墩墩”作为冬奥会的吉祥物之一,受到各国运动员的“追捧”,成为新晋“网红”,尤其在我国,广大网友纷纷倡导“一户一墩”,为了了解人们对“冰墩墩”需求量,某电商平台采用预",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t\\t(1)依据表中的统计数据,请判断该电商平台的第x天与到该电商平台参与预售的人数y(单位:万人)是否具有较高的线性相关程度?(参考:若 0.30<r<0.75,则线性相关程度一般,若 $ r \\geq0. 7 5 $ ,则线性相关",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t18. (本小题12分)已知数列 $ a{n} $满足 $ a{n+1}=a{1}+a{2}+\\cdots+a{n} , \\, \\ \\ n \\in N^{\\ast} ,\\, \\ \\ a{1}=a{2}=1. $ \\t\\t\\t(1)求",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t19. (本小题12分)如图1,四边形ABCD为矩形,四边形 $ A D E{1} F{1} $和 $ B C E{2} F{2} $都是菱形,AB $ \\sqrt{6} $ , BC=2, $ \\angle D E{1} F{1}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第4页共4页",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "江西省八所重点中学2022届高三联考文科数学试卷",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "江西省八所重点中学2022届高三联考文科数学试卷",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第3页共4页",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t32",
+      "rows" : 3,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>日期</td><td>2月5日</td><td>2月6日</td><td>2月7日</td><td>2月8日</td><td>2月9日</td></tr><tr><td>第x天</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>人数y(单位:万人)</td><td>45</td><td>56</td><td>64</td><td>68</td><td>72</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "日期"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2月5日"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2月6日"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2542" ]
+  }
+}

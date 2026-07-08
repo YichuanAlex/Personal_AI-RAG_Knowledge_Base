@@ -1,0 +1,86 @@
+{
+  "docId" : "yanbaopptmerge-9081a70ff98b3e7d640660a9412c447d-pdf-1287",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_9081a70ff98b3e7d640660a9412c447d.pdf_1287.jpg",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 130
+    },
+    "readingOrder" : [ "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "49.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "51.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "53.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "55.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "57.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "59.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "61.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "63.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Answer Key",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1280",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "This OpenStax book is available for free at http://cnx.org/content/coll2119/1.5",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1288" ]
+  }
+}

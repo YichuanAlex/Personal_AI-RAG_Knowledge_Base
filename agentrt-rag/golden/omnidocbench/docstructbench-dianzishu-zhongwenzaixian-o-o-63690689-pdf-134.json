@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-63690689-pdf-134",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-63690689.pdf_134.jpg",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "进一步完善单位规章制度,进一步严肃财经纪律.党风廉政建设、文明单位建设等工作扎实推进.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【理论学习】2016年,按照以党支部牵头的要求,于4月26日启动县新闻信息中心党支部 “两学一做” 学习教育,具体安排学习教育.开展集中学习活动12次,其中组织学习《党章》6次,学习了 1~6章;学习了习近平总书记重要讲话之关于实现中华民族",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "统战",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【概述】县委统战部与县侨联(侨办)合署办公,编制6人,实有9人.2016年,民盟漾濞支部有盟员13人;有佛教协会、伊斯兰教协会,有依法登记的宗教活动场所10所(佛教6所、道教1所、伊斯兰教3所),管理机构8个,教职人员16人,信教群众200",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "外干部61人(副处3人,正科13人,副科45人).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【少数民族人才培养】全县少数民族干部比例达 76.10% ,乡科级少数民族干部达 79.56% ,县处级干部少数民族干部比例达 70.50%.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【加强学习,参政议政】一是组织民主党派成员、无党派人士深入开展中国特色社会主义主题学习教育活动,增强走中国特色社会主义政治发展道路的自觉性和坚定性.二是全面加强民主党派思想、组织、制度建设,落实了民盟漾濞支部工作经费和办公地点,为民主党派开",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【党外知识分子工作】一是健全完善党外知识分子数据库,从7月份开始,对全县党外知识分子基本情况进行全面深入的调研,准确掌握了全县党外知识分子的数量、结构.至2016年底,全县共有党外知识分子456人,其中具有高级以上职称143人,副科以上领导",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "党政机关",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "91",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=135" ]
+  }
+}

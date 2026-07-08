@@ -1,0 +1,116 @@
+{
+  "docId": "book-en-an-excursion-through-elementary-mathematics-an-excursion-through-elementary-mathematics-vol-3-caminha-muniz-neto-a-0085",
+  "sourcePath": "omnidocbench:book_en_国外数学教材-An Excursion through Elementary Mathematics（初等数学漫游）-An excursion through elementary mathematics, Vol.3 (Caminha Muniz Neto A)_0085.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 0,
+        "text": 10,
+        "table": 0,
+        "figure": 0,
+        "formula": 6
+      },
+      "readingOrder": [
+        "text",
+        "formula",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "formula",
+        "text",
+        "text",
+        "text",
+        "text",
+        "formula",
+        "text",
+        "text",
+        "formula"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "For future use,we notice that changing $x$ by $a x$ in the equality of the previous example,we get",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(3.8)",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "for every $x \\in \\mathbb{R}.$",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "A variation of the argument used in Example 3.8 allows us to expand $f(x) = (1+x)^{\\alpha}$ in power series when $x < 1$",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "To this end, given $\\alpha \\in \\mathbb{R}$ and $n \\in \\mathbb{Z} \\setminus \\{0\\}$, we begin by defining the generalized",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(3.9)",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Lemma 3.9 Given $\\alpha \\in \\mathbb{R}$ and $n \\in \\mathbb{N}$, we have:",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(a) $\\binom{\\alpha}{n} = \\binom{\\alpha-1}{n} + \\binom{\\alpha-1}{n-1}.$ (b) $ \\frac { n } { \\alpha } ( \\binom{\\alpha}{n})",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "75",
+          "page": 1,
+          "reason": "OmniDocBench marks as page_number"
+        },
+        {
+          "type": "must_not_contain",
+          "value": "3.2 Power Series",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=86"
+    ]
+  }
+}

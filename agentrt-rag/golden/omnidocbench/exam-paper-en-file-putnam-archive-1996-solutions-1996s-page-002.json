@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-1996-solutions-1996s-page-002",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_1996_Solutions_1996s_page_002.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 18,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 8
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Therefore",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "so $(a{j}, z, a{j+1}) \\notin S$. The case $j = i + 1$ is ruled out by",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and the case $ j = i - 1$ is similar.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Finally, we put $g(z)$ in $(g(an), +\\infty)$ if $i=n$, and $(g(ai),g(a{i+1}))$ otherwise; an analysis similar to that ab",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-5 (due to Lenny Ng) For $1 \\leq n \\leq p-1$, p divides $\\binom{p}{n}$ and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where the congruence $x \\equiv y (\\bmod p)$ means that $x-y$ is a rational number whose numerator, in reduced form, is d",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We distinguish two cases based on $p \\pmod{6}$.First suppose $p = 6 r + 1 $ ,so that $k = 4 r$ .Then",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "since $p = 6 r + 1$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

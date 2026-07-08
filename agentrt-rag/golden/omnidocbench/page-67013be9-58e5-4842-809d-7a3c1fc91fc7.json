@@ -1,0 +1,76 @@
+{
+  "docId" : "page-67013be9-58e5-4842-809d-7a3c1fc91fc7",
+  "sourcePath" : "omnidocbench:page-67013be9-58e5-4842-809d-7a3c1fc91fc7.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "figure", "formula", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(2)原图$(\\sin x)$卡根:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "简单举例:函数$f ( x ) = \\sin ( \\omega x + \\frac { \\pi } { 6 } ) ( \\omega > 0 )$在区间$[ - \\frac { 5 \\pi } { 6 } , \\frac { 2 \\pi }",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "<1> 区间 $[-\\frac{5\\pi}{6},\\frac{2\\pi}{3}]$上单调递增",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "<2>存在唯一$x { 0 } \\in [ 0 , \\frac { 5 \\pi } { 6 } ]$,使得$f ( x { 0 } ) = 1$,即$\\omega x + \\frac { \\pi } { 6 } \\in [ \\frac {",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\therefore\\frac { \\pi } { 2 } \\leq \\frac { 5 \\pi \\omega } { 6 } + \\frac { \\pi } { 6 } < \\frac { 5 \\pi } { 2 }$,得$\\frac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "例题1.(天津•高考真题)已知函数$f \\left( x \\right) = \\sin \\omega x + \\cos \\omega x \\left( \\omega > 0 \\right)$$x \\in \\mathbf { R }$,若函数",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "例题2.(河南信阳•高三统考期末)已知函数$f \\left( x \\right) = 2 \\sin \\omega x \\mathrm { c o s } ^ { 2 } \\left( \\frac { \\omega x } { 2 } - \\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A.$\\left( 0 , \\frac { 3 } { 5 } \\right]$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "374",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

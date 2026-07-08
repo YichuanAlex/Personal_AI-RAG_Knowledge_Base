@@ -1,0 +1,89 @@
+{
+  "docId" : "page-423cdc11-af52-4e41-8feb-a40741b15855",
+  "sourcePath" : "omnidocbench:page-423cdc11-af52-4e41-8feb-a40741b15855.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "陳橋驛全集 第四卷",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "水經注校證 整理說明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "13",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "言),其中多與《水經注》内容無涉,徒增閲讀累贅,故又應杭州大學出版社之約,以上海古籍出版社本作底本,並參校其他版本三十餘種,再次點校.删去全部正文内《案語》,其中涉及《水經注》内容者,則在篇末出注.書名《水經注校釋》,于一九九九年出版,曾獲",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "此次整理以《水經注校釋》爲基礎,該書參校的各種《水經注》版本(包括鈔本、稿本)三十餘種仍然保留(參校内容有增删),並增補近代酈學研究成果,如岑仲勉《水經注卷一箋校》,拙撰《水經溳水篇箋校》等.尤以《水經注疏》、《胡適手稿》及拙撰《酈學札記》",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "此書按中華書局古籍點校體例標點.但鄺氏《注》文引及文獻碑碣等多達八百數十種,而引録頗不規範,有的簡略原文,有的雜以己意,所引各書與今本又多有文字差異,故標點時僅用冒號,不用引號.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "此書經我幾次點校,推本溯源,其底本仍爲《四部叢刊》本,故全書《經》、《注》文字均嚴格遵循該本,包括各篇中出現的許多異體字在内,如“實、寔”,“雁、鴈”,“峰、峯”,“略、畧”,“並、竝、并”等,不勝枚舉.其中有的異體字,近年來已作爲正式使用",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "主要參校書目及簡稱表",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_5",
+      "rows" : 9,
+      "cols" : 4,
+      "html" : "<table><tr><td>書 名</td><td>版本與校者</td><td>专 收 藏 者</td><td>简 稱</td></tr><tr><td>《水經注》</td><td>宋本(存卷五至八,十六至十九,三十四,三十八至四十)</td><td>國家圖書館,又湖北圖書館有過録本</td><td>殘宋本</td></tr><tr><td>《水經注》</td><td>《永樂大典》卷一萬一千一百二十七至卷一萬一千一百四十二</td><td>《續古逸叢書》</td><td>《大典》本</td></tr><tr><td>《水經注》</td><td>明黄省曾校</td><td>上海圖書館藏嘉靖刊本</td><td>黄本</td></tr><tr><td>《水經注》</td><td>明吴琯校</td><td>浙江圖書館藏萬曆刊本</td><td>吴本</td></tr><tr><td>《水經注箋》</td><td>明朱謀煒箋</td><td>湖北圖書館藏萬曆朱謀瑋家刊本</td><td>《注箋》本</td></tr><tr><td>練湖書院鈔本</td><td>明鈔本</td><td>天津圖書館藏</td><td></td></tr><tr><td>《水經注》</td><td>明鈔本(何焯、顧廣圻校)</td><td>國家圖書館藏(稽瑞樓舊藏)</td><td>何校明鈔本</td></tr><tr><td>《水經注》</td><td>明鈔本(王國維、章炳麟校)</td><td>國家圖書館藏</td><td>王校明鈔本</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "書 名"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "版本與校者"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "专 收 藏 者"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

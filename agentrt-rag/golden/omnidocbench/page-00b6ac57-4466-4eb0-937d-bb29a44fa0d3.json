@@ -1,0 +1,109 @@
+{
+  "docId" : "page-00b6ac57-4466-4eb0-937d-bb29a44fa0d3",
+  "sourcePath" : "omnidocbench:page-00b6ac57-4466-4eb0-937d-bb29a44fa0d3.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 9,
+      "text" : 35,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "title", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "table", "text", "text", "text", "text", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "NLP算法:迎来突破,但算力、数据需求过高等问题待解决",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国海证券",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "SEALAN SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "循环神经网络(RNN)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "长短期记忆网络(LSTM)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "门控循环单元(GRU)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1990s兴起,可处理任一长度输入序列,同时具有记忆功能;但容易出现梯度消失或梯度爆炸.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1997年提出,RNN的变体,控制信息的流动,并引入记忆单元,解决了梯度消失问题,可处理更长序列.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2014年提出,LSTM的简化和改进,相对LSTM处理长序列能力略逊一筹,但参数较少,训练速度更快.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 词性标注",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "请务必阅读报告附注中的风险提示和免责声明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "36",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_20",
+      "rows" : 7,
+      "cols" : 4,
+      "html" : "<table><tr><td>模型</td><td>发布时间</td><td>发布者</td><td>特点</td></tr><tr><td>GPT</td><td>2018</td><td>OpenAI</td><td>单向自回归方式来预训练模型,可以生成连贯的文本,但可能存在信息丢失的问题</td></tr><tr><td>BERT</td><td>2018</td><td>谷歌</td><td>双向训练架构,从而可以适应各种下游任务,但需要更多的文本数据和训练资源。</td></tr><tr><td>RoBERTa</td><td>2019</td><td>Meta</td><td>BERT的改进,去掉了下一句预测任务,更大规模的数据集和动态掩码,较BERT提升模型鲁棒性和泛化能力,但训练和推理的计算成本更高,训练时间更长,训练数据要更多。</td></tr><tr><td>XLNet</td><td>2019</td><td>CMU、 谷歌</td><td>BERT的改进,自回归+自编码训练,较BERT具有更好的建模能力、更强泛化能力,但需要更多的训练数据和更高的计算成本。</td></tr><tr><td>T5</td><td>2019</td><td>谷歌</td><td>通用型的文本生成模型,适用各种NLP任务,但需要大量计算资源和时间,在某些任务上的性能略逊于特定领域模型。</td></tr><tr><td>Switch Transformer</td><td>2021</td><td>谷歌</td><td>1.6万亿参数(2021.1),目前参数量最大的NLP模型;基于T5模型,采用创新的简化稀疏路由机制,相较传统自回归模型,在效率、可扩展性和生成质量等都具备较大优势,但需要更大的模型和更多的训练数据。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "模型"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "发布时间"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "发布者"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

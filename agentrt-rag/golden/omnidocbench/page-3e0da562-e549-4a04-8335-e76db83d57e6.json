@@ -1,0 +1,81 @@
+{
+  "docId" : "page-3e0da562-e549-4a04-8335-e76db83d57e6",
+  "sourcePath" : "omnidocbench:page-3e0da562-e549-4a04-8335-e76db83d57e6.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "M. FEVRIER, A. NICA, AND K. SZPOJANKOWSKI",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "A point to be noted here is that, in the aforementioned disintegration of $ {\\mu }{x,y}^{\\left( \\mathrm{{ov}}\\right) } $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The name used for $ {\\mu }{x,y}^{\\left( \\mathrm{{ov}}\\right) } $ in the present paper is *overlap measure* of $ x $ and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The motivation for the \"overlap\" terminology comes from the case when our $ \\mathcal{A} $ is the algebra of matrices $ {",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "with $ U = \\left\\lbrack {{\\overrightarrow{u}}{1},\\ldots ,{\\overrightarrow{u}}{N}}\\right\\rbrack $ and $ V = \\left\\lbrack",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "one easily finds that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Moreover, the above measure is absolutely continuous with respect to the product of distributions (which in this case is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1.5. Description of results - additive case. We show that the absolute continuity of $ {\\mu }{x,y}^{\\left( \\mathrm{{ov}}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Theorem 1.1.*Let $a , b$ be freely independent selfadjoint random variables in a $W^*-\\text{probability} \\text{space} (",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

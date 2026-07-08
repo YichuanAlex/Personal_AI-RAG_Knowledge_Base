@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1840",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1840.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "title", "text", "text", "title", "text", "title", "text", "title", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "4、 划线部分是“时间”,特殊疑问词用 what time 或 when",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "如:lt's seven twenty . ---What time is it ?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "I usually get up at six. --- When do you usually get up?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5、 划线部分是“年龄”,特殊疑问词用 how old",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "如:l am twelve . ---How old are you?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "My father is thirty-three . ---How old is your father ?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6、 划线部分是“职业”,特殊疑问词用 what",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "如:Mike is a worker. ---What is Mike?",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2113" ]
+  }
+}

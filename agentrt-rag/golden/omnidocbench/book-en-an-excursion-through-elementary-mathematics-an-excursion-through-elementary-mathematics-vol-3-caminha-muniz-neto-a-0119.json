@@ -1,0 +1,88 @@
+{
+  "docId": "book-en-an-excursion-through-elementary-mathematics-an-excursion-through-elementary-mathematics-vol-3-caminha-muniz-neto-a-0119",
+  "sourcePath": "omnidocbench:book_en_国外数学教材-An Excursion through Elementary Mathematics（初等数学漫游）-An excursion through elementary mathematics, Vol.3 (Caminha Muniz Neto A)_0119.png",
+  "docType": "book",
+  "difficulty": [
+    "formula"
+  ],
+  "language": "en",
+  "pageCount": 1,
+  "annotator": "opendatalab/OmniDocBench",
+  "reviewedBy": "opendatalab/OmniDocBench",
+  "annotatedAt": "2026-07-07",
+  "guidelineVersion": "1.0",
+  "pages": [
+    {
+      "page": 1,
+      "regions": {
+        "title": 1,
+        "text": 4,
+        "table": 0,
+        "figure": 0,
+        "formula": 1
+      },
+      "readingOrder": [
+        "text",
+        "text",
+        "text",
+        "formula",
+        "title",
+        "text"
+      ],
+      "textAnchors": [
+        {
+          "type": "must_contain",
+          "value": "• $C$ and $D$ are at the same side of $AB$: if $ACD$ was to be acute, then $AC$ or $AD$ would leave $B$ and $O$ at diffe",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "(iii) Those having neither $A$ nor $B$ as one of their vertices: by induction hypothesis, there are at most $\\frac{1}{6}",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Adding the contributions of the three cases above,we conclude that the number ofacute triangles havingits vertices at th",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "Problems: Sect. 4.2",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_contain",
+          "value": "1. (India) Prove that, for every $n \\geq 6$, every square can be partitioned into $n$ other squares. 2. (Brazil) Given a",
+          "page": 1,
+          "reason": null
+        },
+        {
+          "type": "must_not_contain",
+          "value": "4 Existence of Configurations",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        },
+        {
+          "type": "must_not_contain",
+          "value": "110",
+          "page": 1,
+          "reason": "OmniDocBench marks as header"
+        }
+      ],
+      "tables": [],
+      "formulas": []
+    }
+  ],
+  "docLevel": {
+    "hasTextLayer": true,
+    "expectedOcr": false,
+    "knownIssues": [
+      "converted_from_omnidocbench",
+      "source_page_no=120"
+    ]
+  }
+}

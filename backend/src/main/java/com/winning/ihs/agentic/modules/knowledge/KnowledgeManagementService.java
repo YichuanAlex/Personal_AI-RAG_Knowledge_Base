@@ -1,5 +1,6 @@
 package com.winning.ihs.agentic.modules.knowledge;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.winning.ihs.agentic.common.response.PageResponse;
 import com.winning.ihs.agentic.modules.knowledge.dto.*;
 import com.winning.ihs.agentrt.rag.api.*;
@@ -26,9 +27,16 @@ import java.util.regex.Pattern;
 public class KnowledgeManagementService {
 
     private static final Logger log = LoggerFactory.getLogger(KnowledgeManagementService.class);
+    private static final ObjectMapper mapper = new ObjectMapper();
 
     @Autowired(required = false)
     private RagProperties ragProperties;
+
+    @Autowired
+    private KnowledgeIngestJobService ingestJobService;
+
+    @Autowired(required = false)
+    private com.winning.ihs.agentrt.rag.spi.ParserEngineRegistry parserEngineRegistry;
 
     /**
      * 将前端 directory 映射为 workspaceScope。
@@ -127,7 +135,91 @@ public class KnowledgeManagementService {
         r.setParsedChars(result.parsedChars());
         r.setStatus(result.status());
         r.setFailures(result.failures());
+        if (result.quality() != null) {
+            KnowledgeUploadResult.QualityInfo q = new KnowledgeUploadResult.QualityInfo();
+            q.setQualityScore(result.quality().qualityScore());
+            q.setEmbeddingRatio(result.quality().embeddingRatio());
+            q.setChineseCharRatio(result.quality().chineseCharRatio());
+            q.setAvgChunkChars(result.quality().avgChunkChars());
+            q.setMaxChunkChars(result.quality().maxChunkChars());
+            q.setShortChunks(result.quality().shortChunks());
+            q.setEmptyChunks(result.quality().emptyChunks());
+            q.setWarnings(result.quality().warnings());
+            r.setQuality(q);
+        }
         return r;
+    }
+
+    // ==================== Async Upload (返回 jobId, 后台摄入) ====================
+
+    /** 异步文本摄入:立即返回 jobId,后台执行,前端轮询 ingestStatus。 */
+    public String uploadAsync(KnowledgeUploadRequest req) {
+        requireDirectory(req.getDirectory());
+        String scope = resolveScope(req.getDirectory());
+        RagService svc = rag();
+
+        boolean hasContent = req.getContent() != null && !req.getContent().isBlank();
+        boolean hasRawBytes = req.getRawBytes() != null && req.getRawBytes().length > 0;
+        if (!hasContent && !hasRawBytes) {
+            throw new IllegalArgumentException("content or rawBytes is required");
+        }
+
+        String docId = "ui-" + UUID.randomUUID().toString().substring(0, 8);
+        String title = req.getTitle() != null && !req.getTitle().isBlank() ? req.getTitle() : "untitled";
+        String collection = req.getCollection() != null && !req.getCollection().isBlank() ? req.getCollection() : "default";
+        String format = req.getFormat() != null && !req.getFormat().isBlank() ? req.getFormat().toLowerCase() : "markdown";
+
+        DocumentSource source = new DocumentSource(req.getContent(),
+                req.getRawBytes(), title, "_origin:ui", format);
+        IngestOptions options = new IngestOptions(false, true);
+        IngestRequest ingestReq = new IngestRequest(collection, scope, docId, source, options);
+
+        return ingestJobService.submit(svc, ingestReq, docId, title);
+    }
+
+    /** 异步文件摄入(multipart):立即返回 jobId。 */
+    public String uploadFileAsync(String directory, MultipartFile file, String title, String collection) {
+        requireDirectory(directory);
+        String scope = resolveScope(directory);
+        RagService svc = rag();
+
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("file is required");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        String inferredTitle = title != null && !title.isBlank() ? title
+                : (originalFilename != null ? originalFilename : "untitled");
+        String coll = collection != null && !collection.isBlank() ? collection : "default";
+        String format = inferFormat(originalFilename);
+
+        byte[] rawBytes;
+        try {
+            rawBytes = file.getBytes();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to read uploaded file", e);
+        }
+
+        String textContent = isBinaryFormat(format) ? null : new String(rawBytes, java.nio.charset.StandardCharsets.UTF_8);
+        String docId = "ui-" + UUID.randomUUID().toString().substring(0, 8);
+
+        DocumentSource source = new DocumentSource(
+                textContent, rawBytes, inferredTitle,
+                originalFilename != null ? "_origin:" + originalFilename : "_origin:ui",
+                format);
+        IngestOptions options = new IngestOptions(false, true);
+        IngestRequest ingestReq = new IngestRequest(coll, scope, docId, source, options);
+
+        return ingestJobService.submit(svc, ingestReq, docId, inferredTitle);
+    }
+
+    /** 查询异步摄入进度。 */
+    public com.winning.ihs.agentic.modules.knowledge.dto.KnowledgeIngestJob ingestStatus(String jobId) {
+        return ingestJobService.status(jobId);
+    }
+
+    public List<com.winning.ihs.agentic.modules.knowledge.dto.KnowledgeIngestEvent> ingestEvents(String jobId, long afterSeq) {
+        return ingestJobService.events(jobId, afterSeq);
     }
 
     // ==================== Upload File (multipart) ====================
@@ -154,7 +246,7 @@ public class KnowledgeManagementService {
             throw new RuntimeException("Failed to read uploaded file", e);
         }
 
-        String textContent = "pdf".equals(format) ? null : new String(rawBytes, java.nio.charset.StandardCharsets.UTF_8);
+        String textContent = isBinaryFormat(format) ? null : new String(rawBytes, java.nio.charset.StandardCharsets.UTF_8);
         String docId = "ui-" + UUID.randomUUID().toString().substring(0, 8);
 
         DocumentSource source = new DocumentSource(
@@ -176,6 +268,18 @@ public class KnowledgeManagementService {
         r.setParsedChars(result.parsedChars());
         r.setStatus(result.status());
         r.setFailures(result.failures());
+        if (result.quality() != null) {
+            KnowledgeUploadResult.QualityInfo q = new KnowledgeUploadResult.QualityInfo();
+            q.setQualityScore(result.quality().qualityScore());
+            q.setEmbeddingRatio(result.quality().embeddingRatio());
+            q.setChineseCharRatio(result.quality().chineseCharRatio());
+            q.setAvgChunkChars(result.quality().avgChunkChars());
+            q.setMaxChunkChars(result.quality().maxChunkChars());
+            q.setShortChunks(result.quality().shortChunks());
+            q.setEmptyChunks(result.quality().emptyChunks());
+            q.setWarnings(result.quality().warnings());
+            r.setQuality(q);
+        }
         return r;
     }
 
@@ -183,10 +287,25 @@ public class KnowledgeManagementService {
         if (filename == null) return "text";
         String lower = filename.toLowerCase();
         if (lower.endsWith(".pdf")) return "pdf";
+        if (lower.endsWith(".docx") || lower.endsWith(".doc")) return "docx";
+        if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) return "xlsx";
+        if (lower.endsWith(".pptx") || lower.endsWith(".ppt")) return "pptx";
+        if (lower.endsWith(".png")) return "png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "jpg";
+        if (lower.endsWith(".tiff") || lower.endsWith(".tif")) return "tiff";
+        if (lower.endsWith(".bmp")) return "bmp";
         if (lower.endsWith(".html") || lower.endsWith(".htm")) return "html";
         if (lower.endsWith(".md") || lower.endsWith(".markdown")) return "markdown";
         if (lower.endsWith(".txt")) return "text";
         return "text";
+    }
+
+    /** 二进制格式:不可用 UTF-8 解码为文本,须走 rawBytes + 引擎/reader。 */
+    private static boolean isBinaryFormat(String format) {
+        return switch (format) {
+            case "pdf", "docx", "xlsx", "pptx", "png", "jpg", "tiff", "bmp" -> true;
+            default -> false;
+        };
     }
 
     // ==================== Delete ====================
@@ -197,6 +316,62 @@ public class KnowledgeManagementService {
         RagService svc = rag();
         svc.delete(new DeleteRequest(docId, "", scope));
         log.info("Knowledge delete: docId={}", docId);
+    }
+
+    // ==================== Detail ====================
+
+    public DocumentDetailResponse getDetail(String docId, String directory) {
+        requireDirectory(directory);
+        RagService svc = rag();
+        String scope = resolveScope(directory);
+
+        var allDocs = svc.listDocs(new ListDocsRequest("", scope, "", 0, 100));
+        KnowledgeDoc doc = allDocs.stream().filter(d -> d.docId().equals(docId)).findFirst().orElse(null);
+
+        List<KnowledgeChunk> chunks = svc.listChunks(docId);
+
+        // 优先从解析产物目录读原始 markdown（含图片标签），回退到 chunk 拼接
+        String sourceContent = loadRawParsedMarkdown(docId);
+        if (sourceContent == null || sourceContent.isBlank()) {
+            StringBuilder sb = new StringBuilder();
+            for (var c : chunks) {
+                if (!sb.isEmpty()) sb.append("\n");
+                sb.append(c.content());
+            }
+            sourceContent = sb.toString();
+        }
+
+        DocumentDetailResponse r = new DocumentDetailResponse();
+        r.setDocId(docId);
+        r.setTitle(doc != null ? doc.title() : "untitled");
+        r.setCollection(doc != null ? doc.collection() : "default");
+        r.setSourceUri(doc != null ? doc.sourceUri() : "");
+        r.setChunkCount(chunks.size());
+        r.setSourceContent(sourceContent);
+        r.setQualityReport(loadQualityReport(docId));
+        r.setChunks(chunks.stream().map(c -> {
+            DocumentDetailResponse.ChunkView cv = new DocumentDetailResponse.ChunkView();
+            cv.setSeq(c.seq());
+            cv.setContent(c.content());
+            cv.setContextPrefix(c.contextPrefix());
+            cv.setTokenCount(c.tokenCount());
+            return cv;
+        }).toList());
+        return r;
+    }
+
+    private DocumentDetailResponse.QualityReportView loadQualityReport(String docId) {
+        if (docId == null || docId.isBlank() || docId.contains("..")) return null;
+        for (java.nio.file.Path docDir : artifactDocDirs(docId)) {
+            java.nio.file.Path path = docDir.resolve("quality.json");
+            if (!java.nio.file.Files.exists(path)) continue;
+            try {
+                return mapper.readValue(java.nio.file.Files.readString(path), DocumentDetailResponse.QualityReportView.class);
+            } catch (Exception e) {
+                log.debug("loadQualityReport: docId={} path={} error={}", docId, path, e.getMessage());
+            }
+        }
+        return null;
     }
 
     // ==================== Retrieve Test ====================
@@ -254,6 +429,54 @@ public class KnowledgeManagementService {
         );
     }
 
+    /**
+     * 文档解析引擎状态 —— 前端状态面板用。
+     * 暴露:当前生效的 PDF 解析方案、各引擎实时健康、模型信息。
+     */
+    public Map<String, Object> parserStatus() {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (parserEngineRegistry == null) {
+            out.put("available", false);
+            out.put("reason", "ParserEngineRegistry 未装配");
+            out.put("engines", List.of());
+            return out;
+        }
+
+        List<Map<String, Object>> engines = new ArrayList<>();
+        String pdfEngineName = null;
+        for (var engine : parserEngineRegistry.all()) {
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("name", engine.name());
+            e.put("version", engine.version());
+            e.put("description", engine.description());
+            boolean healthy;
+            try {
+                healthy = engine.healthCheck();
+            } catch (Exception ex) {
+                healthy = false;
+            }
+            e.put("healthy", healthy);
+            e.put("mimeTypes", engine.supportedMimeTypes());
+            engines.add(e);
+        }
+
+        // 解析出 application/pdf 当前路由到哪个引擎
+        var pdfEngine = parserEngineRegistry.resolveByMime("application/pdf");
+        if (pdfEngine != null) pdfEngineName = pdfEngine.name();
+
+        out.put("available", true);
+        out.put("pdfEngine", pdfEngineName != null ? pdfEngineName : "none");
+        out.put("pdfEngineHealthy", pdfEngine != null && safeHealth(pdfEngine));
+        out.put("pdfEngineDescription", pdfEngine != null ? pdfEngine.description() : "无 PDF 解析引擎");
+        out.put("engineCount", engines.size());
+        out.put("engines", engines);
+        return out;
+    }
+
+    private static boolean safeHealth(com.winning.ihs.agentrt.rag.spi.ParserEngine engine) {
+        try { return engine.healthCheck(); } catch (Exception e) { return false; }
+    }
+
     private static int clamp(Integer val, int min, int max, int def) {
         if (val == null || val < min) return def;
         return Math.min(val, max);
@@ -287,6 +510,127 @@ public class KnowledgeManagementService {
         v.setCreatedAt(c != null ? c.toEpochMilli() : 0L);
         v.setUpdatedAt(doc.updatedAt() != null ? doc.updatedAt().toEpochMilli() : 0L);
         return v;
+    }
+
+    // ==================== Parse Image Serving ====================
+
+    /**
+     * 读取解析产物中的裁切图文件 (图片存于 .run/data/rag-parse/{docId}/...)。
+     * 支持 page_N/imgs/xxx.jpg 完整路径，也支持仅 imgs/xxx.jpg 时自动搜索所在 page。
+     * 路径校验防止目录穿越。返回 null 表示文件不存在或路径非法。
+     *
+     * 根目录解析优先级：
+     *   1. agentrt.rag.paddle-ocr-vl.image-base-dir 配置（绝对路径，推荐）
+     *   2. 相对于 JVM 工作目录的 .run/data/rag-parse（fallback）
+     */
+    public byte[] loadParseImage(String docId, String path) {
+        if (docId == null || docId.isBlank() || path == null || path.isBlank()) return null;
+        if (docId.contains("..") || path.contains("..")) return null;
+        if (path.startsWith("/") || path.startsWith("\\")) return null;
+
+        try {
+            java.nio.file.Path baseDir;
+            String cfgDir = ragProperties != null
+                    ? ragProperties.getPaddleOcrVl().getImageBaseDir() : "";
+            if (cfgDir != null && !cfgDir.isBlank()) {
+                baseDir = java.nio.file.Paths.get(cfgDir, docId).normalize().toAbsolutePath();
+            } else {
+                baseDir = java.nio.file.Paths.get(".run", "data", "rag-parse", docId)
+                        .normalize().toAbsolutePath();
+            }
+            java.nio.file.Path target = baseDir.resolve(path).normalize();
+            if (!target.startsWith(baseDir)) return null;
+
+            // 直接命中
+            if (java.nio.file.Files.exists(target)) {
+                return java.nio.file.Files.readAllBytes(target);
+            }
+
+            // 相对路径兜底：在 page_* 目录下递归搜索同名文件
+            if (!path.contains("page_")) {
+                String fileName = java.nio.file.Paths.get(path).getFileName().toString();
+                try (var stream = java.nio.file.Files.walk(baseDir, 4)) {
+                    return stream
+                            .filter(p -> p.getFileName().toString().equals(fileName) && java.nio.file.Files.isRegularFile(p))
+                            .findFirst()
+                            .map(p -> {
+                                try { return java.nio.file.Files.readAllBytes(p); }
+                                catch (Exception e) { return null; }
+                            })
+                            .orElse(null);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            log.warn("loadParseImage failed: docId={} path={} error={}", docId, path, e.getMessage());
+            return null;
+        }
+    }
+
+    private String readPageMdFiles(java.nio.file.Path parseDir) {
+        StringBuilder sb = new StringBuilder();
+        try (var stream = java.nio.file.Files.list(parseDir)) {
+            stream.filter(p -> p.getFileName().toString().startsWith("page_") && java.nio.file.Files.isDirectory(p))
+                    .sorted(java.util.Comparator.comparingInt(p -> {
+                        try { return Integer.parseInt(p.getFileName().toString().replace("page_", "")); }
+                        catch (NumberFormatException e) { return 999; }
+                    }))
+                    .forEach(pageDir -> {
+                        java.nio.file.Path pageMd = pageDir.resolve("page.md");
+                        if (java.nio.file.Files.exists(pageMd)) {
+                            try {
+                                if (!sb.isEmpty()) sb.append("\n\n");
+                                sb.append(java.nio.file.Files.readString(pageMd));
+                            } catch (Exception ignored) {}
+                        }
+                    });
+        } catch (Exception ignored) {}
+        return sb.isEmpty() ? null : sb.toString();
+    }
+
+    /**
+     * 从 .run/data/rag-parse/{docId}/page_N/page.md 拼装原始解析 markdown（含 img 标签）。
+     * 按页码顺序拼接，回退到 chunk 拼接（当目录不存在时返回 null）。
+     */
+    private String loadRawParsedMarkdown(String docId) {
+        if (docId == null || docId.isBlank() || docId.contains("..")) return null;
+        try {
+            String cfgDir = ragProperties != null ? ragProperties.getPaddleOcrVl().getImageBaseDir() : "";
+            java.nio.file.Path parseDir;
+            if (cfgDir != null && !cfgDir.isBlank()) {
+                parseDir = java.nio.file.Paths.get(cfgDir, docId).normalize().toAbsolutePath();
+            } else {
+                parseDir = java.nio.file.Paths.get(".run", "data", "rag-parse", docId)
+                        .normalize().toAbsolutePath();
+            }
+            if (!java.nio.file.Files.isDirectory(parseDir)) return null;
+
+            String fromPages = readPageMdFiles(parseDir);
+            if (fromPages != null) return fromPages;
+
+            // Fallback: new ParserEngine pipeline writes parsed.md at doc root
+            java.nio.file.Path parsedMd = parseDir.resolve("parsed.md");
+            if (java.nio.file.Files.exists(parsedMd)) {
+                try {
+                    return java.nio.file.Files.readString(parsedMd);
+                } catch (Exception ignored) {}
+            }
+            return null;
+        } catch (Exception e) {
+            log.debug("loadRawParsedMarkdown: docId={} error={}", docId, e.getMessage());
+            return null;
+        }
+    }
+
+    private List<java.nio.file.Path> artifactDocDirs(String docId) {
+        String dir = ragProperties != null && ragProperties.getArtifact() != null
+                ? ragProperties.getArtifact().getDir() : "data/artifacts";
+        java.nio.file.Path configured = java.nio.file.Paths.get(dir, docId).normalize().toAbsolutePath();
+        return List.of(
+                configured,
+                java.nio.file.Paths.get("backend", dir, docId).normalize().toAbsolutePath(),
+                java.nio.file.Paths.get("..", dir, docId).normalize().toAbsolutePath()
+        );
     }
 
     // ==================== Config workbench ====================

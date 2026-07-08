@@ -26,6 +26,9 @@ public interface RagService {
     /** 文档列表（api 包新增）：按 scope/collection/keyword 分页查询已摄入文档。 */
     List<KnowledgeDoc> listDocs(ListDocsRequest req);
 
+    /** 获取某文档全部 chunk（用于前端文档详情渲染）。 */
+    List<KnowledgeChunk> listChunks(String docId);
+
     // ===== 静态便捷访问（供接缝 B 在主系统注入 <knowledge> 块时使用） =====
 
     /** 由 RagAutoConfiguration 在装配完成后注入。接口字段隐式 final，改用 Holder 类。 */

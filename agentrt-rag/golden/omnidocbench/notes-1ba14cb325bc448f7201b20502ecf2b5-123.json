@@ -1,0 +1,76 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-123",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_123.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 4,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "title", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "初中地理解题思路、方法剖析",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在学习初中地理的过程中,除要根据教学大纲和教材要求,采用科学的学习方法,认真扎实地理解掌握好地理基础知识和基本技能,弄清各部分内容的知识要点及其相互联系外,还要学以致用,重视对地理基本概念、基本原理、基本规律等基础知识和基本技能的运用,做到",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "学习和复习过程中,运用地理基础知识和基本技能分析问题,解决问题的主要形式是进行练习、完成作业、参加考试、解答各种类型的地理问题.怎样才能迅速、准确、完善地解答好各类地理问题呢?这就需要我们了解并掌握解答各类地理问题的思路和方法,适当加强解题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "提高地理解题能力的主要途径和方法",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 书图并重,狠抓“双基”掌握要点----这是提高解题能力的前提条件",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "各种地理事物和地理现象,都离不开空间地域分布,能不能掌握地理分布知识,是能不能学好地理的关键所在,地理分布知识是通过各种各样的地图来反映的,地图和地理教科书一样,包含有极其丰富的地理”双基”(基础知识和基本技能)知识,许多地理试题和练习题,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "因此,在学习和复习地理时,必须书图并重,既要熟悉,理解教科书对各种地理事物和地理现象是怎样描述、分析、概括的,又要了解它们的分布在地图上是怎样表示的,并将二者有机地结合起来,在脑海里形成各种地理事物区域分布的轮廓图从而牢固地掌握地理基础知识",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "118",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=124" ]
+  }
+}

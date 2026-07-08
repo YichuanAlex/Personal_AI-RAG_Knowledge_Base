@@ -1,0 +1,122 @@
+{
+  "docId" : "color-textbook-1-1-page-058",
+  "sourcePath" : "omnidocbench:color_textbook_教材全解1+1二年级上册英语上海牛津版_page_058.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 8,
+      "text" : 11,
+      "table" : 2,
+      "figure" : 6,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "title", "table", "text", "text", "text", "text", "title", "table", "title", "title", "title", "figure", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "小试牛刀",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Read and judge (判断下列句子是否符合所给的情景,用☺或☹表示)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 你点着自己的鼻子,你说:This is my ear.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 你指着对方的鼻子,你说:This is your nose.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 你有一双大眼睛,你说:My eyes are big.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 指着自己的红头发,你说:Look. My hair is yellow.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5. 告诉别人,你喜欢苹果,你说:You like apples.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Learn the letters→见教材 P25",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "教材全解 / + / 二年级英语(第一学期)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“教辅资料站”获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "54",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_13",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td>字母</td><td>音标</td><td colspan=\"8\">运用</td></tr><tr><td>Kk</td><td>/k/</td><td colspan=\"8\">$\\mathrm{\\underline{k}ite \\quad \\underline{K}itty \\quad \\underline{k}iss \\quad mil\\underline{k} \\quad loo\\underline{k} \\quad blac\\underline{k} \\quad stic\\underline{k} \\quad duc\\underline{k} \\quad soc\\underline{k}}$ <br/></td></tr><tr><td>Ll</td><td>/l/</td><td colspan=\"8\">$\\mathrm{\\underline{l}ion \\quad \\underline{l}ight \\quad \\underline{l}eg \\quad \\underline{l}emon \\quad \\underline{l}isten \\quad \\underline{l}ove\\underline{l}y \\quad \\underline{l}ive \\quad \\underline{l}ike \\quad \\underline{l}et}$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "字母"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "音标"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "运用"
+      } ]
+    }, {
+      "tableId" : "tbox_id_19",
+      "rows" : 3,
+      "cols" : 5,
+      "html" : "<table><tr><td>单词</td><td>音标</td><td>词性</td><td>词义</td><td>运用</td></tr><tr><td>kite</td><td>/kait/</td><td>n.</td><td>风筝</td><td>I can fly a kite. 我会放风筝。</td></tr><tr><td>lion</td><td>/'laiən/</td><td>n.</td><td>狮子</td><td>Look at the lion. It's so big. 看这头狮子,它好大。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "单词"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "音标"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "词性"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=59" ]
+  }
+}

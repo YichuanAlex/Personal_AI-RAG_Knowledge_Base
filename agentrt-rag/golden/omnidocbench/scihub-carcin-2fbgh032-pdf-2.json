@@ -1,0 +1,104 @@
+{
+  "docId" : "scihub-carcin-2fbgh032-pdf-2",
+  "sourcePath" : "omnidocbench:scihub_carcin%2Fbgh032.pdf_2.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 7,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "title", "title", "text", "text", "text", "table", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "gene expression between samples was calculated through the inclusion of a cDNA dilution series of a reference sample,amp",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ N F-\\kappa B $ reporter system",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The ability of DCA to activate $ \\mathrm{N F-k B} $ was investigated using a luciferase reporter system in which the luc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Results",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "DCA specifically switches on IkB and IL-8",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "RNA extracted from untreated OE33 cells and OE33 cells treated for 24h with $ 300\\mu\\mathbf{M} $ DCA at pH 7 ,was analys",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The gene expression alterations listed in Table I from the five different arrays used,have been grouped into four separa",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table I.Other DCA induced gene expression alterations",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NF-kB activation by bile",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Downloaded from http://carcin.oxfordjournals.org/ by guest on October 14, 2014",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "319",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 20,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>Gene</td><td>$\\uparrow\\downarrow$</td><td>Time point</td></tr><tr><td colspan=\"3\">$NF_{k}B related genes$</td></tr><tr><td>Tumour necrosis factor alpha induced protein(TNFaip)</td><td>$ \\uparrow\\uparrow $</td><td>4-24h</td></tr><tr><td>Flice inhibitory protein(FLIP, Cflar, Casper)</td><td>$ \\uparrow $</td><td>24h</td></tr><tr><td colspan=\"3\">Cellular proteases/invasion genes </td></tr><tr><td>Plasminogen activator, Urokinase(Plau)</td><td>$ \\uparrow\\uparrow\\uparrow $</td><td>1-24h</td></tr><tr><td>Plasminogen activator receptor(PlauR)</td><td>$ \\uparrow\\uparrow $</td><td>24 h</td></tr><tr><td>Plasminogen activator inhibitor 1 (Serpine 1)</td><td>$ \\downarrow\\downarrow $</td><td>24 h</td></tr><tr><td>Serine protease inhibitor B5 (maspin, Serpine B5)</td><td>$ \\uparrow\\uparrow $</td><td>24 h</td></tr><tr><td>Plasminogen activator inhibitor B2 (Serpine B2, PAI-2)</td><td>$ \\uparrow\\uparrow $</td><td>24h</td></tr><tr><td colspan=\"3\">Growth factors/receptors</td></tr><tr><td>Melanoma growth stimulating activity(MGSA,Gro1)</td><td>$ \\uparrow $</td><td>24h</td></tr><tr><td>Vascular endothelial growth factor(VEGF)</td><td>$ \\uparrow $</td><td>4-24 h</td></tr><tr><td>Epidermal growth factor receptor(EGFR)</td><td>$ \\uparrow $</td><td>1-24h</td></tr><tr><td colspan=\"3\">Adhesion molecules</td></tr><tr><td>$\\beta$-Catenin</td><td>$ \\uparrow $</td><td>1-24h</td></tr><tr><td>Integrin B1, integrin A6</td><td>$ \\uparrow $</td><td>4-24 h</td></tr><tr><td>E-Cadherin</td><td>$ \\uparrow $</td><td>1h</td></tr><tr><td>Intercellular adhesion molecule(Icam)</td><td>$ \\uparrow $</td><td>4-24 h</td></tr><tr><td>Neural cell adhesion molecule(Ncam)</td><td>$ \\uparrow\\uparrow $</td><td>1-4h</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Gene"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "$\\uparrow\\downarrow$"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Time point"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2804" ]
+  }
+}

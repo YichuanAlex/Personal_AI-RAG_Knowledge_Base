@@ -1,0 +1,76 @@
+{
+  "docId" : "page-3ec8e45c-1c38-41d2-bb9d-c50745232f2a",
+  "sourcePath" : "omnidocbench:page-3ec8e45c-1c38-41d2-bb9d-c50745232f2a.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "which was required.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Completeness, Soundness and Entanglement lower bound: Here, we can assume that $\\mathcal { V } $ is $\\lambda$-bounded. T",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By Fact 4.48, if $ {\\mathcal{V}}{{2}^{n}} $ has a perfect ZPC strategy, then so does $ \\mathfrak{Padding} $ $ ( {{\\mathc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "has a perfect ZPC strategy as well. Finally, by Corollary 4.42, the detyping of the above has a perfect ZPC strategy, bu",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In the other direction, assume $ {\\operatorname{val}}^{ * }\\left( {\\mathcal{V}}{n}^{\\prime }\\right) \\geq 1 - \\varepsilon",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "is at least $ 1 - O( {( {{2h} + {28}}) \\cdot {2}^{{4h} + {56}} \\cdot \\sqrt{\\varepsilon }}) = 1 - {O}{h}( \\sqrt{\\varepsil",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By Theorem 4.24, if $ \\mathfrak{{QueRed}}\\left( {\\mathfrak{{Padding}}\\left( {{\\mathcal{V}}{{2}^{n}},{2}^{\\lambda n}}\\rig",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "as $ d $ was the (un-normalized) distance of the error correcting code of dimension $ {2}^{\\lambda n} $ induced by $\\mat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "129",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

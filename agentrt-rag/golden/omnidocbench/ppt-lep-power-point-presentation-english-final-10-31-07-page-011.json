@@ -1,0 +1,49 @@
+{
+  "docId" : "ppt-lep-power-point-presentation-english-final-10-31-07-page-011",
+  "sourcePath" : "omnidocbench:PPT_LEP power point presentation-English-FINAL-10-31-07_page_011.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 0,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table" ],
+    "textAnchors" : [ ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table><thead><tr><td></td><td>Connecticut</td><td>Mississippi</td><td>Florida</td><td>Oregon</td><td>Illinois</td></tr></thead><tbody><tr><td>Department <br/>Responsible <br/>for LEP</td><td>Department of <br/>Children and<br/>Families</td><td>Division of <br/>Medicaid</td><td>Departmen<br/>t of Children &amp; <br/>Families</td><td>Department <br/>of Human <br/>Resources</td><td>Dept.of <br/>Children &amp; <br/>Family <br/>Services.</td></tr><tr><td>LEP Plan on <br/>Website</td><td>✔</td><td>✔</td><td>Forms in <br/>several <br/>languages</td><td>Provides links <br/>to <br/>www.lep.gov</td><td>Forms and <br/>brochures <br/>provided in <br/>Spanish</td></tr><tr><td>State/County <br/>Roles</td><td></td><td>State oversees <br/>county/local <br/>implementation <br/>responsibilities</td><td></td><td></td><td></td></tr><tr><td>Languages <br/>Served</td><td>8 Languages</td><td></td><td></td><td></td><td>1 Language</td></tr>\n<tr><td>Translation/ <br/>Interpreter <br/>Services</td><td>Contracted <br/>services, bilingual<br/>staff</td><td>Contracted <br/>services, bilingual <br/>staff</td><td></td><td></td><td></td></tr><tr><td>Training</td><td></td><td>✔ Initial training </td><td></td><td></td><td></td></tr><tr><td>Monitoring/ <br/>Tracking</td><td></td><td>Annual <br/>evaluations of LEP <br/>plan</td><td></td><td></td><td></td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Connecticut"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Mississippi"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "Florida"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=12" ]
+  }
+}

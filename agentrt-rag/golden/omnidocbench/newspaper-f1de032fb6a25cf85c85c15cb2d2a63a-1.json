@@ -1,0 +1,106 @@
+{
+  "docId" : "newspaper-f1de032fb6a25cf85c85c15cb2d2a63a-1",
+  "sourcePath" : "omnidocbench:newspaper_f1de032fb6a25cf85c85c15cb2d2a63a_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 12,
+      "text" : 85,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "figure", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "人物",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "胡代书:栽一次稻可多年收获",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "他,经过数年潜心研究,培育出了一季种植多年收获的”懒人稻”.亩产高过普通杂交稻,并获得国家专利.目前,己在全国11个省市100多个具进行试种.请看",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "日本《朝日新闻说他”将改写水稻历史,使全世界受益”:网友则称他是“中国第二个袁隆平”.今年9月1日,随着重庆晚报的一篇报道,胡代书和他培育的栽种一次已收获20多年的再生稻,一夜之间名闻天下.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "不过,笔者日前采访胡代书时得知,早在1989年4月,世界第一株再生稻已在家田头诞生,只是一直没有引起关注.20多年来,胡代书举债20万元,将再生稻送到邻村、邻县、周边省,求人家种,不要一分钱.老婆说他傻,傻得没了救:儿子说他犟,犟得就像田头",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "小儿出稚语,疯老爹誓让戏言成真",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "时间回到1982年.那年春天,重庆忠县马清镇大凡村的胡代书家分了三四亩水田,育秧,犁地,插秧,胡代书和妻子欧银琴忙得两头不见日,连12岁的儿子胡群都要一放学就朝地里跑.累得实在不行了小家伙嘟囊:“年年都要插秧,要是插一次,能永远结稻子就好了",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "稻子栽好后,胡代书到平县走亲威,走到精华山坡上看到一片植物,颜色墨绿,半尺高,跟稻子有些像.全国正在普查野生稻,这会不会就是呢?他移了4棵栽到了房前的田头.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "电话:(010)84395238",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail: xwrw@163.com xwrw@sina.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "版式制作:赵亦超",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:刘君祥",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第3版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月14日星期二",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

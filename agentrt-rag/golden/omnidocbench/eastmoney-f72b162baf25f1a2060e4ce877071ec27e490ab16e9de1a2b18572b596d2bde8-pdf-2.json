@@ -1,0 +1,112 @@
+{
+  "docId" : "eastmoney-f72b162baf25f1a2060e4ce877071ec27e490ab16e9de1a2b18572b596d2bde8-pdf-2",
+  "sourcePath" : "omnidocbench:eastmoney_f72b162baf25f1a2060e4ce877071ec27e490ab16e9de1a2b18572b596d2bde8.pdf_2.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 6,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table", "title", "text", "title", "text", "title", "text", "title", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "国元证券股份有限公司 GUOYUAN SECURITIES CO.LTD",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "投资评级说明:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "分析师声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "作者具有中国证券业协会授予的证券投资咨询执业资格或相当的专业胜任能力,以勤勉的职业态度,独立、客观地出具本报告.本人承诺报告所采用的数据均来自合规渠道,分析逻辑基于作者的职业操守和专业能力,本报告清晰准确地反映了本人的研究观点并通过合理判断",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "证券投资咨询业务的说明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根据中国证监会颁发的《经营证券业务许可证》(Z23834000),国元证券股份有限公司具备中国证监会核准的证券投资咨询业务资格.证券投资咨询业务是指取得监管部门颁发的相关资格的机构及其咨询人员为证券投资者或客户提供证券投资的相关信息、分析、",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一般性声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告由国元证券股份有限公司(以下简称“本公司”)在中华人民共和国内地(香港、澳门、台湾除外)发布,仅供本公司的客户使用.本公司不会因接收人收到本报告而视其为客户.若国元证券以外的金融机构或任何第三方机构发送本报告,则由该金融机构或第三方机",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国元证券 GUOYUAN SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t2",
+      "rows" : 5,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">（1）公司评级定义</td><td colspan=\"2\">（2）行业评级定义</td></tr><tr><td>买入 </td><td>预计未来6个月内，股价涨跌幅优于上证指数20%以上</td><td>推荐</td><td> 预计未来6个月内，行业指数表现优于市场指数10%以上</td></tr><tr><td>增持</td><td> 预计未来6个月内，股价涨跌幅优于上证指数5-20%之间</td><td>中性</td><td> 预计未来6个月内，行业指数表现介于市场指数±10%之间</td></tr><tr><td>持有</td><td> 预计未来6个月内，股价涨跌幅介于上证指数±5%之间</td><td>回避</td><td> 预计未来6个月内，行业指数表现劣于市场指数10%以上</td></tr><tr><td>卖出</td><td> 预计未来6个月内，股价涨跌幅劣于上证指数5%以上</td><td></td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "(1)公司评级定义"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "(2)行业评级定义"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "买入"
+      } ]
+    }, {
+      "tableId" : "t8",
+      "rows" : 5,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>合肥</td><td>上海</td></tr><tr><td>地址：安徽省合肥市梅山路18号安徽国际金融中心A座国元证券</td><td>地址：上海市浦东新区民生路1199号证大五道口广场16楼国元证券</td></tr><tr><td>邮编： 230000</td><td>邮编： 200135</td></tr><tr><td>传真： （0551）62207952</td><td>传真： （021）68869125</td></tr><tr><td></td><td>电话： （021）51097188</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "合肥"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "上海"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "地址:安徽省合肥市梅山路18号安徽国际金融中心A座国元证券"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

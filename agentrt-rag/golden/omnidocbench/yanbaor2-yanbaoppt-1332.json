@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaor2-yanbaoppt-1332",
+  "sourcePath" : "omnidocbench:yanbaor2_yanbaoPPT_1332.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "新能源汽车市场逆势上扬",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "关键洞察:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 新能源汽车市场发展迅猛,2018年销量增幅高达 71% ,未来增长潜力依然巨大 - 消费者教育初见成效,产品认知度和接受度明显提升 - 里程焦虑仍存,但提升里程应以满足消费者基本需求为出发点,不宜过度“军备竞赛”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中国将成为全球最大新能源汽车市场,消费者购车回归用车本质",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在目前中国汽车市场整体低迷的大背景下,新能源汽车市场却如火如荼.在过去的2018年,中国新能源乘用车销量达120万辆,增速更达到惊人的 71% :其中纯电动车销量占比约 75% ,其余主要为插电式混合动力汽车.预计到2024年,中国将成为全",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "进入2019年,尽管经历了政策变化,新能源购车补贴数次退坡,消费者仍热情不减.今年上半年,新能源汽车销量较去年同期有显著增长.同时,在补贴退坡和市场上产品愈发丰富的双重作用下,消费者更多从自身用车需求出发选购新能源汽车,A级及以上车型的销量",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图21中国新能源汽车市场规模",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1 包括纯电动车和插电式混合动力车资料来源:2019麦肯锡中国汽车消费者洞察:中国汽车流通协会",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2019麦肯锡汽车消费者洞察",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "21",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4821" ]
+  }
+}

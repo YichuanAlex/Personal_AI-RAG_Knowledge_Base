@@ -1,0 +1,81 @@
+{
+  "docId" : "page-89180317-baf8-4c13-9b21-722e7d634eeb",
+  "sourcePath" : "omnidocbench:page-89180317-baf8-4c13-9b21-722e7d634eeb.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 3
+    },
+    "readingOrder" : [ "title", "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "title", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "26",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "目录",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "16.4 高阶K重根",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$k$ 重复数根:通解中的 $2 k$ 项",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "若$\\lambda { 1 , 2 } = \\alpha \\pm \\beta i , \\beta \\gt 0$为特征方程",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$r ^ { n } + a { 1 } r ^ { n - 1 } + \\cdots + a { n - 1 } r + a { n } = 0$的 k 重复数根,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "则对应的齐次方程通解中的 $2k$ 项",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "求高阶齐次方程的通解:将$n$个特征根对应的项相加得到通解",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "求 $n$ 阶常系数线性齐次微分方程 $y ^ { ( } n ) + a { 1 } ( x ) y ^ { ( n - 1 ) } + \\cdots + a { n - 1 } ( x ) y ^ { \\prime } + a { n",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1 写出特征方程$r ^ { n } + a { 1 } r ^ { n - 1 } + \\cdots + a { n - 1 } r + a { n } = 0$ 求出其特征根 $r { i } ( i = 1 , 2 , . . . ,",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

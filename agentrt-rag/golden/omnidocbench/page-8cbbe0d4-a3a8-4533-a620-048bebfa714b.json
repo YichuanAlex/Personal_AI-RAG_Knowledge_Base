@@ -1,0 +1,76 @@
+{
+  "docId" : "page-8cbbe0d4-a3a8-4533-a620-048bebfa714b",
+  "sourcePath" : "omnidocbench:page-8cbbe0d4-a3a8-4533-a620-048bebfa714b.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 15,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "formula", "text", "formula", "formula", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "1. *The wheels inside each averaged-filter are in order of increasing rank.*",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. *If $W{1}$and $ {W}{2} $are adjacent wheels consisting of ${n}{1} $ and $ {n}{2} $disks, respectively, where $ {W}{1}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. *Every wheel to the immediate left of a averaged-filter ranks above the least wheel in the averaged-filter.*",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For more on the homology of $ \\operatorname{conf}\\left( {n,w}\\right) $ see [AM24,Sections 3 and 4] and [Waw24a,Section 3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "making the wheels homologically decomposable.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proposition 3.4. *Let $ n \\leq w $ , and let $ W\\left( {{i}{1},\\ldots ,{i}{n}}\\right) $ be a wheel in $ \\operatorname{co",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*Here we have suppressed the wheels on 1 disk, which in light of Theorem 3.3 appear in order of decreasing label to the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*Proof.* This follows immediately from the description of the wheels and the fact that the class in first homology corre",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

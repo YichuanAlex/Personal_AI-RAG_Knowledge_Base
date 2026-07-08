@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2991",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2991.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 5,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "兔儿爷(泥塑) 现代 北京 兔儿爷是老北京中秋节民俗的标志之一,是一种人身兔面的泥玩具.这种别具匠心的造型,表现出北京人的浪漫心性和乐观幽默的性格.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "娃女子(面塑)现代 陕西 每逢节庆日,人们便把面食做成面花,为节日增添光彩.这个面花人物,身披无数鲜花,手托彩凤,神采奕奕,光彩照人.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "山羊(麦秆) 现代 山东 这是一件完全用麦秸秆编结的山羊,形态精准,简练概括,生动传神.作者抓住了这种动物鲜明的特征:修而矫健的身体和弯弯的羊角.尽管材料极端寻常,然而丝毫无损其高超的艺术水平.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "戏曲人物(布袋木偶) 现代 福建",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "龙舟(纸泥玩具) 现代 广东",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "练一练",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "谈谈家乡民间美术的种类及其特点.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "27",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2337" ]
+  }
+}

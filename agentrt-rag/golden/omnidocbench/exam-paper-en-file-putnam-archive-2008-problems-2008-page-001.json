@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2008-problems-2008-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2008_Problems_2008_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "The 69th William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 6, 2008",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A1 Let $f: \\mathbb{R}^2 \\to \\mathbb{R}$ be a function such that $f(x, y) + f(y, z) + f(z, x) = 0$ for all real numbers $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A2 Alan and Barbara play a game in which they take turns filling entries of an initially empty $2008 \\times 2008$ array.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A3 Start with a finite sequence $a1, a2, \\ldots, an$ of positive integers. If possible, choose two indices $j < k$ such",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A4 Define $f : \\mathbb{R} \\to \\mathbb{R}$ by",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Does $\\sum{n=1}^{\\infty} \\frac{1}{f(n)}$ converge?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A5 Let $n \\geq 3$ be an integer. Let $f(x)$ and $g(x)$ be polynomials with real coefficients such that the points $(f(1)",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

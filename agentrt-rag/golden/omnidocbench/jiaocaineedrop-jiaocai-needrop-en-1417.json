@@ -1,0 +1,150 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1417",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1417.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 13,
+      "table" : 3,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table", "text", "table", "text", "table", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "一、常用统计量的计算",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "例 1(2019吉林长春,19,7分)网上学习越来越受到学生的喜爱. 某校信息小组为了解七年级学生网上学习的情况. 从该校七年级随机抽取 20 名学生. 进行了每周网上学习时间的调查,数据如下(单位 :小时):",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "整理上面的数据,得到表格如下:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "样本数据的平均数、中位数、众数如下表所示:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根据以上信息,解答下列问题: (1)上表中的中位数 m的值为,众数 n的值为; (2)用样本中的平均数估计该校七年级学生平均每人一学期(按 18 周计算) 网上学习的时间; (3)已知该校七年级有 200 名学生,估计每周网上学习时间超过",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "解题思路 (1)把 20 个数据从小到大排列,求出最 中间两个数的平均数,即为中位数:出现次数最多的数据即为众数; (2)由样本数据的平均数乘 18 即可; (3)用总人数乘样本中每周网上学习时间超过 2 小时的学生人数所占的比例即可",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "解析 (1)2.5 ;2.5. (2) $ 2.4\\!\\times\\!18\\!=\\!43.2 $ (小时) . 答 :估计该校七年级学生平均每人一学期( 按 18 周计算 )网上学习的时间为 43.2 小时, (3) $ \\frac{13}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "方法总结",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5 年中考 3 年模拟 中考数学",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "86",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "题型方法",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "对应学生用书起始页码",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "189",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t2",
+      "rows" : 2,
+      "cols" : 10,
+      "html" : "<table border=\"1\"><tr><td>3</td><td>2.5</td><td>0.6</td><td>1.5</td><td>1</td><td>2</td><td>2</td><td>3.5</td><td>2.5</td><td>1.8</td></tr><tr><td>2.5</td><td>2.2</td><td>3.5</td><td>4</td><td>1.5</td><td>2.5</td><td>3.1</td><td>2.8</td><td>3.3</td><td>2.4</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "3"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2.5"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "0.6"
+      } ]
+    }, {
+      "tableId" : "t14",
+      "rows" : 2,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td>网上学习时间 x（小时）</td><td>0＜x≤ 1</td><td>1＜x≤2</td><td>2＜x≤3</td><td>3＜x≤4</td></tr><tr><td>人数</td><td>2</td><td>5</td><td>8</td><td>5</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "网上学习时间 x(小时)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "0<x≤ 1"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "1<x≤2"
+      } ]
+    }, {
+      "tableId" : "t10",
+      "rows" : 2,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>统计量</td><td>平均数</td><td>中位数</td><td>众数</td></tr><tr><td>数值</td><td>2.4</td><td>m</td><td>n</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "统计量"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "平均数"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "中位数"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2030" ]
+  }
+}

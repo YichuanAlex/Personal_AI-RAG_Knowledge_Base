@@ -1,0 +1,76 @@
+{
+  "docId" : "yanbaor2-yanbaoppt-6065",
+  "sourcePath" : "omnidocbench:yanbaor2_yanbaoPPT_6065.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "$\\textcircled{2}$数字化产品开发",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数字化产品开发转型的潜在成效",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "明确筛选出高价值优先项目,优化资源配置.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "复杂项目的产品开发周期时间缩短 20-40%",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "新增研发预算申请减少 50%",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "近年来,客户对产品种类多样化程度、 产品推新频率和降低价格的要求不断加码,给原本已经倍感吃力的研发部门带来了更大压力,除了加快开发周期、提高产品定制化程度,还要不断降低成本.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "麦肯锡工业物联网中心的专家和数字化解决方案,致力于帮助客户提升产品品质,改善开发流程.比如,“研发生产力导航”工具可以帮助研发部门实现内部工作机制的透明化,挖掘项目数据来提高研发投资回报率,加快项目进度,并控制产品开发预算.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Vasyl Dolmatov/Getty lmages",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "12",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4950" ]
+  }
+}

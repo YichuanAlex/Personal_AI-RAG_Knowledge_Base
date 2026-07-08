@@ -1,0 +1,94 @@
+{
+  "docId" : "page-f9583127-1277-4424-be9d-35430e0aedd6",
+  "sourcePath" : "omnidocbench:page-f9583127-1277-4424-be9d-35430e0aedd6.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 13,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "RWKV-7 uses four low-rank MLPs for decay $ w $ , value residual $ v $, in-context learning rate $ a $ and gate $ g $ res",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 16: Suggested Intermediate Dimensions for the low-rank MLPs for RWKV-7 models",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The number of parameters for all RWKV-7 models can be computed by the formula:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Where:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- The weights of the embeddings and head, and the Layernorms beside them, yield $2DV+4D$ parameters;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- The weights of each layer yield $ D\\left( {{12D} + 2\\left( {{d}{w} + {d}{a} + {d}{v} + {d}{g}}\\right) + {19}}\\right) $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- The low-rank MLP for the value residual is not present in the first layer, subtracting $( 2 D d {v } + D )$ parameters",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Parameter Initializations Proper parameter initialization is crucial for ensuring training stability and achieving optim",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "40",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table><tr><td>Dimension $(D)$</td><td>$d_{w}$</td><td>$d_{a}$</td><td>$d_{ν}$</td><td>$d_{g}$</td></tr><tr><td>768</td><td>64</td><td>64</td><td>32</td><td>128</td></tr><tr><td>1024</td><td>64</td><td>64</td><td>32</td><td>128</td></tr><tr><td>2048</td><td>96</td><td>96</td><td>64</td><td>256</td></tr><tr><td>2560</td><td>96</td><td>96</td><td>64</td><td>320</td></tr><tr><td>4096</td><td>128</td><td>128</td><td>96</td><td>480</td></tr><tr><td>6144</td><td>128</td><td>128</td><td>96</td><td>640</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Dimension $(D)$"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "$d{w}$"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "$d{a}$"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

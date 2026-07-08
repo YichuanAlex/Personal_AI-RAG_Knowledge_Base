@@ -4,6 +4,8 @@ import com.winning.ihs.agentic.common.response.ApiResponse;
 import com.winning.ihs.agentic.common.response.PageResponse;
 import com.winning.ihs.agentic.modules.knowledge.dto.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -52,10 +54,52 @@ public class KnowledgeController {
         return ApiResponse.ok(knowledgeManagementService.uploadFile(directory, file, title, collection));
     }
 
+    /**
+     * 异步文件上传:大文档(PDF OCR)耗时长,立即返回 jobId,前端轮询 /ingest-status。
+     */
+    @PostMapping("/upload-file-async")
+    public ApiResponse<Map<String, String>> uploadFileAsync(
+            @RequestParam("directory") String directory,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "title", required = false) String title,
+            @RequestParam(value = "collection", required = false, defaultValue = "default") String collection) {
+        String jobId = knowledgeManagementService.uploadFileAsync(directory, file, title, collection);
+        return ApiResponse.ok(Map.of("jobId", jobId));
+    }
+
+    /** 异步文本上传:立即返回 jobId。 */
+    @PostMapping("/upload-async")
+    public ApiResponse<Map<String, String>> uploadAsync(@RequestBody KnowledgeUploadRequest req) {
+        String jobId = knowledgeManagementService.uploadAsync(req);
+        return ApiResponse.ok(Map.of("jobId", jobId));
+    }
+
+    /** 查询异步摄入进度。jobId 放在 KnowledgeIdRequest.docId 字段。 */
+    @PostMapping("/ingest-status")
+    public ApiResponse<com.winning.ihs.agentic.modules.knowledge.dto.KnowledgeIngestJob> ingestStatus(
+            @RequestBody KnowledgeIdRequest req) {
+        return ApiResponse.ok(knowledgeManagementService.ingestStatus(req.getDocId()));
+    }
+
+    /** 查询异步摄入流式事件。body: {"docId":"job-xxx","afterSeq":0}。 */
+    @PostMapping("/ingest-events")
+    public ApiResponse<List<com.winning.ihs.agentic.modules.knowledge.dto.KnowledgeIngestEvent>> ingestEvents(
+            @RequestBody Map<String, Object> req) {
+        String jobId = String.valueOf(req.getOrDefault("docId", ""));
+        Object after = req.get("afterSeq");
+        long afterSeq = after instanceof Number n ? n.longValue() : 0L;
+        return ApiResponse.ok(knowledgeManagementService.ingestEvents(jobId, afterSeq));
+    }
+
     @PostMapping("/delete")
     public ApiResponse<Void> delete(@RequestBody KnowledgeIdRequest req) {
         knowledgeManagementService.delete(req.getDocId(), req.getDirectory());
         return ApiResponse.ok(null);
+    }
+
+    @PostMapping("/detail")
+    public ApiResponse<DocumentDetailResponse> detail(@RequestBody KnowledgeIdRequest req) {
+        return ApiResponse.ok(knowledgeManagementService.getDetail(req.getDocId(), req.getDirectory()));
     }
 
     @PostMapping("/retrieve-test")
@@ -67,6 +111,12 @@ public class KnowledgeController {
     @PostMapping("/health")
     public ApiResponse<Map<String, Object>> health() {
         return ApiResponse.ok(knowledgeManagementService.health());
+    }
+
+    /** 文档解析引擎状态 —— 前端状态面板:当前 PDF 方案、引擎健康、模型信息。 */
+    @PostMapping("/parser-status")
+    public ApiResponse<Map<String, Object>> parserStatus() {
+        return ApiResponse.ok(knowledgeManagementService.parserStatus());
     }
 
     /** 读取当前运行时 RAG 配置（API Key 脱敏）。 */
@@ -88,5 +138,19 @@ public class KnowledgeController {
         return ApiResponse.ok(config == null || config.isEmpty()
                 ? knowledgeManagementService.pingEmbedder()
                 : knowledgeManagementService.pingConfig(config));
+    }
+
+    /** 读取 PDF 解析产物中的裁切图 (.run/data/rag-parse/{docId}/{path})。 */
+    @GetMapping(value = "/parse-image", produces = MediaType.IMAGE_JPEG_VALUE)
+    public ResponseEntity<byte[]> parseImage(
+            @RequestParam("docId") String docId,
+            @RequestParam("path") String path) {
+        byte[] data = knowledgeManagementService.loadParseImage(docId, path);
+        if (data == null) {
+            return ResponseEntity.notFound().build();
+        }
+        String lower = path.toLowerCase();
+        MediaType type = lower.endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(type).body(data);
     }
 }

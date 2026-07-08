@@ -1,0 +1,71 @@
+{
+  "docId" : "page-bd6eb36e-0856-4d9d-b587-21b4a0209c8b",
+  "sourcePath" : "omnidocbench:page-bd6eb36e-0856-4d9d-b587-21b4a0209c8b.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "130",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "CHAP.3 THE SOLUTION OF LINEAR SYSTEMS$ A X = B$",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "The new elements are written $ {a}{rc}^{\\left( 2\\right) } $ to indicate that this is the second time that a number has b",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*Step 3.* If necessary, switch the second row with some row below it so that $ {a}{22}^{\\left( 2\\right) } \\neq 0 $ ; the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "‘’for r = 3 : N mr2 = $a{r2}^{(2)} / a{22}^{(2)}$; $a{r2}^{(3)} $= 0; for c = 3 : N + 1 $a{rc}^{(3)} = a{rc}^{(2)} $$ mr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The new elements are written ${a}{rc}^{\\left( 3\\right) } $ to indicate that this is the third time that a number has bee",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*Step$ p + 1 $ .*This is the general step. If necessary, switch row $p $ with some row beneath it so that $ {a}{pp}^{\\le",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"for $r=p+1:N$ ${m}{rp} = {a}{rp}^{\\left( p\\right) }/{a}{pp}^{\\left( p\\right) };$ ${a}{rp}^{\\left( p+1\\right) }=0;$\"",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

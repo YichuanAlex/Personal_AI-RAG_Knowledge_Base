@@ -1,0 +1,66 @@
+{
+  "docId" : "page-b3394f89-fe60-4f69-a0ee-aca79889950d",
+  "sourcePath" : "omnidocbench:page-b3394f89-fe60-4f69-a0ee-aca79889950d.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 12
+    },
+    "readingOrder" : [ "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "figure", "text", "text", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "DIFFERENTIABLE GROUPOID OBJECTS",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "65",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "First, we show that $ {\\varphi }^{\\prime }\\left( a\\right) $ is a section of the vertical tangent bundle by a straightfor",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where we have used Equation (7.7), the first diagram in (5.14), Diagram (5.2), the inner square of (5.8) (for $ {\\beta }",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To show the $ G $-equivariance of $ {\\varphi }^{\\prime }\\left( a\\right) $, we consider the following diagram:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(7.8)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The commutativity of the top square follows from the pasting law of pullbacks and by the right diagram in (B.1). The sec",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "docId" : "page-5b2f2dec-8e96-450f-aea0-b73d46eac172",
+  "sourcePath" : "omnidocbench:page-5b2f2dec-8e96-450f-aea0-b73d46eac172.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 13
+    },
+    "readingOrder" : [ "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "For $ {\\beta }{1}^{\\prime } $, with (S.17) we have with probability at least $ 1 - O( {n}^{-{10}}) $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For $ {\\beta }{2}^{\\prime } $, introducing the \"leave-one-block-out\" alternative$ {\\mathbf{U}}^{( j) } $yields that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Upper bounding $ {\\gamma }{1}^{\\prime } $ in (S.34). Utilizing Lemma S.4, one has at least $ 1 - O\\left( {d}^{-{11}}\\rig",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where the last line holds since $ \\sigma \\sqrt{\\log d} \\ll B\\log d $ .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To bound $\\max{j \\in [J]} \\ {\\mathbf{U}}^{( j) }{\\mathbf{U}}^{(j) ^{\\top }} - \\mathbf{U}{\\mathbf{U}}^{\\top }\\ {F} $in th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "51",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

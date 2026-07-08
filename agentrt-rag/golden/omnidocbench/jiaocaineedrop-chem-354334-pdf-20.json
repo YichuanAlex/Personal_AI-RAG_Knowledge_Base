@@ -1,0 +1,122 @@
+{
+  "docId" : "jiaocaineedrop-chem-354334-pdf-20",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_chem-354334.pdf_20.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 2,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "table", "title", "text", "figure", "text", "text", "figure", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "We will explore a more detailed analysis of these orbital interactions in the next chapter. For now, we can summarize th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Generalized Statement of Woodward-Hoffmann Rules for Cycloadditions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Electrocyclic Reactions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Electrocyclic reactions are intramolecular reactions that are ring closing (form a sigma bond) or ring opening (break a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Electrocyclic reactions happen from the HOMO of the molecule and differ in their outcomes based on orbital rotation for",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "As illustrated below, treatment of the susbstituted hexatriene shown yields the cis product when heated but the trans pr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We will delve deeper into this analysis in a subsequent chapter. In general, electrocyclic reactions behave according th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Generalized Statement of Woodward-Hoffmann Rules for Electrocyclic Reactions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts $ ^{TM} $",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "https://chem.libretexts.org/@go/page/355137",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 1.1.2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t5",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>Number of Electrons</td><td>Thermal</td><td>Photochemical</td></tr><tr><td>4n+2</td><td>Allowed</td><td>Forbidden</td></tr><tr><td>4n</td><td>Forbidden</td><td>Allowed</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Number of Electrons"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Thermal"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Photochemical"
+      } ]
+    }, {
+      "tableId" : "t8",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>Number of Electrons</td><td>Thermal</td><td>Photochemical</td></tr><tr><td>4n+2</td><td>Disrotatory</td><td>Conrotatory</td></tr><tr><td>4n</td><td>Conrotatory</td><td>Disrotatory</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Number of Electrons"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Thermal"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Photochemical"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1656" ]
+  }
+}

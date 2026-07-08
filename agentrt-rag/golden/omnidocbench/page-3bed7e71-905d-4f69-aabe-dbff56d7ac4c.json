@@ -1,0 +1,92 @@
+{
+  "docId" : "page-3bed7e71-905d-4f69-aabe-dbff56d7ac4c",
+  "sourcePath" : "omnidocbench:page-3bed7e71-905d-4f69-aabe-dbff56d7ac4c.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "第三章 公司治理",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "3.6.1.2 董事在股东单位任职情况",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.6.1.3 董事在除股东单位外的其他单位任职、兼职情况",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "100",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "中信银行股份有限公司",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 11,
+      "cols" : 4,
+      "html" : "<table><tr><td>姓名</td><td>任职股东单位</td><td>职务</td><td>任期</td></tr><tr><td rowspan=\"5\">方合英</td><td rowspan=\"2\">中国中信集团有限公司</td><td>副总经理</td><td>2020年12月起至今</td></tr><tr><td>党委委员</td><td>2020年11月起至今</td></tr><tr><td>中国中信股份有限公司</td><td>副总经理</td><td>2020年12月起至今</td></tr><tr><td></td><td>执行委员会成员</td><td></td></tr><tr><td>中国中信有限公司</td><td>副总经理</td><td>2020年12月起至今</td></tr><tr><td rowspan=\"2\">曹国强</td><td rowspan=\"2\">中国中信金融控股有限公司</td><td>董事</td><td>2022年3月起至今</td></tr><tr><td>总经理 (财务负责人)</td><td>2023年5月起至今</td></tr><tr><td rowspan=\"2\">黄芳</td><td rowspan=\"2\">浙江新湖集团股份有限公司</td><td>董事</td><td>2013年8月起至今</td></tr><tr><td>副总裁</td><td>2011年7月起至今</td></tr><tr><td>王彦康</td><td>国家烟草专卖局</td><td>财务管理与监督司(审计司) 国有资产管理处处长</td><td>2016年8月起至今</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "姓名"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "任职股东单位"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "职务"
+      } ]
+    }, {
+      "tableId" : "tbox_id_3",
+      "rows" : 21,
+      "cols" : 3,
+      "html" : "<table><tr><td>姓名</td><td>其他单位名称</td><td>职务</td></tr><tr><td rowspan=\"2\">方合英</td><td>中信国际金融控股有限公司</td><td>董事</td></tr><tr><td>中信银行(国际)有限公司</td><td>董事</td></tr><tr><td rowspan=\"4\">刘成</td><td>中信国际金融控股有限公司</td><td>董事</td></tr><tr><td>中信银行(国际)有限公司</td><td>董事</td></tr><tr><td>信银(香港)投资有限公司</td><td>董事</td></tr><tr><td>亚洲金融合作协会</td><td>理事</td></tr><tr><td rowspan=\"4\">廖子彬</td><td>香港商界会计师协会</td><td>荣誉顾问</td></tr><tr><td>深圳前海微众银行股份有限公司</td><td>独立董事</td></tr><tr><td>中国平安人寿保险股份有限公司</td><td>独立董事</td></tr><tr><td>万科企业股份有限公司</td><td>独立董事</td></tr><tr><td>周伯文</td><td>清华大学</td><td>电子工程系长聘教授惠妍讲席教授</td></tr><tr><td rowspan=\"8\">王化成</td><td>中国人民大学</td><td>商学院财务与金融系教授</td></tr><tr><td>全国会计专业学位研究生</td><td>副主任</td></tr><tr><td>教育指导委员会</td><td></td></tr><tr><td>中国会计学会</td><td>副会长</td></tr><tr><td>中国成本研究会</td><td>副会长</td></tr><tr><td>同方股份有限公司</td><td>独立董事</td></tr><tr><td>万华化学集团股份有限公司</td><td>独立董事</td></tr><tr><td>北京首都国际机场股份有限公司</td><td>独立董事</td></tr><tr><td>宋芳秀</td><td>北京大学</td><td>经济学院党委副书记、金融学系教授中国金融与投资研究中心主任</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "姓名"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "其他单位名称"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "职务"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

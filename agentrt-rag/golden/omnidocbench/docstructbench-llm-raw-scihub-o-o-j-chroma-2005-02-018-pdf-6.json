@@ -1,0 +1,156 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-j-chroma-2005-02-018-pdf-6",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-j.chroma.2005.02.018.pdf_6.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 5,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "table", "text", "table", "text", "table", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table4 Results for two-phase training algorithm optimization in the case of ammonium retention modelling",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table5 Results for two-phase training algorithm optimization in the case of potassium retention modelling",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 6 Results for the two-phase training algorithm optimization in the case of magnesium retention modelling",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 7 Results for two-phase training algorithm optimization in the case of calcium retention modelling",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 8 Results for two-phase training algorithm optimization in the case of strontium retention modelling",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "T. Bolanca et al. / J. Chromatogr. A 1085 (2005) 74-85",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "79",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">Training, step one</td><td colspan=\"2\">Training, step two</td><td colspan=\"2\">Validation error</td></tr><tr><td>Method</td><td>Number of iteration steps</td><td>Method</td><td>Number of iteration steps</td><td>SD ratio</td><td>Correlation</td></tr><tr><td>Back propagation</td><td>100</td><td>Conjugate gradient descent</td><td>33</td><td>0.069475</td><td>0.99758</td></tr><tr><td>Back propagation</td><td>100</td><td>Quick propagation</td><td>1178</td><td>0.052241</td><td>0.99864</td></tr><tr><td>Back propagation</td><td>100</td><td>Delta-bar-delta</td><td>14601</td><td>0.049781</td><td>0.99877</td></tr><tr><td>Back propagation</td><td>100</td><td>Levenberg-Marquardt</td><td>1491</td><td>0.047566</td><td>0.9989</td></tr><tr><td>Back propagation</td><td>100</td><td>Back propagation</td><td>2901</td><td>0.04816</td><td>0.99893</td></tr><tr><td>Back propagation</td><td>100</td><td>Quasi Newton</td><td>68</td><td>0.043385</td><td>0.99921</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Training, step one"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Training, step two"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Validation error"
+      } ]
+    }, {
+      "tableId" : "t8",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">Training, step one</td><td colspan=\"2\">Training, step two</td><td colspan=\"2\">Validation error</td></tr><tr><td>Method</td><td>Number of iteration steps</td><td>Method</td><td>Number of iteration steps</td><td>SD ratio</td><td>Correlation</td></tr><tr><td>Back propagation</td><td>100</td><td>Conjugate gradient descent</td><td>203</td><td>0.07222</td><td>0.9974</td></tr><tr><td>Back propagation</td><td>100</td><td>Quick propagation</td><td>14998</td><td>0.05243</td><td>0.9987</td></tr><tr><td>Back propagation</td><td>100</td><td>Delta-bar-delta</td><td>14535</td><td>0.05165</td><td>0.9987</td></tr><tr><td>Back propagation</td><td>100</td><td>Levenberg-Marquardt</td><td>1218</td><td>0.05125</td><td>0.9987</td></tr><tr><td>Back propagation</td><td>100</td><td>Back propagation</td><td>1499</td><td>0.04687</td><td>0.9989</td></tr><tr><td>Back propagation</td><td>100</td><td>Quasi Newton</td><td>1480</td><td>0.04435</td><td>0.999</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Training, step one"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Training, step two"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Validation error"
+      } ]
+    }, {
+      "tableId" : "t5",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">Training, step one</td><td colspan=\"2\">Training, step two</td><td colspan=\"2\">Validation error</td></tr><tr><td>Method</td><td>Number of iteration steps</td><td>Method</td><td>Number of iteration steps</td><td>SD ratio</td><td>Correlation</td></tr><tr><td>Back propagation</td><td>100</td><td>Conjugate gradient descent</td><td>6410</td><td>0.1128</td><td>0.9936</td></tr><tr><td>Back propagation</td><td>100</td><td>Quick propagation</td><td>14392</td><td>0.08638</td><td>0.9963</td></tr><tr><td>Back propagation</td><td>100</td><td>Delta-bar-delta</td><td>1409</td><td>0.0784</td><td>0.997</td></tr><tr><td>Back propagation</td><td>100</td><td>Levenberg-Marquardt</td><td>547</td><td>0.07534</td><td>0.9972</td></tr><tr><td>Back propagation</td><td>100</td><td>Back propagation</td><td>1414</td><td>0.0684</td><td>0.9977</td></tr><tr><td>Back propagation</td><td>100</td><td>Quasi Newton</td><td>1365</td><td>0.0682</td><td>0.9977</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Training, step one"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Training, step two"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Validation error"
+      } ]
+    }, {
+      "tableId" : "t10",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">Training, step one</td><td colspan=\"2\">Training, step two</td><td colspan=\"2\">Validation error</td></tr><tr><td>Method</td><td>Number of iteration steps</td><td>Method</td><td>Number of iteration steps</td><td>SD ratio</td><td>Correlation</td></tr><tr><td>Back propagation</td><td>100</td><td>Conjugate gradient descent</td><td>233</td><td>0.1057</td><td>0.9949</td></tr><tr><td>Back propagation</td><td>100</td><td>Quick propagation</td><td>993</td><td>0.08315</td><td>0.9966</td></tr><tr><td>Back propagation</td><td>100</td><td>Delta-bar-delta</td><td>438</td><td>0.0707</td><td>0.9975</td></tr><tr><td>Back propagation</td><td>100</td><td>Levenberg-Marquardt</td><td>12527</td><td>0.07475</td><td>0.9976</td></tr><tr><td>Back propagation</td><td>100</td><td>Back propagation</td><td>34</td><td>0.06326</td><td>0.998</td></tr><tr><td>Back propagation</td><td>100</td><td>Quasi Newton</td><td>9408</td><td>0.05954</td><td>0.9982</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Training, step one"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Training, step two"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Validation error"
+      } ]
+    }, {
+      "tableId" : "t9",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">Training, step one</td><td colspan=\"2\">Training, step two</td><td colspan=\"2\">Validation error</td></tr><tr><td>Method</td><td>Number of iteration steps</td><td>Method</td><td>Number of iteration steps</td><td>SD ratio</td><td>Correlation</td></tr><tr><td>Back propagation</td><td>100</td><td>Conjugate gradient descent</td><td>65</td><td>0.1112</td><td>0.9939</td></tr><tr><td>Back propagation</td><td>100</td><td>Quick propagation</td><td>1295</td><td>0.09919</td><td>0.9951</td></tr><tr><td>Back propagation</td><td>100</td><td>Delta-bar-delta</td><td>14947</td><td>0.09408</td><td>0.9956</td></tr><tr><td>Back propagation</td><td>100</td><td>Levenberg-Marquardt</td><td>390</td><td>0.09856</td><td>0.9958</td></tr><tr><td>Back propagation</td><td>100</td><td>Back propagation</td><td>14189</td><td>0.07675</td><td>0.9971</td></tr><tr><td>Back propagation</td><td>100</td><td>Quasi Newton</td><td>447</td><td>0.06939</td><td>0.9977</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Training, step one"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Training, step two"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Validation error"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

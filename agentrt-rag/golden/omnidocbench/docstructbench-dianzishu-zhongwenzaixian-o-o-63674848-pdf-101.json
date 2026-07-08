@@ -1,0 +1,79 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-63674848-pdf-101",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-63674848.pdf_101.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 4,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "图 4 - 20 2015 年商标专用权质押贷款网络",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "运用 Gephi 软件对网络结构图的相关指标进行统计,整理得出 2014 年商标权质押贷款网络特征统计,如表 4-9 所示.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表 4-9 2014 年商标权质押贷款网络特征统计",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "从表 4-9 中可以看出,该网络的密度为 0.001,一个完备的网络图密度为 1,该网络不具有完备性,说明商标专用权质押贷款中出质人之间没有连接的关系,只是出质人和质权人会有连接的关系.而网络直径为 2,也就是说任意两个节点之间的最大距离为",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "知识产权质押融资:信任机制",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "- 88 -",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 8,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>指标</td><td>最大值</td><td>最小值</td><td>平均值</td></tr><tr><td>点度中心性</td><td>17</td><td>1</td><td>1.18</td></tr><tr><td>加权度</td><td>17</td><td>1</td><td>1.196</td></tr><tr><td>接近中心性</td><td>1.94118</td><td>1</td><td>1.18373</td></tr><tr><td>中介中心性</td><td>136</td><td>1</td><td>0.48795</td></tr><tr><td>特征向量中心性</td><td>1</td><td>0.00607</td><td>0.01879</td></tr><tr><td>网络密度</td><td colspan=\"3\">0.001</td></tr><tr><td>网络直径</td><td colspan=\"3\">2</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "指标"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "最大值"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "最小值"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=102" ]
+  }
+}

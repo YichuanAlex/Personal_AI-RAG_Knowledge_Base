@@ -1,0 +1,56 @@
+{
+  "docId" : "docstructbench-dianzishu-zhongwenzaixian-o-o-61465568-pdf-186",
+  "sourcePath" : "omnidocbench:docstructbench_dianzishu_zhongwenzaixian-o.O-61465568.pdf_186.jpg",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "续表",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2)正弦波振荡电路.常用的正弦波振荡电路有:变压器互感耦合式振荡电路、电感三点式振荡电路、电容三点式振荡电路、用石英晶体构成的振荡电路等.常用的正弦波振荡器电路原理图,见表 4-13.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3)功率放大电路.常用的功率放大电路有:乙类推挽功率放大器、无输出变压器功率放大器(OTL)、直接耦合无输出电容功率放大器(OCL)等.常用功率放大器电路的原理图,如图 4-11所示.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第4章 电路图的识读",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "175",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=187" ]
+  }
+}

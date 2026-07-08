@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2015-solutions-2015s-page-006",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2015_Solutions_2015s_page_006.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 15,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 10
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Similarly,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We conclude that $S = S1 + S2 = \\frac{17}{21}$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second solution: Recall that the real numbers $a, b, c$ form the side lengths of a triangle if and only if",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and that if we put $x=2(s-a), y=2(s-b), z=2(s-c)$,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To generate all integer triples $(a,b,c)$ which form the side lengths of a triangle, we must also assume that $x,y,z$ ar",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To unify the two sums, we substitute in the first case $x = 2u + 1$, $y = 2v + 1$, $z = 2w + 1$ and in the second case $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B5 The answer is 4.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Assume $n \\ge 3$ for the moment. We write the permutations $\\pi$ counted by $Pn$ as sequences $\\pi(1),\\pi(2),\\ldots,\\pi(",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

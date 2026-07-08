@@ -1,0 +1,69 @@
+{
+  "docId" : "scihub-s12237-014-9873-7-pdf-4",
+  "sourcePath" : "omnidocbench:scihub_s12237-014-9873-7.pdf_4.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 1 Average $ (\\pm SE) $ conditions of carbonate system parameters during incubation of egg capsules and feeding exp",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The different experimental $ {CO}2 $ levels in the mesocosms and in rearing containers were achieved and maintained duri",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Estuaries and Coasts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Springer",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t2",
+      "rows" : 19,
+      "cols" : 13,
+      "html" : "<table border=\"1\"><tr><td>Exp</td><td>Species</td><td>Location</td><td>Date</td><td>Nominal\\ $CO_2$\\ levels</td><td>Temperature (°C)</td><td>Salinity</td><td>$pH_T$</td><td>TA (\\mu mol\\ $kg^{-1}$)</td><td>$pCO_{2}(\\mu atm)</td><td>[${CO_{3}}^{2-}$]in situ(\\mu mol\\ $kg^{-1}$)</td><td>$\\Omega_{calc}$</td><td>$\\Omega_{arag}$</td></tr><tr><td>I</td><td>C. concholepas</td><td>Antofagasta</td><td>20 June</td><td>400</td><td>10.9$\\pm$0.3</td><td>33.0$\\pm$0.1</td><td>8.015$\\pm$.031</td><td>2158.4$\\pm$24.3</td><td>410.1$\\pm$22.0</td><td>117.7$\\pm$7.3</td><td>2.8$\\pm$0.2</td><td>1.8$\\pm$0.1</td></tr><tr><td></td><td>Veliger larvae</td><td></td><td></td><td>700</td><td>11.0$\\pm$0.4</td><td>33.0$\\pm$0.1</td><td>7.763$\\pm$.030</td><td>2170.6$\\pm$18.1</td><td>785.1$\\pm$61.1</td><td>70.6$\\pm$5.8</td><td>1.7$\\pm$0.1</td><td>1.1$\\pm$0.1</td></tr><tr><td></td><td></td><td></td><td></td><td>1,000</td><td>11.1$\\pm$0.4</td><td>33.0$\\pm$0.1</td><td>7.630$\\pm$.061</td><td>2174.1$\\pm$20.2</td><td>1098.1$\\pm$13.3</td><td>53.7$\\pm$7.4</td><td>1.3$\\pm$0.2</td><td>0.8$\\pm$0.1</td></tr><tr><td>II</td><td>C. concholepas</td><td>Antofagasta</td><td>02 Aug</td><td>400</td><td>11.1$\\pm$1.0</td><td>31.5$\\pm$1.9</td><td>8.015$\\pm$.020</td><td>2132.5$\\pm$112.1</td><td>410.1$\\pm$22.1</td><td>113.4$\\pm$11.0</td><td>2.8$\\pm$0.3</td><td>1.7$\\pm$0.2</td></tr><tr><td></td><td>Veliger larvae</td><td></td><td></td><td>700</td><td>11.1$\\pm$0.9</td><td>31.7$\\pm$1.9</td><td>7.779$\\pm$.031</td><td>2135.1$\\pm$112.2</td><td>767.0$\\pm$62.2</td><td>68.9$\\pm$7.7</td><td>1.7$\\pm$0.2</td><td>1.1$\\pm$0.1</td></tr><tr><td></td><td></td><td></td><td></td><td>1,000</td><td>11.2$\\pm$0.9</td><td>31.9$\\pm$1.8</td><td>7.624$\\pm$.022</td><td>2148.3$\\pm$106.4</td><td>1102.0$\\pm$64.1</td><td>51.0$\\pm$5.1</td><td>1.2$\\pm$0.1</td><td>0.8$\\pm$0.1</td></tr><tr><td>III</td><td>C. concholepas</td><td>Las Cruces</td><td>18 Oct</td><td>400</td><td>13.5$\\pm$0.8</td><td>30.3$\\pm$1.2</td><td>8.041$\\pm$.021</td><td>2092.1$\\pm$45.1</td><td>381.2$\\pm$14.1</td><td>123.7$\\pm$8.3</td><td>3.0$\\pm$0.2</td><td>2.0$\\pm$0.1</td></tr><tr><td></td><td>Veliger larvae</td><td></td><td></td><td>700</td><td>13.4$\\pm$0.7</td><td>30.3$\\pm$1.2</td><td>7.797$\\pm$.033</td><td>2085.1$\\pm$54.2</td><td>712.6$\\pm$48.2</td><td>74.6$\\pm$5.3</td><td>1.8$\\pm$0.1</td><td>1.2$\\pm$0.1</td></tr><tr><td></td><td></td><td></td><td></td><td>1,000</td><td>13.4$\\pm$0.3</td><td>30.4$\\pm$1.3</td><td>7.631$\\pm$.020</td><td>2076.7$\\pm$47.0</td><td>1067.7$\\pm$68.1</td><td>52.5$\\pm$3.8</td><td>1.3$\\pm$0.1</td><td>0.9$\\pm$0.1</td></tr><tr><td>IV</td><td>C. concholepas</td><td>Las Cruces</td><td>25 Jan</td><td>400</td><td>16.5$\\pm$1.0</td><td>34.6$\\pm$0.8</td><td>8.063$\\pm$.021</td><td>2265.0$\\pm$25.1</td><td>376.8$\\pm$20.0</td><td>167.5$\\pm$6.1</td><td>4.0$\\pm$0.2</td><td>2.6$\\pm$0.1</td></tr><tr><td></td><td>Veliger larvae</td><td></td><td></td><td>700</td><td>16.4$\\pm$1.0</td><td>34.1$\\pm$0.7</td><td>7.822$\\pm$.030</td><td>2269.4$\\pm$20.3</td><td>716.8$\\pm$56.0</td><td>103.5$\\pm$6.0</td><td>2.5$\\pm$0.2</td><td>1.6$\\pm$0.1</td></tr><tr><td></td><td></td><td></td><td></td><td>1,000</td><td>16.5$\\pm$1.0</td><td>34.0$\\pm$0.6</td><td>7.689$\\pm$.041</td><td>2266.3$\\pm$21.2</td><td>1006.0$\\pm$99.1</td><td>78.6$\\pm$7.1</td><td>1.9$\\pm$0.2</td><td>1.2$\\pm$0.1</td></tr><tr><td>V</td><td>C. concholepas</td><td>Calfuco</td><td>13 Apr</td><td>400</td><td>15.6$\\pm$1.7</td><td>33.5$\\pm$0.9</td><td>8.061$\\pm$.021</td><td>2264.7$\\pm$46.1</td><td>382.3$\\pm$21.2</td><td>159.0$\\pm$9.1</td><td>3.8$\\pm$0.2</td><td>2.5$\\pm$0.1</td></tr><tr><td></td><td>Veliger larvae</td><td></td><td></td><td>700</td><td>15.6$\\pm$1.7</td><td>33.5$\\pm$0.9</td><td>7.823$\\pm$.020</td><td>2268.5$\\pm$40.2</td><td>718.2$\\pm$74.1</td><td>99.3$\\pm$8.2</td><td>2.4$\\pm$0.2</td><td>1.5$\\pm$0.1</td></tr><tr><td></td><td></td><td></td><td></td><td>1,000</td><td>15.7$\\pm$1.7</td><td>33.3$\\pm$1.0</td><td>7.699$\\pm$.041</td><td>2264.3$\\pm$41.1</td><td>980.6$\\pm$97.0</td><td>77.0$\\pm$7.3</td><td>1.9$\\pm$0.2</td><td>1.2$\\pm$0.1</td></tr><tr><td>VI</td><td>C. concholepas</td><td>Calfuco</td><td>15 Apr</td><td>400</td><td>15.6$\\pm$1.7</td><td>33.5$\\pm$0.9</td><td>8.062$\\pm$.020</td><td>2264.7$\\pm$46.0</td><td>382.3$\\pm$21.0</td><td>159.0$\\pm$9.0</td><td>3.8$\\pm$0.2</td><td>2.5$\\pm$0.1</td></tr><tr><td></td><td>Veliger larvae</td><td></td><td></td><td>700</td><td>15.6$\\pm$1.7</td><td>33.5$\\pm$0.9</td><td>7.821$\\pm$.021</td><td>2268.5$\\pm$40.0</td><td>718.2$\\pm$74.0</td><td>99.3$\\pm$8.1</td><td>2.4$\\pm$0.2</td><td>1.5$\\pm$0.1</td></tr><tr><td></td><td></td><td></td><td></td><td>1,000</td><td>15.8$\\pm$1.7</td><td>33.3$\\pm$1.0</td><td>7.710$\\pm$.041</td><td>2264.3$\\pm$41.1</td><td>980.6$\\pm$97.0</td><td>77.0$\\pm$7.1</td><td>1.9$\\pm$0.2</td><td>1.2$\\pm$0.1</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Exp"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Species"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Location"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3016" ]
+  }
+}

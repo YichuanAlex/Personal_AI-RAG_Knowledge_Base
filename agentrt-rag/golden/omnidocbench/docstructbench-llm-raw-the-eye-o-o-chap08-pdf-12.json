@@ -1,0 +1,104 @@
+{
+  "docId" : "docstructbench-llm-raw-the-eye-o-o-chap08-pdf-12",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-the-eye-o.O-chap08.pdf_12.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 8,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table", "title", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Creating Dialog Boxes",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Dialog boxes may be created in one of two ways:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Using the function GetNewDialog, which takes descriptive information about the dialog from dialog ('DLOG') and extende",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Historical Note",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The extended dialog resource and the NewFeaturesDialog function were introduced with OS 8 and the Appearance Manager. Ne",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If NULL is specified as the second parameter in the GetNewDialog call, GetNewDialog itself creates a nonrelocatable bloc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Regardless of which method is used to create the dialog, a dialog structure and a window structure will be created, and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The Dialog Structure",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "8-12",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Version 2.2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Dialogs and Alerts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t8",
+      "rows" : 5,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>Constant</td><td>Value</td><td>Meaning</td></tr><tr><td>kAlertStdAlertOKButton</td><td>1</td><td>The OK push button. The default text for this push button is “OK”.</td></tr><tr><td>kAlertStdAlertCancelButton</td><td>2</td><td>The Cancel push button(optional). The default text for this push button is “Cancel”.</td></tr><tr><td>kAlertStdAlertOtherButton</td><td>3</td><td>A third push button(optional). The default text for this push button is “Don't Save”.</td></tr><tr><td>kAlertStdAlertHelpButton</td><td>4</td><td>The Help push button(optional).</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Constant"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Value"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Meaning"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=13" ]
+  }
+}

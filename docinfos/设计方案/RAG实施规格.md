@@ -1,9 +1,15 @@
 # RAG / Knowledge 模块实施规格（交付 DeepSeek 执行）
 
-> 版本：v0.1 · 日期：2026-06-30 · 状态：**编写中（分段沉淀）**
+> 版本：v0.2 · 日期：2026-07-06 · 状态：**Phase 1/2 已完成，Phase 3 进行中**
 > 角色分工：**规划与文档**由架构方（本文作者）负责；**编码执行**由 DeepSeek 按本文落地。
 > 定调结论：**对齐 [`记忆设计.md`](./记忆设计.md) v2.0 的 Knowledge/RAG 定位**；[`RAG设计.md`](./RAG设计.md) 的本体驱动 RAG / GraphRAG 列为**远期 Phase、评估数据驱动按需启用**，本期不实现。
 > 关联：[`记忆设计.md`](./记忆设计.md)（Memory≠Knowledge 分层、knowledge_search、embedding 配置）· [`嵌入集成.md`](./嵌入集成.md)（S1/S3 可插拔交付形态）· [`对接标准.md`](./对接标准.md)（Bundle 资源包）
+> 
+> **当前代码实现见 [`agentrt-rag/`](../../agentrt-rag/) 模块：**
+> - ParserEngine SPI + PdfBoxParserEngine / DoclingParserEngine / MinerUParserEngine
+> - VisionCrossChecker 视觉交叉质检（豆包/Qwen-VL）
+> - QualityGate 质量门禁（乱码检测 + block 级规则）
+> - BGE-M3 Embedding + RRF Hybrid Retrieval + BGE-Reranker
 
 ---
 

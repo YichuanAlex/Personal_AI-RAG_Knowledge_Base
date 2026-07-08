@@ -1,0 +1,117 @@
+{
+  "docId" : "book-en-melvyn-b-nathanson-elementary-methods-in-number-theory-0100",
+  "sourcePath" : "omnidocbench:book_en_国外数学教材-数论-Melvyn B. Nathanson—Elementary Methods in Number Theory_0100.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 11,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "text", "text", "table", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Proof. This follows immediately from Theorem 3.3, since $(\\mathbf{Z}/p\\mathbf{Z})^{\\times} = p - 1$. □",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The following table lists the primitive roots for the first six primes.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Let $p$ be a prime, and let $g$ be a primitive root modulo $p$. If $a$ is an integer not divisible by $p$,then there exi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "This integer $k$ is called the index of $a$ with respect to the primitive root $g$, and is denoted by",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If $k1$ and $k2$ are any integers such that $k1 \\leq k2$ and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "then",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and so",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "88",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3. Primitive Roots and Quadratic Reciprocity",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t3",
+      "rows" : 7,
+      "cols" : 3,
+      "html" : "<table><thead><tr><td>p</td><td>φ(\uD835\uDC5D-1)</td><td>primitive roots</td></tr></thead><tbody><tr><td>2</td><td>1</td><td>1</td></tr><tr><td>3</td><td>1</td><td>2</td></tr><tr><td>5</td><td>2</td><td>2,3</td></tr><tr><td>7</td><td>2</td><td>3,5</td></tr><tr><td>11</td><td>4</td><td>2,6,7,8</td></tr><tr><td>13</td><td>4</td><td>2,6,7,11</td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "p"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "φ(\uD835\uDC5D-1)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "primitive roots"
+      } ]
+    }, {
+      "tableId" : "t20",
+      "rows" : 7,
+      "cols" : 4,
+      "html" : "<table>\n    <thead>\n        <tr>\n            <th>a</th>\n            <th>ind<sub>2</sub>(a)</th>\n            <th>a</th>\n            <th>ind<sub>2</sub>(a)</th>\n        </tr>\n    </thead>\n    <tbody>\n        <tr>\n            <td>1</td>\n            <td>0</td>\n            <td>7</td>\n            <td>11</td>\n        </tr>\n        <tr>\n            <td>2</td>\n            <td>1</td>\n            <td>8</td>\n            <td>3</td>\n        </tr>\n        <tr>\n            <td>3</td>\n            <td>4</td>\n            <td>9</td>\n            <td>8</td>\n        </tr>\n        <tr>\n            <td>4</td>\n            <td>2</td>\n            <td>10</td>\n            <td>10</td>\n        </tr>\n        <tr>\n            <td>5</td>\n            <td>9</td>\n            <td>11</td>\n            <td>7</td>\n        </tr>\n        <tr>\n            <td>6</td>\n            <td>5</td>\n            <td>12</td>\n            <td>6</td>\n        </tr>\n    </tbody>\n</table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "a"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "ind2(a)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "a"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=101" ]
+  }
+}

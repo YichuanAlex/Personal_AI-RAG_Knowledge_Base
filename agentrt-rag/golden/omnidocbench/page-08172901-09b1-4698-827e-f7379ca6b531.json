@@ -1,0 +1,66 @@
+{
+  "docId" : "page-08172901-09b1-4698-827e-f7379ca6b531",
+  "sourcePath" : "omnidocbench:page-08172901-09b1-4698-827e-f7379ca6b531.png",
+  "docType" : "book",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "text", "text", "formula", "formula", "formula", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "第5章 向量:从欧几里得到丘比特",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "97",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "解:题目里给了 $P \\left( x { 0 } , y { 0 } , z { 0 } \\right)$ 跟 $\\pmb { n } = \\left( { a } , b , c \\right)$ ,所以我们只需直接代入上述公式:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "化简之后变成",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "例题2 你的表哥说地板应该没问题,准是你的法向量歪了.于是哥儿俩走出厨房,来到格局呈三角形的客厅,一起量得三个角落的位置分别是 $P ( 1 , 2, 3 )$、$Q(5,0,1)$及 $R ( 0 , 4 , 1 )$ ,试利用这三个点,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "解:题目给了我们三个点,但是没有法向量 $\\pmb { n }$ ,所以当务之急是要先求出$\\pmb { n }$ 来.如图5.18所示,由于三个点全在地板平面上,因此向量$\\overrightarrow {PQ}$跟$\\overright",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图5.18 法向量就是向量$\\overrightarrow {PQ}$跟$\\overrightarrow {PR}$的叉积",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "docId" : "page-91460e0a-922c-4f9b-9d11-d1a7981c3a05",
+  "sourcePath" : "omnidocbench:page-91460e0a-922c-4f9b-9d11-d1a7981c3a05.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 4,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "title", "title", "title", "text", "title", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "招商银行股份有限公司",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "截至二零一一年十二月三十一日止年度的财务报表",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "财务报表附注",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(除特别注明外,货币单位均以人民币百万元列示)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "58 关联方关系及交易(续)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(a)主要关联方概况(续)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(iii)本行董事及监事任职的企业除上述关联方外共计101家.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(b)重大关联方交易款项余额",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本集团与关联公司交易的条件及利率均按本集团业务的一般规定执行.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(i) 与本集团关联公司的交易余额",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第222页",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table><tr><td rowspan=\"2\">关联方名称</td><td colspan=\"2\">2011 年</td><td colspan=\"2\">2010 年</td></tr><tr><td>交易余额</td><td>占有关同类交易余额比例%</td><td>交易余额</td><td>占有关同类交易余额比例%</td></tr><tr><td>股东贷款合计</td><td>500</td><td>0.03</td><td>-</td><td>0.00</td></tr><tr><td>招商局集团控制公司(不含以上股东)合计</td><td>4,718</td><td>0.29</td><td>3,819</td><td>0.27</td></tr><tr><td>联营公司及合营公司合计(不含以上股东)</td><td>14</td><td>0.00</td><td>16</td><td>0.00</td></tr><tr><td>董监事任职的公司合计(不含以上股东)</td><td>3,428</td><td>0.21</td><td>2,786</td><td>0.19</td></tr><tr><td></td><td>8,660</td><td>0.53</td><td>6,621</td><td>0.46</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "关联方名称"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2011 年"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2010 年"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

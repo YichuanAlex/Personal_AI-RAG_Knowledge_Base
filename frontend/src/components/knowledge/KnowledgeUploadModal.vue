@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { C } from '@/theme/colors'
 import { Z } from '@/constants/zIndex'
-import { uploadKnowledgeFile, uploadKnowledge, retrieveTest } from '@/api/knowledgeApi'
+import { uploadKnowledgeFile, uploadKnowledge, retrieveTest, uploadKnowledgeFileAsync, uploadKnowledgeAsync, pollIngestStatus, type KnowledgeIngestJob } from '@/api/knowledgeApi'
 import type { KnowledgeUploadResult, KnowledgeRetrieveHit } from '@/types/knowledge'
 import {
   X, FileUp, FileText, Settings, CheckCircle2, AlertTriangle,
@@ -136,33 +136,48 @@ const uploading = ref(false)
 const uploadProgress = ref(0)
 const uploadResults = ref<{ name: string; result: KnowledgeUploadResult | null; error?: string }[]>([])
 const allDone = ref(false)
+// 页级 OCR 进度描述(异步摄入)
+const progressStage = ref('')
 
 async function doUpload() {
   if (!props.directory) { ElMessage.error('请先选择工作空间'); return }
   uploading.value = true; uploadProgress.value = 0; uploadResults.value = []; allDone.value = false
+  progressStage.value = ''
 
   try {
     if (isTextMode.value) {
-      const r = await uploadKnowledge({
+      progressStage.value = '提交中'
+      const jobId = await uploadKnowledgeAsync({
         directory: props.directory,
         title: titleInput.value || undefined,
         content: textContent.value,
         collection: collectionInput.value || 'default',
       })
-      uploadResults.value = [{ name: titleInput.value || '文本', result: r }]
+      const job = await pollIngestStatus(jobId, (j: KnowledgeIngestJob) => {
+        uploadProgress.value = j.percent
+        progressStage.value = j.stage
+      })
+      uploadResults.value = [{ name: titleInput.value || '文本', result: job.result || null, error: job.status === 'failed' ? (job.error || undefined) : undefined }]
       uploadProgress.value = 100
     } else {
       const results: typeof uploadResults.value = []
       const total = selectedFiles.value.length
       for (let i = 0; i < total; i++) {
         const file = selectedFiles.value[i]
+        progressStage.value = `文件 ${i + 1}/${total}: ${file.name}`
         try {
-          const r = await uploadKnowledgeFile(
+          const jobId = await uploadKnowledgeFileAsync(
             props.directory, file,
             total === 1 ? titleInput.value || undefined : undefined,
             collectionInput.value || 'default'
           )
-          results.push({ name: file.name, result: r })
+          const job = await pollIngestStatus(jobId, (j: KnowledgeIngestJob) => {
+            // 单文件进度映射到整体:当前文件占 1/total
+            const fileFraction = j.percent / 100
+            uploadProgress.value = Math.round(((i + fileFraction) / total) * 100)
+            progressStage.value = `文件 ${i + 1}/${total} · ${j.stage}`
+          })
+          results.push({ name: file.name, result: job.result || null, error: job.status === 'failed' ? (job.error || undefined) : undefined })
         } catch (e: any) {
           results.push({ name: file.name, result: null, error: e.message || '上传失败' })
         }
@@ -171,6 +186,7 @@ async function doUpload() {
       uploadResults.value = results
     }
     allDone.value = true
+    progressStage.value = ''
     const ok = uploadResults.value.filter(r => r.result && r.result.status !== 'failed').length
     if (ok === uploadResults.value.length) ElMessage.success(`已上传 ${uploadResults.value.length} 个文档`)
     else ElMessage.warning(`${ok}/${uploadResults.value.length} 个文档上传成功`)
@@ -579,30 +595,103 @@ const progressText = computed(() => {
                 <!-- Progress bar -->
                 <div v-if="uploading" :style="{ padding: '16px', borderRadius: '9px', background: C.panelAlt, border: `1px solid ${C.border}` }">
                   <div :style="{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }">
-                    <span :style="{ fontSize: '13px', fontWeight: 600, color: C.text }">正在处理…</span>
+                    <span :style="{ fontSize: '13px', fontWeight: 600, color: C.text }">{{ progressStage || '正在处理…' }}</span>
                     <span :style="{ fontSize: '12px', color: C.accentStrong, fontWeight: 600 }">{{ uploadProgress }}%</span>
                   </div>
                   <div :style="{ height: '6px', borderRadius: '3px', background: C.border, overflow: 'hidden' }">
                     <div :style="{ height: '100%', borderRadius: '3px', background: C.accent, width: uploadProgress + '%', transition: 'width 0.3s' }" />
                   </div>
+                  <div :style="{ fontSize: '11px', color: C.textMute, marginTop: '8px' }">
+                    PDF 采用 PaddleOCR-VL 本地识别,大文档耗时较长(单页约 1-1.5 分钟),请耐心等待
+                  </div>
                 </div>
                 <!-- Results -->
                 <div v-for="r in uploadResults" :key="r.name"
-                  :style="{ padding: '12px 14px', borderRadius: '8px', background: r.error || r.result?.status === 'failed' ? C.dangerSoft : C.accentSoft, border: `1px solid ${r.error || r.result?.status === 'failed' ? C.danger + '30' : C.accentStrong + '30'}` }">
-                  <div :style="{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }">
-                    <component :is="r.error || r.result?.status === 'failed' ? AlertTriangle : CheckCircle2" :size="14"
+                  :style="{ padding: '16px', borderRadius: '10px', background: r.error || r.result?.status === 'failed' ? C.dangerSoft : C.panelAlt, border: `1px solid ${r.error || r.result?.status === 'failed' ? C.danger + '30' : C.border}` }">
+                  <!-- Header -->
+                  <div :style="{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }">
+                    <component :is="r.error || r.result?.status === 'failed' ? AlertTriangle : CheckCircle2" :size="16"
                       :style="{ color: r.error || r.result?.status === 'failed' ? C.danger : C.accentStrong }" />
-                    <span :style="{ fontSize: '13px', fontWeight: 600, color: r.error || r.result?.status === 'failed' ? C.danger : C.accentStrong }">{{ r.name }}</span>
-                    <span v-if="r.result && !r.error" :style="{ fontSize: '11px', color: C.textMute }">{{ r.result.format }} · {{ r.result.chunks }} 片段 · {{ r.result.embedded }} 向量化</span>
+                    <span :style="{ fontSize: '14px', fontWeight: 700, color: r.error || r.result?.status === 'failed' ? C.danger : C.text }">{{ r.name }}</span>
                   </div>
+                  <!-- Error -->
                   <div v-if="r.error" :style="{ fontSize: '12px', color: C.danger }">{{ r.error }}</div>
+                  <!-- Quality dashboard -->
+                  <template v-if="r.result?.quality && !r.error">
+                    <!-- Score bar -->
+                    <div :style="{ marginBottom: '14px' }">
+                      <div :style="{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }">
+                        <span :style="{ fontSize: '12px', fontWeight: 600, color: C.textDim }">质量评分</span>
+                        <span :style="{ fontSize: '12px', fontWeight: 700, color: r.result.quality.qualityScore >= 60 ? C.accentStrong : (r.result.quality.qualityScore >= 30 ? '#d97706' : C.danger) }">{{ r.result.quality.qualityScore }}/100</span>
+                      </div>
+                      <div :style="{ height: '6px', borderRadius: '3px', background: C.border, overflow: 'hidden' }">
+                        <div :style="{
+                          height: '100%', borderRadius: '3px',
+                          width: r.result.quality.qualityScore + '%',
+                          background: r.result.quality.qualityScore >= 60 ? C.accent : (r.result.quality.qualityScore >= 30 ? '#d97706' : C.danger),
+                          transition: 'width 0.5s',
+                        }" />
+                      </div>
+                    </div>
+                    <!-- Stats grid -->
+                    <div :style="{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '8px' }">
+                      <div :style="{ padding: '8px', borderRadius: '6px', background: C.panel, textAlign: 'center' }">
+                        <div :style="{ fontSize: '10px', color: C.textMute, marginBottom: '2px' }">向量化率</div>
+                        <div :style="{ fontSize: '15px', fontWeight: 700, color: r.result.quality.embeddingRatio >= 0.8 ? C.accentStrong : (r.result.quality.embeddingRatio >= 0.5 ? '#d97706' : C.danger) }">{{ (r.result.quality.embeddingRatio * 100).toFixed(0) }}%</div>
+                      </div>
+                      <div :style="{ padding: '8px', borderRadius: '6px', background: C.panel, textAlign: 'center' }">
+                        <div :style="{ fontSize: '10px', color: C.textMute, marginBottom: '2px' }">中文占比</div>
+                        <div :style="{ fontSize: '15px', fontWeight: 700, color: r.result.quality.chineseCharRatio >= 0.3 ? C.accentStrong : C.textDim }">{{ (r.result.quality.chineseCharRatio * 100).toFixed(0) }}%</div>
+                      </div>
+                      <div :style="{ padding: '8px', borderRadius: '6px', background: C.panel, textAlign: 'center' }">
+                        <div :style="{ fontSize: '10px', color: C.textMute, marginBottom: '2px' }">均块长</div>
+                        <div :style="{ fontSize: '15px', fontWeight: 700, color: r.result.quality.avgChunkChars >= 100 ? C.accentStrong : C.textDim }">{{ r.result.quality.avgChunkChars }} 字</div>
+                      </div>
+                    </div>
+                    <!-- Detailed stats -->
+                    <div :style="{ display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: '11px', color: C.textDim }">
+                      <span>{{ r.result.chunks }} 片段</span>
+                      <span>{{ r.result.embedded }} 已嵌入</span>
+                      <span>{{ r.result.parsedChars }} 字符</span>
+                      <span v-if="r.result.quality.shortChunks > 0">短块 {{ r.result.quality.shortChunks }}</span>
+                      <span v-if="r.result.quality.emptyChunks > 0" :style="{ color: C.danger }">空块 {{ r.result.quality.emptyChunks }}</span>
+                    </div>
+                    <!-- Parser info -->
+                    <div v-if="r.result.parserName" :style="{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', fontSize: '12px' }">
+                      <span :style="{ color: C.textMute }">解析引擎</span>
+                      <span :style="{ fontWeight: 600, color: r.result.parserAvailable ? '#059669' : C.danger }">
+                        {{ r.result.parserName }}{{ r.result.parserVersion ? ' v' + r.result.parserVersion : '' }}
+                      </span>
+                      <span :style="{ fontSize: '10px', fontWeight: 600, padding: '1px 6px', borderRadius: '3px',
+                        color: r.result.parserAvailable ? '#059669' : C.danger,
+                        background: r.result.parserAvailable ? '#d1fae5' : '#fee2e2' }">
+                        {{ r.result.parserAvailable ? '正常' : '不可用' }}
+                      </span>
+                    </div>
+                    <!-- Warnings -->
+                    <div v-if="r.result.quality.warnings?.length" :style="{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }">
+                      <span v-for="w in r.result.quality.warnings" :key="w"
+                        :style="{ padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 600,
+                          background: w === 'low_embedding_rate' || w === 'empty_chunks_detected' ? C.dangerSoft : '#fef3c7',
+                          color: w === 'low_embedding_rate' || w === 'empty_chunks_detected' ? C.danger : '#92400e' }">
+                        {{ {
+                          low_embedding_rate: '嵌入率低',
+                          many_short_chunks: '多短片段',
+                          empty_chunks_detected: '存在空片段',
+                          low_chinese_content: '中文内容少'
+                        }[w] ?? w }}
+                      </span>
+                    </div>
+                  </template>
                 </div>
               </div>
 
               <!-- Done message -->
               <div v-if="allDone" :style="{ padding: '20px', borderRadius: '10px', background: C.accentSoft, border: `1px solid ${C.accentStrong}30`, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'center' }">
                 <CheckCircle2 :size="32" :style="{ color: C.accentStrong }" />
-                <div :style="{ fontSize: '15px', fontWeight: 700, color: C.accentStrong }">🎉 文档已上传</div>
+                <div :style="{ fontSize: '15px', fontWeight: 700, color: C.accentStrong, display: 'flex', alignItems: 'center', gap: '6px' }">
+                  <CheckCircle2 :size="18" :style="{ color: C.accentStrong }" />文档已上传
+                </div>
                 <div :style="{ fontSize: '13px', color: C.textDim }">
                   文档已上传至知识库，您可以在知识库的文档列表中找到它。
                 </div>

@@ -1,0 +1,106 @@
+{
+  "docId" : "newspaper-35bdaa11dec104ccbdc9e19ac8527d21-1",
+  "sourcePath" : "omnidocbench:newspaper_35bdaa11dec104ccbdc9e19ac8527d21_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 15,
+      "text" : 63,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "三品一标 展台",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "成都明年蔬菜可实现溯源",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "从明年起,四川省成都市将逐步实现放养鸡,食用油和蔬的溯源.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "笔者近日从成都市食品安全办公室获悉明年成都将逐步实现放养鸡,食用油和蔬菜的溯源.该市食品安全办公室相关负责人介绍,目前.生猪追溯体系覆盖点已达8710个,全市 72家定点屠宰企业供应中心城区的猪肉全部绑定溯源芯片,生猪检验检疫率达到100%",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在生猪追溯体系初步完善的基础上:成都市确定了放养鸡追溯体系实施方案:今年年底前将开展第一批试点示范企业挂牌和佩戴鸡脚标工作.同时,相关部门已制定食用油溯源监管措施、溯源流程及技术方案.调研建议已报给市政府.目前包装好的桶装食用油已具备溯源条",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据统计,今年1月11月.该市开展食品质量安全监督性、评价性抽检和食品快速检测,总体合格率为98.66%.程智安",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "广西水产业品牌效应凸显",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "近年来,广西水产业得到较快发展.生产发展极大地促进了水产业品牌化建设,各地发挥资源优势.以产业育品牌.以销售促品牌.以品牌拓市场,水产业品牌战略呈现出良好的发展势头.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "农产品质量标准",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:赵广飞 电话:84396250",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E - mail: zgfbj888@126.com 版式制作:郑锦茹",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第7版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "农业部农产品质量安全监管局指导",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月16日 星期四",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

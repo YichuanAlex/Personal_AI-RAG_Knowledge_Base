@@ -1,0 +1,56 @@
+{
+  "docId" : "yanbaor2-ec10ef335b55af1612e6ab51b5ebdff506d496da9eb8c17c74fe2751661c22f7-pdf-1",
+  "sourcePath" : "omnidocbench:yanbaor2_ec10ef335b55af1612e6ab51b5ebdff506d496da9eb8c17c74fe2751661c22f7.pdf_1.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "元宇宙在政府支持下蓬勃发展",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数字经济已经成为国家战略.2021年,工信部提出要培育一批进军元宇宙等新兴领域的创新型中小企业;2022年,“元宇宙”成为全国两会热词,并进入武汉、合肥、成都等地方政府工作报告,截止目前,已有超过30个省市颁布了元宇宙相关的支持性政策.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "作为推动元宇宙发展的重要方式,元宇宙产业园正在各地推开.国内在建和建成的元宇宙产业园、基地、聚集区已超过20家,分布在北京、上海、广州、杭州、成都等地.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "新基建 筑未来 元宇宙篇",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

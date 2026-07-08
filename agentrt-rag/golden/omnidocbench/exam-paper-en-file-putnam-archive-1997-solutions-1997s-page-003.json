@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-1997-solutions-1997s-page-003",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_1997_Solutions_1997s_page_003.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "we have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By computing $s0 = 1, s1 = 1, s2 = 0$, we may easily verify by induction that $s{4j} = s{4j+1} = 1$ and $s{4j+2} =$ $s{4",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-5 Define the sequence $x1=2, xn=2^{x{n-1}}$ for $n>1$. It sufices to show that for every $n, xm \\equiv x{m+1} \\equiv \\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Write $n = 2^a b$, where $b$ is odd. It suffices to show that $xm \\equiv \\cdots$ modulo $2^a$ and modulo $b$, for some $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-6 The answer is $25/13$ . Place the triangle on the cartesian plane so that its vertices are at $C = ( 0 , 0 ) , A = (",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and that $AD < CD$ . In any dissection of the triangle into four parts, some two of $A , B , C , D , E$ must belong to t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We now exhibit a dissection with least diameter $25/13$. (Some variations of this dissection are possible.) Put $F=( 15/",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "are all at most $25/13$. This can be checked by a long numerical calculation, which we omit in favor of some shortcuts:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

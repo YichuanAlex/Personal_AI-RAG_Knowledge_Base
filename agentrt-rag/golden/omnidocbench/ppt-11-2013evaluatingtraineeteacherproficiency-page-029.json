@@ -1,0 +1,46 @@
+{
+  "docId" : "ppt-11-2013evaluatingtraineeteacherproficiency-page-029",
+  "sourcePath" : "omnidocbench:PPT_11.2013EvaluatingTraineeteacherproficiency_page_029.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Yilmaz 2011 looked at the relationships between Turkish primary and secondary school teachers' perceptions of self-effic",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Results indicated that teachers' perceived efficacy was correlated with their self-reported English proficiency",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Turkey UNIVERSITY OF LEEDS",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=30" ]
+  }
+}

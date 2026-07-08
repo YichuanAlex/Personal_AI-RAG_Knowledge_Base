@@ -1,5 +1,10 @@
 # 基于本体的 RAG 与 GraphRAG 设计方案
 
+> **DEPRECATED（已废弃）**  
+> 本文档描述的本体驱动 RAG（OWL/SWRL/Neo4j/GraphRAG）为远期设想，本期不实现。  
+> 当前实施方案以 [`RAG实施规格.md`](./RAG实施规格.md) 为准。  
+> 源码实现见 [`agentrt-rag/`](../../agentrt-rag/) 模块。
+
 ---
 
 ## 一、本体驱动的 RAG 架构

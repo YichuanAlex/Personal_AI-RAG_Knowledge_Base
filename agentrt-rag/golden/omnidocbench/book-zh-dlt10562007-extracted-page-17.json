@@ -1,0 +1,76 @@
+{
+  "docId" : "book-zh-dlt10562007-extracted-page-17",
+  "sourcePath" : "omnidocbench:book_zh_DLT10562007_extracted_page_17.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 12
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "formula", "text", "formula", "formula", "text", "text", "text", "title", "text", "formula", "formula", "text", "formula", "formula", "title", "text", "formula", "formula", "text", "text", "title", "text", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "DL/T 1056 — 2007",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C.2.9 单元机组模拟量控制系统可用率的统计工作宜借助编入分散控制系统(DCS)的程序自动进行统计,非DCS机组可不统计可用率.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C.3 热工保护、连锁的统计方法",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C.3.1 热工保护系统投入率的计算见公式C.6.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(C.6)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C.3.2 热工保护系统正确动作率的计算见公式C.7.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(C.7)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C.3.3 保护系统统计方法按引起主辅设备跳闸的保护条件统计,一个条件为一套保护.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "14",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=18" ]
+  }
+}

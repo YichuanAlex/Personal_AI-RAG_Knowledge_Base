@@ -1,0 +1,81 @@
+{
+  "docId" : "page-014f6999-c15c-41e8-8d06-47d7523fe352",
+  "sourcePath" : "omnidocbench:page-014f6999-c15c-41e8-8d06-47d7523fe352.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 6,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "figure", "figure", "text", "figure", "text", "figure", "text", "text", "figure", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "权力违法必追责",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "国家机关行使职权时违反法律规定的行为,便是违法行为.对于国家机关的违法行为,要及时依法纠正,防止因国家机关违法行使职权给国家和人民的利益造成损失.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "活动园",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "王欣的爸爸刚刚开了一家饭馆,区市场监督管理部门的工作人员检查时,认为饭馆的厨房不符合卫生标准,吊销了饭馆的许可证.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我不服,要去告他们.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "认罚吧!老百姓哪能告政府?就是告也告不赢.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "你赞成王欣妈妈的观点吗?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "王欣的爸爸不服区市场监督管理部门的行政处罚,起诉到法院.法院判决认定:行政机关的处罚决定事实不清,证据不足,依法予以撤销.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "你知道法院是依据哪部法律作出的判决吗?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "70",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

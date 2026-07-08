@@ -1,0 +1,76 @@
+{
+  "docId" : "page-a6d06208-475c-4c6e-9d84-858f7e2ecf72",
+  "sourcePath" : "omnidocbench:page-a6d06208-475c-4c6e-9d84-858f7e2ecf72.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 18
+    },
+    "readingOrder" : [ "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "text", "formula", "text", "text", "formula", "text", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Therefore, taking the expectation of both sides of the above equation over $ {\\theta }{k + 1} $ conditioned on $ {\\mathc",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where the equations $(i)$ and $(ii)$ use the facts that $ \\mathbb{E}\\left\\lbrack {{I}{1,k} \\mid {\\mathcal{F}}{k}}\\right\\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then we are ready to prove the results on the sample complexity of Algorithm 1.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Theorem 4.6. Suppose Assumptions 1.1 and 4.1 hold, and the step sizes are chosen as$ {\\alpha }{k} = {s}{1}{b}{k} = \\frac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $J{0}:=h(X{0})-h(X{*})+L{W}^{2}\\C(X{0})-Y{0}\\^{2}$and$X{*}\\in\\arg\\min{X\\in\\mathbb{R}^{n\\times p}}h(X)$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proof. We first define the auxiliary variables $ \\left\\{ {J}{k}\\right\\} $ as follows,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then by the update scheme in Algorithm 1, we have,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Let $ {\\bar{D}}{k} \\mathrel{\\text{:=}} {W}{{\\xi }{k},{\\theta }{k}}\\left( {{X}{k},C\\left( {X}{k}\\right) }\\right) $ . Taki",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "18",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

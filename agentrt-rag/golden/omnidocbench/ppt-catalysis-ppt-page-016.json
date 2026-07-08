@@ -1,0 +1,54 @@
+{
+  "docId" : "ppt-catalysis-ppt-page-016",
+  "sourcePath" : "omnidocbench:PPT_Catalysis.ppt_page_016.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 0,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "General Composition of Catalyst System",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "t2",
+      "rows" : 6,
+      "cols" : 3,
+      "html" : "<table><thead><tr><td>Group I – III Metals</td><td>Transition Metals</td><td>Additives</td></tr></thead><tbody><tr><td>$\\text{AlEt}_3$</td><td>$\\text{TiCl}_4$</td><td>$\\text{H}_2$</td></tr><tr><td>$\\text{Et}_2\\text{AlCl}$<br/>$\\text{EtAlCl}_2$</td><td>$\\alpha, \\gamma, \\delta \\text{TiCl}_3$<br/>$\\text{MgCl}_2 \\text{Support}$</td><td>$\\text{O}_2, \\text{H}_2\\text{O}$<br/>$\\bf{R-C}\\equiv\\text{CH}$</td></tr><tr><td>$\\text{i-Bu}_3\\text{Al}$</td><td>$\\text{VCl}_3, \\text{VoCl}_3,$<br/>$\\text{V(AcAc)}_3$</td><td>$\\text{R-OH}$<br/>Phenols</td></tr><tr><td>$\\text{Et}_2\\text{Mg}$<br/>$\\text{Et}_2\\text{Zn}$</td><td>Titanocene dichloride<br/>$\\text{Ti(OiBu)}_4$</td><td>$\\text{R}_3\\text{N}, \\text{R}_2\\text{O}, \\text{R}_3\\text{P}$<br/>Aryl esters</td></tr><tr><td>$\\text{Et}_4\\text{Pb}$</td><td>$(\\text{Mo}, \\text{Cr}, \\text{Zr}, \\text{W}, \\text{Mn},$<br/>$\\text{Ni})$</td><td>HMPA, DMF</td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Group I – III Metals"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Transition Metals"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Additives"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=17" ]
+  }
+}

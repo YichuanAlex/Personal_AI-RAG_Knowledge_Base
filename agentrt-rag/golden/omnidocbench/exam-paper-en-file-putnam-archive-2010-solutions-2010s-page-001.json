@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2010-solutions-2010s-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2010_Solutions_2010s_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 24,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 8
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "formula", "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Solutions to the 71st William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 4, 2010",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Kiran Kedlaya and Lenny Ng",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-1 The largest such $k$ is $\\lfloor \\frac{n+1}{2} \\rfloor = \\lceil \\frac{n}{2} \\rceil$. For n even, this value is achie",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "for $n$ odd, it is achieved by the partition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "One way to see that this is optimal is to note that the common sum can never be less than $n$, since $n$ itself belongs",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Remark.A much subtler question would be to find the smallest $k$ (as a function of $n$ )for which no such arrangement ex",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-2 The only such functions are those of the form $f(x) =$ $cx + d$ for some real numbers $c, d$ (for which the property",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

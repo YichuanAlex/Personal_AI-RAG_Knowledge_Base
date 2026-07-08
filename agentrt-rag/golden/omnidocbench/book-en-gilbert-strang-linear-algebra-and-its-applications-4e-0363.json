@@ -1,0 +1,81 @@
+{
+  "docId" : "book-en-gilbert-strang-linear-algebra-and-its-applications-4e-0363",
+  "sourcePath" : "omnidocbench:book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0363.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "text", "formula", "text", "formula", "text", "text", "text", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Thus $Ak$ is positive definite. Its eigenvalues (not the same $\\lambda1$!) must be positive. Its determinant is their pr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If condition Ⅲ holds, so does condition Ⅳ: According to Section 4.4, the $k$ th pivot $dk$ is the ratio of $\\det Ak$ to",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If condition Ⅳ holds, so does conditionⅠ: We are given positive pivots, and must deduce that $x^T A x > 0$. This is what",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Example 1. Positive pivots 2, $\\frac{3}{2}$, and $\\frac{4}{3}$:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "I want to split $x^\\mathrm{T}Ax$ into $x^\\mathrm{T}LDL^\\mathrm{T}x$:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "So $x^{\\mathrm{T}}Ax$ is a sum of squares with the pivots 2, $\\frac{3}{2}$, and $\\frac{4}{3}$ as coefficients:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Those positive pivots in $D$ multiply perfect squares to make $x^{\\mathrm{T}}Ax$ positive. Thus condition Ⅳ implies cond",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It is beautiful that elimination and completing the square are actually the same. Elimination removes $x1$ from all late",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 6 Positive Definite Matrices",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "354",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=364" ]
+  }
+}

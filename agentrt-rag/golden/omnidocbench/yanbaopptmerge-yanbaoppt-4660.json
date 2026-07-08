@@ -1,0 +1,41 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-4660",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_4660.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "figure", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "活动内容",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "艾滋病宣传活动内容:艾滋病知识宣传活动,将艾滋病相关知识对居民进行讲解 ,提高大家对艾滋病的认识,能更好的关爱艾滋病患者和积极地预防艾滋病.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4661" ]
+  }
+}

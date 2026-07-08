@@ -1,0 +1,171 @@
+{
+  "docId" : "newspaper-the-globe-and-mail-2025-1-8-magazinesclubnew-page-014",
+  "sourcePath" : "omnidocbench:newspaper_The Globe and Mail - 2025-1-8@magazinesclubnew_page_014.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 13,
+      "text" : 33,
+      "table" : 5,
+      "figure" : 5,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "table", "text", "table", "figure", "text", "text", "table", "text", "title", "text", "text", "figure", "text", "text", "title", "text", "text", "text", "title", "title", "text", "title", "text", "text", "figure", "text", "title", "text", "title", "title", "text", "title", "text", "title", "text", "figure", "text", "title", "title", "text", "text", "title", "table", "text", "figure", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "WORLD FORECAST",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "LEGEND",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Daytime high, overnight low, and conditions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "NATIONAL FORECAST",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "SUDOKU",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "DIFFICULTY RATING: ★★★☆☆",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "© 2025 Andrews McMeel Syndication",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "INSTRUCTIONS",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "A14",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "O THE GLOBE AND MAIL WEDNESDAY, JANUARY 8, 2025",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 30,
+      "cols" : 7,
+      "html" : "<table><tr><td></td><td colspan=\"2\">TODAY</td><td colspan=\"2\">TOMORROW</td><td colspan=\"2\">FRIDAY</td></tr><tr><td>AMSTERDAM</td><td>6/0</td><td>PC</td><td>5/2</td><td>PC</td><td>6/1</td><td> RS</td></tr><tr><td>ATHENS</td><td>16/11</td><td>C</td><td>16/10</td><td>PC</td><td>16/11</td><td>S</td></tr><tr><td>BANGKOK</td><td>33/23</td><td>S</td><td>34/24</td><td>S</td><td>32/22</td><td>S</td></tr><tr><td>BELING</td><td>-1/-7</td><td>S</td><td>1/-7</td><td>S</td><td>1/-5</td><td>S</td></tr><tr><td>BERLIN</td><td>4/0</td><td>PC</td><td>2/0</td><td>SN</td><td>2/-1</td><td>C</td></tr><tr><td>BRUSSELS</td><td>3/-1</td><td>C</td><td>2/-2</td><td>PC</td><td>1/-3</td><td>PC</td></tr><tr><td>COPENHAGEN</td><td>5/2</td><td>PC</td><td>3/1</td><td>PC</td><td>2/0</td><td>SN</td></tr><tr><td>FRANKFURT</td><td>1/1</td><td>SN</td><td>8/-3</td><td>R</td><td>0/-7</td><td>PC</td></tr><tr><td>HONG KONG</td><td>19/14</td><td>S</td><td>19/10 </td><td>S</td><td>16/12 </td><td>S</td></tr><tr><td>JERUSALEM</td><td>14/8</td><td>S</td><td>14/7</td><td>S</td><td>14/8</td><td>S</td></tr><tr><td>LAS VEGAS</td><td>15/5</td><td>S</td><td>15/3</td><td>S</td><td>13/3</td><td>S</td></tr><tr><td>LONDON</td><td>3/-1</td><td>C</td><td>4/0</td><td>S</td><td>2/1</td><td>PC</td></tr><tr><td>LOS ANGELES</td><td>18/12 </td><td>PC</td><td>20/13</td><td>S</td><td>18/13</td><td>S</td></tr><tr><td>MADRID</td><td>10/9</td><td>SH</td><td>13/7</td><td>C</td><td>13/8</td><td>PC</td></tr><tr><td>MIAMI</td><td>23/10 </td><td>S</td><td>20/9</td><td>S</td><td>22/18</td><td>SH</td></tr><tr><td>MOSCOW</td><td>3/0</td><td>SH</td><td>0/-2</td><td>PC</td><td>2/2</td><td>SN</td></tr><tr><td>NEW DELHI</td><td>19/9</td><td>S</td><td>20/9</td><td>S</td><td>20/13</td><td>S</td></tr><tr><td>NEWYORK</td><td>-2/-7</td><td>S</td><td>-1/-5</td><td>S</td><td>1/-4</td><td>S</td></tr><tr><td>NICE</td><td>17/9</td><td>S</td><td>17/9</td><td>S</td><td>15/9</td><td>PC</td></tr><tr><td>ORLANDO</td><td>16/4</td><td>S</td><td>13/6</td><td>S</td><td>19/15</td><td>S</td></tr><tr><td>PARIS</td><td>11/3</td><td>R</td><td>5/1</td><td>SH</td><td>5/2</td><td>C</td></tr><tr><td>PHOENIX</td><td>19/6</td><td>S</td><td>18/5</td><td>S</td><td>17/4</td><td>S</td></tr><tr><td>ROME</td><td>16/11</td><td>PC</td><td>16/9</td><td>R</td><td>16/8</td><td>S</td></tr><tr><td>SAN FRANCISCO</td><td>15/8</td><td>S</td><td>15/8</td><td>S</td><td>14/10</td><td>S</td></tr><tr><td>SEOUL</td><td>-1/-12</td><td>S</td><td>-8/-11</td><td>S</td><td>-3/-8</td><td>S</td></tr><tr><td>SINGAPORE</td><td>31/25</td><td>SH</td><td>30/25</td><td>SH</td><td>26/23</td><td>T</td></tr><tr><td>SYDNEY</td><td>23/19</td><td>SH</td><td>26/20</td><td>SH</td><td>26/21</td><td>SH</td></tr><tr><td>TOKYO</td><td>10/4</td><td>S</td><td>11/1</td><td>S</td><td>8/2</td><td>S</td></tr><tr><td>WASHINGTON</td><td>-1/-8</td><td>PC</td><td>-3/-7</td><td>S</td><td>-1/-3</td><td>PC</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "TODAY"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "TOMORROW"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "FRIDAY"
+      } ]
+    }, {
+      "tableId" : "t3",
+      "rows" : 7,
+      "cols" : 2,
+      "html" : "<table><tr><td>C CLOUDY</td><td>RS RAIN/SNOW</td></tr><tr><td>FG FOG</td><td>S SUN</td></tr><tr><td>FR FREEZING RAIN</td><td>SN SNOW</td></tr><tr><td>HZ HAZE</td><td>SF SNOW FLURRIES</td></tr><tr><td>NA NOT AVAILABLE</td><td>SH SHOWERS</td></tr><tr><td>PC PARTLY CLOUDY</td><td>T THUNDERSTORMS</td></tr><tr><td>R RAIN</td><td>W WINDY</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "C CLOUDY"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "RS RAIN/SNOW"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "FG FOG"
+      } ]
+    }, {
+      "tableId" : "t4",
+      "rows" : 43,
+      "cols" : 7,
+      "html" : "<table><tr><td></td><td colspan=\"2\">TODAY</td><td colspan=\"2\">TOMORROW</td><td colspan=\"2\">FRIDAY</td></tr><tr><td>BANFF</td><td>-1/-11</td><td>PC</td><td>-3/-8</td><td>PC</td><td>-1/7</td><td>SN</td></tr><tr><td>BARRIE</td><td>-11/-16 </td><td>SN</td><td>-8/-12</td><td>PC</td><td>-5/-7</td><td>PC</td></tr><tr><td>BRANDON</td><td>4/-5</td><td>PC</td><td>-3/-12</td><td>PC</td><td>-8/-10</td><td>PC</td></tr><tr><td>CALGARY</td><td>4/-9</td><td>PC</td><td>-1/-8</td><td>S</td><td>2/-4</td><td>RS</td></tr><tr><td>CHARLOTTETOWN</td><td>-2/-2</td><td>SN</td><td>0/0</td><td>SN</td><td>1/-1</td><td>SN</td></tr><tr><td>CHICOUTIMI</td><td>-6/-6</td><td>SN</td><td>-4/-7</td><td>SN</td><td>-6/-12 </td><td>PC</td></tr><tr><td>CHURCHILL</td><td>-15/-15</td><td>SN</td><td>-13/-24</td><td>SN</td><td>-24/-26</td><td>PC</td></tr><tr><td>CORNER BROOK</td><td>2/-3</td><td>SN</td><td>1/1</td><td>SN</td><td>1/-2</td><td>SN</td></tr>\n<tr><td>CORNWALL</td><td>-11/-12</td><td>SN</td><td>-6/-12</td><td>SN</td><td>-8/-11</td><td>S</td></tr><tr><td>EDMONTON</td><td>3/-6</td><td>PC</td><td>-4/-6</td><td>S</td><td>2/-2</td><td>SN</td></tr><tr><td>HALIFAX</td><td>-1/-3</td><td>PC</td><td>2/0</td><td>SN</td><td>2/-2</td><td>C</td></tr><tr><td>HAMILTON</td><td>-7/-13 </td><td>S</td><td>-5/-9</td><td>S</td><td>-3/-6</td><td>PC</td></tr><tr><td>HUNTSVILLE</td><td>-14/-18 </td><td>PC</td><td>-10/-16</td><td>S</td><td>-6/-8</td><td>PC</td></tr><tr><td>IQALUIT</td><td>-12/-16</td><td>SN</td><td>-12/-19</td><td> PC</td><td>-13/-17</td><td>SN</td></tr><tr><td>JASPER</td><td>1/-11</td><td>PC</td><td>-1/-4</td><td>PC </td><td>1/-7</td><td>SN</td></tr><tr><td>KELOWNA</td><td>3/-3</td><td>S</td><td>2/-1</td><td>PC</td><td>2/-2</td><td>RS</td></tr><tr><td>KINGSTON</td><td>-9/-12</td><td>PC</td><td>-5/-11</td><td>SN</td><td>-5/-7</td><td>S</td></tr>\n<tr><td>LONDON</td><td>-7/-12</td><td>SN</td><td>-5/-11</td><td>PC </td><td>-4/-7</td><td>PC</td></tr><tr><td>MONTREAL</td><td>-10/-11</td><td>SN</td><td>-4/-9</td><td>SN</td><td>-3/-5</td><td>PC</td></tr><tr><td>NIAGARA FALLS</td><td>-7/-11</td><td>PC</td><td>-5/-8</td><td>PC</td><td>-3/-5</td><td>PC</td></tr><tr><td>NORTH BAY</td><td>-15/-18</td><td>PC</td><td>-12/-17</td><td>PC</td><td>-8/-8</td><td>PC</td></tr><tr><td>OTTAWA</td><td>-12/-13</td><td>C</td><td>-6/-13</td><td>PC</td><td>-7/-11</td><td>S</td></tr><tr><td>PRINCE GEORGE</td><td>-1/-5</td><td>S</td><td>2/1</td><td>PC</td><td>3/-7</td><td>RS</td></tr><tr><td>PETERBOROUGH</td><td>-11/-15</td><td>S</td><td>-9/-13</td><td>S</td><td>-6/-9</td><td>S</td></tr><tr><td>QUEBEC</td><td>-6/-7</td><td>SN</td><td>-2/-5</td><td>SN</td><td>-2/-11</td><td>S</td></tr><tr><td>REGINA</td><td>-1/-6</td><td>SN</td><td>-6/-13</td><td>PC</td><td>-5/-6</td><td>C</td></tr>\n<tr><td>SASKATOON</td><td>1/-8 </td><td>PC</td><td>-6/-13</td><td>S</td><td>-5/-5</td><td>C</td></tr><tr><td>SAULT STE MARIE</td><td>-15/-25</td><td>S</td><td>-10/-12</td><td>S</td><td>-3/-8</td><td>SN</td></tr><tr><td>SAINT JOHN</td><td>-2/-4</td><td>SN</td><td>2/0</td><td>SN</td><td>3/-5</td><td>PC</td></tr><tr><td>SEPT-ILES</td><td>4/2</td><td>RS</td><td>4/0</td><td>RS</td><td>1/-6</td><td>S</td></tr><tr><td>ST JOHN'S</td><td>2/0</td><td>PC</td><td>2/0</td><td>SN</td><td>2/0</td><td>RS</td></tr><tr><td>SUDBURY</td><td>-16/-21</td><td>S</td><td>-12/-16</td><td>S</td><td>-5/-8</td><td>PC</td></tr><tr><td>THUNDER BAY</td><td>-12/-16</td><td>S</td><td>-5/-8</td><td>SN</td><td>-4/-10</td><td>PC</td></tr><tr><td>THOMPSON</td><td>-12/-12 </td><td>SN</td><td>-10/-23</td><td>SN</td><td>-18/-21</td><td>PC</td></tr><tr><td>TORONTO</td><td>-7/-11</td><td>PC</td><td>-5/-7</td><td>S</td><td>-3/-5</td><td>PC</td></tr>\n<tr><td>VAL-D'OR</td><td>-17/-17</td><td>SN</td><td>-14/-22</td><td>PC</td><td>-9/-12</td><td>SN</td></tr><tr><td>VANCOUVER</td><td>7/4</td><td>PC</td><td>7/5</td><td>PC</td><td>7/4</td><td>R</td></tr><tr><td>VICTORIA</td><td>7/5</td><td>PC</td><td>8/6</td><td>PC</td><td>8/5</td><td>R</td></tr><tr><td>WHISTLER</td><td>5/-1</td><td>PC</td><td>7/2</td><td>C</td><td>4/-3</td><td>R</td></tr><tr><td>WHITEHORSE</td><td>-6/-7</td><td>PC</td><td>-2/-2</td><td>SN</td><td>-2/-5</td><td>PC</td></tr><tr><td>WINNIPEG</td><td>-9/-10</td><td>C</td><td>-2/-12</td><td>SN</td><td>-9/-15</td><td>PC</td></tr><tr><td>YELLOWKNIFE</td><td>-13/-25</td><td>PC</td><td>-19/-19 </td><td>S</td><td>-12/-15</td><td>SN</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "TODAY"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "TOMORROW"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "FRIDAY"
+      } ]
+    }, {
+      "tableId" : "t7",
+      "rows" : 9,
+      "cols" : 9,
+      "html" : "<table border=\"1\" style=\"width: 300px; height: 300px;\">\n    <tr>\n        <td>1</td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td>8</td>\n        <td></td>\n        <td>7</td>\n        <td>6</td>\n    </tr>\n    <tr>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td>1</td>\n        <td>7</td>\n        <td></td>\n        <td>5</td>\n        <td>9</td>\n        <td></td>\n    </tr>\n    <tr>\n        <td></td>\n        <td></td>\n        <td>7</td>\n        <td></td>\n        <td>5</td>\n        <td></td>\n        <td></td>\n        <td>1</td>\n        <td></td>\n    </tr>\n    <tr>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td>2</td>\n        <td></td>\n        <td>4</td>\n        <td>9</td>\n    </tr>\n        <td></td>\n        <td>7</td>\n        <td></td>\n        <td></td>\n        <td>9</td>\n        <td></td>\n        <td></td>\n        <td>5</td>\n        <td></td>\n    </tr>\n    <tr>\n        <td>9</td>\n        <td>8</td>\n        <td></td>\n        <td>7</td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td></td>\n    </tr>\n    <tr>\n        <td></td>\n        <td>9</td>\n        <td></td>\n        <td></td>\n        <td>1</td>\n        <td></td>\n        <td>2</td>\n        <td></td>\n        <td></td>\n    </tr>\n    <tr>\n        <td></td>\n        <td>4</td>\n        <td>5</td>\n        <td></td>\n        <td>8</td>\n        <td>7</td>\n        <td></td>\n        <td></td>\n        <td></td>\n    </tr>\n    <tr>\n        <td>7</td>\n        <td>6</td>\n        <td></td>\n        <td>9</td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td></td>\n        <td>5</td>\n    </tr>\n</table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "1"
+      }, {
+        "row" : 1,
+        "col" : 6,
+        "value" : "8"
+      }, {
+        "row" : 1,
+        "col" : 8,
+        "value" : "7"
+      } ]
+    }, {
+      "tableId" : "t31",
+      "rows" : 3,
+      "cols" : 4,
+      "html" : "<html><body><table><tr><td>South</td><td>West</td><td>North</td><td>East</td></tr><tr><td>1[S]</td><td>Pass</td><td>2[S]</td><td>Pass</td></tr><tr><td>4[S]</td><td></td><td></td><td></td></tr></table></body></html>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "South"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "West"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "North"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=15" ]
+  }
+}

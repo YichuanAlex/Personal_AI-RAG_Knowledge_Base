@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2003-solutions-2003s-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2003_Solutions_2003s_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 11
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "formula", "text", "text", "text", "formula", "text", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Solutions to the 64th William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 6, 2003",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Manjul Bhargava, Kiran Kedlaya, and Lenny Ng",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A1 There are $n$ such sums. More precisely, there is exactly one such sum with $k$ terms for each of $k = 1,\\ldots,n$ (a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "However, there is a unique integer $a1$ satisfying these inequalities, namely $a1 = \\lfloor n/k \\rfloor$. Moreover, once",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Note: In summary, there is a unique partition of $n$ with $k$ terms that is \"as equally spaced as possible\" . One can al",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A2 First solution: Assume without loss of generality that $ai + bi > 0$ for each $i$ (otherwise both sides of the desire",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and likewise with the roles of $a$ and $b$ reversed. Adding these two inequalities and clearing denominators yields the",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

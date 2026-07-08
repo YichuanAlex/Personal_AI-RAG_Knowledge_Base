@@ -1,0 +1,41 @@
+{
+  "docId" : "page-1f9a7efa-1d99-46c5-a2aa-48402d699f06",
+  "sourcePath" : "omnidocbench:page-1f9a7efa-1d99-46c5-a2aa-48402d699f06.png",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 0,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "NATIONAL ARCHIVES AND RECORDS ADMINISTRATION",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "WITHDRAWAL ID 012785",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

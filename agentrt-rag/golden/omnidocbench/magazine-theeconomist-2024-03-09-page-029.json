@@ -1,0 +1,86 @@
+{
+  "docId" : "magazine-theeconomist-2024-03-09-page-029",
+  "sourcePath" : "omnidocbench:magazine_TheEconomist.2024.03.09_page_029.png",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 18,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "title", "text", "text", "text", "figure", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "title", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "The most prominent Lava Jato judge, Sergio Moro, publicised a plea bargain which implicated Lula one week before the 201",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Critics also accused the Lava Jato task-force of using aggressive tactics to court media attention. Lula was arrested in",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Politicians pounced on these cracks. \"Lava Jato was like the Jacobin moment of the French Revolution,\" says Marco Bastos",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Dying light",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Legislators may have ousted Ms Rousseff because they felt she was doing too little to protect them. Romero Juca, a senat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In 2017 Ms Rousseff's successor, Michel Temer, who was imprisoned for graft himself and repeatedly dismissed the accusat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Bottom of the barrel",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "*Index of life expectancy, education and income per person Sources: Transparency International; UN Development Programme",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "The Economist March 9th 2024",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "The Americas",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "29",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=30" ]
+  }
+}

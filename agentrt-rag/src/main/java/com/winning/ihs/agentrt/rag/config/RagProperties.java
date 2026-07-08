@@ -39,6 +39,24 @@ public class RagProperties {
     /** OCR 配置（扫描件/图片文档解析）。 */
     private Ocr ocr = new Ocr();
 
+    /** Docling 外部解析器配置。 */
+    private Docling docling = new Docling();
+
+    /** MinerU 外部解析器配置。 */
+    private MinerU minerU = new MinerU();
+
+    /** PaddleOCR-VL 本地 llama-server 解析器配置。 */
+    private PaddleOcrVl paddleOcrVl = new PaddleOcrVl();
+
+    /** 质量门禁配置。 */
+    private Quality quality = new Quality();
+
+    /** 视觉交叉质检配置。 */
+    private Vision vision = new Vision();
+
+    /** 产物落盘配置。 */
+    private Artifact artifact = new Artifact();
+
     // ===== 内嵌配置类 =====
 
     public static class Embedding {
@@ -132,6 +150,11 @@ public class RagProperties {
         private int sizeTokens = 500;
         private int overlapTokens = 80;
         private Contextual contextual = new Contextual();
+        private boolean hierarchicalEnabled = true;
+        private int maxTokensHardLimit = 800;
+        private double forcedSplitOverlapRatio = 0.12;
+        private boolean repeatTableHeader = true;
+        private boolean keepHeaderFooterBlocks = true;
 
         public int getSizeTokens() { return sizeTokens; }
         public void setSizeTokens(int sizeTokens) { this.sizeTokens = sizeTokens; }
@@ -139,6 +162,16 @@ public class RagProperties {
         public void setOverlapTokens(int overlapTokens) { this.overlapTokens = overlapTokens; }
         public Contextual getContextual() { return contextual; }
         public void setContextual(Contextual contextual) { this.contextual = contextual; }
+        public boolean isHierarchicalEnabled() { return hierarchicalEnabled; }
+        public void setHierarchicalEnabled(boolean v) { this.hierarchicalEnabled = v; }
+        public int getMaxTokensHardLimit() { return maxTokensHardLimit; }
+        public void setMaxTokensHardLimit(int v) { this.maxTokensHardLimit = v; }
+        public double getForcedSplitOverlapRatio() { return forcedSplitOverlapRatio; }
+        public void setForcedSplitOverlapRatio(double v) { this.forcedSplitOverlapRatio = v; }
+        public boolean isRepeatTableHeader() { return repeatTableHeader; }
+        public void setRepeatTableHeader(boolean v) { this.repeatTableHeader = v; }
+        public boolean isKeepHeaderFooterBlocks() { return keepHeaderFooterBlocks; }
+        public void setKeepHeaderFooterBlocks(boolean v) { this.keepHeaderFooterBlocks = v; }
     }
 
     public static class Contextual {
@@ -205,6 +238,132 @@ public class RagProperties {
         public void setMaxWaitSeconds(int maxWaitSeconds) { this.maxWaitSeconds = maxWaitSeconds; }
     }
 
+    public static class Quality {
+        /** 是否启用质量门禁。 */
+        private boolean enabled = true;
+        /** 质检模式: off(关闭) | observe(观察不阻断) | enforce(阻断不合格入库)。 */
+        private String mode = "enforce";
+        /** 质检采样率 0.0~1.0，1.0 表示全量。 */
+        private double sampleRate = 1.0;
+        /** 接受块比例阈值，低于此不入库。 */
+        private double acceptedBlockRatioThreshold = 0.5;
+        /** 质量分数阈值，低于此不入库。 */
+        private double qualityScoreThreshold = 0.6;
+        /** 乱码比例阈值，高于此拒绝块。 */
+        private double garbledRatioThreshold = 0.3;
+
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String getMode() { return mode; }
+        public void setMode(String mode) { this.mode = mode; }
+        public double getSampleRate() { return sampleRate; }
+        public void setSampleRate(double sampleRate) { this.sampleRate = sampleRate; }
+        public double getAcceptedBlockRatioThreshold() { return acceptedBlockRatioThreshold; }
+        public void setAcceptedBlockRatioThreshold(double acceptedBlockRatioThreshold) { this.acceptedBlockRatioThreshold = acceptedBlockRatioThreshold; }
+        public double getQualityScoreThreshold() { return qualityScoreThreshold; }
+        public void setQualityScoreThreshold(double qualityScoreThreshold) { this.qualityScoreThreshold = qualityScoreThreshold; }
+        public double getGarbledRatioThreshold() { return garbledRatioThreshold; }
+        public void setGarbledRatioThreshold(double garbledRatioThreshold) { this.garbledRatioThreshold = garbledRatioThreshold; }
+    }
+
+    public static class Docling {
+        /** Python venv 路径，如 /path/to/venv/bin/python。 */
+        private String pythonPath = "";
+        /** 超时时间（秒）。 */
+        private int timeoutSeconds = 300;
+        /** 是否启用。默认为 true——若 Python/docling 环境不可用则自动降级。 */
+        private boolean enabled = true;
+
+        public String getPythonPath() { return pythonPath; }
+        public void setPythonPath(String pythonPath) { this.pythonPath = pythonPath; }
+        public int getTimeoutSeconds() { return timeoutSeconds; }
+        public void setTimeoutSeconds(int timeoutSeconds) { this.timeoutSeconds = timeoutSeconds; }
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+
+    public static class Vision {
+        /** 是否启用视觉交叉质检。 */
+        private boolean enabled = false;
+        /** 视觉模型 provider: doubao | qwen | openai */
+        private String provider = "doubao";
+        /** API 地址（OpenAI 兼容格式）。 */
+        private String baseUrl = "https://ark.cn-beijing.volces.com/api/v3";
+        /** API Key。 */
+        private String apiKey = "";
+        /** 模型名称。 */
+        private String model = "doubao-vision-pro-32k";
+        /** 最多检查页面数。 */
+        private int maxPages = 3;
+        /** 最低接受分数。 */
+        private double minScore = 0.6;
+
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String getProvider() { return provider; }
+        public void setProvider(String provider) { this.provider = provider; }
+        public String getBaseUrl() { return baseUrl; }
+        public void setBaseUrl(String baseUrl) { this.baseUrl = baseUrl; }
+        public String getApiKey() { return apiKey; }
+        public void setApiKey(String apiKey) { this.apiKey = apiKey; }
+        public String getModel() { return model; }
+        public void setModel(String model) { this.model = model; }
+        public int getMaxPages() { return maxPages; }
+        public void setMaxPages(int maxPages) { this.maxPages = maxPages; }
+        public double getMinScore() { return minScore; }
+        public void setMinScore(double minScore) { this.minScore = minScore; }
+    }
+
+    public static class MinerU {
+        /** API 地址，如 http://localhost:8000。 */
+        private String apiUrl = "http://localhost:8000";
+        /** 超时时间（秒）。 */
+        private int timeoutSeconds = 600;
+        /** 是否启用。 */
+        private boolean enabled = false;
+
+        public String getApiUrl() { return apiUrl; }
+        public void setApiUrl(String apiUrl) { this.apiUrl = apiUrl; }
+        public int getTimeoutSeconds() { return timeoutSeconds; }
+        public void setTimeoutSeconds(int timeoutSeconds) { this.timeoutSeconds = timeoutSeconds; }
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+
+    public static class Artifact {
+        private boolean enabled = true;
+        private String dir = ".run/data/rag-parse";
+
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String getDir() { return dir; }
+        public void setDir(String dir) { this.dir = dir; }
+    }
+
+    public static class PaddleOcrVl {
+        /** Python paddleocr pipeline 服务端点（做 layout+图裁切+编排）。 */
+        private String pipelineUrl = "http://127.0.0.1:8128";
+        /** 解析请求超时（秒）。整份文档串行 OCR，大文档较慢，默认 1800(30分钟)。 */
+        private int timeoutSeconds = 1800;
+        /** 最多解析页数（防止超大 PDF 拖垮）。默认 200。 */
+        private int maxPages = 200;
+        /** 是否启用。默认 false，显式打开。 */
+        private boolean enabled = false;
+        /** 裁切图根目录绝对路径（对应 Python pipeline OCR_OUTPUT_DIR）。空串时回退相对路径。 */
+        private String imageBaseDir = "";
+
+        public String getPipelineUrl() { return pipelineUrl; }
+        public void setPipelineUrl(String pipelineUrl) { this.pipelineUrl = pipelineUrl; }
+        public int getTimeoutSeconds() { return timeoutSeconds; }
+        public void setTimeoutSeconds(int timeoutSeconds) { this.timeoutSeconds = timeoutSeconds; }
+        public int getMaxPages() { return maxPages; }
+        public void setMaxPages(int maxPages) { this.maxPages = maxPages; }
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String getImageBaseDir() { return imageBaseDir; }
+        public void setImageBaseDir(String imageBaseDir) { this.imageBaseDir = imageBaseDir; }
+    }
+
     // ===== 顶层 getter/setter =====
 
     public boolean isEnabled() { return enabled; }
@@ -227,4 +386,16 @@ public class RagProperties {
     public void setRerank(Rerank rerank) { this.rerank = rerank; }
     public Ocr getOcr() { return ocr; }
     public void setOcr(Ocr ocr) { this.ocr = ocr; }
+    public Docling getDocling() { return docling; }
+    public void setDocling(Docling docling) { this.docling = docling; }
+    public MinerU getMinerU() { return minerU; }
+    public void setMinerU(MinerU minerU) { this.minerU = minerU; }
+    public PaddleOcrVl getPaddleOcrVl() { return paddleOcrVl; }
+    public void setPaddleOcrVl(PaddleOcrVl paddleOcrVl) { this.paddleOcrVl = paddleOcrVl; }
+    public Quality getQuality() { return quality; }
+    public void setQuality(Quality quality) { this.quality = quality; }
+    public Vision getVision() { return vision; }
+    public void setVision(Vision vision) { this.vision = vision; }
+    public Artifact getArtifact() { return artifact; }
+    public void setArtifact(Artifact artifact) { this.artifact = artifact; }
 }

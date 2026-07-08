@@ -1,0 +1,94 @@
+{
+  "docId" : "page-2b4c4f44-c0de-41b6-9561-96195c233f47",
+  "sourcePath" : "omnidocbench:page-2b4c4f44-c0de-41b6-9561-96195c233f47.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "text", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "5G赋能未来电力|三、5G电力行业应用挑战",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "在国家推动5G超预期提速的背景下,企业找到商用价值与成本的平衡点尤为重要.企业需要选择最有潜力的应用场景,探索共建共享模式降本增效,从而逐步实现从单点突破到多点突破再到行业推广.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.3 业务模式尚不清晰",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“5G+电力”的业务模式尚未成形,企业仍在摸索自身定位以及不同定位下的核心业务模式.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "以 5G 网络切片服务为例.电网业务主要分为安全生产类、客户服务类、经营治理类和提质增效类等四个类型.每个类别都有很多不同的具体业务,比如在安全生产中,就包含输电线路在线监测、无人机巡检、智慧变电、配电物联网、配电网保护、短路电流计算分析等",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "目前网络切片的相关研究和落地仍在发展阶段,电力行业应用有三种潜在业务模式.不同模式下,电力企业的角色不同,对其资源和能力的要求也不同.相关企业需要共同探索哪种模式更为可行或找到新的模式(图表11).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图表 11:5G 网络切片电力行业应用潜在业务模式",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "来源:德勤根据公开资料整理",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "19",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_6",
+      "rows" : 4,
+      "cols" : 3,
+      "html" : "<table><tr><td></td><td>通信运营商</td><td>电力企业</td></tr><tr><td>标准模式</td><td><ul><li>铺设基础设施</li><li>提供增值服务</li></ul></td><td><ul><li>根据业务需求租用其中的一片或是多片</li></ul></td></tr><tr><td>混合租赁模式</td><td><ul><li>统一建设端到端 5G 网络</li><li>提供增值服务</li></ul></td><td><ul><li>向运营商租用最复杂、投入最大、维护最困难的运营商基础设网络,包含基站和核心网</li><li>自建对管理面,满足对网络切片资源的可视化透明管理需求</li><li>尽可能利用现有的传输专网资源</li></ul></td></tr><tr><td>托管模式</td><td><ul><li>提供运维管理服务</li></ul></td><td><ul><li>电力企业拿到 5G 频谱资源</li><li>自建独立专用、资源专享的 5G 专网</li><li>利用运营商在网络运营方面的经验和优势,把 5G 专网切片托管给运营商进行运维管理</li></ul></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "通信运营商"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "电力企业"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "标准模式"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

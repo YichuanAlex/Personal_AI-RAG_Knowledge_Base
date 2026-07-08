@@ -1,0 +1,122 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-952",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_952.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 8,
+      "table" : 2,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "title", "text", "title", "title", "text", "table", "text", "figure", "text", "figure", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "素呈 +3价,在进行有关氧化还原反应的计算时,可将Fe元素的化合价看作 $ +\\frac{8}{3} $价. $ \\mathrm{Fe}{3}\\mathrm{O}{4} $可以用 $ \\mathrm{Fe}0\\cdot\\mathrm{Fe}",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "问题3金属阳离子被还原一定得到金属单质吗?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "不一定,存在多种价态的金属可能从较高价态被还原到较低价态,但仍为化合态,如铁粉与氯化铁溶液的反应: $ \\mathrm{F e+2 F e^{3+}=3 F e^{2+}}. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "印象笔记",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "四氧化三铁是一种常用的磁性材料,特制的纯净四氧化三铁用来作录音磁带和电讯器材的原材料.激光打印机的墨粉中也含有四氧化三铁.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "应试拓展注意",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "拓展1铁的氧化物和氢氧化物",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "铁的氧化物比较",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第三章 铁 金属材料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "37",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号 “ 初高教辅站 ” 获取更多初高中教辅资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t17",
+      "rows" : 7,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>名称</td><td>氧化亚铁</td><td>氧化铁（俗称铁红）</td><td>四氧化三铁（俗称磁性氧化铁）</td></tr><tr><td>化学式</td><td>FeO</td><td>$Fe_{2}O_{3}$</td><td>$Fe_{3}O_{4}$</td></tr><tr><td>颜色、状态</td><td>黑色粉末</td><td>红棕色粉末</td><td>黑色晶体</td></tr><tr><td>铁的价态</td><td>+2价</td><td>+3价</td><td>+2、+3价</td></tr><tr><td>水溶性</td><td colspan=\"3\">均不溶于水</td></tr><tr><td>与非氧化性酸反应</td><td>$FeO + 2H^{+} = Fe^{2+} + H_{2}O$</td><td>$Fe_{2}O_{3} + 6H^{+} = 2Fe^{3+} + 3H_{2}O$</td><td>$Fe_{3}O_{4} + 8H^{+} = Fe^{2+} + 2Fe^{3+} + 4H_{2}O$</td></tr><tr><td>与$H_{2}$、CO、Al等反应</td><td>$FeO + H_{2} \\overset{\\Delta}{=} Fe + H_{2}O$</td><td>$Fe_{2}O_{3} + 3CO \\overset{高温}{=} 2Fe + 3CO_{2}$</td><td>$3Fe_{3}O_{4} + 8Al \\overset{高温}{=} 9Fe + 4Al_{2}O_{3}$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "名称"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "氧化亚铁"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "氧化铁(俗称铁红)"
+      } ]
+    }, {
+      "tableId" : "t5",
+      "rows" : 7,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>名称</td><td>氢氧化亚铁</td><td>氢氧化铁</td></tr><tr><td>化学式</td><td>$Fe(OH)_{2}$</td><td>$Fe(OH)_{3}$</td></tr><tr><td>颜色、状态</td><td>白色固体</td><td>红褐色固体</td></tr><tr><td>水溶性</td><td>不溶</td><td>不溶</td></tr><tr><td>与酸反应</td><td>$Fe(OH)_{2} + 2H^{+} = Fe^{2+} + 2H_{2}O$</td><td>$Fe(OH)_{3} + 3H^{+} = Fe^{3+} + 3H_{2}O$</td></tr><tr><td>稳定性</td><td>不稳定，在空气中会迅速由白色变为灰绿色，最后变为红褐色：$4Fe(OH)_{2} + O_{2} + 2H_{2}O = 4Fe(OH)_{3}$</td><td>常温下稳定，加热分解 $2Fe(OH)_{3} \\overset{\\Delta}{=} Fe_{2}O_{3} + 3H_{2}O$</td></tr><tr><td>制备</td><td>$Fe^{2+} + 2OH^{-} = Fe(OH)_{2} \\downarrow$ （必须在非氧化性环境中制备）</td><td>$Fe^{3+} + 3OH^{-} = Fe(OH)_{3} \\downarrow$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "名称"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "氢氧化亚铁"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "氢氧化铁"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1940" ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1408",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1408.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "title", "figure", "title", "text", "text", "text", "figure", "title", "title", "figure", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "要 下 雨 了",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "课内普查卷",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、会认和会写",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t1. 在 下 面 的 实 物 图 上 圈 出 本 课 所 学 的 字 ,并 和 拼 音 连 线.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t2. 重 点 字 词 练 习 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t(1)为句中加点的多音字选择恰当的读音. A. kong B. kong $ \\textcircled{1} $ \\t\\t\\t外面的空( )地上放了很多空( )瓶子. $ \\textcircled{2} $ \\t\\t\\t早晨的空(",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t(2)用 “ $ \\surd $ ” 画出加点字的正确读音. $ \\textcircled{1} $ \\t\\t\\t天阴沉沉( chen chen )的,快要下雨啦 ! $\\textcircled{2}$ \\t\\t\\t小草从土里探出头",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t\\t(3)按要求填空. $ \\textcircled{1} $ \\t\\t\\t“潮” 字的部首是,带这个部首的字大多和水有关,我还知道其他带这个部首的字:、、. $\\textcircled{2}$ \\t\\t\\t“直” 字共有画,中间有条短",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "课文 14",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "73",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "一年级 - 下 - 要下雨了",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2028" ]
+  }
+}

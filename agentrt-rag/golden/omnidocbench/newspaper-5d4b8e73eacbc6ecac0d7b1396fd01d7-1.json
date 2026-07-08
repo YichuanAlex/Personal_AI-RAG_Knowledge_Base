@@ -1,0 +1,106 @@
+{
+  "docId" : "newspaper-5d4b8e73eacbc6ecac0d7b1396fd01d7-1",
+  "sourcePath" : "omnidocbench:newspaper_5d4b8e73eacbc6ecac0d7b1396fd01d7_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 39,
+      "table" : 0,
+      "figure" : 5,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "figure", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "figure", "text", "figure", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "借力发展到聚力转型",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一滦平县东沟村转变发展方式实现跨越式发展的启示",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "商泽林 吴利国 王海洋",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "东沟村支部书记曹国刚",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "走进河北省滦平县红旗镇东沟村,映入眼帘的是一座座新砖瓦房拔地而起,户户用上达标自来水,通上有线电视,整洁的大街小巷.美丽的休闲广场彰显新农村的文化特色···该村紧紧围绕 “依托优势,双维发展,推进全村和谐社会建设” 这一科学发展主题,让发展",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“村里变化这么大,多亏了有个好支书”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "东沟村是滦平县的一个小山村,全村185户居民,680口人,耕地面积950亩,矿产资源丰富,主要以钒钛矿为主.2004年以前,这个村是一个靠救济,等扶持,人均年收入不足300元的“穷村”一个家族矛盾突出、干群关系紧张,常年有人上访告状的“乱村",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "针对东沟村存在的问题,滦平县委组织部会同红旗镇党委提出要拓宽视野,跳出东沟,不局限于本村本镇,采取多渠道选任的办法.在全县范围内选政治素质高能力强、有丰富农村工作经验的干部,派到村里担任党支部书记.经过推荐、考察、筛选把关,时任小营乡武装部",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "专版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:王会 王腾飞 校对:李柏 电话:[010]84395241",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail:wenhuaquangchang@126.com 版式制作:白稷",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第4版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月25日星期六",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "地址:北京市朝阳区惠新西街15号邮政编码:100029 电话中继线:(010)84395001或85B1552 电传:(010)85832154广告热线:(010)84395085国内统一刊号:CN11—0055广告经营许可证:京朝工商广字",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

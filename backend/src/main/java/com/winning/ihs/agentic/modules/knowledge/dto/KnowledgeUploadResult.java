@@ -13,4 +13,18 @@ public class KnowledgeUploadResult {
     private int parsedChars;
     private String status;
     private List<String> failures;
+
+    private QualityInfo quality;
+
+    @Data
+    public static class QualityInfo {
+        private double qualityScore;
+        private double embeddingRatio;
+        private double chineseCharRatio;
+        private int avgChunkChars;
+        private int maxChunkChars;
+        private int shortChunks;
+        private int emptyChunks;
+        private List<String> warnings;
+    }
 }

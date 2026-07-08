@@ -1,0 +1,99 @@
+{
+  "docId" : "eastmoney-a2542ccf95ec3bb51dcc6fb90a7c32b18f883e10a3cb301901a428882d8d2015-pdf-2",
+  "sourcePath" : "omnidocbench:eastmoney_a2542ccf95ec3bb51dcc6fb90a7c32b18f883e10a3cb301901a428882d8d2015.pdf_2.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "title", "text", "title", "text", "text", "text", "text", "text", "title", "title", "text", "text", "title", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "分析师简介",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "何立中,电子行业首席分析师,北京大学硕士,曾在比亚迪半导体从事芯片设计、国信证券研究所、中国计算机报工作,2021年4月加入首创证券.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "韩杨,电子行业分析师,厦门大学会计学硕士,2021年8月加入首创证券.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "分析师声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告清晰准确地反映了作者的研究观点,力求独立、客观和公正,结论不受任何第三方的授意或影响,作者将对报告的内容和观点负责.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "免责声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告由首创证券股份有限公司(已具备中国证监会批复的证券投资咨询业务资格)制作.本报告所在资料的来源及观点的出处皆被首创证券认为可靠,但首创证券不保证其准确性或完整性.该等信息、意见并未考虑到获取本报告人员的具体投资目的、财务状况以及特定需",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告所载的信息、材料或分析工具仅提供给阁下作参考用,不是也不应被视为出售、购买或认购证券或其他金融工具的要约或要约邀请.该等信息、材料及预测无需通知即可随时更改.过往的表现亦不应作为日后表现的预示和担保.在不同时期,首创证券可能会发出与本",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "首创证券 CAPITAL SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "公司简评报告-证券研究报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t13",
+      "rows" : 8,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td></td><td>评级</td><td>说明</td></tr><tr><td rowspan=\"4\">股票投资评级</td><td>买入</td><td>相对沪深300指数涨幅15%以上</td></tr><tr><td>增持</td><td>相对沪深300指数涨幅5%-15%之间</td></tr><tr><td>中性</td><td>相对沪深300指数涨幅—5%-5%之间</td></tr><tr><td>减持</td><td>相对沪深300指数跌幅5%以上</td></tr><tr><td rowspan=\"3\">行业投资评级</td><td>看好</td><td>行业超越整体市场表现</td></tr><tr><td>中性</td><td>行业与整体市场表现基本持平</td></tr><tr><td>看淡</td><td>行业弱于整体市场表现</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "评级"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "说明"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "股票投资评级"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

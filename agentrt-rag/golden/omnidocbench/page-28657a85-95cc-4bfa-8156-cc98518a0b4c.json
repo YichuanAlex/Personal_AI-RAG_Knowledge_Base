@@ -1,0 +1,89 @@
+{
+  "docId" : "page-28657a85-95cc-4bfa-8156-cc98518a0b4c",
+  "sourcePath" : "omnidocbench:page-28657a85-95cc-4bfa-8156-cc98518a0b4c.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 1
+    },
+    "readingOrder" : [ "table", "text", "title", "text", "title", "text", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "经过最终计算的结果表明,阿里巴巴服务新消费平台共带动就业机会553万个,其中线上劳务交易型(骑手)就业机会230万个(1-6月通过接单获得报酬的骑手数量),线上服务交易型就业机会306万个,互联网企业自身就业机会17.24 万个.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 线上劳务交易型就业机会",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "线上劳务交易型就业机会主要是指饿了么外卖(骑手端)以及相关配送业务所带动的就业机会,这些就业机会主要是通过线上的劳务交易所带来的.2019 年1-6月,通过饿了么平台接单并获得报酬的注册骑手人数为230万.这些骑手既涵盖了专送类型骑手,又包",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 线上服务交易型就业机会",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "线上服务交易型就业机会是阿里巴巴服务新消费平台中口碑饿了么、淘票票两大板块的主营业务对就业带动作用的重要体现,根据具体业务类别,我们在测算过程中将其整合为外卖餐饮和电影票务两大线上服务产品交易对于就业的带动.而测算方法主要根据交易额和投入产",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "根据阿里巴巴服务新消费体系中存在明显在线交易功能形式的业务类别,我们将测算的功能模块分为外卖餐饮、电影票务两个业务模块进行测算.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2018年,阿里巴巴这两大业务模块的线上服务交易额作为国家相关行业总体交易额的一部分,其对交易型就业机会的带动作用可以利用公式(2.4)进行推算.其中,我们可以根据各种权威数据,获取阿里巴巴交易额、国家相关行业交易额、国家相关行业就业人数三",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "15",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_0",
+      "rows" : 1,
+      "cols" : 3,
+      "html" : "<table><tr><td>互联网企业直接就业型</td><td>阿里巴巴服务新消费六大相关企业直接提供相关用工数据</td><td>服务新消费相关企业自身就业人数共 17.24 万人</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "互联网企业直接就业型"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "阿里巴巴服务新消费六大相关企业直接提供相关用工数据"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "服务新消费相关企业自身就业人数共 17.24 万人"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

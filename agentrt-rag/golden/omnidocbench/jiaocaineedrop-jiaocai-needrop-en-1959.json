@@ -1,0 +1,104 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1959",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1959.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 6,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "table", "title", "title", "title", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "第二组词语是描写春天的四字词语.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "“书籍是人类进步的阶梯”,是高尔基关于读书的名言,它激励了很多热爱读书的人去阅读有益的书.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "日积月累",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "作者介绍:胡令能,唐代诗人,隐居圃田(今河南中牟县).年轻时以修补锅碗盆缸为生,人称“胡钉铰”.他的诗语言浅显而构思精巧,生活情趣很浓,现仅存七绝 4首,皆写得十分生动传神、精妙超凡.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我爱阅读",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "王二小",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(原文略,见教材第42页)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "内容简介",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "教材解读语文 二年级上册",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "80",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“教辅资料站”获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t18",
+      "rows" : 3,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>原文再现</td><td>字词理解</td></tr><tr><td>$\\usepackage{amsmath}\\[\\overset{xiǎo}{小}\\overset{ér}{儿}\\overset{chuí}{垂}\\overset{diào}{钓}\\\\\n[\\overset{táng}{唐}]\\overset{hú}{胡}\\overset{lìng}{令}\\overset{néng}{能}\\\\\n\\overset{péng}{蓬}\\overset{tóu}{头}①\\overset{zhì}{稚}\\overset{zǐ}{子}②\\overset{xué}{学}\\overset{chuí}{垂}\\overset{lún}{纶}③，\\\\\n\\overset{cè}{侧}\\overset{zuò}{坐}\\overset{méi}{莓}④\\overset{tái}{苔}⑤\\overset{cǎo}{草}\\overset{yìng}{映}⑥\\overset{shēn}{身}。\\\\\n\\overset{lù}{路}\\overset{rén}{人}\\overset{jiè}{借}\\overset{wèn}{问}⑦\\overset{yáo}{遥}\\overset{zhāo}{招}\\overset{shǒu}{手}，\\\\\n\\overset{pà}{怕}\\overset{dé}{得}\\overset{yú}{鱼}\\overset{jīng}{惊}⑧\\overset{bù}{不}\\overset{yìng}{应}⑨\\overset{rén}{人}。\\]$\n</td><td>①蓬头：头发乱蓬蓬的。\n②稚子：年龄小的孩子。\n③垂纶：钓鱼。纶，钓鱼用的丝线。\n④莓：一种小草。\n⑤苔：苔藓植物。\n⑥映：遮。\n⑦借问：向人打听。\n⑧鱼惊：鱼儿受到惊吓。\n⑨应：回应，答应。</td></tr><tr><td colspan=\"2\">了解诗意：一个蓬头稚面的小孩儿学着大人的样子钓鱼，斜着身子坐在野草丛中，野草掩映了他的身子。听到有过路的人问路，他连忙远远地招了招手，害怕惊动了鱼儿，不敢回应过路的人。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "原文再现"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "字词理解"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "$\\usepackage{amsmath}\\[\\overset{xiǎo}{小}\\overset{ér}{儿}\\overset{chuí}{垂}\\overset{diào}{钓}\\\\ [\\overset{táng}{唐}]\\overset{hú}{胡}\\overset{lìng}{令}\\overset{néng}{能}\\\\ \\overset{péng}{蓬}\\overset{tóu}{头}①\\overset{zhì}{稚}\\overset{zǐ}{子}②\\overset{xué}{学}\\overset{chuí}{垂}\\overset{lún}{纶}③,\\\\ \\overset{cè}{侧}\\overset{zuò}{坐}\\overset{méi}{莓}④\\overset{tái}{苔}⑤\\overset{cǎo}{草}\\overset{yìng}{映}⑥\\overset{shēn}{身}.\\\\ \\overset{lù}{路}\\overset{rén}{人}\\overset{jiè}{借}\\overset{wèn}{问}⑦\\overset{yáo}{遥}\\overset{zhāo}{招}\\overset{shǒu}{手},\\\\ \\overset{pà}{怕}\\overset{dé}{得}\\overset{yú}{鱼}\\overset{jīng}{惊}⑧\\overset{bù}{不}\\overset{yìng}{应}⑨\\overset{rén}{人}.\\]$"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2134" ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "docId" : "color-textbook-1-1-page-030",
+  "sourcePath" : "omnidocbench:color_textbook_教材全解1+1二年级上册英语上海牛津版_page_030.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "text", "text", "text", "title", "title", "text", "title", "title", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "This is my new friend. 这是我的新朋友. This is a ladybird. 这是只七星瓢虫. This is my school. 这是我的学校.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. Sorry. 的用法",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Sorry. 表示“对不起”,用于对他人的道歉.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "可爱的玩具熊.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. Sorry. 和 Excuse me. 的区别:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Sorry. 用于做错事后的致歉. Excuse me. 表示打扰一下.用于对别人有所打断或影响,不含有致歉的含义.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "小试牛刀",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Read and judge(读句子,判断正误,正确的用 T 表示,不正确的用 F 表示)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "26",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“教辅资料站”获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "教材全解 /+/ 二年级英语(第一学期)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=31" ]
+  }
+}

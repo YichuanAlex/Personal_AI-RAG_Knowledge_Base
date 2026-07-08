@@ -24,4 +24,14 @@ public interface RagVectorStore {
     default List<Chunk> getAdjacentChunks(String docId, int seq, int adjacentCount, String scope, String collection) {
         return List.of();
     }
+
+    /** 按 parentChunkId 获取所有子 chunk。默认空（不支持）。 */
+    default List<VectorRecord> getChildrenByParentId(String parentChunkId, String scope, String collection) {
+        return List.of();
+    }
+
+    /** 按 chunk ID 获取单个记录。默认空（不支持）。 */
+    default VectorRecord getChunkById(String chunkId, String scope, String collection) {
+        return null;
+    }
 }

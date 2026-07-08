@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-llm-raw-the-eye-o-o-chapter14-pdf-2",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-the-eye-o.O-Chapter14.pdf_2.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 11,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "title", "text", "title", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "In This Chapter",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.1 DISK SPACE",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.1.1 Finding Available Disk Space: The df Command 14.1.2 Summarizing Disk Usage: The du Command",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.2 MORE UNIX COMMANDS",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.2.1 Displaying Banners: The banner Command 14.2.2 Running Commands at a Later Time: The at Command 14.2.3 Revealing t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.3 SPELLING ERROR CORRECTION",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.3.1 spell Options 14.3.2 Creating Your Own Spelling List",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "14.4 UNIX SECURITY",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "458",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 14",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=378" ]
+  }
+}

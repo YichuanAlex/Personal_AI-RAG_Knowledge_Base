@@ -1,0 +1,76 @@
+{
+  "docId" : "yanbaor2-37eeaab2c1abfc6443b9781c9bca92468c4a8a9aac837e2523122b1ae632b74e-pdf-13",
+  "sourcePath" : "omnidocbench:yanbaor2_37eeaab2c1abfc6443b9781c9bca92468c4a8a9aac837e2523122b1ae632b74e.pdf_13.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "figure", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "1.2.中国领先的生物制药和生物科技公司吸引了全球金融投资者",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "尽管疫情大流行带来了影响,但跨境交易的数量与2019年相比仍有所增加,甚至超过了2018年的水平,其中主要是入境交易的增加(图4和图5).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中国是首批从新冠疫情中快速恢复的少数国家之一,且领先的生物科技和生物制药公司吸引了全球资本.生物制药和生物科技行业是交易回升的主要原因.9笔入境交易涉及全球私募股权/风险投资机构的融资,平均交易金额超过1.5亿美元.全球资本的流入表明了国际",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图4:按类型划分的跨境交易数量(2018年至2020年)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:上述交易数量不包括23笔未披露交易金额的交易.有关Mergermarket的纳入标准,请参阅附录.资料来源:Mergermarket、德勤研究",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图5:按目标行业划分的跨境交易数量(2018年至2020年)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:上述交易数量不包括23笔未披露交易金额的交易.有关Mergermarket的纳入标准,请参阅附录.资料来源:Mergermarket、德勤研究",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2021年中国生命科学与医疗行业并购市场白皮书2020年生命科学与医疗行业并购市场实景",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "11",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4117" ]
+  }
+}

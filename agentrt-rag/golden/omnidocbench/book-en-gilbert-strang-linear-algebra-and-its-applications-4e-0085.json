@@ -1,0 +1,71 @@
+{
+  "docId" : "book-en-gilbert-strang-linear-algebra-and-its-applications-4e-0085",
+  "sourcePath" : "omnidocbench:book_en_国外数学教材-非数学专业教材-线性代数-Gilbert Strang—Linear Algebra and Its Applications 4e_0085.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 1
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "(b) Construct a matrix that has $\\mathrm {column } 1 + 2 ( \\mathrm { c o l u m n } \\ 3 ) = 0 $.Check that $A$ is singula",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1.27 True or false, with reason if true and counterexample if false:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) If $L1U1 = L2U2$ (upper triangular $U$'s with nonzero diagonal, lower triangular $L$'s with unit diagonal), then $L1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1.28 By experiment or the Gauss-Jordan method compute",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1.29 Write down the 2 by 2 matrices that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(a) reverse the direction of every vector. (b) project every vector onto the $x2$ axis. (c) turn every vector counterclo",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 1 Matrices and Gaussian Elimination",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "76",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=86" ]
+  }
+}

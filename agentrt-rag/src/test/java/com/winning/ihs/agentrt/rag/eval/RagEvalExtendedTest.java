@@ -224,7 +224,6 @@ class RagEvalExtendedTest extends RagEvalTestBase {
 
         var registry = new ReaderRegistry();
         registry.register(new JsoupHtmlReader());
-        registry.register(new PdfDocumentReader());
         registry.register(new TikaDocumentReader());
 
         ingestionPipeline = new IngestionPipeline(new FixedSizeChunker(), embedder, store, props, null, registry, tagger);
@@ -279,32 +278,6 @@ class RagEvalExtendedTest extends RagEvalTestBase {
         assertNotNull(doc);
         var c = doc.content();
         assertTrue(c.contains("- A") && c.contains("- *B*") && c.contains("1. 1") && c.contains("2. 2"), c);
-    }
-
-    @Test @DisplayName("【Reader】Pdf — 有效/无效/空")
-    void pdfLifecycle() {
-        var r = new PdfDocumentReader();
-        assertNull(r.read(new byte[0], "e", null));
-        assertNull(r.read(null, "n", null));
-        assertNull(r.read("x".getBytes(), "i", null));
-
-        byte[] pdf = minimalPdf("Test PDF content");
-        var doc = r.read(pdf, "t.pdf", null);
-        if (doc != null) { // PDFBox optional
-            assertTrue(doc.content().contains("Test PDF"), doc.content());
-            assertEquals("pdf", doc.metadata().get("format"));
-        }
-    }
-
-    static byte[] minimalPdf(String text) {
-        int len = text.getBytes(StandardCharsets.UTF_8).length + 44;
-        String pdf = "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n" +
-                "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n" +
-                "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj\n" +
-                "4 0 obj << /Length " + len + " >>\nstream\nBT /F1 24 Tf 100 700 Td (" + text + ") Tj ET\nendstream\nendobj\n" +
-                "xref\n0 5\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000200 00000 n \n" +
-                "trailer << /Size 5 /Root 1 0 R >>\nstartxref\n280\n%%EOF";
-        return pdf.getBytes(StandardCharsets.UTF_8);
     }
 
     @Test @DisplayName("【Reader】Tika — 兜底纯文本")

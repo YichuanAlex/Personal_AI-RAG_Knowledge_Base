@@ -1,0 +1,122 @@
+{
+  "docId" : "yanbaopptmerge-e60b3b61281e87ddf42f9321a9e6ef9d-pdf-159",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_e60b3b61281e87ddf42f9321a9e6ef9d.pdf_159.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 16,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "table", "text", "text", "text", "text", "text", "table", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "- first quartile=528.5 FTES - third quartile = 1,447.5 FTES - n=29 years",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "94. A sample of 11 years is taken. About how many are expected to have a FTES of 1014 or above? Explain how you determin",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "95. 75% of all years have an FTES: a. at or below: b.at or above",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "96. The population standard deviation =",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "97. What percent of the FTES were from 528.5 to 1447.5? How do you know?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "98. What is the IQR? What does the IQR represent?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "99. How many standard deviations away from the mean is the median?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Additional Information: The population FTES for 2005-2006 through 2010-2011 was given in an updated report. The data are",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter 2 Descriptive Statistics",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "152",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "This OpenStaxbook is availableforfree at http://cnx.org/content/col11562/1.18",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t12",
+      "rows" : 2,
+      "cols" : 7,
+      "html" : "<table border=\"1\"><tr><td>Year</td><td>2005-06</td><td>2006-07</td><td>2007-08</td><td>2008-09</td><td>2009-10</td><td>2010-11</td></tr><tr><td>Total FTES</td><td>1,585</td><td>1,690</td><td>1,735</td><td>1,935</td><td>2,021</td><td>1,890</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Year"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2005-06"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2006-07"
+      } ]
+    }, {
+      "tableId" : "t0",
+      "rows" : 4,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>Student</td><td>GPA</td><td>School Average GPA</td><td>School Standard Deviation</td></tr><tr><td>Thuy</td><td>2.7</td><td>3.2</td><td>0.8</td></tr><tr><td>Vichet</td><td>87</td><td>75</td><td>20</td></tr><tr><td>Kamala</td><td>8.6</td><td>8</td><td>0.4</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Student"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "GPA"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "School Average GPA"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=160" ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-4570",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_4570.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 30,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "陈忠实",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "蒋村.其时三伏,体皆被痱,陈母日:“是子焦躁,生不逢雨,”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "马可达.村南有山,横断浮华,信息至此皆无,虽有电视,只闻其声,不见其形.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "见原上青草,岁岁枯荣,乃有思焉.忠实好文学,慕赵树理、杜鹏程.其为稚子时,诵“田寡妇看瓜”摹之,传之,师生赞叹.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "柳青居然罪人,忠实惧,焚所作文,窃曰:“吾母谓吾不逢雨,其是之谓乎?呜呼,文学有罪乎?吾不得申乎?\"",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "然有新气象,忠实乃为文,谓往日极左为非,县里见此文,谓忠实曰:“竖子为此文,触大忌,死矣.”乡里惴惴,然终无事.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "长,后为小吏,凡二十载,遍乡里,三十里皆识其人.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "官,以文为职.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4571" ]
+  }
+}

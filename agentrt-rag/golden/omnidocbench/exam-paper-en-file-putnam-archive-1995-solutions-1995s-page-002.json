@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-1995-solutions-1995s-page-002",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_1995_Solutions_1995s_page_002.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 16,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "text", "formula", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "by Stirling's approximation is asymptotic to a constant times $m^{-5/2}$. This term alone is bigger than $c(2/3)^n$, so",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-1 For a given $\\pi$, no more than three different values of $\\pi(x)$ are possible (four would require one part each of",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-2 For those who haven't taken enough physics, \"rolling without slipping\" means that the perimeter of the ellipse and t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Let $\\theta = x/a$ in the second integral and write 1 as $\\sin^2\\theta + \\cos^2\\theta$ and you get",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since the left side is increasing as $a$ function of $b$, we have equality if and only if $b^2 = a^2 + c^2$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-3 For $n = 1$ we obviously get 45, while for $n = 3$ the answer is 0 because it both changes sign (because determinant",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-4 The infinite continued fraction is defined as the limit of the sequence $L0 = 2207, L{n+1} = 2207 - 1/Ln$. Notice th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now how to compute the eighth root of $L$? Notice that if $x$ satisfies the quadratic $x^2 - ax + 1 = 0$, then we have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

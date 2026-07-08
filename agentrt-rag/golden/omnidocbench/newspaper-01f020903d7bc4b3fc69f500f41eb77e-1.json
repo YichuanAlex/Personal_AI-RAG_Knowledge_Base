@@ -1,0 +1,170 @@
+{
+  "docId" : "newspaper-01f020903d7bc4b3fc69f500f41eb77e-1",
+  "sourcePath" : "omnidocbench:newspaper_01f020903d7bc4b3fc69f500f41eb77e_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 10,
+      "text" : 53,
+      "table" : 3,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "table", "text", "table", "text", "table", "title", "text", "text", "text", "figure", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "种子企业社会责任还需再给力",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据中国经济网日前报道称:“今年全国主要农作物种子供应充足,预计杂交玉米种子供大于求,杂交稻种子保持相对稳定,棉花、小麦、油菜等种子供应充足.”",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "充足的农作物种子确保今年农作物继续稳产丰收,是最基本的要求.从这一层面上来看,只要播种面积不缩减,今年的农作物保持稳产应当是不成问题的.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "然而,笔者注意到,在供应充足的种子储备及种子市场中,优质种子的等级和份额还有待进一步提高,今后的种子生产及供应尚须重",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "点在提高质量上下工夫.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我们不妨看看今年的种子供应结构.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "先看玉米种子.由于高产杂交玉米的生产越来越普及,人们对玉米种子的选择越来越成熟,单粒播及精品种子的市场份额不断扩大,尤其是区域性的大品种更是受到农民欢迎.但是,“连续多年的供过于求,致使部分种子因库存时间和品种结构等原因,已沦为无效库存”.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "关方面公布的今年种子供不应求的预测就要打折扣了.如果无视这一现实,硬要将其派上用场,虽不属假冒伪劣,自当也算不得优质.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "现代种业",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月3日星期一",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "编辑:刘君祥新闻热线:01084395238 Email: nmrbzzy3 @126.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "种业纵横",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "种业资讯",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "权威发布",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "人物志",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "t35",
+      "rows" : 7,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>序号</td><td>品种名称</td><td>审定编号</td></tr><tr><td>1</td><td>油优64</td><td>GS01015-1990</td></tr><tr><td>2</td><td>金珠一号</td><td>GS01008-1994</td></tr><tr><td>3</td><td>优优128</td><td>国审稻990007</td></tr><tr><td>4</td><td>特优70</td><td>国审稻2001011</td></tr><tr><td>5</td><td>优优122</td><td>国审稻2001022</td></tr><tr><td>6</td><td>培杂茂三</td><td>国审稻2001024</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "序号"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "品种名称"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "审定编号"
+      } ]
+    }, {
+      "tableId" : "t30",
+      "rows" : 28,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>序号</td><td>品种名称</td><td>审定编号</td></tr><tr><td>1</td><td>中原单32</td><td>国审玉980005</td></tr><tr><td>2</td><td>屯玉2号</td><td>国审玉990004</td></tr><tr><td>3</td><td>豫玉23号（原名安玉5号）</td><td>国审玉20000011</td></tr><tr><td>4</td><td>郑单19号</td><td>国审玉2003007</td></tr><tr><td>5</td><td>辽单38</td><td>国审玉2003018</td></tr><tr><td>6</td><td>中单9409</td><td>国审玉2003022</td></tr><tr><td>7</td><td>吉星油199</td><td>国审玉2003023</td></tr><tr><td>8</td><td>吉油1号</td><td>国审玉2003024</td></tr><tr><td>9</td><td>吉甜6号</td><td>国审玉2003026</td></tr><tr><td>10</td><td>苏玉糯4号</td><td>国审玉2003037</td></tr><tr><td>11</td><td>津爆1号</td><td>国审玉2003039</td></tr><tr><td>12</td><td>迪卡3号</td><td>国审玉2003044</td></tr><tr><td>13</td><td>辽613</td><td>国审玉2003045</td></tr><tr><td>14</td><td>京科23</td><td>国审玉2003053</td></tr><tr><td>15</td><td>迪卡1号</td><td>国审玉2003055</td></tr><tr><td>16</td><td>黔兴2号</td><td>国审玉2003057</td></tr><tr><td>17</td><td>承玉11</td><td>国审玉2003059</td></tr><tr><td>18</td><td>中单18</td><td>国审玉2003060</td></tr><tr><td>19</td><td>濮单4号</td><td>国审玉2003061</td></tr><tr><td>20</td><td>万粘1号</td><td>国审玉2003068</td></tr><tr><td>21</td><td>秦农甜1号</td><td>国审玉2003071</td></tr><tr><td>22</td><td>西星甜玉1号</td><td>国审玉2003072</td></tr><tr><td>23</td><td>郑爆2号</td><td>国审玉2003079</td></tr><tr><td>24</td><td>中农大236</td><td>国审玉2006038</td></tr><tr><td>25</td><td>登海3686</td><td>国审玉2006041</td></tr><tr><td>26</td><td>铁研124</td><td>国审玉2009007</td></tr><tr><td>27</td><td>中农大4号</td><td>国审玉2009008</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "序号"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "品种名称"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "审定编号"
+      } ]
+    }, {
+      "tableId" : "t18",
+      "rows" : 9,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>序号</td><td>品种名称</td><td>审定编号</td></tr><tr><td>1</td><td>置大70</td><td>国审豆2003006</td></tr><tr><td>2</td><td>黑河23</td><td>国审豆2003011</td></tr><tr><td>3</td><td>吉育65号</td><td>国审豆2003012</td></tr><tr><td>4</td><td>鲁宁1号（济96-2343）</td><td>国审豆2003015</td></tr><tr><td>5</td><td>沧豆5号</td><td>国审豆2003020</td></tr><tr><td>6</td><td>九丰九号（原名：九三96-127）</td><td>国审豆2003025</td></tr><tr><td>7</td><td>邯豆三号（原名：邯93-420）</td><td>国审豆2003029</td></tr><tr><td>8</td><td>郑90007</td><td>国审豆2003030</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "序号"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "品种名称"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "审定编号"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "docId" : "page-9551c5d5-0786-4bf6-9a87-86b4f6c4111f",
+  "sourcePath" : "omnidocbench:page-9551c5d5-0786-4bf6-9a87-86b4f6c4111f.png",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "title", "text", "title", "title", "text", "title", "text", "title", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "目前陆军甲种测验和乙种测验已经不常使用了,美国军队多采用军人资格测验(AFQT)来选择军人和分兵种,使用军队职业能力倾向成套测验(ASVAB)测评新兵的各种军事服务能力.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "心理与教育测量字",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "242",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "BLiNG心理学",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "文都比邻",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "心理学考研知识精讲",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "验)和6个成就量表分测验组成.按年龄选用713个分测验进行实施; 适用于2.512.5岁的正常儿童及特殊儿童.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)考夫曼儿童成套评价测验第二版(K-ABCⅡ)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "K-ABCⅡ采用鲁利亚的神经心理学理论和CHC理论,实测对象的年龄是318岁,包含Luria模型全量表、CHC模型全量表和非语言全量表,共18个分测验.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3)考夫曼青少年和成人智力测验(K-AIT)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "理论基础是卡特尔的流体智力和晶体智力理论,适用于11\\85 岁的被试.测验由晶体量表和流体量表两个分量表组成.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(二)团体智力测验",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1.陆军测验",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "最初用来招募和选拔士兵.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "更新公众号[发普]永久微信:4550060",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

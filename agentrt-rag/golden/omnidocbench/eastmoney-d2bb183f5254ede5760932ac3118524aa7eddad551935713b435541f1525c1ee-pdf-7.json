@@ -1,0 +1,99 @@
+{
+  "docId" : "eastmoney-d2bb183f5254ede5760932ac3118524aa7eddad551935713b435541f1525c1ee-pdf-7",
+  "sourcePath" : "omnidocbench:eastmoney_d2bb183f5254ede5760932ac3118524aa7eddad551935713b435541f1525c1ee.pdf_7.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 10,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "table", "text", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "权益披露",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "分析员陈宋恩作为本研究报告全部或部分撰写人,谨此证明有关就研究报告中提及的所有公司及/或该公司所发行的证券所做出的观点,均属分析员之个人意见.分析员亦在此证明,就研究报告内所做出的推荐或个人观点,分析员并无直接或间接地收取任何补偿.此外,分",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "评级的定义",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:股票收益率=未来12个月股票价格预期百分比变化+总股息收益率",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "市场回报率 =自2005年以来的平均市场回报率(恒指总回报指数于2005-23年间平均增长率为 7.4% )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "股票评级可能与所述框架有所偏离,原因包括但不限于:公司治理、市值、相对于相应基准指数的历史价格波动率、相对于股票市值的平均每日成交量、公司于相应行业的竞争优势等.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "免责声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "该报告只为客户使用,并只在适用法律允许的情况下分发.本研究报告并不牵涉具体使用者的投资目标,财务状况和特殊要求.该等信息不得被视为购买或出售所述证券的要约或要约邀请.我等并不保证该等信息的全部或部分可靠,准确,完整.该报告不应代替投资人自己",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農銀國際 ABC INTERNATIONAL ABCI SECURITIES COMPANY LIMITED",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "8",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 4,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>评级</td><td>定义</td></tr><tr><td>买入</td><td>股票投资回报≥市场回报(约7%)</td></tr><tr><td>持有</td><td>负市场回报(约-7%)≤股票投资回报&lt;市场回报(约7%)</td></tr><tr><td>卖出</td><td>股票投资回报&lt;负市场回报(约-7%)</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "评级"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "定义"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "买入"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=8" ]
+  }
+}

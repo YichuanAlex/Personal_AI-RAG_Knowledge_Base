@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1276",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1276.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 7,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 2
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "figure", "formula", "text", "figure", "formula", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "7.7 几何形式",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "核心笔记",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)复数 $z=a+bi\\overset{一一对应}{\\rightarrow} $点 Z (a, $b)\\overset{一一对应}{\\rightarrow} $向量 $ \\overrightarrow{O Z}=( a, b ). $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)“ · i”的几何意义:逆时针旋转 $ 9 0^{\\circ}. $例如, $3+ 2i\\overset{逆时针旋转9 0^{\\circ}}{\\rightarrow} \\left ( 3+2i \\right ) \\cdot $ i=-",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3) “${\\div} i$”的几何意义:顺时针旋转 $ 9 0^{\\circ}. $例如 , $3+2i\\overset{顺时针旋转9 0^{\\circ}}{\\rightarrow}\\frac{ 3+2i}{i}= 2-3i$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(4)“ $ \\overline{z} $ ”的几何意义:与z关于x轴对称 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【834】(2019 - 新课标全国二 - 2 - )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "设 z = 3 + 2i ,则在复平面内 $ \\mathcal{\\overline{{z}}} $对应的点位于( ). A. 第一象限 B. 第二象限 C. 第三象限 D. 第四象限",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "156",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2024新高考数学真题全刷:基础2000题",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "不想认命,就去拼命.我始终相信,付出就会有收获,或大或小,或迟或早,始终不会辜负你的努力.有一种落差是,你总是羡慕别人的成功,自己却不敢开始.(推荐人:@四叶草(湖南邵阳 ))",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2002" ]
+  }
+}

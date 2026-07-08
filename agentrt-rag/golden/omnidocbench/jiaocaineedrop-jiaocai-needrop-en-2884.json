@@ -1,0 +1,114 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2884",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2884.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 7,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "table", "title", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "What can we do to solve these problems?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If we eat more vegetables and less meat, we will easily get more food. Land that is used to grow crops can feed five tim",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The world population will not rise so quickly if people use modern methods of birth control.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Finally, if we educate people to think about the problems, we shall have a better and cleaner living place in the future",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "第卷(共35分)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注意事项:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 第卷共4页,用钢笔或圆珠笔直接答在试卷上. 2. 答卷前将密封线内的项目填写清楚.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "听力:第四节:16 17 18 19 20",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "精华在线 www.Jinghua.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "www.Jinghua.com“在线名师”答疑室 随时随地提问互动",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "~第6页~",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "在线学习网址:www.Jinghua.com客服热线:400-650-7766(9:00—21:00everyday)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "版权所有 北京天地精华教育科技有限公司",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t9",
+      "rows" : 5,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">The importance of protecting the environment</td></tr><tr><td>Problems</td><td>◆More fish being caught.\n◆More $\\underline{61}$ being cut down.\n◆More waste products being put into rivers.\n◆More $\\underline{62}$ being born.</td></tr><tr><td>Causes</td><td>◆The world is becoming too $\\underline{63}$.\n◆Modern methods make the situation worse.</td></tr><tr><td>Result</td><td>We human beings will not survive on the earth.</td></tr><tr><td>Solutions</td><td>◆Eat more vegetables and less meat so that more food will be available for everyone.\n◆Use modern methods of $\\underline{64}$ control so that the population will not grow too fast.\n◆Educate people so that the $\\underline{65}$ will be better and cleaner.</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "The importance of protecting the environment"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Problems"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "◆More fish being caught. ◆More $\\underline{61}$ being cut down. ◆More waste products being put into rivers. ◆More $\\underline{62}$ being born."
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2316" ]
+  }
+}

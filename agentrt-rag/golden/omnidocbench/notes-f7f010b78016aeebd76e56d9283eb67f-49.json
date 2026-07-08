@@ -1,0 +1,99 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-49",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_49.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 12,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "title", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "——Which hotel have you booked for your holiday? (为了度假你预订了哪家旅馆?)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "——The biggest one in Haikou. (海口那家最大的旅馆.)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(4) 疑问代词不分单复数,视它所替代的人或事物决定单复数,但是通常用单数; 如果修饰名词,则以名词的单复数为准.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "如:Who is(are)in that playhouse? (谁在游戏房里?)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "What is that? (那是什么?)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "What are those? (那些是什么?)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "What colours do they have? (它们有 哪些颜色?)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "10. 相互代词:表示相互关系的词叫相互代词.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "44",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t16",
+      "rows" : 4,
+      "cols" : 6,
+      "html" : "<table border=\"1\"><tr><td>1 one</td><td>5 five</td><td>9 nine</td><td>13 thirteen</td><td>17 seventeen</td><td>30 thirty</td></tr><tr><td>2 two</td><td>6 six</td><td>10 ten</td><td>14 fourteen</td><td>18 eighteen</td><td>40 forty</td></tr><tr><td>3 three</td><td>7 seven</td><td>11 eleven</td><td>15 fifteen</td><td>19 nineteen</td><td>50 fifty</td></tr><tr><td>4 four</td><td>8 eight</td><td>12 twelve</td><td>16 sixteen</td><td>20 twenty</td><td>60 sixty</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "1 one"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "5 five"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "9 nine"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=50" ]
+  }
+}

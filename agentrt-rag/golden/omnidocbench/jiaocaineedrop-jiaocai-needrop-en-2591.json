@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2591",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2591.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "figure", "text", "text", "text", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "高三数学试卷参考答案(文科)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. B 因为 $ A \\!=\\! \\{x \\! \\mid\\!-\\! 2 \\! \\leq\\! x \\! \\leq\\! 3 \\}, $ $ B=\\{x 1 \\leq x < 5 \\} $ ,所以 $ A \\cap B=\\{x 1 \\leqsl",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. D 由题可知 $ z{1} \\!=\\! 2 \\mathrm{i}, z{2} \\!=\\!-1 \\!+\\! \\mathrm{i} $ ,则 $ z{1} z{2} \\!=\\! 2 \\mathrm{i} (-1 \\!+\\! \\mathrm",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. C 作出不等式组表示的可行域(图略),由图可知,可行域的面积为 $ {\\frac{1} {2}} \\times2 \\times4=4. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. C 因为 $ F{1} F{2} =6 $ ,所以当 $ 0 \\! < \\! \\mid\\! \\mid\\! P F{1} \\! \\mid\\!-\\! \\mid\\! P F{2} \\! \\mid\\! \\mid\\! < \\! 6 $时,动点",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5. C 因为在 x = 0处左、右两边的导数值均为负数,所以0不是极值点,故由图可知 f(x)只有2个极值点,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6. D 由题意可知 $ g ( x ) \\!=\\! 3 \\operatorname{c o s} \\! \\left[ 2 ( x \\!+\\! \\frac{\\pi} {3} ) \\right] \\!=\\! 3 \\operatorname{c",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ Z $ ,得其图象的对称中心为 $ ( \\frac{k \\pi} {2}-\\frac{\\pi} {1 2}, 0 ) \\left( k \\! \\in\\! \\mathbf{Z} \\right) $ ;当 $ x {=} {\\frac{k",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "【高三数学-参考答案",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第1页(共4页)文科】",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2258" ]
+  }
+}

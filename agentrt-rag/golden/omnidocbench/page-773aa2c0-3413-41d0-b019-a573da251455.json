@@ -1,0 +1,96 @@
+{
+  "docId" : "page-773aa2c0-3413-41d0-b019-a573da251455",
+  "sourcePath" : "omnidocbench:page-773aa2c0-3413-41d0-b019-a573da251455.png",
+  "docType" : "book",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 1
+    },
+    "readingOrder" : [ "figure", "text", "title", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "Page10",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Chapter1聊聊\"巨蟒”丨",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Book1《编程不难》",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "鸢尾花书:从加减乘除到机器学习",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "图8. 相关性系数 $\\rho { X , Y }$ 的几种可视化方案",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一组有趣的椭圆",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "类似地,有了Python这个工具,我们可以解剖上述函数.比如,图9展示如下等式和一组有趣的椭圆有关.这组椭圆都和同一矩形四个边相切,而这个矩形又和二元高斯分布的参数直接相关.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "利用Python可视化,我们可以清楚地看到这一点.更重要的是,这个性质又和条件概率分布(conditional probability distribution)、线性回归(linear regression)密不可分.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本PDF文件为作者草稿,发布目的为方便读者在移动终端学习,终稿内容以清华大学出版社纸质出版物为准.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "版权归清华大学出版社所有,请勿商用,引用请注明出处.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "代码及PDF文件下载:https://github.com/Visualize-ML",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本书配套微课视频均发布在B站——生姜DrGinger:https://space.bilibili.com/513194466",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "欢迎大家批评指教,本书专属邮箱:jiang.visualize.ml@gmail.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

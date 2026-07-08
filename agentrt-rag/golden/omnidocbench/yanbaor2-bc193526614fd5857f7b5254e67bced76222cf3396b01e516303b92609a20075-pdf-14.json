@@ -1,0 +1,51 @@
+{
+  "docId" : "yanbaor2-bc193526614fd5857f7b5254e67bced76222cf3396b01e516303b92609a20075-pdf-14",
+  "sourcePath" : "omnidocbench:yanbaor2_bc193526614fd5857f7b5254e67bced76222cf3396b01e516303b92609a20075.pdf_14.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "毕马威的洞察及展望",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "外资进入中国不良资产市场,凭借其巨大的资金体量、成熟的管理经验和丰富的投资经验,必将给本土AMC形成冲击和挑战,加剧不良资产行业市场化竞争.但与此同时,也有助于促进本土AMC提升自身综合能力,在合作竞争中不断提升管理水平.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "税务成本对于不良资产业务的影响重大,目前不良资产行业在税收政策上还存在很多未明确的问题.外资AMC应予以重视和关注,必要时可以借助外部机构的力量,有效实现税务合规并提升税务效率.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "毕马威税务团队在不良资产领域有着丰富的行业经验,我们善于提供优质可靠的税务顾问服务,从税务角度设计并协助不良资产重组方案落地,协助企业与税务机关沟通协调涉税事项.如您就不良资产业务存在任何税务方面疑问,欢迎随时联系毕马威税务专家.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=15" ]
+  }
+}

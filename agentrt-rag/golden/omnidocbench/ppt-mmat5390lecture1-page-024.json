@@ -1,0 +1,51 @@
+{
+  "docId" : "ppt-mmat5390lecture1-page-024",
+  "sourcePath" : "omnidocbench:PPT_MMAT5390Lecture1_page_024.png",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 1
+    },
+    "readingOrder" : [ "title", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "What is a digital image?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "■ Mathematical definition of color image: - A 2D (color) digital image is a 2D function defined on a 2D domain (usually",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- $fR, fG, fB$ are the intensity/brightness/grey level corresponding to R, G and B respectively ; - Combination of R, G,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "WE WILL FOCUS ON: Grayscale image!",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=25" ]
+  }
+}

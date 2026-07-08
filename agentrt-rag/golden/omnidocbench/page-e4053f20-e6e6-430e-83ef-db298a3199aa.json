@@ -1,0 +1,61 @@
+{
+  "docId" : "page-e4053f20-e6e6-430e-83ef-db298a3199aa",
+  "sourcePath" : "omnidocbench:page-e4053f20-e6e6-430e-83ef-db298a3199aa.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 19
+    },
+    "readingOrder" : [ "text", "formula", "formula", "formula", "text", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "continuous function about $ x $ . Furthermore, by following a similar approach, Lemmas 5.2 and 5.3, along with equation",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then $ \\left {{D}^{2}{\\varphi }{\\tau ,j}\\left( x\\right) }\\right \\leq C{\\left {\\mu }^{-1}\\left( \\hat{Y}{\\tau }^{-\\varepsi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Then $ {{D}^{3}{\\varphi }{\\tau ,j}( x) } \\leq C{ {\\mu }^{-1}( \\hat{Y}{\\tau }^{-\\varepsilon }) }^{2( {w + 1}) } $ and $ {",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "25",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

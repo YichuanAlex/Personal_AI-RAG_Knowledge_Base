@@ -1,0 +1,81 @@
+{
+  "docId" : "newspaper-2a6b4fa088699701a6fa9ccecfb5c25d-15",
+  "sourcePath" : "omnidocbench:newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_15.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "believed to be affecting the species at present. it appears many of them were largely historical, were less significant",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In the future, we expect human population growth and land development to be primary factors affecting habitat quality in",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "likely to be limited by a lack of large metropolitan areas or interstate highways that would facilitate rapid growth. Th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The sicklefin redhorse sucker is provided additional protection by State endangered species regulations and association",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Substantial public land ownership in the watersheds occupied by the sicklefin redhorse sucker provides partial protectio",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "has management jurisdiction over a portion of the lands within both the Hiwassee River and Tuckasegee River watersheds,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "When the sicklefin redhorse sucker was elevated to candidate status in 2005, the blueback herring, an invasive predator",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Many of the stressors that may affect the sicklefin redhorse sucker in the future can be further minimized by conservati",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Federal Register / Vol 81. No, 194 /Thursday, October 6, 2016 /Rules and Regulations",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "69439",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=16" ]
+  }
+}

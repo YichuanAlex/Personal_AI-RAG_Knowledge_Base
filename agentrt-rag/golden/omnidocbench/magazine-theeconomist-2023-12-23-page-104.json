@@ -1,0 +1,86 @@
+{
+  "docId" : "magazine-theeconomist-2023-12-23-page-104",
+  "sourcePath" : "omnidocbench:magazine_TheEconomist.2023.12.23_page_104.png",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "figure", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Schumpeter Bello, buono e ben fatto",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Why Europe keeps winning at luxury goods",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "AT THIS YEAR'S holiday soirées luxury bosses may be stingier than usual with the champagne. It has not been a sparkling",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The past two decades have been remarkable for the industry. Global sales have tripled to nearly \\$400bn,thanks largely t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Heritage is one explanation. Europe's luxury firms have ridden high on the world's continuing fascination with the old c",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In an interview with the New York Times in1996 Tom Ford, a famed American designer, gushed that Europeans, unlike his co",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "what insiders contemptuously call \"accessible luxury\". In Asia home-grown rivals have thrived mostly in categories like",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Europe, meanwhile, has entrenched itself as the centre of design and craftsmanship in the luxury business. Three of the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "The Economist December 23rd 2023",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Business",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "44",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=105" ]
+  }
+}

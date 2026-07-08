@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-3458",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_3458.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "formula", "text", "title", "text", "figure", "text", "title", "figure", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "figure", "text", "text", "text", "text", "text", "formula", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "解法4: $ F ( x )=\\frac{g ( x )} {f ( x )}=\\frac{\\operatorname{s i n} ( 2 x+\\frac{\\pi} {4} )} {\\operatorname{s i n} ( 2 x-\\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\therefore $ F(x)的单调递减区间为 $ (-\\frac{3 \\pi} {8}+\\frac{k \\pi} {2}, \\frac{\\pi} {8}+\\frac{k \\pi} {2} ) \\, \\, k \\in Z $ , 无",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "评分标准:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) g(x)表达式正确2分, (2)有化简结果正确2分: $ - \\operatorname{t a n} ( 2 x+\\frac{\\pi} {4} ), $ $ \\frac{1} {\\operatorname{t a n} ( 2 x",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:1. 有正确的体积公式,h没算对,这2分也给! 2. 没有写出以上的任何一个踩分点,去证明A1E垂直与平面ABCD的,给2分",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "18. (本小题满分12分)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "第18题图",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(1)如图,取AB中点O,连接 $ O A{1}, O B{1}. $",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2428" ]
+  }
+}

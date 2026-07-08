@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-188",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_188.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 13,
+      "text" : 29,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "text", "text", "text", "title", "text", "text", "title", "text", "title", "text", "text", "text", "title", "text", "title", "text", "title", "text", "text", "text", "title", "text", "title", "text", "text", "text", "text", "title", "title", "text", "title", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "典型例题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【例24】 阅读下面这首唐诗,完成后面的问题.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "早寒有怀",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "孟浩然 木落雁南度,北风江上寒. 我家襄水曲,遥隔楚云端. 乡泪客中尽,归帆天际看. 迷津 $ ^{\\textcircled{1}} $欲有问,平海夕漫漫.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【注】 $ \\textcircled{1} $迷津:迷路.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "这首诗以“平海夕漫漫”作结,有何妙处?请简要分析.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "答:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "四、前后照应",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "专项突破三、古代诗歌阅读",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "131",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1793" ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-hup-908-pdf-5",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-hup.908.pdf_5.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "table", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "of patient-reported nonadherence equivalent to major defaulting on 20-30% of days would be needed to accord with compara",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "These self-reports of incomplete adherence with prescribed treatments for BPD in one-third of patients are unverified, b",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The rate of reported major defaulting in the past (32.9%) and the rate of missing recent single doses (33.8%) is similar",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Patient assessments of illness and its treatment",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "When asked a general question about major frustrations of having BPD, patients cited factors related to the illness as w",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 3.Major frustrations reported by BPD patients",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Responding patients (N = 423; 98.6%) cited four major frustrations/ person (1708/423).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Physician assessments of treatment",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "99",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "TREATMENT ADHERENCE BY BIPOLAR DISORDER PATIENTS",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Copyright $ \\textcircled{c} $ 2007 John Wiley & Sons, Ltd.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Hum. Psychopharmacol Clin Exp 2008; 23: 95-105. DOI: 10.1002/hup",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t12",
+      "rows" : 16,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>Characteristic</td><td>n(%)</td></tr><tr><td>Illness-related factors</td><td></td></tr><tr><td>Mood swings</td><td>281(66.4)</td></tr><tr><td>Depressions</td><td>238(56.3)</td></tr><tr><td>Others' perceptions/stigma</td><td>184(43.5)</td></tr><tr><td>Problems with trust/relationships/social interactions</td><td>171(40.4)</td></tr><tr><td>Holding down a job</td><td>152(35.9)</td></tr><tr><td>Hospitalization</td><td>118(27.9)</td></tr><tr><td>Highs of mood</td><td>115(27.2)</td></tr><tr><td>Lack of information</td><td>26(6.15)</td></tr><tr><td>Treatment-related factors</td><td></td></tr><tr><td>Taking medication every day</td><td>216(51.1)</td></tr><tr><td>Medication side-effects</td><td>170(40.2)</td></tr><tr><td>Cost of treatment</td><td>3(0.71)</td></tr><tr><td>Miscellaneous factors</td><td></td></tr><tr><td>Other</td><td>34(8.04)</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Characteristic"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "n(%)"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Illness-related factors"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=6" ]
+  }
+}

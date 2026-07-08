@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2100",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2100.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "figure", "text", "text", "text", "title", "text", "title", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "量稀盐酸,观察到的现象可能是 ,此时试管中一定发生的化学有(写化学方程式).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "10. 某同学做了以下两个实验:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 11-25",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)实验一中澄清石灰水的现象是,产生此现象的原因是.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)实验二中澄清石灰水的现象是,产生此现象的原因是 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "三、计算题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "11. 我国卫生洁具清洗剂国家标准规定,卫生间专用型的清洗剂,盐酸含量不得高于 12% (指溶质的质量分数),以保护瓷砖表面不被过分腐蚀.小刚同学对某种洁厕剂中盐酸含量进行测定: 10g该洁厕剂恰好与 20g溶质的质量分数为 10%的氢氧化",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "四、简答题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "70",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第11章 酸与碱",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2162" ]
+  }
+}

@@ -1,0 +1,559 @@
+{
+  "docId" : "newspaper-thebostonglobe-2025-1-8-magazinesclubnew-page-025",
+  "sourcePath" : "omnidocbench:newspaper_TheBostonGlobe-2025-1-8@magazinesclubnew_page_025.png",
+  "docType" : "newspaper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 110,
+      "text" : 157,
+      "table" : 26,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "title", "title", "title", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "table", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "title", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "title", "title", "text", "title", "text", "title", "text", "title", "title", "text", "title", "text", "title", "text", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "text", "text", "text", "title", "text", "table", "text", "table", "text", "table", "text", "table", "text", "table", "text", "title", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "title", "text", "text", "title", "title", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "title", "title", "text", "title", "text", "text", "table", "text", "table", "title", "text", "title", "text", "title", "text", "table", "text", "table", "title", "text", "title", "text", "title", "text", "text", "table", "text", "table", "text", "text", "table", "text", "table", "title", "text", "title", "text", "text", "table", "text", "table", "text", "text", "table", "text", "table", "title", "text", "title", "text", "text", "table", "text", "text", "table", "text", "table", "text", "text", "table", "text", "table", "text", "text", "table", "text", "table", "text", "table", "title", "title", "text", "title", "text", "title", "text", "title", "text", "title", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "FILE/BARRY CHIN/ GLOBE STAFF",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Caroline Doherty became Hingham's all-time top goal-scorer, boy or girl, on Dec.24.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "HIGH SCHOOL GIRLS' HOCKEY NOTEBOOK",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Doherty's special path",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Hingham captain shows MIAA way to college play",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By Mike Puzzanghera",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "GLOBE CORRESPONDENT",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Caroline Doherty is evidence that there's no set path to a dream.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Sports",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "THE BOSTON GLOBE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "C7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "WEDNESDAY, JANUARY 8 , 2025",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_26",
+      "rows" : 21,
+      "cols" : 3,
+      "html" : "<table><tr><td>No.</td><td>Rec.</td><td>Last</td></tr><tr><td>1.Hingham</td><td>6-0-0</td><td>2</td></tr><tr><td>2. Notre Dame (H)</td><td>4-1-1</td><td>1</td></tr><tr><td>3. Malden Catholic</td><td>6-1-0</td><td>4</td></tr><tr><td>4. Duxbury</td><td>4-2-1</td><td>3</td></tr><tr><td>5. Peabody</td><td>5-0-1</td><td>5</td></tr><tr><td>6. Methuen</td><td>5-0-1</td><td>6</td></tr><tr><td>7. North Andover</td><td>5-0-2</td><td>7</td></tr><tr><td>8. Bishop Feehan</td><td>5-1-1</td><td>9</td></tr><tr><td>9.Archbishop Williams</td><td>3-3-0</td><td>14</td></tr><tr><td>10.Winthrop</td><td>4-0-1</td><td>10</td></tr><tr><td>11.Westwood</td><td>7-0-1</td><td>12</td></tr><tr><td>12. Nauset</td><td>4-3-1</td><td>8</td></tr><tr><td>13. Billerica</td><td>6-1-0</td><td>16</td></tr><tr><td>14. St. Mary's</td><td>2-4-1</td><td>11</td></tr><tr><td>15.Falmouth</td><td>3-3-0</td><td>18</td></tr><tr><td>16.Sandwich</td><td>3-3-1</td><td>13</td></tr><tr><td>17. Bishop Stang</td><td>6-1-0</td><td>—</td></tr><tr><td>18.Natick</td><td>6-0-1</td><td>20</td></tr><tr><td>19. Milton</td><td>5-3-0</td><td>17</td></tr><tr><td>20.Canton</td><td>3-2-1</td><td>15</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "No."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Rec."
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Last"
+      } ]
+    }, {
+      "tableId" : "tbox_id_159",
+      "rows" : 2,
+      "cols" : 3,
+      "html" : "<table><tr><td>7 p.m.</td><td>Oklahoma City at Cleveland</td><td>ESPN</td></tr><tr><td>9:30 p.m.</td><td>San Antonio at Milwaukee</td><td>ESPN</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "7 p.m."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Oklahoma City at Cleveland"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "ESPN"
+      } ]
+    }, {
+      "tableId" : "tbox_id_161",
+      "rows" : 15,
+      "cols" : 3,
+      "html" : "<table><tr><td>6:30 p.m.</td><td>UConn at Villanova</td><td>FS1</td></tr><tr><td>7 p.m.</td><td>Alabama at South Carolina</td><td>SEC</td></tr><tr><td>7 p.m.</td><td>Drake at Bradley</td><td>CBSSN</td></tr><tr><td>7 p.m.</td><td>Florida St. at Miami</td><td>ACC</td></tr><tr><td>7 p.m.</td><td>Mississippi at Arkansas</td><td>ESPN2</td></tr><tr><td>7 p.m.</td><td>Notre Dame at N.C.State</td><td>ESPNU</td></tr><tr><td>7 p.m.</td><td>USC at Indiana</td><td>Big Ten</td></tr><tr><td>9 p.m.</td><td>Arizona St. at Kansas</td><td>ESPN2</td></tr><tr><td>9 p.m.</td><td>Kansas City at Omaha</td><td>CBSSN</td></tr><tr><td>9 p.m.</td><td>Penn State at Illinois</td><td>Big Ten</td></tr><tr><td>9 p.m.</td><td>Rice at North Texas</td><td>ESPNU</td></tr><tr><td>9 p.m.</td><td>Texas A&M at Oklahoma</td><td>SEC</td></tr><tr><td>9 p.m.</td><td>Virginia Tech at Stanford</td><td>ACC</td></tr><tr><td>10:30 p.m.</td><td>Air Force at San Diego St.</td><td>FS1</td></tr><tr><td>11 p.m.</td><td>Virginia at California</td><td>ESPNU</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "6:30 p.m."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "UConn at Villanova"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "FS1"
+      } ]
+    }, {
+      "tableId" : "tbox_id_163",
+      "rows" : 1,
+      "cols" : 3,
+      "html" : "<table><tr><td>8:30 p.m.</td><td>USC at Maryland</td><td>FS1</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "8:30 p.m."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "USC at Maryland"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "FS1"
+      } ]
+    }, {
+      "tableId" : "tbox_id_165",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td>7:30 p.m.</td><td>Colorado at Chicago</td><td>TNT</td></tr><tr><td>7:30 p.m.</td><td>PWHL: Boston at Minnesota</td><td>ESPN</td></tr><tr><td>10 p.m.</td><td>Florida at Utah</td><td>TNT</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "7:30 p.m."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Colorado at Chicago"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "TNT"
+      } ]
+    }, {
+      "tableId" : "tbox_id_167",
+      "rows" : 1,
+      "cols" : 3,
+      "html" : "<table><tr><td>1:55 p.m.</td><td>Spain Cup:Athletic Club vs. FC Barcelona</td><td>ESPN2</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "1:55 p.m."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Spain Cup:Athletic Club vs. FC Barcelona"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "ESPN2"
+      } ]
+    }, {
+      "tableId" : "tbox_id_218",
+      "rows" : 21,
+      "cols" : 6,
+      "html" : "<table><tr><td></td><td>GP</td><td>W</td><td>D</td><td>L</td><td>Pts.</td></tr><tr><td>Liverpool...</td><td>19</td><td>14</td><td>4</td><td>1</td><td>46</td></tr><tr><td>Arsenal...</td><td>20</td><td>11</td><td>7</td><td>2</td><td>40</td></tr><tr><td>Nottingham ...</td><td>20</td><td>12</td><td>4</td><td>4</td><td>40</td></tr><tr><td>Chelsea...</td><td>20</td><td>10</td><td>6</td><td>4</td><td>36</td></tr><tr><td>Newcastle...</td><td>20</td><td>10</td><td>5</td><td>5</td><td>35</td></tr><tr><td>Manchester City...</td><td>20</td><td>10</td><td>4</td><td>6</td><td>34</td></tr><tr><td>Bournemouth...</td><td>20</td><td>9</td><td>6</td><td>5</td><td>33</td></tr><tr><td>Aston Villa...</td><td>20</td><td>9</td><td>5</td><td>6</td><td>32</td></tr><tr><td>Fulham...</td><td>20</td><td>7</td><td>9</td><td>4</td><td>30</td></tr><tr><td>Brighton...</td><td>20</td><td>6</td><td>10</td><td>4</td><td>28</td></tr><tr><td>Brentford...</td><td>20</td><td>8</td><td>3</td><td>9</td><td>27</td></tr><tr><td>Tottenham...</td><td>20</td><td>7</td><td>3</td><td>10</td><td>24</td></tr><tr><td>Man. United...</td><td>20</td><td>6</td><td>5</td><td>9</td><td>23</td></tr><tr><td>West Ham...</td><td>20</td><td>6</td><td>5</td><td>9</td><td>23</td></tr><tr><td>Crystal Palace...</td><td>20</td><td>4</td><td>9</td><td>7</td><td>21</td></tr><tr><td>Everton...</td><td>19</td><td>3</td><td>8</td><td>8</td><td>17</td></tr><tr><td>Wolverhampton...</td><td>20</td><td>4</td><td>4</td><td>12</td><td>16</td></tr><tr><td>Ipswich Town...</td><td>20</td><td>3</td><td>7</td><td>10</td><td>16</td></tr><tr><td>Leicester City...</td><td>20</td><td>3</td><td>5</td><td>12</td><td>14</td></tr><tr><td>Southampton...</td><td>20</td><td>1</td><td>3</td><td>16</td><td>6</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "GP"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "W"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "D"
+      } ]
+    }, {
+      "tableId" : "tbox_id_220",
+      "rows" : 7,
+      "cols" : 4,
+      "html" : "<table><tr><td></td><td>W-L</td><td>OW-L</td><td>Pts.</td></tr><tr><td>Montreal...</td><td>3-1</td><td>2-1</td><td>14</td></tr><tr><td>Minnesota...</td><td>3-2</td><td>2-1</td><td>14</td></tr><tr><td>Ottawa...</td><td>4-3</td><td>0-1</td><td>13</td></tr><tr><td>New York...</td><td>3-3</td><td>1-1</td><td>12</td></tr><tr><td>Boston...</td><td>2-4</td><td>1-1</td><td>9</td></tr><tr><td>Toronto...</td><td>2-4</td><td>0-1</td><td>7</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "W-L"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "OW-L"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "Pts."
+      } ]
+    }, {
+      "tableId" : "tbox_id_227",
+      "rows" : 17,
+      "cols" : 5,
+      "html" : "<table><tr><td></td><td>W</td><td>L</td><td>Pct.</td><td>GB</td></tr><tr><td>Delaware......</td><td>4</td><td>1</td><td>.800</td><td>- -</td></tr><tr><td>Greensboro......</td><td>4</td><td>1</td><td>.800</td><td>- -</td></tr><tr><td>College Park......</td><td>3</td><td>1</td><td>.750</td><td>1⁄2</td></tr><tr><td>Capital City......</td><td>3</td><td>1</td><td>.750</td><td>1⁄2</td></tr><tr><td>Indiana......</td><td>4</td><td>2</td><td>.667</td><td>1⁄2</td></tr><tr><td>Maine......</td><td>4</td><td>3</td><td>.571</td><td>1</td></tr><tr><td>Westchester......</td><td>3</td><td>3</td><td>.500</td><td>11⁄2</td></tr><tr><td>Windy City......</td><td>3</td><td>3</td><td>.500</td><td>11⁄2</td></tr><tr><td>Cleveland......</td><td>3</td><td>3</td><td>.500</td><td>11⁄2</td></tr><tr><td>Long Island......</td><td>2</td><td>2</td><td>.500</td><td>11⁄2</td></tr><tr><td>Raptors......</td><td>2</td><td>2</td><td>.500</td><td>11⁄2</td></tr><tr><td>Grand Rapids......</td><td>2</td><td>3</td><td>.400</td><td>2</td></tr><tr><td>Motor City......</td><td>2</td><td>4</td><td>.333</td><td>21⁄2</td></tr><tr><td>Osceola......</td><td>1</td><td>2</td><td>.333</td><td>2</td></tr><tr><td>Birmingham......</td><td>1</td><td>3</td><td>.250</td><td>21⁄2</td></tr><tr><td>Wisconsin......</td><td>1</td><td>4</td><td>.200</td><td>3</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "W"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "L"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "Pct."
+      } ]
+    }, {
+      "tableId" : "tbox_id_229",
+      "rows" : 15,
+      "cols" : 5,
+      "html" : "<table><tr><td>Stockton......</td><td>5</td><td>0</td><td>1.000</td><td>- -</td></tr><tr><td>Santa Cruz......</td><td>5</td><td>0</td><td>1.000</td><td>- -</td></tr><tr><td>San Diego......</td><td>3</td><td>1</td><td>.750</td><td>11⁄2</td></tr><tr><td>Sioux Falls......</td><td>3</td><td>2</td><td>.600</td><td>2</td></tr><tr><td>Austin......</td><td>3</td><td>3</td><td>.500</td><td>21⁄2</td></tr><tr><td>Tempe......</td><td>2</td><td>2</td><td>.500</td><td>21⁄2</td></tr><tr><td>Oklahoma City......</td><td>2</td><td>2</td><td>.500</td><td>21⁄2</td></tr><tr><td>Mexico City......</td><td>2</td><td>2</td><td>.500</td><td>21⁄2</td></tr><tr><td>Rip City......</td><td>1</td><td>2</td><td>.333</td><td>3</td></tr><tr><td>South Bay......</td><td>1</td><td>3</td><td>.250</td><td>31⁄2</td></tr><tr><td>Salt Lake City......</td><td>1</td><td>3</td><td>.250</td><td>31⁄2</td></tr><tr><td>Iowa......</td><td>1</td><td>4</td><td>.200</td><td>4</td></tr><tr><td>Rio Grande Valley......</td><td>1</td><td>4</td><td>.200</td><td>4</td></tr><tr><td>Texas......</td><td>1</td><td>4</td><td>.200</td><td>4</td></tr><tr><td>Memphis......</td><td>0</td><td>3</td><td>.000</td><td>4</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Stockton......"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "5"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "0"
+      } ]
+    }, {
+      "tableId" : "tbox_id_237",
+      "rows" : 9,
+      "cols" : 6,
+      "html" : "<table><tr><td></td><td>W</td><td>L</td><td>OL</td><td>SL</td><td>Pts.</td></tr><tr><td>Hershey......</td><td>21</td><td>11</td><td>3</td><td>0</td><td>45</td></tr><tr><td>Charlotte......</td><td>19</td><td>8</td><td>1</td><td>2</td><td>41</td></tr><tr><td>WB/Scranton......</td><td>18</td><td>8</td><td>3</td><td>0</td><td>39</td></tr><tr><td>Providence......</td><td>17</td><td>12</td><td>3</td><td>1</td><td>38</td></tr><tr><td>Lehigh Valley......</td><td>16</td><td>13</td><td>4</td><td>1</td><td>37</td></tr><tr><td>Hartford......</td><td>15</td><td>14</td><td>2</td><td>1</td><td>33</td></tr><tr><td>Springfield......</td><td>13</td><td>15</td><td>2</td><td>1</td><td>29</td></tr><tr><td>Bridgeport......</td><td>7</td><td>21</td><td>2</td><td>2</td><td>18</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "W"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "L"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "OL"
+      } ]
+    }, {
+      "tableId" : "tbox_id_239",
+      "rows" : 7,
+      "cols" : 6,
+      "html" : "<table><tr><td>Rochester......</td><td>21</td><td>9</td><td>3</td><td>0</td><td>45</td></tr><tr><td>Cleveland......</td><td>20</td><td>10</td><td>1</td><td>3</td><td>44</td></tr><tr><td>Laval......</td><td>20</td><td>10</td><td>1</td><td>1</td><td>42</td></tr><tr><td>Toronto......</td><td>17</td><td>8</td><td>2</td><td>3</td><td>39</td></tr><tr><td>Syracuse......</td><td>15</td><td>9</td><td>5</td><td>3</td><td>38</td></tr><tr><td>Belleville......</td><td>14</td><td>10</td><td>1</td><td>4</td><td>33</td></tr><tr><td>Utica......</td><td>7</td><td>17</td><td>2</td><td>2</td><td>18</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Rochester......"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "21"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "9"
+      } ]
+    }, {
+      "tableId" : "tbox_id_242",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table><tr><td></td><td>W</td><td>L</td><td>OL</td><td>SL</td><td>Pts.</td></tr><tr><td>Grand Rapids......</td><td>20</td><td>10</td><td>3</td><td>0</td><td>43</td></tr><tr><td>Texas......</td><td>18</td><td>12</td><td>1</td><td>0</td><td>37</td></tr><tr><td>Chicago......</td><td>17</td><td>11</td><td>2</td><td>0</td><td>36</td></tr><tr><td>Milwaukee......</td><td>16</td><td>10</td><td>1</td><td>3</td><td>36</td></tr><tr><td>Rockford......</td><td>14</td><td>14</td><td>3</td><td>1</td><td>32</td></tr><tr><td>Iowa......</td><td>11</td><td>18</td><td>2</td><td>0</td><td>24</td></tr><tr><td>Manitoba......</td><td>8</td><td>19</td><td>1</td><td>1</td><td>18</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "W"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "L"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "OL"
+      } ]
+    }, {
+      "tableId" : "tbox_id_244",
+      "rows" : 10,
+      "cols" : 6,
+      "html" : "<table><tr><td>Calgary......</td><td>23</td><td>10</td><td>1</td><td>0</td><td>47</td></tr><tr><td>San Jose......</td><td>19</td><td>11</td><td>0</td><td>2</td><td>40</td></tr><tr><td>Ontario......</td><td>19</td><td>9</td><td>0</td><td>1</td><td>39</td></tr><tr><td>Coachella Valley......</td><td>17</td><td>11</td><td>1</td><td>4</td><td>39</td></tr><tr><td>Colorado......</td><td>17</td><td>10</td><td>1</td><td>2</td><td>37</td></tr><tr><td>Tucson......</td><td>17</td><td>12</td><td>1</td><td>0</td><td>35</td></tr><tr><td>Abbotsford......</td><td>14</td><td>15</td><td>1</td><td>1</td><td>30</td></tr><tr><td>Bakersfield......</td><td>13</td><td>12</td><td>3</td><td>1</td><td>30</td></tr><tr><td>San Diego......</td><td>9</td><td>18</td><td>3</td><td>2</td><td>23</td></tr><tr><td>Henderson......</td><td>9</td><td>22</td><td>1</td><td>0</td><td>19</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Calgary......"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "23"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "10"
+      } ]
+    }, {
+      "tableId" : "tbox_id_250",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table><tr><td></td><td>W</td><td>L</td><td>OL</td><td>SL</td><td>Pts.</td></tr><tr><td>Wheeling......</td><td>23</td><td>6</td><td>1</td><td>0</td><td>47</td></tr><tr><td>Trois-Rivieres......</td><td>21</td><td>4</td><td>4</td><td>0</td><td>46</td></tr><tr><td>Norfolk......</td><td>20</td><td>9</td><td>3</td><td>0</td><td>43</td></tr><tr><td>Worcester......</td><td>13</td><td>17</td><td>1</td><td>3</td><td>30</td></tr><tr><td>Adirondack......</td><td>13</td><td>16</td><td>0</td><td>1</td><td>27</td></tr><tr><td>Maine......</td><td>12</td><td>15</td><td>3</td><td>0</td><td>27</td></tr><tr><td>Reading......</td><td>11</td><td>18</td><td>4</td><td>0</td><td>26</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "W"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "L"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "OL"
+      } ]
+    }, {
+      "tableId" : "tbox_id_252",
+      "rows" : 7,
+      "cols" : 6,
+      "html" : "<table><tr><td>Florida......</td><td>22</td><td>5</td><td>3</td><td>0</td><td>47</td></tr><tr><td>South Carolina......</td><td>19</td><td>9</td><td>2</td><td>1</td><td>41</td></tr><tr><td>Jacksonville......</td><td>17</td><td>11</td><td>2</td><td>1</td><td>37</td></tr><tr><td>Atlanta......</td><td>16</td><td>13</td><td>3</td><td>1</td><td>36</td></tr><tr><td>Orlando......</td><td>15</td><td>16</td><td>5</td><td>0</td><td>35</td></tr><tr><td>Savannah......</td><td>16</td><td>13</td><td>2</td><td>0</td><td>34</td></tr><tr><td>Greenville......</td><td>14</td><td>13</td><td>3</td><td>1</td><td>32</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Florida......"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "22"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "5"
+      } ]
+    }, {
+      "tableId" : "tbox_id_255",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table><tr><td></td><td>W</td><td>L</td><td>OL</td><td>SL</td><td>Pts.</td></tr><tr><td>Toledo......</td><td>23</td><td>7</td><td>4</td><td>0</td><td>50</td></tr><tr><td>Fort Wayne......</td><td>18</td><td>12</td><td>1</td><td>0</td><td>37</td></tr><tr><td>Iowa......</td><td>15</td><td>11</td><td>3</td><td>1</td><td>34</td></tr><tr><td>Indy......</td><td>13</td><td>12</td><td>1</td><td>2</td><td>29</td></tr><tr><td>Bloomington......</td><td>13</td><td>15</td><td>0</td><td>2</td><td>28</td></tr><tr><td>Kalamazoo......</td><td>12</td><td>18</td><td>1</td><td>0</td><td>25</td></tr><tr><td>Cincinnati......</td><td>9</td><td>19</td><td>4</td><td>0</td><td>22</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "W"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "L"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "OL"
+      } ]
+    }, {
+      "tableId" : "tbox_id_257",
+      "rows" : 8,
+      "cols" : 6,
+      "html" : "<table><tr><td>Kansas City......</td><td>20</td><td>8</td><td>3</td><td>1</td><td>44</td></tr><tr><td>Tahoe......</td><td>20</td><td>9</td><td>2</td><td>1</td><td>43</td></tr><tr><td>Tulsa......</td><td>18</td><td>11</td><td>3</td><td>0</td><td>39</td></tr><tr><td>Wichita......</td><td>18</td><td>12</td><td>2</td><td>1</td><td>39</td></tr><tr><td>Idaho......</td><td>17</td><td>12</td><td>3</td><td>0</td><td>37</td></tr><tr><td>Rapid City......</td><td>9</td><td>16</td><td>4</td><td>3</td><td>25</td></tr><tr><td>Allen......</td><td>9</td><td>17</td><td>5</td><td>0</td><td>23</td></tr><tr><td>Utah......</td><td>9</td><td>17</td><td>3</td><td>0</td><td>21</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Kansas City......"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "20"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "8"
+      } ]
+    }, {
+      "tableId" : "tbox_id_263",
+      "rows" : 42,
+      "cols" : 3,
+      "html" : "<table><tr><td>Favorite</td><td>Pts.</td><td>Underdog</td></tr><tr><td>At App. St...</td><td>71⁄2</td><td>..Coastal Carolina</td></tr><tr><td>At Seton Hall...</td><td>3</td><td>...Depaul</td></tr><tr><td>Loyola Chicago..</td><td>2</td><td>...At La Salle</td></tr><tr><td>At Youngstown ..</td><td>2</td><td>...N.KY</td></tr><tr><td>UConn ..</td><td>1</td><td>...at Villanova</td></tr><tr><td>Alabama......</td><td>10</td><td>at South Carolina</td></tr><tr><td>At Robt. Morris...</td><td>2</td><td>...Cleveland State</td></tr><tr><td>At UCF...</td><td>5</td><td>Colorado</td></tr><tr><td>Dayton......</td><td>91⁄2</td><td>...at UMass</td></tr><tr><td>At Bradley</td><td>21⁄2</td><td>Drake</td></tr><tr><td>E. TN St...</td><td>21⁄2</td><td>...at Mercer</td></tr><tr><td>Fla. Atlantic..</td><td>61⁄2</td><td>...at Charlotte</td></tr><tr><td>At Miami...</td><td>11⁄2</td><td>...Florida St.</td></tr><tr><td>At VCU...</td><td>18</td><td>...Fordham</td></tr><tr><td>Furman...</td><td>14</td><td>...at Citadel</td></tr><tr><td>At URI..</td><td>51⁄2</td><td>...GWU</td></tr><tr><td>At IPFW......</td><td>3</td><td>......Milwaukee</td></tr><tr><td>At Arkansas......</td><td>3</td><td>......Mississippi</td></tr><tr><td>At N. Iowa......</td><td>51⁄2</td><td>......Murray St.</td></tr><tr><td>At N.C. State......</td><td>2</td><td>......Notre Dame</td></tr><tr><td>At Geo. Mason......</td><td>11</td><td>......Richmond</td></tr><tr><td>Saint Joseph's......</td><td>3</td><td>......at Duquesne</td></tr><tr><td>At East Carolina......</td><td>3</td><td>......Temple</td></tr><tr><td>At Indiana......</td><td>61⁄2</td><td>......USC</td></tr><tr><td>At Wofford......</td><td>141⁄2</td><td>......W. Carolina</td></tr><tr><td>At Belmont......</td><td>10</td><td>......So. Illinois</td></tr><tr><td>Illinois St......</td><td>51⁄2</td><td>......at Evansville</td></tr><tr><td>At Valparaiso......</td><td>11⁄2</td><td>......Indiana St.</td></tr><tr><td>At Saint Louis......</td><td>3</td><td>......St. Bonaventure</td></tr><tr><td>At Providence......</td><td>3</td><td>......Butler</td></tr><tr><td>At Georgia St......</td><td>3</td><td>......Georgia So.</td></tr><tr><td>At Kansas......</td><td>131⁄2</td><td>......Arizona St.</td></tr><tr><td>Kansas City......</td><td>11⁄2</td><td>......at Omaha</td></tr><tr><td>At Illinois......</td><td>10</td><td>......Penn State</td></tr><tr><td>At North Texas......</td><td>111⁄2</td><td>......Rice</td></tr><tr><td>At St. Thomas......</td><td>31⁄2</td><td>......S. Dakota St.</td></tr><tr><td>At Gonzaga......</td><td>31</td><td>......San Diego</td></tr><tr><td>Texas A&M......</td><td>1</td><td>......at Oklahoma</td></tr><tr><td>At Stanford......</td><td>8</td><td>......Virginia Tech</td></tr><tr><td>At San Diego St.</td><td>211⁄2</td><td>......Air Force</td></tr><tr><td>At California......</td><td>3</td><td>......Virginia</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Favorite"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Pts."
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Underdog"
+      } ]
+    }, {
+      "tableId" : "tbox_id_266",
+      "rows" : 2,
+      "cols" : 3,
+      "html" : "<table><tr><td>Favorite</td><td>Pts.</td><td>Underdog</td></tr><tr><td>Notre Dame...</td><td>1</td><td>...at Penn State</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Favorite"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Pts."
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Underdog"
+      } ]
+    }, {
+      "tableId" : "tbox_id_268",
+      "rows" : 1,
+      "cols" : 3,
+      "html" : "<table><tr><td>Ohio State...</td><td>6</td><td>...at Texas</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Ohio State..."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "6"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "...at Texas"
+      } ]
+    }, {
+      "tableId" : "tbox_id_271",
+      "rows" : 9,
+      "cols" : 3,
+      "html" : "<table><tr><td>Favorite</td><td>Pts.</td><td>underdog</td></tr><tr><td>At Indiana......</td><td>5</td><td>......Chicago</td></tr><tr><td>At Cleveland......</td><td>2</td><td>......Oklahoma City</td></tr><tr><td>At Philadelphia......</td><td>NL</td><td>......Washington</td></tr><tr><td>Detroit......</td><td>61⁄2</td><td>......at Brooklyn</td></tr><tr><td>At New York......</td><td>12</td><td>......Toronto</td></tr><tr><td>At New Orleans.</td><td>NL</td><td>......Portland</td></tr><tr><td>At Denver......</td><td>NL</td><td>......LA Clippers</td></tr><tr><td>At Milwaukee......</td><td>51⁄2</td><td>......San Antonio</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Favorite"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Pts."
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "underdog"
+      } ]
+    }, {
+      "tableId" : "tbox_id_273",
+      "rows" : 5,
+      "cols" : 4,
+      "html" : "<table><tr><td>Favorite</td><td>Line</td><td>underdog......</td><td>Line</td></tr><tr><td>Colorado......</td><td>-265</td><td>at Chicago......</td><td>+215</td></tr><tr><td>At WA......</td><td>-165</td><td>Vancouver......</td><td>+140</td></tr><tr><td>Florida......</td><td>-135</td><td>at Utah......</td><td>+115</td></tr><tr><td>At LA......</td><td>-235</td><td>Calgary......</td><td>+190</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Favorite"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Line"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "underdog......"
+      } ]
+    }, {
+      "tableId" : "tbox_id_276",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td>Favorite</td><td>Pts.</td><td>Underdog</td></tr><tr><td>LA Chargers......</td><td>3</td><td>......at Houston</td></tr><tr><td>At Baltimore......</td><td>10</td><td>......Pittsburgh</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Favorite"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Pts."
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Underdog"
+      } ]
+    }, {
+      "tableId" : "tbox_id_278",
+      "rows" : 3,
+      "cols" : 3,
+      "html" : "<table><tr><td>At Buffalo......</td><td>81⁄2</td><td>......Denver</td></tr><tr><td>At Philadelphia..</td><td>41⁄2</td><td>......Green Bay</td></tr><tr><td>At Tampa Bay......</td><td>3</td><td>......Washington</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "At Buffalo......"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "81⁄2"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "......Denver"
+      } ]
+    }, {
+      "tableId" : "tbox_id_280",
+      "rows" : 1,
+      "cols" : 3,
+      "html" : "<table><tr><td>Minnesota...</td><td>1</td><td>...at LA Rams</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Minnesota..."
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "1"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "...at LA Rams"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=26" ]
+  }
+}

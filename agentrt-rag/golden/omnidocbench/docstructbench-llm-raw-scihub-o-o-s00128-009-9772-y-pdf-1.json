@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-s00128-009-9772-y-pdf-1",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-s00128-009-9772-y.pdf_1.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Determination of Pesticide Residues in Honey Samples",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Irani Mukherjee",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Received: 11 July 2008/Accepted: 5 May 2009 / Published online: 23 June 2009",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\textcircled{c} $ Springer Science+Business Media, LLC 2009",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Abstract Protocol for the determination of pesticides residues in honey samples have been standardized using a simple te",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Keywords Honey · Pesticides residue analysis · GLC",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Pesticides play a beneficial role in agriculture, because they help to combat the variety of pest that destroy crops, ev",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "pesticides, like DDT and BHC have been restricted or banned in India for use in agriculture since 1987-88 because of the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Bull Environ Contam Toxicol (2009) 83:818-821 DOI 10.1007/s00128-009-9772-y",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Springer",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

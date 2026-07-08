@@ -1,0 +1,112 @@
+{
+  "docId" : "page-0b20ed47-7c6c-4578-bbdf-057a89a083ec",
+  "sourcePath" : "omnidocbench:page-0b20ed47-7c6c-4578-bbdf-057a89a083ec.png",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 9,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "table", "text", "table", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "按表E.0.2-4计算;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$p { \\mathrm { s b l } }$ ——桩端全断面以上8倍桩径范围内的比贯入阻力平均值 $\\mathrm { ( k P a ) }$ ;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$p { \\mathrm { s b 2 } }$ ——桩端全断面以下4倍桩径范围内的比贯入阻力平均值 $\\rm ( k P a )$ ,当桩端持力层为密实的砂土层,其比贯入阻力平均值( $p { \\mathrm { s } }$ )超过",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\beta$——折减系数,按表E.0.2-6取值;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$A { \\mathfrak { p } }$——桩端面积( $ m ^ { 2 }$ ).",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表E.0.2-1 桩间极限侧阻力 $\\pmb { q } { \\mathrm { s } i \\mathbf { k } }$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "表E.0.2-2 系数$ \\pmb { \\varphi { s } }$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:1 $p { s }$为桩端穿越的中密一密实砂土、粉土的单桥静力触探比贯入阻力平均值;${ p } { \\mathrm { s 1} }$为砂土、粉土的下卧软土层的比贯入阻力平均值;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "60",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 10,
+      "cols" : 4,
+      "html" : "<table><tr><td colspan=\"2\">土的类别</td><td>单桥静力触探比贯入阻力($(p_{s})$</td><td>桩间极限侧阻力($kPa$)</td></tr><tr><td colspan=\"2\">地表以下6m 范围内的浅层土</td><td>--</td><td>15</td></tr><tr><td rowspan=\"6\">黏性土</td><td rowspan=\"3\">位于粉土及<br/>砂性土以上</td><td>$p_{s}\\leqslant 1000kPa$</td><td>$q_{si\\rm{k}}=\\frac {p_{s}}{20}$</td></tr><tr><td>$1000kPa<p_s\\leqslant4000kPa$</td><td>$q_{si\\rm{k}}=0.025p_{s}+25$</td></tr><tr><td>$p_{s}>4000kPa$</td><td>125</td></tr><tr><td rowspan=\"3\">位于粉土及砂性土以下</td><td>$p_{s}\\leqslant 600kPa$</td><td>$q_{sik}=\\frac {p_{s}}{20}$</td></tr><tr><td>$600kPa<p_s\\leqslant5000kPa$</td><td>$q_{si\\rm{k}}=0.016p_{s}+20.45$</td></tr><tr><td>$p_{s}\\geqslant 5000kPa$</td><td>100</td></tr><tr><td colspan=\"2\" rowspan=\"2\">粉土及砂性土</td><td>$p_{s}\\leqslant 5000kPa$</td><td>$q_{si\\rm{k}}=\\frac {p_{s}}{50}$</td></tr><tr><td>$p_{s}>5000kPa$</td><td>$q_{si\\rm{k}}=100$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "土的类别"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "单桥静力触探比贯入阻力($(p{s})$"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "桩间极限侧阻力($kPa$)"
+      } ]
+    }, {
+      "tableId" : "tbox_id_4",
+      "rows" : 2,
+      "cols" : 4,
+      "html" : "<table><tr><td>$p_{\\mathrm {s}}/p_{\\mathrm {s}1}$</td><td>$\\leqslant 5$</td><td>7.5</td><td>$\\geqslant 10$</td></tr><tr><td>$\\varphi _{s}$</td><td>1.00</td><td>0.50</td><td>0.33</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "$p{\\mathrm {s}}/p{\\mathrm {s}1}$"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "$\\leqslant 5$"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "7.5"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

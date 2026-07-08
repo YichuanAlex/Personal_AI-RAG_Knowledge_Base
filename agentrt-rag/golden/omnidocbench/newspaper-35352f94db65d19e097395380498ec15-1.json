@@ -1,0 +1,101 @@
+{
+  "docId" : "newspaper-35352f94db65d19e097395380498ec15-1",
+  "sourcePath" : "omnidocbench:newspaper_35352f94db65d19e097395380498ec15_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 16,
+      "text" : 65,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "title", "title", "title", "text", "text", "text", "figure", "text", "title", "title", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text", "figure", "text", "title", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "能力说话",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "企业的责任不仅仅是纳税",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "不久前,农业部农研中心课题组发布了一份(农业产业化龙头企业发展与社会责任)研究报告.报告结果显示:近七成的企业认为带动农民增收致富是企业的最基本责任:但是,近三成的企业把参与社会公益事业与企业社会责任等同起来,近两成的企业将社会责任仅仅理解",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "报告指出,农业产业化龙头企业的社会责任至少应该包括五个部分,即带动农户增收的责任、保障食品安全的责任、保障员工福利的责任、保护环境的责任以及与社会公益事业的责任.与像“依法纳税”只是企业在经营中基本的要求.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "12月16日,我国卫生部就使用增白剂发布征求意见,直指面粉生产企业:就在同一天,美国疾病控制和预防中心发布报告显示,每年4800万人因进食被污染食物而染病,相当于每六个美国人中有一人是食品污染的受害者:也是这一天,香港消费者委员会称,早前市",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "报告显示,在带动农民致富方面,在没有人现场监督的情况下,众多的农业产业化龙头企业通过积极与农户签定订单保障了农户家庭经营收入、通过积极拓宽农民就业渠道增加了农民工资性收入、通过让农户入股分红与利益分配增加了农民财产性收入,这些措施使农户增收",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "龙头企业目前面临增收的压力,更面临环境的压力.而环境压力需要”环境整治”,就是说,需要给龙头企业一个外部环境以释放力.对此,龙头企业要努彭丹梅力争取好环境,各级政府也要全力打造大环境.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "政策解读",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "合作社·农业产业化",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本服编辑:彭丹梅 电话:010-84395254",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail:pengdanmei@163.com版式制作:郑锦茹",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第8版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月21日 星期二",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

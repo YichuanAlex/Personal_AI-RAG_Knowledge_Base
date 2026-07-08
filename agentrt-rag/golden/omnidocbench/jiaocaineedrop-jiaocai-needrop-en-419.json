@@ -1,0 +1,99 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-419",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_419.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "figure", "text", "text", "figure", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "4. 如图: \\t(1)求该抛物线的解析式; \\t(2)根据图象回答:当 x为何范围时,该函数值大于0.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5. 已知抛物线经过 A (-3,0)、 B (0,3)、 C (2,0) 三点. \\t (1)求这条抛物线的解析式; \\t(2)如果点 D(1,m)在这条抛物线上, 求 m值和点 D关于这条抛物线对称轴的对称点 E的坐标,并求出 $ ta",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6. 如图,某建筑物从 10m高的窗口 A用水管向外喷水,喷出的水呈抛物线状,如果抛物线的最高点 M离墙 1m , 离地面 $ \\frac{4 0} {3} m $ , 求水流落点 B离墙的距离 OB的长.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "7. 已知某绿色蔬菜生产基地收获的大蒜,从四月一日起开始上市的30天内,大蒜每10千克的批发价 y (元) 是上市时间 x (天) 的二次函数,有近几年的行情可知如下信息:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(1)求 y与 x的函数关系式; \\t(2)大蒜每10千克的批发价为10.8元时,问此时是在上市的多少天?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "精华在线 www.Jinghua.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "www.Jinghua.com “在线名师”→资料室免费资料任你下载",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第3页",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "在线学习网址:www.Jinghua.com客服热线:400-650-7766(9:00—21:00 everyday)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "版权所有北京天地精华教育科技有限公司",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t8",
+      "rows" : 2,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>x(天)</td><td>5</td><td>15</td><td>25</td></tr><tr><td>y(元)</td><td>15</td><td>10</td><td>15</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "x(天)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "5"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "15"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1839" ]
+  }
+}

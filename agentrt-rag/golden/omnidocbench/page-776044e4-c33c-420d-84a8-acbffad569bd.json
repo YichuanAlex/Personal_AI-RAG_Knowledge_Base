@@ -1,0 +1,81 @@
+{
+  "docId" : "page-776044e4-c33c-420d-84a8-acbffad569bd",
+  "sourcePath" : "omnidocbench:page-776044e4-c33c-420d-84a8-acbffad569bd.png",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "figure", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "Figure 5.3a",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "With its lifestyle insinuation,the name Nautica helps to shape the brand's sporty identity. (Frazer Harrison/Getty Image",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Figure 5.3b",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Massimo Dutti doubles up on associations, using a brand name that implies the existence of a specific designer (as oppos",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "- Licensing is also a more common mode for global expansion in this segment.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Franchising is a common distribution strategy, especially as a mode of entry into foreign markets. (See Figure 5,4.) O",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Mass-market brands rely heavily on outsourcingfor cheaper material and factors of production.Over 60 percent of the wo",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Mass-market brands are prone to productadaptations or localization in foreign marketsin terms of design, sizing, and m",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- Being cost and price inelastic, mass-market brands face a major pricing challenge as they enter different markets. Tra",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- The luxury customer is in general more globally homogeneous than the mass-market customer. Being mainly lifestyle bran",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

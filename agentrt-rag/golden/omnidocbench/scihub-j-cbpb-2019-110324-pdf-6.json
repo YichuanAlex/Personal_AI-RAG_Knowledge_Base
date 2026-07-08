@@ -1,0 +1,94 @@
+{
+  "docId" : "scihub-j-cbpb-2019-110324-pdf-6",
+  "sourcePath" : "omnidocbench:scihub_j.cbpb.2019.110324.pdf_6.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "table", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Fig.5.The expression profiles of ATF/CREBs in XX and XYgonads based on transcriptome data from gonads of tilapia at 5,30",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 2 Statistics of ATF/CREB gene expressionin tilapia gonads at four developmental stages.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"Total\" indicates the total RPKM of all ATF/CREBs. \"Average\"indicates the average RPKM of all ATF/CREBs. \"Most diff\" ind",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2009;Tussiwand et al., 2012), indicating the functional conservation of these genes between mammals and teleosts during",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In tilapia gonads, some ATF/CREBs expressed sexual dimorphically",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "at different stages of development. Generally, these periods represent four key biological events during gonadal develop",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Comparative Biochemistry and Physiology,Part B 237(2019)110324",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "X.-S. Wang,et al.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t7",
+      "rows" : 5,
+      "cols" : 9,
+      "html" : "<table border=\"1\"><tr><td></td><td colspan=\"2\">5 dah</td><td colspan=\"2\">30 dah</td><td colspan=\"2\">90 dah</td><td colspan=\"2\">180 dah</td></tr><tr><td></td><td>XX</td><td>XY</td><td>XX</td><td>XY</td><td>XX</td><td>XY</td><td>XX</td><td>XY</td></tr><tr><td>Total</td><td>132</td><td>197</td><td>770</td><td>1116</td><td>1247</td><td>1269</td><td>1171</td><td>1313</td></tr><tr><td>Average</td><td>6.9</td><td>10.4</td><td>40.5</td><td>58.8</td><td>65.6</td><td>66.8</td><td>61.6</td><td>69.1</td></tr><tr><td>Most diff</td><td>atf5a</td><td></td><td>atf4b</td><td></td><td>creb1b</td><td></td><td>creb1b</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "5 dah"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "30 dah"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "90 dah"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2866" ]
+  }
+}

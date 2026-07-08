@@ -1,0 +1,104 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-j-1444-2906-2002-00466-x-pdf-4",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-j.1444-2906.2002.00466.x.pdf_4.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 7,
+      "table" : 1,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "figure", "text", "title", "text", "title", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Fish proximate composition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 3 shows the proximate composition of whole body of the fish after the 12-week feeding experiment. Fish from all gr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "not show any significant differences (P>0.05) among the treatments. Fish fed the control diet and diet 1 showed signific",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fig.1 Growth of carp and changes of water temperature during the feeding trial.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Phosphorus and nitrogen absorption",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table4 shows the absorption rates of P and N in carp fed the different diets. The P absorption rate (% of dietary P) was",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Phosphorus and nitrogen retention",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The retention rates of P and N determined at the end of the 12-week feeding period are shown in Table 4.The P retention",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "FISHERIES SCIENCE",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "P Jahan et al.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "598",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 9,
+      "cols" : 7,
+      "html" : "<table border=\"1\"><tr><td rowspan=\"2\"></td><td colspan=\"6\">Diet group</td></tr><tr><td>Control</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>Initial bodyweight(g) (Mean±SD, n=30)</td><td>3.9±0.39</td><td>3.9±0.38</td><td>3.9±0.35</td><td>3.9±0.36</td><td>3.9±0.37</td><td>3.9±0.37</td></tr><tr><td>Final body weight(g) (Mean±SD, n=30)</td><td>90.2±$26.9^{c}$</td><td>102.4±$29.9^{d}$</td><td>88.7±$20.0^{c}$</td><td>84.2±$24.5^{b}$</td><td>84.6±$26.6^{b}$</td><td>80.2±$26.6^{a}$</td></tr><tr><td>Percent bodyweight gain</td><td>$2219^{c}$</td><td>$2539^{d}$</td><td>$2187^{c}$</td><td>$2065^{b}$</td><td>$2074^{b}$</td><td>$1961^{a}$</td></tr><tr><td>Daily feed consumption(%)</td><td>$2.70^{a}$</td><td>$2.49^{a}$</td><td>$2.57^{a}$</td><td>$2.68^{a}$</td><td>$2.67^{a}$</td><td>$2.71^{a}$</td></tr><tr><td>Feed/gain ratio</td><td>$1.08^{a}$</td><td>$1.00^{a}$</td><td>$1.01^{a}$</td><td>$1.06^{a}$</td><td>$1.05^{a}$</td><td>$1.09^{a}$</td></tr><tr><td>Protein efficiency ratio</td><td>$2.78^{ab}$</td><td>$3.00^{b}$</td><td>$2.88^{ab}$</td><td>$2.75^{a}$</td><td>$2.76^{ab}$</td><td>$2.69^{a}$</td></tr><tr><td>Net protein utilization rate</td><td>$53.0^{ab}$</td><td>$56.2^{b}$</td><td>$51.0^{ab}$</td><td>$49.0^{ab}$</td><td>$49.4^{ab}$</td><td>$47.6^{a}$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Diet group"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "Control"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "1"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=216" ]
+  }
+}

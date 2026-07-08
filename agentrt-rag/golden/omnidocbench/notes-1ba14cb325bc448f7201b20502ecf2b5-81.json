@@ -1,0 +1,89 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-81",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_81.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "table", "title", "text", "title" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "笔记十六 认识省级区域",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "全国政治文化中心——北京",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 区域全貌",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 现代都市建设中,北京所做的工作",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\\t(1)加大基础设施建设力度,规划和建设包括中央商务区、国际传媒大道等在内的重点功能区,以及城市快速轨道交通和高速公路. \\t(2)积极发展高新技术产业,提高城市管理效率和服务质量建设人与环境和谐共处的城市环境.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "特别行政区——香港和澳门",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "76",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 11,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td></td><td>经纬度位置</td><td>40°N, 116°E</td></tr><tr><td rowspan=\"4\">地理位置</td><td>海陆位置</td><td>位于华北平原的北部边缘，东面面向渤海</td></tr><tr><td>温度带</td><td>暖温带</td></tr><tr><td>干湿地区</td><td>半湿润地区</td></tr><tr><td>邻省</td><td>东南与天津相邻，三面被河北省包围</td></tr><tr><td rowspan=\"3\">自然环境</td><td>地形</td><td>平原为主</td></tr><tr><td>气候</td><td>温带大陆性气候，夏季高温多雨，冬季寒冷干燥</td></tr><tr><td>河流</td><td>潮白河、温榆河、永定河，自西北向东南流。</td></tr><tr><td>主要城市职能</td><td colspan=\"2\">我国首都，政治中心，文化中心，国际交往中心</td></tr><tr><td>历史古城</td><td colspan=\"2\">“五朝帝都”，我国六大古都之一。</td></tr><tr><td>名胜古迹</td><td colspan=\"2\">故宫、长城、颐和园、周口店、天坛、十三陵。（世界文化遗产）</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "经纬度位置"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "40°N, 116°E"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "地理位置"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=82" ]
+  }
+}

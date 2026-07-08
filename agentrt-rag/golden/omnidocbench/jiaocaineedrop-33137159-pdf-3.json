@@ -1,0 +1,95 @@
+{
+  "docId" : "jiaocaineedrop-33137159-pdf-3",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_33137159.pdf_3.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 12,
+      "table" : 1,
+      "figure" : 5,
+      "formula" : 8
+    },
+    "readingOrder" : [ "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "text", "table", "title", "text", "text", "text", "figure", "text", "figure", "text", "text", "text", "figure", "figure", "text", "figure", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "$ \\because $直线 OB的解析式为: $ y=2{\\sqrt{2}}x $ $ \\therefore $直线 DF的解析式为: $ y=2{\\sqrt{2}}x\\!-\\!3{\\sqrt{6}} $ ,当 y = 0时, $ 2{\\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "故答案为: $ \\frac12,\\left(\\frac{3\\sqrt{3}}2,0\\right) $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "三、解答题:本题共 8 小题,每小题 5 分,请考生在 22、23 题中选择一题,并在答题纸上涂黑,不涂黑、多涂或多答均按第一题评分",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "17. (1)计算: (x+1)(x-1)+x(2-x). .(2)解不等式组: $ \\left\\{\\begin{array}{l l}{4x-3>9}\\\\ {2+x\\geqslant0}\\end{array}\\right. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[答案]:【小问 1 详解】解:原式 $ =x^{2}-1+2x-x^{2}=2x-1; $ 【小问 2 详解】解: $ \\left\\{\\begin{array}{l l}{4x-3>9(1)}\\\\ {2+x\\geqslant0(2)}\\e",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "18. 图 1,图 2 都是由边长为 1 的小等边三角形构成的网格,每个小等边三角形的顶点称为格点,线段的端点均在格点上,分别按要求画出图形.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第 7 页(共 14 页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第 8 页(共 14 页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t6",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>得分</td><td></td></tr><tr><td>阅卷人</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "得分"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "阅卷人"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1530" ]
+  }
+}

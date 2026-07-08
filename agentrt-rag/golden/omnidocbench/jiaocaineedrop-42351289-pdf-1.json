@@ -1,0 +1,95 @@
+{
+  "docId" : "jiaocaineedrop-42351289-pdf-1",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_42351289.pdf_1.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 22,
+      "table" : 1,
+      "figure" : 7,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "text", "figure", "text", "text", "figure", "text", "formula", "text", "text", "figure", "text", "figure", "text", "figure", "text", "text", "text", "formula", "text", "table", "title", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "[答案]:C[解析]:解:1亿= $ 10^{4}\\times10^{4}=10^{8} $ ,1兆= $ 10^{4}\\times10^{4}\\times10^{8}=10^{4+4\\cdot8}=10^{16} $ ,故选:C.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "9. 如图:在平面直角坐标系中,边长为2的正六边形ABCDEF的中心与原点O重合,AB//x轴,交y轴于点P,将 $ \\triangle{O A P} $绕点O顺时针旋转,每次旋转 $ 9 0^{\\circ} $ ,则第2022次旋转结束时",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A. $ ({\\sqrt{3}},-1) $ B. $ (-1,-\\sqrt{3}) $ C. $ (-\\sqrt{3},-1) $ D. $ (1,{\\sqrt{3}}) $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "[答案]:B[解析]:解: $ \\because $边长为2的正六边形ABCDEF的中心与原点O本合, $ \\therefore O A=A B=2,\\angle B A O= $ $ 6 0^{\\circ} $ $ \\because $轴",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "由 $ 360^{\\circ}\\div90^{\\circ}=4 $可知,每4次为一个循环",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\therefore $ :点 $ A{2022} $与点 $ A{2} $重合, $ \\because $点 $ A{2} $与点关于原点 0对称, $ \\therefore A{2}(-1,-{\\sqrt{3}}) $ $ \\the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "10. 呼气式酒精测试仪中装有酒精气体传感器,可用于检测驾驶员是否酒后驾车,酒精气体传感器是一种气敏电阻(图1中的 $ R{1} $ ), $ R{1} $的阻值随呼气酒精浓度K的变化而变化(如图2),血液酒精浓度M与呼气酒精浓度 K的关系",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第4页(共12页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第3页(共12页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t5",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>得分</td><td></td></tr><tr><td>阅卷人</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "得分"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "阅卷人"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1533" ]
+  }
+}

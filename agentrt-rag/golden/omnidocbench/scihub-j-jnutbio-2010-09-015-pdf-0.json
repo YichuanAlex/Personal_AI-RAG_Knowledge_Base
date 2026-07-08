@@ -1,0 +1,101 @@
+{
+  "docId" : "scihub-j-jnutbio-2010-09-015-pdf-0",
+  "sourcePath" : "omnidocbench:scihub_j.jnutbio.2010.09.015.pdf_0.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 11,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Proadipogenic effects of lactoferrin in human subcutaneous and visceral preadipocytes $ ^{\\star} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Jose Maria Moreno-Navarrete, Francisco Ortega, Monica Sabater, Wifredo Ricart Jose Manuel Fernandez-Real, MD, PhD $ ^{\\a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Department of Diabetes, Endocrinology and Nutrition, CIBEROBN Fisiopatologia de la Obesidad y Nutricion CB06/03/010 and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Received 6 June 2010; received in revised form 20 September 2010; accepted 23 September 2010",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Abstract",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Lactoferrin has been associated with insulin sensitivity in vivo and in vitro studies. We aimed to test the effects of l",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\copyright $ 2011 Elsevier Inc.All rights reserved",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Keywords: Lactoferrin; Adipogenesis and insulin action",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Available online at www.sciencedirect.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Journal of Nutritional Biochemistry",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "SciVerse ScienceDirect",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Journal of Nutritional Biochemistry 22(2011)1143-1149",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ELSEVIER",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "0955-2863/$- see front matter $ \\copyright $ 2011 Elsevier Inc. All rights reserved. doi: 10.1016/j.jnutbio.2010.09.015",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2891" ]
+  }
+}

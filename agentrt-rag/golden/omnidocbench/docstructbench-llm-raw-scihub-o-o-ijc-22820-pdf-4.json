@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-ijc-22820-pdf-4",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-ijc.22820.pdf_4.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "text", "figure", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "FIGURE 3 - Induction of caspase-dependent apoptosis by flavopiridol in the ADR clones of OS and EFTs. MNNG/ADR or WE-68/",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "time-dependent manner in ADR clones of OS and EFTs, as indicated by the reduction in the intensites of proenzymes of cas",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "FIGURE 4 - The apoptotic effects of flavopiridol via mitochondrial pathway in the ADR clones of OS and EFTs. (a) After t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "FMK efficiently inhibited flavopiridol-induced caspase-3 activation and cleavage of PARP in MNNG/ADR cells. These result",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The apoptotic effect of flavopiridol was mainly mediated by mitochondrial pathway in the ADR clones of OS and EFTs",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We next investigated whether the activation of caspase-9 and caspase-3 were attributed to the mitochondrial injury,which",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Flavopiridol inhibited the growth of the drug-resistant OS and EFTs tumors in mice",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since flavopiridol displayed antiproliferative and apoptotic effects on ADR clones of OS and EFTs in vitro, we set out t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1215",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ANTITUMOR EFFECT OF CDK INHIBITOR, FLAVOPIRIDOL",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5" ]
+  }
+}

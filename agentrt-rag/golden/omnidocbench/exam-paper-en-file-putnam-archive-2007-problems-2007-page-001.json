@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2007-problems-2007-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2007_Problems_2007_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 15,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 4
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "The 68th William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 1, 2007",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-1 Find all values of $\\alpha$ for which the curves $y = \\alpha x^2 + \\alpha x + \\frac{1}{24}$ and $x = \\alpha y^2 + \\a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-2 Find the least possible area of a convex set in the plane that intersects both branches of the hyperbola $x y = 1$ a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-3 Let $k$ be a positive integer. Suppose that the integers $1 , 2 , 3 , \\ldots , 3 k + 1$ are written down in random o",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-4 A repunit is a positive integer whose digits in base 10 are all ones. Find all polynomials $f$ with real coefficient",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-5 Suppose that a finite group has exactly $n$ elements of order $p$ , where $p$ is a prime. Prove that either $n = 0$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-6 A triangulation $\\mathscr{T}$ of a polygon $P$ is a finite collection of triangles whose union is $P$, and such that",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

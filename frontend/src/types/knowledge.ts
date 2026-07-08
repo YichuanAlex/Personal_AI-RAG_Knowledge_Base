@@ -16,6 +16,9 @@ export interface KnowledgeDocView {
   sourceUri?: string
   sourceHint?: string
   summary: string
+  parserName?: string
+  parserVersion?: string
+  parserAvailable?: boolean
   createdAt: number
   updatedAt: number
 }
@@ -55,14 +58,47 @@ export interface KnowledgeUploadResult {
   embedded: number
   format?: string
   parsedChars?: number
-  status?: string         // success | partial | failed
+  status?: string
   failures?: string[]
+  parserName?: string
+  parserVersion?: string
+  parserAvailable?: boolean
+  quality?: QualityInfo
+}
+
+export interface QualityInfo {
+  qualityScore: number
+  embeddingRatio: number
+  chineseCharRatio: number
+  avgChunkChars: number
+  maxChunkChars: number
+  shortChunks: number
+  emptyChunks: number
+  warnings: string[]
 }
 
 // 删除请求
 export interface KnowledgeIdRequest {
   docId: string
   directory: string
+}
+
+// 文档详情（含 chunks）
+export interface DocumentDetailResponse {
+  docId: string
+  title: string
+  collection: string
+  sourceUri: string
+  chunkCount: number
+  sourceContent: string
+  chunks: ChunkView[]
+}
+
+export interface ChunkView {
+  seq: number
+  content: string
+  contextPrefix: string
+  tokenCount: number
 }
 
 // 检索测试请求

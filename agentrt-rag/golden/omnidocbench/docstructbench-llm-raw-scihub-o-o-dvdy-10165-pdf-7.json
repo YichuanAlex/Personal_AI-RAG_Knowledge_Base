@@ -1,0 +1,81 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-dvdy-10165-pdf-7",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-dvdy.10165.pdf_7.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 20,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Kimura A, Singh D, Wawrousek EF, Kikuchi M, Nakamura M, Shinohara T. 2000. Both PCE-1/RX and OTX/CRX interactions are ne",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Knight JK, Raymond PA. 1990. Time course of opsin expression in developing rod photoreceptors. Development 110:1115-1120",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Larison KD, Bremiller R. 1990. Early onset of phenotype and cell patterning in the embryonic zebrafish retina. Developme",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Levine EM, Roelink H, Turner J, Reh TA. 1997. Sonic hedgehog promotes rod photoreceptor differentiation in mammalian ret",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Li Z, Hu M, Malgorzata J, Ochocinska J, Joseph NM, Easter SS Jr. 2000a.Modulation of cell proliferation in the embryonic",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Li Z, Joseph LM, Easter SS Jr. 2000b. The morphogenesis of the zebrafish eye, including a fate map of the optic vesicle.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Liu Y, Shen Y, Rest JS, Raymond PA, Zack DJ. 2001. Isolation and characterization of a zebrafish homologue of the cone r",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Ma C, Zhoe Y, Beachy PA, Moses K. 1993. The segment polarity gene hedgehog is required for progression of the morphogene",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "350",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "STENKAMP ET AL.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=8" ]
+  }
+}

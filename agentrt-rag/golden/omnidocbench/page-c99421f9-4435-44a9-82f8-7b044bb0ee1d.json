@@ -1,0 +1,117 @@
+{
+  "docId" : "page-c99421f9-4435-44a9-82f8-7b044bb0ee1d",
+  "sourcePath" : "omnidocbench:page-c99421f9-4435-44a9-82f8-7b044bb0ee1d.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 3,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text", "table", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "招商银行股份有限公司",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2023年度报告(A 股)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第八章 财务报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "277",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "58. 风险管理(续)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(a)信用风险(续)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(xii)金融工具信用质量分析(续)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "于资产负债表日,本行的贷款和垫款及以摊余成本计量的债务工具投资的风险阶段划分详见附注9、附注11和附注58(a)(xi),信贷承诺及表外预期信用损失准备的风险阶段划分详见附注56(a)和附注32,其他金融工具风险阶段划分如下:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "单位:人民币百万元",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注:上表中的各项金融工具账面余额未包含应收利息.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_6",
+      "rows" : 8,
+      "cols" : 9,
+      "html" : "<table><tr><td rowspan=\"3\"></td><td colspan=\"8\">2023年12月31日</td></tr><tr><td colspan=\"4\">账面余额</td><td colspan=\"4\">预期信用损失准备</td></tr><tr><td>阶段一 (12个月预期信用损失)</td><td>阶段二 (整个存续期 预期信用损失-已减值)</td><td>阶段三 (整个存续期 预期信用损失-已减值)</td><td>合计</td><td>阶段一 (12个月预期信用损失)</td><td>阶段二 (整个存续期 预期信用损失-未减值)</td><td>阶段三 (整个存续期 预期信用损失-已减值)</td><td>合计</td></tr><tr><td>存放中央银行款项</td><td>666,248</td><td>-</td><td>-</td><td>666,248</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>存放同业和其他金融机构款项</td><td>55,347</td><td>1</td><td>11</td><td>55,359</td><td>(192)</td><td>(1)</td><td>(11)</td><td>(204)</td></tr><tr><td>拆出资金</td><td>260,184</td><td>-</td><td>-</td><td>260,184</td><td>(528)</td><td>-</td><td>-</td><td>(528)</td></tr><tr><td>买入返售金融资产</td><td>169,775</td><td>-</td><td>140</td><td>169,915</td><td>(449)</td><td>-</td><td>(140)</td><td>(589)</td></tr><tr><td>以公允价值计量且其变动计入其他综合收益的债务工具投资</td><td>774,763</td><td>32</td><td>241</td><td>775,036</td><td>(5,474)</td><td>(120)</td><td>(1,094)</td><td>(6,688)</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2023年12月31日"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "账面余额"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "预期信用损失准备"
+      } ]
+    }, {
+      "tableId" : "tbox-3str9h9p",
+      "rows" : 8,
+      "cols" : 9,
+      "html" : "<table><tr><td rowspan=\"3\"></td><td colspan=\"8\">2022年12月31日</td></tr><tr><td colspan=\"4\">账面余额</td><td colspan=\"4\">预期信用损失准备</td></tr><tr><td>阶段一(12个月预期信用损失)</td><td>阶段二 (整个存续期预期信用损失–已减值)</td><td>阶段三 (整个存续期预期信用损失–已减值)</td><td>合计</td><td>阶段一 (12个月预期信用损失)</td><td>阶段二 (整个存续期 预期信用损失–未减值)</td><td>阶段三 (整个存续期预期信用损失–已减值)</td><td>合计</td></tr><tr><td>存放中央银行款项</td><td>585,053</td><td>-</td><td>-</td><td>585,053</td><td>-</td><td>-</td><td>-</td><td>-</td></tr><tr><td>存放同业和其他金融机构款项</td><td>48,268</td><td>2</td><td>11</td><td>48,281</td><td>(487)</td><td>(1)</td><td>(11)</td><td>(499)</td></tr><tr><td>拆出资金</td><td>249.395</td><td>-</td><td>-</td><td>249,395</td><td>(2,662)</td><td>-</td><td>-</td><td>(2,662)</td></tr><tr><td>买入返售金融资产</td><td>277,039</td><td>-</td><td>140</td><td>277,179</td><td>(954)</td><td>-</td><td>(140)</td><td>(1,094)</td></tr><tr><td>以公允价值计量且其变动计入其他综合收益的债务工具投资</td><td>665,196</td><td>2,088</td><td>146</td><td>667,430</td><td>(4,419)</td><td>(452)</td><td>(913)</td><td>(5,784)</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2022年12月31日"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "账面余额"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "预期信用损失准备"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

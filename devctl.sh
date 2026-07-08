@@ -25,6 +25,19 @@ FRONTEND_DIR="$SCRIPT_DIR/frontend"
 BACKEND_PORT=5800
 FRONTEND_PORT=5173
 
+# ---- RAG 文档解析 OCR 子服务(随 backend 一起启停) ----
+# ocr-llama:    llama.cpp server, PaddleOCR-VL 模型做 VL 识别
+# ocr-pipeline: Python FastAPI, PP-DocLayout 版面检测 + 图裁切 + 编排
+OCR_LLAMA_PORT="${OCR_LLAMA_PORT:-8127}"
+OCR_PIPELINE_PORT="${OCR_PIPELINE_PORT:-8128}"
+# llama-server 并发槽位，先默认 1 保证 OCR/VL 稳定；并行压测通过后再显式调高。
+OCR_LLAMA_PARALLEL="${OCR_LLAMA_PARALLEL:-1}"
+# Python pipeline worker 默认 1。多个 worker 会重复加载 0.9B 模型，M4 32GB 下会导致 worker 死亡/空响应。
+OCR_PIPELINE_WORKERS="${OCR_PIPELINE_WORKERS:-1}"
+OCR_MODEL_DIR="$RUN_ROOT/models/paddleocr-vl"
+OCR_VENV="$SCRIPT_DIR/.venv-paddleocr/bin"
+OCR_PIPELINE_APPDIR="$SCRIPT_DIR/agentrt-rag/python-pipeline"
+
 mkdir -p "$PID_DIR"
 
 # 颜色输出
@@ -332,6 +345,18 @@ show_status() {
         echo -e "  frontend  (端口 ${FRONTEND_PORT}): ${RED}已停止${NC}"
     fi
 
+    if is_running "$PID_DIR/ocr-llama.pid"; then
+        echo -e "  ocr-llama (端口 ${OCR_LLAMA_PORT}): ${GREEN}运行中${NC}  PID: $(cat "$PID_DIR/ocr-llama.pid")"
+    else
+        echo -e "  ocr-llama (端口 ${OCR_LLAMA_PORT}): ${RED}已停止${NC}"
+    fi
+
+    if is_running "$PID_DIR/ocr-pipeline.pid"; then
+        echo -e "  ocr-pipe  (端口 ${OCR_PIPELINE_PORT}): ${GREEN}运行中${NC}  PID: $(cat "$PID_DIR/ocr-pipeline.pid")"
+    else
+        echo -e "  ocr-pipe  (端口 ${OCR_PIPELINE_PORT}): ${RED}已停止${NC}"
+    fi
+
     echo "=============================="
 }
 
@@ -340,13 +365,44 @@ show_status() {
 # ----------------------------------------------------------
 cmd_start() {
     case "$1" in
+        ocr-llama)
+            # llama.cpp server: PaddleOCR-VL 模型(VL 识别)。首次加载模型约 20s。
+            if [[ ! -f "$OCR_MODEL_DIR/PaddleOCR-VL-1.6.gguf" ]]; then
+                log_warn "OCR 模型缺失: $OCR_MODEL_DIR/PaddleOCR-VL-1.6.gguf，跳过 ocr-llama 启动"
+                return 0
+            fi
+            if ! command -v llama-server >/dev/null 2>&1; then
+                log_warn "未找到 llama-server 命令(brew install llama.cpp)，跳过 ocr-llama 启动"
+                return 0
+            fi
+            start_process "ocr-llama" \
+                "$PID_DIR/ocr-llama.pid" \
+                "$OCR_LLAMA_PORT" \
+                "$OCR_MODEL_DIR" \
+                "llama-server -m PaddleOCR-VL-1.6.gguf --mmproj PaddleOCR-VL-1.6-mmproj.gguf --host 127.0.0.1 --port $OCR_LLAMA_PORT --temp 0 -ngl 99 --jinja -c 16384 --parallel ${OCR_LLAMA_PARALLEL:-1}"
+            ;;
+        ocr-pipeline)
+            # Python FastAPI: 版面检测 + 图裁切 + 编排。首次请求懒加载 layout+VL 模型。
+            if [[ ! -x "$OCR_VENV/uvicorn" ]]; then
+                log_warn "未找到 $OCR_VENV/uvicorn(.venv-paddleocr 未建)，跳过 ocr-pipeline 启动"
+                return 0
+            fi
+            start_process "ocr-pipeline" \
+                "$PID_DIR/ocr-pipeline.pid" \
+                "$OCR_PIPELINE_PORT" \
+                "$OCR_PIPELINE_APPDIR" \
+                "OCR_OUTPUT_DIR='$RUN_ROOT/data/rag-parse' OCR_VL_SERVER_URL='http://127.0.0.1:$OCR_LLAMA_PORT/v1' PADDLE_PDX_MODEL_SOURCE=huggingface '$OCR_VENV/uvicorn' server:app --host 127.0.0.1 --port $OCR_PIPELINE_PORT --workers ${OCR_PIPELINE_WORKERS:-1}"
+            ;;
         backend)
-            # 先 install agt2java（更新 target/classes + jar），再只在 backend 跑 spring-boot:run
+            # OCR 子服务随 backend 一起起(不阻断 backend:子服务缺失仅告警)
+            cmd_start ocr-llama || true
+            cmd_start ocr-pipeline || true
+            # 先 install backend reactor（更新 backend + agt2java + agentrt-rag），再只在 backend 跑 spring-boot:run
             start_process "backend" \
                 "$PID_DIR/backend.pid" \
                 "$BACKEND_PORT" \
                 "$SCRIPT_DIR" \
-                "mvn -pl agt2java -am -DskipTests install -q && mvn -pl backend -DskipTests spring-boot:run"
+                "mvn -pl backend -am -DskipTests install -q && mvn -pl backend -DskipTests spring-boot:run -Dspring-boot.run.profiles=\${SPRING_PROFILES_ACTIVE:-dev,local}"
             ;;
         frontend)
             # frontend 宿主应用（agentrt/frontend）+ 代理到 backend(5800)；端口 5173
@@ -369,8 +425,16 @@ cmd_start() {
 
 cmd_stop() {
     case "$1" in
+        ocr-llama)
+            stop_process "ocr-llama" "$PID_DIR/ocr-llama.pid" "$OCR_LLAMA_PORT" "$OCR_MODEL_DIR" "llama-server"
+            ;;
+        ocr-pipeline)
+            stop_process "ocr-pipeline" "$PID_DIR/ocr-pipeline.pid" "$OCR_PIPELINE_PORT" "$OCR_PIPELINE_APPDIR" "uvicorn|python|server:app"
+            ;;
         backend)
             stop_process "backend" "$PID_DIR/backend.pid" "$BACKEND_PORT" "$SCRIPT_DIR" "mvn|spring-boot|backend|AgentRTApplication"
+            cmd_stop ocr-pipeline
+            cmd_stop ocr-llama
             ;;
         frontend)
             stop_process "frontend" "$PID_DIR/frontend.pid" "$FRONTEND_PORT" "$FRONTEND_DIR" "vite|npx|node"
@@ -388,6 +452,16 @@ cmd_stop() {
 
 cmd_restart() {
     case "$1" in
+        ocr-llama)
+            cmd_stop ocr-llama; sleep 2; cmd_start ocr-llama
+            ;;
+        ocr-pipeline)
+            cmd_stop ocr-pipeline; sleep 2; cmd_start ocr-pipeline
+            ;;
+        ocr)
+            cmd_stop ocr-pipeline; cmd_stop ocr-llama; sleep 2
+            cmd_start ocr-llama; cmd_start ocr-pipeline
+            ;;
         backend)
             cmd_stop backend
             sleep 2
@@ -412,14 +486,12 @@ cmd_restart() {
 
 cmd_log() {
     case "$1" in
-        backend)
-            tail -f "$PID_DIR/backend.log"
-            ;;
-        frontend)
-            tail -f "$PID_DIR/frontend.log"
-            ;;
+        backend)      tail -f "$PID_DIR/backend.log" ;;
+        frontend)     tail -f "$PID_DIR/frontend.log" ;;
+        ocr-llama)    tail -f "$PID_DIR/ocr-llama.log" ;;
+        ocr-pipeline) tail -f "$PID_DIR/ocr-pipeline.log" ;;
         *)
-            log_error "请指定模块: backend 或 frontend"
+            log_error "请指定模块: backend / frontend / ocr-llama / ocr-pipeline"
             exit 1
             ;;
     esac
@@ -439,9 +511,12 @@ show_help() {
     echo "  log      <模块>   查看日志 (tail -f)"
     echo ""
     echo "模块:"
-    echo "  backend           Java 后端 (端口 ${BACKEND_PORT}, reactor 源码依赖 agt2java)"
+    echo "  backend           Java 后端 (端口 ${BACKEND_PORT}) + 自动带起 ocr-llama/ocr-pipeline"
     echo "  frontend          Vue 前端 (端口 ${FRONTEND_PORT}, 代理到 backend ${BACKEND_PORT})"
-    echo "  all               前端+后端 (backend + frontend)"
+    echo "  ocr-llama         PaddleOCR-VL llama-server (端口 ${OCR_LLAMA_PORT}, VL 识别)"
+    echo "  ocr-pipeline      版面解析 Python 服务 (端口 ${OCR_PIPELINE_PORT}, layout+图裁切)"
+    echo "  ocr               ocr-llama + ocr-pipeline (仅 restart 支持)"
+    echo "  all               前端+后端 (backend 会自动带起 ocr 子服务)"
     echo ""
     echo "ihsmdt 服务请使用: ../ihsmdt/devctl.sh start-ihsmdt"
     echo ""

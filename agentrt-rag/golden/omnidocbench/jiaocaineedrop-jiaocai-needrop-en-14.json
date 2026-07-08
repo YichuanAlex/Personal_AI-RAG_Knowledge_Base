@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-14",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_14.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 10,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "figure", "figure", "text", "figure", "figure", "text", "figure", "text", "figure", "text", "title", "text", "text", "figure", "text", "figure", "text", "figure", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "【新知讲解】流体压强",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Q1. 飞机是如何获得向上的升力飞起来的?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Q2. 下雨天雨伞为什么容易向上翻?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1、流体: 具有流动性的和 统称为流体; 2、流体压强与流速的关系: 流体流速越大的位置压强越, 流速越小的位置压强越; 3、流体压强的应用:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "飞机升力",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "火车安全线",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【剑指中考】",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "例题1:飞机前进时,机翼与周围的空气发生相对运动,当气流迎面流过机翼时,气流对机翼上下表面产生向上的压力差,从而产生升力.能使图中的飞机前进时产生升力的秘密在于机翼,则机翼的横截剖面图应该是( )",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "春季初中物理专项班 (实验乐享)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "【更多课程加微信:41264124105 或 公众号:四小圈】",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1759" ]
+  }
+}

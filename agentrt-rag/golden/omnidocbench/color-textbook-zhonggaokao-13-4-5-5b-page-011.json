@@ -1,0 +1,94 @@
+{
+  "docId" : "color-textbook-zhonggaokao-13-4-5-5b-page-011",
+  "sourcePath" : "omnidocbench:color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语下册_课本_人教新起点英语5B电子课本_page_011.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 10,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Lesson 3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A Let's read.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. Read the letter from Worried. Do you have the same problem?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Dear Linda,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "I always feel tired and sleepy. I sometimes sleep in class. I like my teachers and I like all my subjects, but I don't g",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Worried",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Dear Worried,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Many students have this problem. You are going to be OK. I have some advice for you. First, you should exercise every da",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t14",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table><thead><tr><th>Worried's problems</th><th>Linda's advice to Worried</th></tr></thead><tbody><tr><td>1. He always feels ____ and ____. <br>2. He doesn't get good ____.<br>3. He sometimes ____ in class.</td><td>1. He should ____every day. <br>2. He shouldn’t play too much on the ____or watch too much ____.<br>3. He should ____ 9:30.</td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Worried's problems"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Linda's advice to Worried"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "1. He always feels and . 2. He doesn't get good . 3. He sometimes in class."
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=12" ]
+  }
+}

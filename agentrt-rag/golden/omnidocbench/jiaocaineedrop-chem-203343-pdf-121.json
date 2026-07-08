@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-chem-203343-pdf-121",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_chem-203343.pdf_121.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 13
+    },
+    "readingOrder" : [ "formula", "formula", "text", "formula", "formula", "text", "title", "text", "text", "formula", "title", "text", "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Coefficients for the tentative empirical formula are derived by dividing each molar amount by the lesser of the two:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since the resulting ratio is one carbon to two oxygen atoms, the empirical formula is $ \\mathrm{CO{2}}. $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Exercise 3.2.4",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "What is the empirical formula of a compound containing 40.0% C, 6.71% H ,and 53.28% O?",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Answer",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Derivation of Molecular Formulas",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Recall that empirical formulas are symbols representing the relative numbers of a compound's elements. Determining the a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Molecular formulas are derived by comparing the compound's molecular or molar mass to its empirical formula mass. As the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "LibreTexts",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Access for free at OpenStax 3.2.6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "https://chem.libretexts.org/@go/page/203361",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1651" ]
+  }
+}

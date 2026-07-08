@@ -1,0 +1,86 @@
+{
+  "docId" : "newspaper-fe2c8b45b2a086cd75984640bb3080e1-1",
+  "sourcePath" : "omnidocbench:newspaper_fe2c8b45b2a086cd75984640bb3080e1_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 15,
+      "text" : 53,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "title", "title", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "title", "text", "text", "text", "title", "text", "text", "text", "title", "text", "text", "text", "text", "title", "title", "text", "title", "text", "text", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "我国蔗区推广温水脱毒“健康种苗”生产技术",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "甘蔗由于多年反复种植,极易受到种苗传插病源的反复浸染,导致产量和品质下降.脱毒种苗的推广应用是有效防止种苗带菌传播病害的重要措施.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "目前,被农业部作为现代甘蔗糖科生产基地建设和甘蔗高产创建主推技本的甘蔗温水脱毒种苗生产技术,已开始在我国甘蔗产区推广应用,今年云南,广西蔗区推广温水脱毒“健康种苗”近10万亩.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "这一甘蔗种苗脱毒技术由云南",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "省农业科学院甘蔗研究所经过六年的试验研究,日趋成熟,较为适宜我国蔗区及蔗农生产实际.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "据云南农科院甘蔗研究所副所长黄应昆介绍,这一技术最大特点是简单易行,使用操作简便的脱",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "毒处理设施,将甘蔗种苗在保持50基氏度恒温的温水中浸泡两个小时,既能有效杀灭种苗携带的病菌,又能使种苗不受伤害.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "同时,温水脱毒处理的甘蔗 “健康种苗”的田间栽种管理与常规",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報 2010年12月27日星期一第5版热烈祝贺丹东农科院中外种业全国先进工作者称号景希强院长荣获今年4月27日,被誉为中国玉米良种摇篮——丹东农业科学院的院长景希强研究员在北京人民大会堂被授予全国先进工作者荣誉称号. (第473期)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "秋乐、丹玉、屯玉、登海、北京德农、重庆中一、大民、丰乐、创世纪、滑丰、惠华三农、农贝得全体员工",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "向全国种业同仁农民朋友恭贺新年",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

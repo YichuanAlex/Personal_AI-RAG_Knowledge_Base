@@ -1,0 +1,76 @@
+{
+  "docId" : "page-9e69b0ce-dcd8-4b13-a5fb-a0bd6f85f77d",
+  "sourcePath" : "omnidocbench:page-9e69b0ce-dcd8-4b13-a5fb-a0bd6f85f77d.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "【571】设 $f ( x )$ 与 $g ( x )$ 在 $( - \\infty , + \\infty )$ 内连续,且 $f ( x ) < g ( x )$ ,则当 $x \\neq 0$ 时必有",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(A)$\\int0^xf(t)\\mathrm{d}t<\\int0^xg(t)\\mathrm{d}t.$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(B)$\\int0^{x^2}f(t)\\mathrm{d}t<\\int0^{x^2}g(t)\\mathrm{d}t.$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(C) $ {\\int }{0}^{+\\infty }f\\left( x\\right) \\mathrm{d}x < {\\int }{0}^{+\\infty }g\\left( x\\right) \\mathrm{d}x $ .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(D) $ {\\int }{0}^{{x}^{2}}\\left {f\\left( t\\right) }\\right \\mathrm{d}t < {\\int }{0}^{{x}^{2}}\\left {g\\left( t\\right) }\\ri",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【572】设 $a$ 与 $b$ 是两个常数,且 $\\operatorname* { l i m }\\limits { x \\to + \\infty } \\operatorname { e } ^ { x } \\left( \\int { 0",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(A) $ a$ 为任意常数, $b = 0$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(B) $a = - { \\frac { \\sqrt { \\pi } } { 2 } } , b = 0 .$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第85页/共133页",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

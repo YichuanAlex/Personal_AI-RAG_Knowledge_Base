@@ -1,0 +1,54 @@
+{
+  "docId" : "yanbaopptmerge-yanbaoppt-4285",
+  "sourcePath" : "omnidocbench:yanbaopptmerge_yanbaoPPT_4285.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "骨成分的变化",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 4,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td></td><td>骨内无机物含量</td><td>骨内有机物含量</td><td>特性</td></tr><tr><td>儿童和青少年</td><td>不足2/3</td><td>超过1/3</td><td>弹性大，硬度小，柔韧，易变形，不易骨折</td></tr><tr><td>成年人</td><td>约2/3</td><td>约1/3</td><td>既坚固又有弹性</td></tr><tr><td>老年人</td><td>超过2/3</td><td>不足1/3</td><td>弹性小，硬度大，易骨折</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 2,
+        "value" : "骨内无机物含量"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "骨内有机物含量"
+      }, {
+        "row" : 1,
+        "col" : 4,
+        "value" : "特性"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4286" ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "docId" : "page-01700769-1314-4880-83ab-af23bee36da3",
+  "sourcePath" : "omnidocbench:page-01700769-1314-4880-83ab-af23bee36da3.png",
+  "docType" : "book",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "\"end\\n% 输出参数\\n disp(['alpha=' num2str(alpha) ' m^2/s']);\\ndisp(['k=' num2str(kmin) ' W/(m*K)']);\\ndisp(['h=' num2str(hmi",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "C 模型求解代码",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "\"1 % modelsolve.m \\n2 % 根据具体数值解模型 \\n3 % 输入速度和时间步长 \\n4 function T=modelsolve(v,delta t) \\n5 %数据准备 \\n6 thickness x=0.15e-3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "27",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "扫码关注公众号:“数模很美 算法不难”",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "回复 数模资料 获取数模资料大礼包",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

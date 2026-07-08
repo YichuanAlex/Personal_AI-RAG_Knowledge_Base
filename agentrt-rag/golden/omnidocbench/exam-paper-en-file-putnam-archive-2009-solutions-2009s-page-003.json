@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2009-solutions-2009s-page-003",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2009_Solutions_2009s_page_003.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 18,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "which is less than $ci$ but approaches $ci$ as $y \\to 0$. By continuity, for $i=2, \\ldots, m$, every value in the interv",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To show that all costs $c$ with $1/3 < c \\leq 1$ can be achieved, it now suffices to check that for every $\\varepsilon >",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which converges to $1/3$ as $m \\to +\\infty$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Reinterpretation. The cost of jumping along a particular sequence is an upper Riemann sum of the function $t^2$. The fac",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-3 The answer is $n = 2^k - 1$ for some integer $k \\ge 1$. There is a bijection between mediocre subsets of $\\{1,\\dots,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If $n$ is not of the form $2^k - 1$, then we can write $n+1 = 2^a b$ for odd $b > 1$. In this case, the set $\\{1+mb 0 \\l",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It remains to show that if $n=2^k-1$, then the only mediocre subset of $\\{1,\\ldots,n+2\\}$ containing the endpoints is it",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "endpoints by subtracting $2^{k-1}$ from each element. By the induction assumption again, it follows that $S$ must contai",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

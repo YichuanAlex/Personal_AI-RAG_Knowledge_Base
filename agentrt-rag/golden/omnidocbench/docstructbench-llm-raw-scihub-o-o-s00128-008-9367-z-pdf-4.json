@@ -1,0 +1,122 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-s00128-008-9367-z-pdf-4",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-s00128-008-9367-z.pdf_4.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 7,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 6
+    },
+    "readingOrder" : [ "text", "table", "text", "table", "text", "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Table 3 Assessment of health risk to intake arsenic and heavy metals from tea infusion consumption (mg/kg-day) using Haz",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 4 Comparison on arsenic and heavy metals in tea products from other regions (μg/g)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{a} $ ND is non detectable",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Hazard Index (HI) from the US EPA's IRIS database (US EPA 2004). The sum of all the HQs for each element is referred to",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "RfD is the recommended reference dose; Ci is the average concentration of the element in the infusion (μg/100 mL); Dv is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "303",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Bull Environ Contam Toxicol (2008) 80:300-304",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Springer",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t1",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table border=\"1\"><tr><td rowspan=\"2\">Elements</td><td rowspan=\"2\">RfD (mg/kg-day)</td><td colspan=\"3\">Hazard quotient (HQ)</td></tr><tr><td>Green tea</td><td>Oolong tea</td><td>Black tea</td></tr><tr><td>As</td><td>$3 \\times 10^{-4}$</td><td>None</td><td>$2.1 \\times 10^{-3}$</td><td>$3.0 \\times 10^{-3}$</td></tr><tr><td>Cr</td><td>$3 \\times 10^{-3}$</td><td>$8.5 \\times 10^{-4}$</td><td>$2.1 \\times 10^{-1}$</td><td>$4.5 \\times 10^{-1}$</td></tr><tr><td>Cd</td><td>$1 \\times 10^{-3}$</td><td>None</td><td>$6.3 \\times 10^{-4}$</td><td>$7.7 \\times 10^{-3}$</td></tr><tr><td>Pb</td><td>$1.43 \\times 10^{-3}$</td><td>$4.2 \\times 10^{-4}$</td><td>$3.5 \\times 10^{-2}$</td><td>$2.1 \\times 10^{-1}$</td></tr><tr><td>$Hazard Index (HI = \\SigmaHQ)$</td><td></td><td>$1.3 \\times 10^{-3}$</td><td>$2.4 \\times 10^{-1}$</td><td>$6.7 \\times 10^{-1}$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Elements"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "RfD (mg/kg-day)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Hazard quotient (HQ)"
+      } ]
+    }, {
+      "tableId" : "t11",
+      "rows" : 12,
+      "cols" : 7,
+      "html" : "<table border=\"1\"><tr><td>Tea type</td><td>Country</td><td>As</td><td>Cr</td><td>Cd</td><td>Pb</td><td>Reference</td></tr><tr><td rowspan=\"4\">Green tea</td><td>Taiwan</td><td>ND</td><td>0.1</td><td>ND</td><td>0.01</td><td>This study</td></tr><tr><td>China</td><td>0.14</td><td>0.40</td><td>0.24</td><td>-</td><td>Han et al. 2005</td></tr><tr><td>Japan</td><td>-</td><td>0.49</td><td>0.04</td><td>-</td><td>Tsushida and Takeo 1977</td></tr><tr><td>Thailand</td><td>0.09</td><td>1.48</td><td>0.04</td><td>3.93</td><td>Nookabkaew et al. 2006</td></tr><tr><td rowspan=\"2\">Oolong tea</td><td>Taiwan</td><td>0.005</td><td>5.2</td><td>0.0050</td><td>0.4</td><td>This study</td></tr><tr><td>China</td><td>0.20</td><td>0.28</td><td>0.03</td><td>-</td><td>Han et al. 2005</td></tr><tr><td rowspan=\"5\">Black tea</td><td>Taiwan</td><td>0.01</td><td>7.92</td><td>0.07</td><td>2.01</td><td>This study</td></tr><tr><td>China</td><td>0.69</td><td>0.35</td><td>0.01</td><td>-</td><td>Han et al. 2005</td></tr><tr><td>India</td><td>-</td><td>-</td><td>0.66</td><td>3.7</td><td>Natesan and Ranganathan 1990</td></tr><tr><td>Turkey</td><td>-</td><td>-</td><td>2.3</td><td>17.9</td><td>Narin et al. 2004</td></tr><tr><td>Nigeria</td><td>-</td><td>1.1</td><td>0.13</td><td>0.50</td><td>Onianwa et al. 1999</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Tea type"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Country"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "As"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=241" ]
+  }
+}

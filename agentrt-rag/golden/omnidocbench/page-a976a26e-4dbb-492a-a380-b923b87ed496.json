@@ -1,0 +1,76 @@
+{
+  "docId" : "page-a976a26e-4dbb-492a-a380-b923b87ed496",
+  "sourcePath" : "omnidocbench:page-a976a26e-4dbb-492a-a380-b923b87ed496.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 4
+    },
+    "readingOrder" : [ "text", "formula", "formula", "text", "text", "text", "formula", "formula", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "iff",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "iff $ {R}{\\alpha k} = O $ and $ {R}{k\\alpha } = O $ for all $ \\alpha \\neq k,1 \\leq k \\leq {t}{j} $ and $ 1 \\leq \\alpha \\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "If the Jordan canonical form $ J $ has only one Jordan block associated with the eigenvalue $ {\\lambda }{j} $ , that is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now, let us consider that $ {t}{j} > 1$. Then $ {D}{j} = \\operatorname{diag}\\left( {{R}{11},{R}{22},\\cdots ,{R}{{t}{j}{t",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "if and only if $ {R}{kk}\\left\\lbrack \\begin{array}{ll} O & {I}{{r}{kj}} \\end{array}\\right\\rbrack = \\left\\lbrack \\begin{a",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "As an example, if we consider the down-set of $ B $ given in Example 22, then the Boolean subalgebra $ \\mathcal{C} $ has",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6 The poset $ {\\mathbb{C}}{1}^{n} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In this section we prove that $ \\left( {{\\mathbb{C}}{1}^{n},\\overset{\\}{ \\leq }}\\right) $ is a lower semillatice if and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "13",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

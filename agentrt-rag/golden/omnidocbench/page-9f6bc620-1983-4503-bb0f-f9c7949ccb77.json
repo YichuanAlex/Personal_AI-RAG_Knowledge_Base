@@ -1,0 +1,114 @@
+{
+  "docId" : "page-9f6bc620-1983-4503-bb0f-f9c7949ccb77",
+  "sourcePath" : "omnidocbench:page-9f6bc620-1983-4503-bb0f-f9c7949ccb77.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table", "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 5
+    },
+    "readingOrder" : [ "text", "table", "text", "formula", "formula", "formula", "formula", "formula", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "国家哲学社会科学文献中心",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "National Center for Philosophy and Social Sciences Documentation",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "740",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "系统管理学报",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第31卷",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "表1 工业各行业绿色转型水平(2010 2016年)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本文以分行业工业绿色转型(IGT)为被解释变量,以能源强度(ENE)为核心解释变量,以创新效应(INO)为门槛变量,并加入规模效应(NUM)、要素结构(ESS)、外商投资(FDI)和出口(EXP)等一系列控制因素,分析在中国工业各行业中不同",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "式中: $L { 1 }$ 为滞后一阶变量; $L { 2 }$ 为滞后二阶变量;$I \\left( \\cdot \\right)$ 为指示函数; $\\gamma$ 为变量门槛值; $\\mu { i }$ 为个体的特定",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "效应; $V { t }$ 为时间的特定效应; $\\varepsilon { i t }$ 是随机干扰项.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3.2 变量与数据",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本文主要测算能源强度、创新效应与工业绿色转型的关系.其中,能源强度(ENE)作为衡量能源利用效率的重要方式,在一定程度上反映了能源消费的产出效益.由于中国工业各行业之间资源要素和基础设施的不同,在一定程度上会影响行业间的能源消费情况.同样地",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国家哲学社会科学文献中心",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "National Center for Philosophy and Social Sciences Documentation",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 39,
+      "cols" : 9,
+      "html" : "<table><tr><td rowspan=\"2\">行业</td><td colspan=\"7\">年份</td><td rowspan=\"2\">平均值</td></tr><tr><td>2010</td><td>2011</td><td>2012</td><td>2013</td><td>2014</td><td>2015</td><td>2016</td></tr><tr><td>煤炭开采和洗选业</td><td>0.103 944</td><td>0.097 369</td><td>-0.259 56</td><td>-0.088 31</td><td>-0.090 13</td><td>-0.057 8</td><td>-0.690 83</td><td>-0.140 76</td></tr><tr><td>石油和天然气开采业</td><td>0.033 429</td><td>0.043 698</td><td>-0.083</td><td>-0.210 16</td><td>-0.345 28</td><td>-0.017 16</td><td>-0.046 8</td><td>-0.089 32</td></tr><tr><td>黑色金属矿采选业</td><td>0.056 534</td><td>0.079 339</td><td>-0.077 39</td><td>-0.225 72</td><td>-0.115 56</td><td>-0.026 5</td><td>-0.260 93</td><td>-0.081 46</td></tr><tr><td>有色金属矿采选业</td><td>0.051 652</td><td>0.071 768</td><td>-0.339 26</td><td>-0.234 55</td><td>-0.261 14</td><td>-0.144 68</td><td>0.487 043</td><td>-0.052 74</td></tr><tr><td>非金属矿采选业</td><td>0.153 371</td><td>0.108 531</td><td>0.261 8</td><td>1.242 12</td><td>-1.250 2</td><td>-0.382 05</td><td>-1.294</td><td>-0.165 77</td></tr><tr><td>农副食品加工业</td><td>0.200 626</td><td>0.092 101</td><td>0.384 863</td><td>0.790 075</td><td>-0.790 02</td><td>-0.839 09</td><td>-0.814 5</td><td>-0.139 42</td></tr><tr><td>食品制造业</td><td>0.286 364</td><td>0.151 746</td><td>0.435 454</td><td>0.553 53</td><td>0.483 502</td><td>-9.660 61</td><td>-4.795 16</td><td>-1.792 17</td></tr><tr><td>饮料制造业</td><td>0.342 413</td><td>0.213 636</td><td>0.503 159</td><td>9.249 802</td><td>1.936 014</td><td>-3.259 97</td><td>-1.081 12</td><td>1.129 134</td></tr><tr><td>烟草制品业</td><td>2.469 997</td><td>2.016 646</td><td>0.953 844</td><td>2.419 984</td><td>3.309 964</td><td>2.512 44</td><td>10.731 44</td><td>3.487 76</td></tr><tr><td>纺织业</td><td>0.115 798</td><td>0.089 142</td><td>-0.249 74</td><td>-0.723</td><td>-1.197 84</td><td>-0.400 98</td><td>-1.159 2</td><td>-0.503 69</td></tr><tr><td>纺织服装、鞋、帽制造业</td><td>0.644 708</td><td>0.198 378</td><td>0.526 087</td><td>0.9</td><td>4.330 004</td><td>1.355 728</td><td>1.917 973</td><td>1.410 411</td></tr><tr><td>皮革、毛皮、羽毛(绒)及其制品业</td><td>0.639 412</td><td>0.178 444</td><td>0.366 957</td><td>0.437 725</td><td>0.530 559</td><td>1.218 743</td><td>1.137 758</td><td>0.644 228</td></tr><tr><td>木材加工及木、竹、藤、棕、草制品业</td><td>0.604 661</td><td>0.234 879</td><td>0.419 546</td><td>1.181 259</td><td>1.005 543</td><td>-4.970 13</td><td>-3.486 71</td><td>-0.715 85</td></tr><tr><td>家具制造业</td><td>0.622 856</td><td>0.549 162</td><td>0.580 603</td><td>1.701 933</td><td>1.083 728</td><td>1.655 105</td><td>0.886 359</td><td>1.011 392</td></tr><tr><td>造纸及纸制品业</td><td>0.272</td><td>0.310 999</td><td>-0.664</td><td>-0.420 43</td><td>-1.233 75</td><td>-0.827 5</td><td>-4.939 97</td><td>-1.071 81</td></tr><tr><td>印刷业和记录媒介的复制</td><td>1.510 017</td><td>0.344 735</td><td>1.920 002</td><td>-2.441 96</td><td>-1.819 73</td><td>-1.197 5</td><td>-3.169 94</td><td>-0.693 48</td></tr><tr><td>文教体育用品制造业</td><td>0.430 415</td><td>0.055 676</td><td>0.435</td><td>-1.060 02</td><td>-4.850 37</td><td>-1.817 89</td><td>0.403 214</td><td>-0.914 85</td></tr><tr><td>石油加工、炼焦及核燃料加工业</td><td>0.053 488</td><td>0.066 55</td><td>0.406 98</td><td>-0.251 03</td><td>-0.165 81</td><td>-0.042 67</td><td>-0.145 82</td><td>-0.011 19</td></tr><tr><td>化学原料及化学制品制造业</td><td>0.117 651</td><td>0.099 945</td><td>-0.232 85</td><td>-0.277 7</td><td>-0.546 39</td><td>-0.13743</td><td>-0.352 74</td><td>-0.189 93</td></tr><tr><td>医药制造业</td><td>0.271 473</td><td>0.462 075</td><td>0.716 683</td><td>0.971 29</td><td>0.944 32</td><td>0.993</td><td>1.042 65</td><td>0.771 642</td></tr><tr><td>化学纤维制造业</td><td>0.074 113</td><td>0.078 76</td><td>-0.072</td><td>-0.214 32</td><td>-0.172 83</td><td>-0.095 96</td><td>-0.183 6</td><td>-0.083 69</td></tr><tr><td>橡胶和塑料制品业</td><td>0.304 262</td><td>0.136 977</td><td>-0.240 72</td><td>-0.618 41</td><td>-0.725 38</td><td>-0.288 79</td><td>-0.430 43</td><td>-0.266 07</td></tr><tr><td>非金属矿物制品业</td><td>0.411 293</td><td>0.132 195</td><td>-0.62</td><td>-0.912 11</td><td>-0.593 39</td><td>-0.274 67</td><td>-0.626 04</td><td>-0.354 68</td></tr><tr><td>黑色金属冶炼及压延加工业</td><td>0.127 976</td><td>0.094 219</td><td>-0.085 52</td><td>-0.147 52</td><td>-0.144 3</td><td>-0.058 02</td><td>0.348 95</td><td>0.019 398</td></tr><tr><td>有色金属冶炼及压延加工业</td><td>0.052 079</td><td>0.076 32</td><td>-0.134 7</td><td>-0.166 41</td><td>-0.216 77</td><td>-0.11</td><td>-0.486 5</td><td>-0.140 85</td></tr><tr><td>金属制品业</td><td>0.532 356</td><td>0.230 244</td><td>-0.951 11</td><td>-0.504 45</td><td>-0.66</td><td>-0.354 83</td><td>-0.711 43</td><td>-0.345 6</td></tr><tr><td>通用设备制造业</td><td>0.3</td><td>0.355 494</td><td>-0.699 01</td><td>-1.753 52</td><td>-1.696 41</td><td>-0.889 07</td><td>-0.862 2</td><td>-0.749 25</td></tr><tr><td>专用设备制造业</td><td>1.056 51</td><td>0.568 76</td><td>0.847</td><td>1.126 8</td><td>-1.15071</td><td>-1.231 2</td><td>-1.120 98</td><td>0.013 74</td></tr><tr><td>交通运输设备制造业</td><td>2.737 3</td><td>2.858 09</td><td>-1.489 8</td><td>-1.450 8</td><td>-2.926</td><td>-2.990 18</td><td>-0.988 38</td><td>-0.607 11</td></tr><tr><td>电气机械及器材制造业</td><td>0.272 49</td><td>0.303 04</td><td>-0.414 88</td><td>-0.514 15</td><td>-0.716 32</td><td>-0.536 55</td><td>-0.70162</td><td>-0.329 71</td></tr><tr><td>通信设备、计算机及其他电子设备制造业</td><td>-0.493 83</td><td>-0.575 36</td><td>-0.389 88</td><td>-0.320 64</td><td>-0.759 78</td><td>-0.509 87</td><td>-0.726 13</td><td>-0.539 35</td></tr><tr><td>仪器仪表及文化、办公用机械制造业</td><td>-0.945 56</td><td>-11.450 9</td><td>2.570 289</td><td>-5.199 92</td><td>-3.358</td><td>-1.516 68</td><td>-4.310 17</td><td>-3.458 71</td></tr><tr><td>工艺品及其他制造业</td><td>0.242 857</td><td>0.095 094</td><td>2.792 17</td><td>0.489 503</td><td>0.382 852</td><td>-0.70249</td><td>1.450 014</td><td>0.678 571</td></tr><tr><td>电力、热力的生产和供应业</td><td>0.518 177</td><td>0.607 62</td><td>0.278 036</td><td>3.676 05</td><td>1.449</td><td>-0.776 88</td><td>-0.308</td><td>0.777 715</td></tr><tr><td>燃气生产和供应业</td><td>0.187 11</td><td>0.127 249</td><td>0.409 262</td><td>0.493 95</td><td>0.323 745</td><td>-0.316 9</td><td>-0.071 45</td><td>0.164 709</td></tr><tr><td>水的生产和供应业</td><td>0.153 668</td><td>0.332 963</td><td>0.520 52</td><td>0.520 46</td><td>0.352 44</td><td>0.360 01</td><td>0.554 61</td><td>0.399 239</td></tr><tr><td>平均值</td><td>0.403 100</td><td>-0.015 68</td><td>0.231 245</td><td>0.222 760</td><td>-0.222 76</td><td>-0.731 64</td><td>-0.411 24</td><td>-0.081 38</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "行业"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "年份"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "平均值"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

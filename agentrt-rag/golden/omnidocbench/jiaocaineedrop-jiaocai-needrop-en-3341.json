@@ -1,0 +1,109 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-3341",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_3341.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 8,
+      "text" : 12,
+      "table" : 1,
+      "figure" : 7,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "figure", "title", "text", "figure", "title", "figure", "figure", "text", "text", "figure", "figure", "text", "text", "text", "table", "title", "text", "text", "text", "title", "text", "title", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "语文园地七",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "日积月累 RIJI YUELEI",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 把字和读音连一连 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 把下面的词语补充完整,再完成练习 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "( )开雾散 鹅( )大雪 ( )雨交加 ( )天雪地 ( )闪雷鸣 寒( )刺骨",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3. 认真区分,选字填空 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "/t(1)五颜六色的 ( )球飞上天空 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "/t(2)夏天,孩子们非常喜欢喝( )水 .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第七组(课文)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "家长签字:",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "61",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“教辅在资料站”获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t29",
+      "rows" : 4,
+      "cols" : 7,
+      "html" : "<table border=\"1\"><tr><td>要查的字</td><td>部首</td><td>部首页码</td><td>除去部首有几画</td><td>字的页码</td><td>读音</td><td>组词</td></tr><tr><td>丹</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>久</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>由</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "要查的字"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "部首"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "部首页码"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2405" ]
+  }
+}

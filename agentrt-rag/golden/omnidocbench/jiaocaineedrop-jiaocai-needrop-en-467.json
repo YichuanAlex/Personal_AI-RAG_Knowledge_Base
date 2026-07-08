@@ -1,0 +1,104 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-467",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_467.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 11,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "text", "table", "text", "text", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "7. a shirt with the long(short) sleeves 8. red scarves 9. campus life 10. fly around 11. like playing in the playground",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "13. study in the library 14. in the canteen 15. have ice cream and soft drinks 16. on the tree 17. keep warm 18. make sn",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\mathbf{I} \\mathbf{I} \\mathbf{I}. $句子默写",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. All students must wear red scarves. 2. Not many students like playing in the playground because it is very hot.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\mathbf{I} \\mathbf{V}. $词性转换默写",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\mathbf{V}. $ 1. change 2. Belt 3. life 4. notice 5. October",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\mathbf{V} \\mathbf{I}. $ 1. B 2. B 3. B 4. D 5. B 6. D 7. A 8. A 9. C 10. C 11. A 12. A 13. D 14. B",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "【重点详解】",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Yikeyilian",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "173",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“初高教辅站”获取更多初高中教辅资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t4",
+      "rows" : 6,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>原词</td><td>词性/中文</td><td>英文</td></tr><tr><td>1. season (n.)</td><td>(adj.)季节性的</td><td>seasonal</td></tr><tr><td>2. scarf (n.)</td><td>(pl.)围巾</td><td>scarves</td></tr><tr><td>3. leaf (n.)</td><td>(pl.)叶子</td><td>leaves</td></tr><tr><td>4. snowman (n.)</td><td>(pl.)雪人</td><td>snowmen</td></tr><tr><td>5. air-conditioned (adj.)</td><td>(n.)空调</td><td>air-conditioner</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "原词"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "词性/中文"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "英文"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1849" ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-j-snb-2004-06-022-pdf-2",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-j.snb.2004.06.022.pdf_2.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "text", "figure", "text", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Fig. 1. Real structure consisting of three thin layers: silver (for electric contact), metal-free phthalocyanine and pal",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fig.2. A scheme of resistance measurements in the two-point method. Changes in resistance were monitored by an automatic",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The main goal of this paper is to investigate the electric resistance of a layered phthalocyanine and palladium (Pc + Pd",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "interaction of hydrogen with bilayer structures metal-free phthalocyanine and palladium there occurs a strong change in",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Fig. 3. Changes in the resistance of structures with two different thicknesses of metal-free phthalocyanine 55 nm circle",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "W.P. Jakubik et al. / Sensors and Actuators B 105 (2005) 340-345",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "341",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

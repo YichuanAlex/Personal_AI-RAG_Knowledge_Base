@@ -14,12 +14,12 @@ public class AgenticWebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/agentic/**")
-                .allowedOrigins("http://localhost:5173", "http://localhost:3700")
+                .allowedOrigins("http://localhost:5173", "http://localhost:3700", "http://localhost:5174")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true);
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:5173", "http://localhost:3700")
+                .allowedOrigins("http://localhost:5173", "http://localhost:3700", "http://localhost:5174")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true);

@@ -1,0 +1,81 @@
+{
+  "docId" : "page-83a675ab-0021-4979-8293-8af0d36146a0",
+  "sourcePath" : "omnidocbench:page-83a675ab-0021-4979-8293-8af0d36146a0.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 4
+    },
+    "readingOrder" : [ "text", "figure", "text", "text", "formula", "formula", "formula", "text", "text", "formula", "text", "text", "figure", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "DIFFERENTIABLE GROUPOID OBJECTS",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "41",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "Spelling out the actions $ {\\beta }{{T}^{n}E} $ and $ {\\beta }{{T}^{n}F} $ as given in (4.12), we get that the inner squ",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which commutes since $ \\Phi $ is $ G $-equivariant and $ {T}^{n} $ is a functor.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The left and right trapezoids are both the commutative diagram (5.2). The bottom trapezoid commutes since $ {i}{{V}^{\\le",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The morphism $ {i}{{V}^{\\left\\lbrack n\\right\\rbrack }F} $ is a monomorphism, as was shown in the proof of Proposition 5.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proposition 5.5. Let $ E \\rightarrow {G}{0} $ and $ F \\rightarrow {G}{0} $ be$ G $-bundles and $ \\Phi : E \\rightarrow F",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "is a $ G $-equivariant bundle morphism, where we write $ {V\\Phi } \\equiv {V}^{\\left\\lbrack 1\\right\\rbrack }\\Phi $ .",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Proof. Firstly, consider the following diagram:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The right square commutes by the naturality of $ \\pi $ . The left square is the commutative bottom trapezoid of Diagram",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

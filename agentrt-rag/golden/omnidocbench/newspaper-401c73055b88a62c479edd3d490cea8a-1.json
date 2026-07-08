@@ -1,0 +1,96 @@
+{
+  "docId" : "newspaper-401c73055b88a62c479edd3d490cea8a-1",
+  "sourcePath" : "omnidocbench:newspaper_401c73055b88a62c479edd3d490cea8a_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 14,
+      "text" : 73,
+      "table" : 0,
+      "figure" : 3,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "title", "title", "title", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "title", "figure", "text", "title", "text", "text", "text", "text", "title", "figure", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "中非农业合作:帮助非洲解决粮食安全问题",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "中国国务院新闻办公室日前发表的(中国与非洲的经贸合作)白皮书说,粮食安全关系到非洲的稳定发展和脱贫减困.中国始终将帮助非洲解决粮食安全问题作为中非农业合作的根本目的.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "白皮书说,农业是大部分非洲",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "国家的支柱产业.也是中非经贸合作的优先领域.中非农业合作的主要领越包括农业基础设施建设,粮食生产、养殖业,农业实用技术交流和转让,农产品加工和储运等.截至2009年底,中国共为非洲援建农业技术试验站、推广站,农场等农业",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "项目142个,启动14个农业技术示范中心项目,并向非洲国家提供大批农用物资、农业设备.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "为帮助提升非洲民生水准,中国还致力于改善非洲医疗卫生条件.白皮书说,援建医院,派遣医疗队,提供药品和医疗物资援助.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "是中国帮助非洲国家改善医疗卫生条件的主要措施.截至2009年底,中国在非洲援建了54所医院,设立30个疟疾防治中心,向35个非洲国家提供价值约2亿元人民币的抗疟药品.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "白皮书说,中国与非洲积极开",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国际交流与合作",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月12日 星期三",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "编辑:白锋哲 赵经平 校对:李柏 新闻热线:01084395250 E-mal: zqfbj888@126.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

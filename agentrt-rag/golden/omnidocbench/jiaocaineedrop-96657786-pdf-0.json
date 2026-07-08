@@ -1,0 +1,128 @@
+{
+  "docId" : "jiaocaineedrop-96657786-pdf-0",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_96657786.pdf_0.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 15,
+      "table" : 3,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "table", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "table", "title", "text", "text", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "黄冈市 2022 年高三年级 9 月调研考试",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "数学",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本试卷共 4 页,22 题.全卷满分 150 分,考试用时 120 分钟.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注意事项:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 答卷前,考生务必将自己的姓名、准考证号填写在答题卡上. 2. 回答选择题时,用铅笔把答题卡上对应题目的答案标号涂黑,写在本试卷上无效. 3. 考试结束后,将本试卷和答题卡一并交回. 4. 本试卷由 kmath.cn 自动生成.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一、单选题:本题共 8 小题,每小题 5 分,共 40 分.在每小题给出的四个选项中,只有一项是符合题目要求的.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 若集合 $ M=\\{x \\mid\\operatorname{l n} x < 1 \\}, N=\\left\\{x \\mid\\frac{x+1} {x} < 2 \\right\\} $ ,则 $ M \\cap N $ A. {x|x > 1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 设 a > 0,b > 0 ,则 a lna < blnb是 b > a > 1的()条件 A. 充分不必要 B. 必要不充分 C. 充要 D. 既不充分也不必要 [答案]:B [解析]:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "此 卷 只 装 订 不 密 封姓名 准考证号考场号座位号",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第 2 页(共 6 页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "数学试题第 1 页(共 6 页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t7",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>得分</td><td></td></tr><tr><td>阅卷人</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "得分"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "阅卷人"
+      } ]
+    }, {
+      "tableId" : "t3",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>得分</td><td></td></tr><tr><td>阅卷人</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "得分"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "阅卷人"
+      } ]
+    }, {
+      "tableId" : "t38",
+      "rows" : 2,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td>得分</td><td></td></tr><tr><td>阅卷人</td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "得分"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "阅卷人"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1547" ]
+  }
+}

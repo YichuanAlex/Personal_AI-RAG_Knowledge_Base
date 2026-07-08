@@ -1,0 +1,101 @@
+{
+  "docId" : "newspaper-2de954934f60ac538c5bd5dc40833a61-1",
+  "sourcePath" : "omnidocbench:newspaper_2de954934f60ac538c5bd5dc40833a61_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 24,
+      "text" : 59,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "title", "title", "text", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "title", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "text", "title", "title", "text", "title", "text", "text", "text", "title", "text", "title", "text", "title", "text", "title", "text", "text", "title", "title", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "技术课堂",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "冬末猪易发生维生素缺乏症",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "冬末春初猪容易得维生素缺乏症,主要原因是青绿饲料还比较缺乏,有的养猪户饲料单纯,猪舍阳光不足、空气不流通,导致猪在冬末春初易得维生素缺乏症.其防治方法如下:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "维生素A缺乏症",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "症状:皮肤干燥,体毛无光泽,消化不良,食欲减少,生长缓慢.有的视力减弱,神经紊乱.严重的可发生痉挛、转圈、步态不稳、运动失调,甚至后驱麻痹.母猪发生本病,容易引起流产或死胎,所生仔猪瞎眼,生下的瞎猪即使外形正常,体质也很弱,容易死亡",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "防治:可用松针20克,捣汁或煎汁,放在饲料内一次喂服,每天一次,连眼数日;也可多喂些胡萝卜、青贮饲料等富含维生素A的饲料.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "维生素B缺乏症",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "症状:生长迟缓、呕吐、皮肤发疹、脱毛等.泛酸缺乏时,食欲不佳、生长不良、下痢、咳嗽、被毛脱落、运动失调,特别是呈现“鹅步样运动姿势.烟酸缺乏时,食欲消失、消瘦、严重下降、皮炎、皮肤裂开、被覆黑色痂皮、神经紊乱、贫血.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "动物保健",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "8",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月12日星期三",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "编辑:郑海燕新闻热线:01084395238 Email; dwbj07@yahoo.com.cn",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(第268期)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

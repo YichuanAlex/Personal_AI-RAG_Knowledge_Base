@@ -1,0 +1,106 @@
+{
+  "docId" : "newspaper-74fc3b01b2cc4a7e6ca0f1af2b998187-1",
+  "sourcePath" : "omnidocbench:newspaper_74fc3b01b2cc4a7e6ca0f1af2b998187_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 18,
+      "text" : 48,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "figure", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "title", "title", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "title", "title", "title", "text", "text", "text", "title", "title", "title", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "认真实施农机深松整地作业补贴政策",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "大力提升粮食和农业基础生产能力",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "农业部农业机械化管理司司长 宗锦耀",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "党中央、国务院高度重视农机深松整地作业.2010年中央一号文件明确要求\"大力推广机械深松整地”,国务院《关于促进农业机械化和农机工业又好又快发展的意见》要求在适宜地区实施深松整地等农机作业补贴试点”.2009年10月12日国务院总理温家宝主",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "黑龙江整地现场",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "宋丹辉摄",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1统一思想,深刻认识开展农机深松整地作业的重要意义",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "农机深松整地作业是指通过拖拉机牵引深松机具,在不翻土的情况下,疏松土壤,打破犁底层,改善耕层结构,增强土壤蓄水保墒和抗旱排涝能力的一项耕作技术.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "农业装备",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "本版编辑:周佳鸣",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "电话:(010)84395173",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "E-mail:cjzx52@sina.com版式制作:郑锦茹",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第8版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月23日星期四",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

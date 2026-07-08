@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-1993-problems-1993-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_1993_Problems_1993_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 16,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 6
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "formula", "text", "formula", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "The 54th William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Saturday, December 4, 1993",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-1 The horizontal line $y = c$ intersects the curve $y = 2x - 3x^3$ in the first quadrant as in the figure. Find $c$ so",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-2 Let $(xn){n\\geq 0}$ be a sequence of nonzero real numbers such that $xn^2 - x{n-1}x{n+1} = 1$ for $n = 1,2,3,\\ldots$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-3 Let $\\mathscr{P}n$ be the set of subsets of $\\{1, 2, \\ldots, n\\}$. Let $c(n, m)$ be the number of functions $f: \\mat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-4 Let $x1,x2,\\ldots,x{19}$ be positive integers each of which is less than or equal to 93. Let $y1,y2,\\ldots,y{93}$ be",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-5 Show that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "is a rational number.",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-1669",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_1669.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 9,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "title", "text", "title", "title", "text", "title", "text", "title", "text", "title", "title", "title", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "$ \\textcircled{4} $动力臂:从支点到动力作用线的距离.用字母 11 表示 $ \\textcircled{5} $阻力臂:从支点到阻力作用线的距离.用字母 12 表示",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "3、研究杠杆的平衡条件:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "杠杆的平衡条件(或杠杆原理)是:动力 $ \\times $动力臂=阻力 $ \\times $阻力臂.写成公式 F1l1=F2l2 也可写成:F1 / F2=l2 / l1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4、应用:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "名称 结 构 特 征 特 点 应用举例 省力 杠杆 动力臂 大于 阻力臂 省力、 费距离 撬棒、刀、动滑轮、轮轴、羊角锤、钢丝钳、手推车、花枝剪刀 费力 杠杆 动力臂 小于 阻力臂 费力、 省距离 缝纫机踏板、起重臂 人的前臂、理发剪刀、钓",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "五、滑轮",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1、定滑轮:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\textcircled{1} $ \\t\\t定义:中间的轴固定不动的滑轮 $ \\textcircled{2} $ \\t\\t实质:定滑轮的实质是:等臂杠杆 $ \\textcircled{3} $ \\t\\t特点:使用定滑轮不能省力但是能改变",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "爱总结 zongiie.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "爱总结爱学习",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2078" ]
+  }
+}

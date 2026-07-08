@@ -1,0 +1,71 @@
+{
+  "docId" : "yanbaor2-a019c26b871cb84ec8fecb95b55ec68f2edec0db3c504de5fdaa72caba95d995-pdf-3",
+  "sourcePath" : "omnidocbench:yanbaor2_a019c26b871cb84ec8fecb95b55ec68f2edec0db3c504de5fdaa72caba95d995.pdf_3.jpg",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "同时属于供应商的人工智能使用者.许多科技互联网平台和应用均大量采用其直接销售或用于执行自身业务模式(或两者)的相同人工智能技术.这些技术中,常见的包括人脸识别、舆情探测和行业预测,均是可能会引发争议的人工智能功能.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "监管机构及社会.法规制定机构本身也面临多重挑战,需要有效平衡快速变化的技术发展与一系列利",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "益相关方顾虑之间的关系.他们将需要清晰明确地阐述全球和国家政策目标,从而制定符合自身实际的相关法律、法规和行为规范.一个灵活敏捷、以改进为导向的监管策略, 将比缺乏弹性、以规则为导向的法律更加有效.最后,尽管监管机构和整体社会目标是相互联系",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "小结",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "未来两年,我们可能会见证不同情景的发展.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "首先,利益相关方受通过实施的监管法规影响,可能会在部分辖区关闭由人工智能驱动的功能,或完全停止在部分辖区的运营一或继续正常运营,受到处罚,然后支付相关罚款作为业务运营的成本. 第二,欧盟、美国和中国等大型重要市场有可能会通过相互冲突的人工智",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "大开“智”界:人工智能监管日趋严格",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

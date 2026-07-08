@@ -1,0 +1,86 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2527",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2527.jpg",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "title", "text", "title", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "定态假设意味着原子是稳定的系统,跃迁假设解释了原子光谱的离散性,最后由氢原子中电子轨道量子化条件,可导出氢原子能级和氢原子的光谱结构.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "氢原子的轨道能量即原子能量,为 $ E=\\frac{1} {2} m v^{2}-k \\frac{e^{2}} {r} $ ,因圆运动而有 $ m \\frac{v^{2}} {r}=k \\frac{e^{2}} {r^{2}}, $由此可得",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "量子化轨道半径为: $ r{n}=\\frac{n^{2} h^{2}} {4 \\pi^{2} k m e^{2}}, $ n=1,2......",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "量子化能量可表述为: $ E{n}=-\\frac{2 \\pi^{2} m k^{2} e^{4}} {n^{2} h^{2}} \\,, $ n=1,2......",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "n=1对应基态,基态轨道半径 $ r1=5. 2 9 \\times1 0^{-1 1} m=0. 0 5 2 9 A $ ,也称为玻尔半径,基态能量为 $ \\mathrm{E l}=E{1}=-1 3. 6 e V. $ n>1对应激发态,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "电子从高能态En跃迁到低能态Em辐射光子的能量为: $ h v=E{n}-E{m} $光子频率为 $ v=\\frac{E{n}-E{m}}{h}=\\frac{E{1}}{h}(\\frac{1}{n^{2}}-\\frac{1}{m^{2}})",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "玻尔理论的局限性:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "玻尔原子理论满意地解释了氢原子和类氢原子的光谱;从理论上算出了里德伯恒量;但是也有一些缺陷.对于解释具有两个以上电子的比较复杂的原子光谱时却遇到了困难,理论推导出来的结论与实验事实出入很大.此外,对谱线的强度、宽度也无能为力;也不能说明原子",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "领先高考培优课程 www.eduu.com",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "高二- 物理竞赛 -第14讲 -学生版",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "3",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2245" ]
+  }
+}

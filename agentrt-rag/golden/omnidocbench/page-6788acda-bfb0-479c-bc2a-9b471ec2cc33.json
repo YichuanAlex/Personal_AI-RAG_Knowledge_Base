@@ -1,0 +1,81 @@
+{
+  "docId" : "page-6788acda-bfb0-479c-bc2a-9b471ec2cc33",
+  "sourcePath" : "omnidocbench:page-6788acda-bfb0-479c-bc2a-9b471ec2cc33.png",
+  "docType" : "book",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 14,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "title", "figure", "figure", "text", "formula", "formula", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "持久状况承载能力极限状态计算",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\sigma{\\mathrm{p0}}$——截面受拉区纵向预应力钢筋合力点处混凝土法向应力等于零时,预应力钢筋中的应力,按式(6.1.6-2)或式(6.1.6-5)计算;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\varepsilon { \\mathrm { c u } }$——截面非均匀受压时混凝土的极限压应变,当混凝土强度等级为C50及以下时,取 $\\varepsilon { \\mathrm { c u } } = 0 . 0 0 3 3$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$f { \\mathrm { p d } }$——纵向预应力钢筋的抗拉强度设计值;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$E { \\mathrm { p } }$ ——预应力钢筋的弹性模量.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5.3.4 矩形截面偏心受压构件的正截面抗压承载力应符合下列规定(图5.3.4):",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图5.3.4 矩形截面偏心受压构件正截面抗压承载力计算",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "式中:$e$——轴向力作用点至截面受拉边或受压较小边纵向钢筋$A { \\mathrm { s } }$和$A { \\mathrm { p } }$合力点的距离;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$e { 0 }$——轴向力对截面重心轴的偏心距,$e { 0 } = M { \\mathrm { d } } / N { \\mathrm { d } }$;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "— 35 —",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

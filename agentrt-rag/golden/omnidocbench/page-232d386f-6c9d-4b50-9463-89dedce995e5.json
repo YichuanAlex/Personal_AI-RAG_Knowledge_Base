@@ -1,0 +1,94 @@
+{
+  "docId" : "page-232d386f-6c9d-4b50-9463-89dedce995e5",
+  "sourcePath" : "omnidocbench:page-232d386f-6c9d-4b50-9463-89dedce995e5.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 5,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "Xiong et al. BMC Infectious Diseases",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(2024) 24:1078",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Page 5 of 8",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "Table 1 Initial values under several strategies. The scenario (i) corresponds to non-vaccination. The scenario (ii) repr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "the transmissibility of mpox when combined with prevention and control interventions (vaccination, isolation, etc.). Eff",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "This means that the timing of vaccination is important in reducing mpox transmission. Further, according to the data fro",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We have investigated the impact of vaccination strategies on the spread of mpox virus. In fact, reducing the transmissio",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Conclusions",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The mpox outbreak in New York City may be linked to the Pride event. However, with current vaccine coverage, there will",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 16,
+      "cols" : 3,
+      "html" : "<table><tr><td>Scenario (i)</td><td>Scenario (ii)</td><td>Scenario (iii)</td></tr><tr><td>$S_{1}^{h}=16,000$</td><td>$S_{1}^{h}=6254$</td><td>$S_{1}^{h}=8616$</td></tr><tr><td>$\\tilde {V}_{1}^{h}=0$</td><td>$\\tilde {V}_{1}^{h}=0$</td><td>$\\tilde {V}_{1}^{h}=0$</td></tr><tr><td>$\\bar{V}^{h}_1=0$</td><td>$\\bar {V}_{1}^{h}=9746$</td><td>$\\bar {V}_{1}^{h}=7384$</td></tr><tr><td>$S_{2}^{h}=45,953$</td><td>$S_{2}^{h}=6160$</td><td>$S_{2}^{h}=0$</td></tr><tr><td>$\\tilde {V}_{2}^{h}=0$</td><td>$\\tilde {V}_{2}^{h}=0$</td><td>$\\tilde {V}_{2}^{h}=0$</td></tr><tr><td>$\\bar {V}_{2}^{h}=0$</td><td>$\\bar {V}_{2}^{h}=39,793$</td><td>$\\bar {V}_{2}^{h}=45,953$</td></tr><tr><td>$S_{3}^{h}=30,047$</td><td>$S_{3}^{h}=5237$</td><td>$S_{3}^{h}=0$</td></tr><tr><td>$\\tilde {V}_{3}^{h}=0$</td><td>$\\tilde {V}_{3}^{h}=0$</td><td>$\\tilde {V}_{3}^{h}=0$</td></tr><tr><td>$\\bar {V}_{3}^{h}=0$</td><td>$\\bar {V}_{3}^{h}=24,810$</td><td>$\\bar {V}_{3}^{h}=30,047$</td></tr><tr><td>$S_{4}^{h}=1820$</td><td>$S_{4}^{h}=1820$</td><td>$S_{4}^{h}=1820$</td></tr><tr><td>$\\tilde {V}_{4}^{h}=16,380$</td><td>$\\tilde {V}_{4}^{h}=3872$</td><td>$\\tilde {V}_{4}^{h}=0$</td></tr><tr><td>$\\bar {V}_{4}^{h}=0$</td><td>$\\bar {V}_{4}^{h}=12,508$</td><td>$\\bar {V}_{4}^{h}=16,380$</td></tr><tr><td>$S_{5}^{h}=1680$</td><td>$S_{5}^{h}=1680$</td><td>$S_{5}^{h}=1680$</td></tr><tr><td>$\\tilde {V}_{5}^{h}=15,120$</td><td>$\\tilde {V}_{5}^{h}=5677$</td><td>$\\tilde {V}_{5}^{h}=15,120$</td></tr><tr><td>$\\bar {V}_{5}^{h}=0$</td><td>$\\bar {V}_{5}^{h}=9443$</td><td>$\\bar {V}_{5}^{h}=0$</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Scenario (i)"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Scenario (ii)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Scenario (iii)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

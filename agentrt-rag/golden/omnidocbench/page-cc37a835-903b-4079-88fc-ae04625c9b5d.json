@@ -1,0 +1,71 @@
+{
+  "docId" : "page-cc37a835-903b-4079-88fc-ae04625c9b5d",
+  "sourcePath" : "omnidocbench:page-cc37a835-903b-4079-88fc-ae04625c9b5d.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 17
+    },
+    "readingOrder" : [ "formula", "text", "formula", "text", "formula", "formula", "formula", "formula", "text", "formula", "formula", "formula", "formula", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "formula", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Similar to the estimation of $ {I}{11} $ and $ {I}{12} $ , we can derive",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For $ {I}{24} $ , by the Itô formula, we get",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "For $ {I}{242} $ , by using the Hölder inequality and the generalized Itô isometry, as well as the estimation of $ {I}{1",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Similar to the estimation of $ {I}{131} $ , we get",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Therefore, we have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It means that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "When $ r = 3 $ , we conclude that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "41",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

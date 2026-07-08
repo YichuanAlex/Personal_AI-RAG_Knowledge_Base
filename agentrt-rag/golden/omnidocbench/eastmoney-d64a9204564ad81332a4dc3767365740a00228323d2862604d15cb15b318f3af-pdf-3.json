@@ -1,0 +1,109 @@
+{
+  "docId" : "eastmoney-d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af-pdf-3",
+  "sourcePath" : "omnidocbench:eastmoney_d64a9204564ad81332a4dc3767365740a00228323d2862604d15cb15b318f3af.pdf_3.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 6,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table", "text", "title", "text", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "东莞证券研究报告评级体系:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本评级体系 “市场指数” 参照标的为沪深 300 指数.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "分析师承诺:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本人具有中国证券业协会授予的证券投资咨询执业资格或相当的专业胜任能力,以勤勉的职业态度,独立、客观地在所知情的范围内出具本报告.本报告清晰准确地反映了本人的研究观点,不受本公司相关业务部门、证券发行人、上市公司、基金管理公司、资产管理公司等",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "声明:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "东莞证券为全国性综合类证券公司,具备证券投资咨询业务资格.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告仅供东莞证券股份有限公司(以下简称 “本公司” )的客户使用.本公司不会因接收人收到本报告而视其为客户.本报告所载资料及观点均为合规合法来源且被本公司认为可靠,但本公司对这些信息的准确性及完整性不作任何保证.本报告所载的资料、意见及推",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "东莞证券研究所广东省东莞市可园南路1号金源中心24楼邮政编码:523000电话:(0769)22119430传真:(0769)22119430网址:www.dgzq.com.cn",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "东莞证券 DONGGUAN SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "9. 月经济数据点评",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "请务必阅读末页声明.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t6",
+      "rows" : 16,
+      "cols" : 2,
+      "html" : "<table border=\"1\"><tr><td colspan=\"2\">公司投资评级</td></tr><tr><td>推荐</td><td>预计未来6 个月内，股价表现强于市场指数 15%以上</td></tr><tr><td>谨慎推荐</td><td>预计未来6个月内，股价表现强于市场指数 5%-15%之间</td></tr><tr><td>中性</td><td>预计未来6个月内，股价表现介于市场指数 $\\pm$5%之间</td></tr><tr><td>回避</td><td>预计未来6个月内，股价表现弱于市场指数 5%以上</td></tr><tr><td colspan=\"2\">行业投资评级</td></tr><tr><td>推荐</td><td>预计未来6 个月内，行业指数表现强于市场指数 10%以上</td></tr><tr><td>谨慎推荐</td><td>预计未来6 个月内，行业指数表现强于市场指数 5%-10%之间</td></tr><tr><td>中性</td><td>预计未来6个月内，行业指数表现介于市场指数 $\\pm$5%之间</td></tr><tr><td>回避</td><td>预计未来6个月内，行业指数表现弱于市场指数 5%以上</td></tr><tr><td colspan=\"2\">风险等级评级</td></tr><tr><td>低风险</td><td>宏观经济及政策、财经资讯、国债等方面的研究报告</td></tr><tr><td>中低风险</td><td>债券、货币市场基金、债券基金等方面的研究报告</td></tr><tr><td>中风险</td><td>主板股票及基金，可转债等方面的研究报告，市场策略研究报告</td></tr><tr><td>中高风险</td><td>创业板、科创板，北京证券交易所，新三板（含退市整理期）等板块的股票、基金、可转债等方面的研究报告，港股股票、基金研究报告以及非上市公司的研究报告</td></tr><tr><td>高风险</td><td>期货、期权等衍生品方面的研究报告</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "公司投资评级"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "推荐"
+      }, {
+        "row" : 2,
+        "col" : 2,
+        "value" : "预计未来6 个月内,股价表现强于市场指数 15%以上"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=4" ]
+  }
+}

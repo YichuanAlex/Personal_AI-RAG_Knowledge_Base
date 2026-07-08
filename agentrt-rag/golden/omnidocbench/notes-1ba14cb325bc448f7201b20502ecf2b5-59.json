@@ -1,0 +1,76 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-59",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_59.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 3,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "title", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2. 人口东多西少",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)人口密度:我国平均人口密度为每平方千米人134人,是世界平均人口密度的3倍. (2)人口分布特点:以黑河(黑龙江省)—腾冲(云南省)为界,东多西少. (3)34个省级行政区中. 人口最多的是河南省,人口最少的是澳门特别行政区. 人口密",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "多民族的大家庭",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "1. 56个民族",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1)人口数最多的是汉族,占全国人口总数的 92% (2)少数民族人口最多的是壮族,最少是珞巴族,人口在400万以上的少数民族有壮族,满族、回族、苗族、维吾尔族、彝族、土家族、蒙古族、藏族 (3)各民族有独特的风俗习惯,文化艺术和传统的体育",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2. 民族的分布",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 民族分布特点:大杂居. 小聚居. (2) 汉族:遍及全国. 主要集中在东部和中部. (3) 少数民族:主要分布在西南. 西北和东北部地区.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "No. Date.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "54",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=60" ]
+  }
+}

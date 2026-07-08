@@ -1,0 +1,99 @@
+{
+  "docId" : "newspaper-bf784eedb0c377adb9a0f286954af785-2",
+  "sourcePath" : "omnidocbench:newspaper_bf784eedb0c377adb9a0f286954af785_2.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 27,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "table", "text", "text", "text", "text", "title", "title", "title", "title", "text", "text", "text", "text", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "U.S.C. 3506(c)(2)A)) requires Federal agencies to provide a 60-day notice in the Federal Register concerning each propos",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "With respect to the following collection of information,ACL invites comments on our burden estimates or any other aspect",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) Whether the proposed collection of information is necessary for the proper performance of ACL's functions, including",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(2) the accuracy of ACL's estimate of the burden of the proposed collection of information, including the validity of th",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3) ways to enhance the quality. utility. and clarity of the information to be collected; and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(4) ways to minimize the burden of the collection of information on",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "respondents, including through the use of automated collection techniques when appropriate, and other forms of informati",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The Administration for Community Living (ACL) is requesting approval for a revised data collection associated with the E",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "29949",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Federal Register /Vol. 85, No.97/Tuesday, May 19, 2020/Notices",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_16",
+      "rows" : 10,
+      "cols" : 6,
+      "html" : "<table><tr><td>Respondent type</td><td>Form name</td><td>Number of annual respondents</td><td>Number of responses per respondent</td><td>Average burden per response (in hours)</td><td>Annual burden hours</td></tr><tr><td>Program director ......</td><td>Program staff interview guide ......</td><td>12</td><td>1</td><td>1</td><td>12</td></tr><tr><td>Program director ......</td><td>Program staff focus group moderator guide ......</td><td>12</td><td>1</td><td>2</td><td>24</td></tr><tr><td>Program director ......</td><td>Program staff follow-up interview guide ......</td><td>12</td><td>1</td><td>1</td><td>12</td></tr><tr><td>Other Program Staff ......</td><td>Tribal program staff interview guide ......</td><td>12</td><td>1</td><td>1</td><td>12</td></tr><tr><td>Other Program Staff ......</td><td>Tribal program staff focus group moderator guide.</td><td>12</td><td>1</td><td>2</td><td>20</td></tr><tr><td>Tribal elder ......</td><td>Tribal elder focus group moderator guide ......</td><td>100</td><td>1</td><td>2</td><td>200</td></tr><tr><td>Tribal elder ......</td><td>Tribal elder interview guide ......</td><td>20</td><td>1</td><td>1</td><td>20</td></tr><tr><td>Caregiver ......</td><td>Tribal caregiver focus group moderator guide ....</td><td>87</td><td>1</td><td>2</td><td>174</td></tr><tr><td>Total ......</td><td>......</td><td>267</td><td>......</td><td>......</td><td>474</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Respondent type"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Form name"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Number of annual respondents"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

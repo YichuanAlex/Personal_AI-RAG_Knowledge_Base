@@ -1,0 +1,64 @@
+{
+  "docId" : "page-472c26e2-6bc2-4c05-9889-05132c87a8a9",
+  "sourcePath" : "omnidocbench:page-472c26e2-6bc2-4c05-9889-05132c87a8a9.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 1,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "未来移动出行的动力源泉|能源效率与环境影响的比较",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "图 73. 氢气生产途径$ {}^{245\\quad246\\quad254\\quad255\\quad261\\quad263\\quad264\\quad265\\quad266}$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "73",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_1",
+      "rows" : 10,
+      "cols" : 5,
+      "html" : "<table><tr><td>类型</td><td colspan=\"2\">途径</td><td>原理</td><td colspan=\"2\">优势劣势</td></tr><tr><td rowspan=\"4\">化石燃料</td><td colspan=\"2\">天然气蒸汽重整</td><td>通过天然气与高温蒸汽反应生成合成气,即氢气和一氧化碳的混合物。一氧化碳与水发生反应产生更多的氢</td><td><ul><li>短期内全球最成熟和可用的技术</li><li>许多国家现有的原料基础设施</li><li>生产氢气的操作成本低,原料便宜</li></ul></td><td><ul><li>有温室气体排放,但使用碳捕获和存储技术(CCS)可以帮助减少碳排放</li></ul></td></tr><tr><td colspan=\"2\">气化煤</td><td>由煤与高温蒸汽和氧气在加压气化炉中反应生成合成气,并转化为气体成分</td><td><ul><li>作为原料的煤极为丰富和经济实惠</li><li>能够提供除氢以外的低成本合成燃料</li><li>生产氢气的操作成本低,原料便宜</li></ul></td><td><ul><li>较高的温室气体排放,但CCS有助于减少碳排放</li><li>富含杂质,需要净化</li><li>更复杂,需要更高的初始资本投入</li></ul></td></tr><tr><td rowspan=\"2\">烃类/原油产品热解</td><td>甲醇裂解/裂化</td><td rowspan=\"2\">含氢化合物高温热解制氢</td><td rowspan=\"2\"><ul><li>较低的初始资本投入</li><li>较低的能源消耗</li></ul></td><td rowspan=\"2\"><ul><li>较高的温室气体排放,但CCS有助于减少碳排放</li></ul></td></tr><tr><td>液氨裂解</td></tr><tr><td>生物质( 如薪柴、锯 末、麦秸、稻草等)</td><td colspan=\"2\">生物质气化/热解</td><td>类似于煤炭气化,将生物质转化为一氧化碳、二氧化碳、氢气和甲烷的混合物</td><td><ul><li>环保且可持续发展</li><li>有潜力转化所有的有机物</li></ul></td><td><ul><li>产生的气体需要进一步的工艺来提取氢气</li><li>处理过程复杂,生产成本较高</li></ul></td></tr><tr><td rowspan=\"4\">电解</td><td colspan=\"2\">用电网内电力进行电解</td><td>电解是用电把水分解成氢和氧的过程</td><td><ul><li>技术成熟</li><li>利用可再生能源进行的电解没有污染</li><li>所得氢纯度高,杂质含量低</li><li>适合多种条件下的制氢</li></ul></td><td><ul><li>高能源消耗</li><li>运行成本取决于电力来源</li><li>与发电来源有关的温室气体排放</li></ul></td></tr><tr><td colspan=\"2\">用风能/太阳能进行电解</td><td>电解是用电把水分解成氢和氧的过程</td><td><ul><li>可收集非高峰时间的风能/太阳能</li><li>可再生、环保、可持续发展</li><li>是制氢的廉价能源</li></ul></td><td><ul><li>可以在未来更广泛采用这种方法制氢</li></ul></td></tr><tr><td colspan=\"2\">光解</td><td>利用太阳能在特定催化剂作用下直接光解水制氢</td><td><ul><li>清洁可持续</li><li>原料丰富</li></ul></td><td><ul><li>尚处实验室阶段</li><li>转换效率低</li></ul></td></tr><tr><td colspan=\"2\">生物电解</td><td>由微生物产生氢化酶,并催化水的分解来产生氢</td><td><ul><li>清洁且自身可持续发展</li><li>能适应不同的水环境</li></ul></td><td><ul><li>获取高效微生物</li><li>技术尚不成熟,预计将在中长期可用</li></ul></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "类型"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "途径"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "原理"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

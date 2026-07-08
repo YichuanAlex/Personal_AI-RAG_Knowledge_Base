@@ -1,0 +1,71 @@
+{
+  "docId" : "notes-f7f010b78016aeebd76e56d9283eb67f-91",
+  "sourcePath" : "omnidocbench:notes_f7f010b78016aeebd76e56d9283eb67f_91.jpg",
+  "docType" : "note",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 4,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "title", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "的情况.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "6. 加强评估指导",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "通过评估测试可以检测阅读理解实际能力,从而为进一步培养阅读能力提供依据.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "测试文章选材要广泛多样,难易适中,在题型上做到主观和客观性题型兼顾.客观性测试题要能通过文章直接找到答案;主观性测试题是要在阅读后通过上下文,运用联想、比较,归纳,分析判断文章的隐含意义.测试后要认真进行分析和总结,做到发现问题及时解决,以",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "做阅读理解的五点注意",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "注意一:试题各小题提供的几个选项,有的是语法.结构上有错误,有的是与短文意思不相符.解题时要把有结构、语法错误的先排除,再考虑是否符合短文内容. 注意二:对文中的生词或看不懂的句子,大胆根据构词法及上下文意思进行猜测,尤其对涉及文中某个词或",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "86",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=92" ]
+  }
+}

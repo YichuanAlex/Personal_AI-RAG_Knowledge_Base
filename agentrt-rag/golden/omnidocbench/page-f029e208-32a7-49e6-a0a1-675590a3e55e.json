@@ -1,0 +1,81 @@
+{
+  "docId" : "page-f029e208-32a7-49e6-a0a1-675590a3e55e",
+  "sourcePath" : "omnidocbench:page-f029e208-32a7-49e6-a0a1-675590a3e55e.png",
+  "docType" : "book",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 12,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "formula", "formula", "formula", "formula", "formula", "formula", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "*Jacobi-Koszul-Vinberg structures*",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "22",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_contain",
+      "value" : "Therefore $ h $ is a Jacobi-Koszul-Vinberg structure on $ \\left( {A,{\\phi }{0}}\\right) $ if and only if $ \\tilde{h} $ is",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "DEFINITION 2.8. $ \\tilde{h} $in Theorem 2.7 is called the *Koszul-Vinbergization* of a Jacobi-Koszul-Vinberg structure$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Now we define a Jacobi-Koszul-Vinberg manifold as a symmetric analogue of a Jacobi manifold.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "DEFINITION 2.9. A *Jacobi-Koszul-Vinberg structure* on an affine manifold $ \\left( {M,\\nabla }\\right) $ is a pair$(h,E)$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(i)$ \\left( {{\\nabla }{{h}^{\\sharp }\\alpha }h}\\right) \\left( {\\beta ,\\gamma }\\right) - \\langle \\alpha ,E\\rangle h\\left(",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(ii)$( \\nabla { E } h ) ( \\beta , \\gamma ) - \\langle \\gamma , \\nabla { h ^ { \\sharp } \\beta } E \\rangle + \\langle \\beta",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(iii)$ \\nabla { E } E = 0$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\left( {M,\\nabla ,h,E}\\right) $ is called a*Jacobi-Koszul-Vinberg manifold.*",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

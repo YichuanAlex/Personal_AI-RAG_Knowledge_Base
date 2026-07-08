@@ -1,0 +1,99 @@
+{
+  "docId" : "newspaper-fe5ed29024932fad071afc53807b16ba-4",
+  "sourcePath" : "omnidocbench:newspaper_fe5ed29024932fad071afc53807b16ba_4.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 14,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "table", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "size production, large carry-in inventories, and stagnant demand.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "NATURAL SEEDLESS PRODUCER PRICES",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{1} $ Return-to-date, reserve pool still open. $ ^{2} $ No volume regulation.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "There are essentially two broad markets for raisins-domestic and export. In recent years, both export and domestic shipm",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In addition, the per capita consumption of raisins has declined from 2.07 pounds in 1988 to 1.48 pounds in 2002. This de",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "While the overall demand for raisins has been decreasing (as reflected in the decline in commercial shipments). producti",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The order permits the industry to exercise supply control provisions, which allow for the establishment of",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "free and reserve percentages, and establishment of a reserve pool. One of the primary purposes of establishing free and",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Federal Register / Vol. 69, No. 157 /Monday, August 16, 2004 /Rules and Regulations",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "50292",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_2",
+      "rows" : 11,
+      "cols" : 3,
+      "html" : "<table><tr><td>Crop year</td><td>Deliveries (natural condition tons)</td><td>Producer prices (per ton) ($)</td></tr><tr><td>2002-03 ......</td><td>388,010</td><td>$^{1}$ 394.85</td></tr><tr><td>2001-02 ......</td><td>377,328</td><td>650.94</td></tr><tr><td>2000-01 ......</td><td>432,616</td><td>603.36</td></tr><tr><td>1999-2000 ......</td><td>299,910</td><td>1,211.25</td></tr><tr><td>1998-99 ......</td><td>240,469</td><td>$^{2}$ 1,290.00</td></tr><tr><td>1997-98 ......</td><td>382,448</td><td>946.52</td></tr><tr><td>1996-97 ......</td><td>272,063</td><td>1,049.20</td></tr><tr><td>1995-96 ......</td><td>325,911</td><td>1,007.19</td></tr><tr><td>1994-95 ......</td><td>378,427</td><td>928.27</td></tr><tr><td>1993-94 ......</td><td>387,007</td><td>904.60</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "Crop year"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "Deliveries (natural condition tons)"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "Producer prices (per ton) ($)"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5" ]
+  }
+}

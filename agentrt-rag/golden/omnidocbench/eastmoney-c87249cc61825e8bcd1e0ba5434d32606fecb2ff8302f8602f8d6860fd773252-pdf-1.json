@@ -1,0 +1,114 @@
+{
+  "docId" : "eastmoney-c87249cc61825e8bcd1e0ba5434d32606fecb2ff8302f8602f8d6860fd773252-pdf-1",
+  "sourcePath" : "omnidocbench:eastmoney_c87249cc61825e8bcd1e0ba5434d32606fecb2ff8302f8602f8d6860fd773252.pdf_1.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 3,
+      "text" : 7,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "title", "text", "title", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2023年1-5月国内 Lidar 出货前四分别是禾赛、图达通、华为、速腾,而四家均有推出 MEMS 产品).公司宣布为国内主力 MEMS Lidar厂商定制工艺并启动量产有望贡献重要的收入.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "此外,根据公司半年报披露,MEMS 气体传感器、生物芯片、硅光子器件、新型医学器件、新型红外器件、新型超声波换能器件、新型惯性器件等特色工艺均已进入风险生产阶段,在国内具有稀缺性,有望陆续贡献量产收入.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- MEMS 上市公司逐渐形成板块效应,特色工艺代工厂地位价值凸显.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "今年以来中芯集成、芯动联科等 MEMS 科创企业陆续上市,而明皓传感、矽睿科技等一级市场明星公司也有望陆续申报,MEMS 将形成板块效应,吸引增量资金关注.YOLE 预测全球 MEMS 行业市场规模将从 2021 年的 136 亿美元增至",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 投资建议",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我们认为公司低谷调整期已过,长期研发投入将逐渐收获,2023瑞典子公司收入利润将边际改善,同时下半年北京子公司收入有望显著上量,但由于北京工厂的收入提升和毛利率提升将是缓慢爬坡过程,我们预测公司2023-2025净利润分别为0.16/0.8",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "- 风险提示",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "MEMS 市场需求回暖不及预期,瑞典silex量产产能扩充不及预期,北京量产客户导入进度不及预期,封测产线布局不及预期,中美科技摩擦加剧.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "赛微电子(300456)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "华安证券 HUAAN RESEARCH",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2 / 4",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "证券研究报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "敬请参阅末页重要声明及评级说明",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_9",
+      "rows" : 11,
+      "cols" : 5,
+      "html" : "<table><tr><td>主要财务指标</td><td>2022A</td><td>2023E</td><td>2024E</td><td>2025E</td></tr><tr><td>营业收入</td><td>786</td><td>989</td><td>1359</td><td>1811</td></tr><tr><td>收入同比(%)</td><td>-15.4%</td><td>25.9%</td><td>37.3%</td><td>33.3%</td></tr><tr><td>归属母公司净利润</td><td>-73</td><td>16</td><td>84</td><td>226</td></tr><tr><td>净利润同比(%)</td><td>-135.7%</td><td>121.1%</td><td>439.2%</td><td>170.1%</td></tr><tr><td>毛利率(%)</td><td>31.2%</td><td>36.3%</td><td>43.1%</td><td>46.3%</td></tr><tr><td>ROE(%)</td><td>-1.5%</td><td>0.3%</td><td>1.6%</td><td>4.3%</td></tr><tr><td>每股收益(元)</td><td>-0.10</td><td>0.02</td><td>0.11</td><td>0.31</td></tr><tr><td>P/E</td><td>-</td><td>1020.61</td><td>189.27</td><td>70.07</td></tr><tr><td>P/B</td><td>2.18</td><td>3.17</td><td>3.11</td><td>3.01</td></tr><tr><td>EV/EBITDA</td><td>-94.30</td><td>733.41</td><td>73.40</td><td>33.43</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "主要财务指标"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "2022A"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "2023E"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

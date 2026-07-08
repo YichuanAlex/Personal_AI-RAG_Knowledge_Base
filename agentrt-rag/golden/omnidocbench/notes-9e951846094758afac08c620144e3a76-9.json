@@ -1,0 +1,76 @@
+{
+  "docId" : "notes-9e951846094758afac08c620144e3a76-9",
+  "sourcePath" : "omnidocbench:notes_9e951846094758afac08c620144e3a76_9.jpg",
+  "docType" : "note",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "figure" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "$ \\textcircled{1} $这就是 “丰富版” 手拉手模型 ! $ \\textcircled{2} $这才叫把题做得有价值 ! $ \\textcircled{3} $ trust me ! $ \\textcircled{4} $各",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "4. 如图,在 $ {\\triangle ABC } $中. DE//BC, $ \\frac{AD}{AB} =\\frac{2}{3} $则 $ \\frac{S{\\triangle ADE} }{S{四边形 DBCE }} $的值为.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "看到 “//“ 就想到 $ \" \\sim \" $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "看到比例,就快速反应到相似比",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "看到面积比、就立马反应到公式:若 $ \\triangle {1} \\sim \\triangle {2} $则 $ \\frac{S{\\triangle 1} }{S{\\triangle 2} } =(相似比)^{2} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "有道精品课",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "总结帝笔记—初三寒假班第三讲",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "47",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(微信公众号:实用视界)免费分享",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=10" ]
+  }
+}

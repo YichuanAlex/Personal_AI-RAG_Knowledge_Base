@@ -1,0 +1,81 @@
+{
+  "docId" : "yanbaor2-864cbd5f0adeb98dea6cf7105cc8dfb272a9be974757633b2db8cf3f9a11c92b-pdf-33",
+  "sourcePath" : "omnidocbench:yanbaor2_864cbd5f0adeb98dea6cf7105cc8dfb272a9be974757633b2db8cf3f9a11c92b.pdf_33.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 7,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "figure", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "中国分享",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在亚太区方兴未艾的数字银行与西方的数字银行大不相同.在西方,诸如支付服务指令(PSD2)之类的法规鼓励数字银行或所谓「挑战者银行」(Challenger Bank)以综合资产视图和无障碍的跨行转账,提供更好的客户体验,加上有通用数据保护条例",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "冼君行博士 德勤管理咨询 (DELOITTE CONSULTING)合伙人",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "香港金融管理局(金管局)在2019年颁发了八个虚拟银行的牌照,其中至少六个是合资企业,背后是一个个跨行业的联盟,包括了现有银行、资产管理公司和证券交易所等金融机构,以至其他行业的参与者如零售集团、电信公司和技术巨头等.譬如Livi虚拟银行便",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "这种联盟关系不仅是资本上的,而且是战略上的.首先,数字银行可以利用联盟中不同合作伙伴的客户行为数据来创建具有强大预测能力的客户面相分析.其次,拥有实体渠道的零售和电信合作伙伴可以提供大量场景,结合支持开放式API的数字化渠道,提供无处不在的",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "所有这些听起来都很不错,无论是对银行还是对社会都产生积极影响.然而,客户和监管机构都对这种联盟间共享个人信息的关注日益增加.例如,根据通用数据保护条例,任何平台应服膺「隐私始于设计」的指令,在传输任何数据之前获得客户的同意,并且共享最少而又",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "另一方面,如果收集同意的流程太麻烦,又或要求客户自己管理自己的密钥,都会令客户体验变差.因此,世界经济论坛和德勤一起倡导各种不同的隐私增强技术,包括差分隐私、联合分析、同态加密、零知识证明以及安全多方计算等等.这些技术不少早已包含在「分布式",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "透过区块链平台从不同联盟成员间合法地收集的大数据,将被用来训练人工智能,好能创建客户倾向、风险分析或欺诈检测等预测分析模型.使用人工智能亦存在伦理上的考虑,因为背后的机器学习引擎有可能出现潜在的偏见而没有人知道.譬如当数字银行推出无人审批的",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2020技术趋势报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "32",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=34" ]
+  }
+}

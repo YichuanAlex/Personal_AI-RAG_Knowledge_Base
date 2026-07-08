@@ -1,0 +1,91 @@
+{
+  "docId" : "notes-9e951846094758afac08c620144e3a76-14",
+  "sourcePath" : "omnidocbench:notes_9e951846094758afac08c620144e3a76_14.jpg",
+  "docType" : "note",
+  "difficulty" : [ "formula" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 8,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 3
+    },
+    "readingOrder" : [ "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "formula", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "延伸拓展求 $ S{\\triangle MAD}=? $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "有道精品课",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "总结帝笔记—初三寒假班第三讲",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "52",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "(微信公众号:实用视界)免费分享",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "即 $ \\frac{S{\\triangle MAD} }{S{\\triangle MAD}+S{四边形ABCD} } =\\frac{16}{25} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "But. $ S{四边形ABCD}=? $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "有的同学可能会说四边形ABCD为梯形",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "但是. 高是多少呢?这就是问题所在!",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "看我的 ! 如图:作 DQ //AB.交BC于Q",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "∵ AD//BQ. AB//DQ ∴四边形BQDA为平行四边形.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在 $ \\triangle DQC $中 $\\begin{cases}QD=4\\\\QC=2\\\\CD=5\\end{cases}$那面积呢?",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=15" ]
+  }
+}

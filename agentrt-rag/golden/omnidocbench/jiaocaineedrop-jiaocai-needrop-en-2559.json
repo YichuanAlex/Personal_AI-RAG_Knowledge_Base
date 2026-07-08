@@ -1,0 +1,71 @@
+{
+  "docId" : "jiaocaineedrop-jiaocai-needrop-en-2559",
+  "sourcePath" : "omnidocbench:jiaocaineedrop_jiaocai_needrop_en_2559.jpg",
+  "docType" : "exam_paper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "figure", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "【解析】",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "正四面体 ABCD中, $ A B=\\sqrt{2} $ ,图中点 O为外接球的球心,半径为 R = OA = OB, $ O{1} $为 $ \\triangle B C D $的外心,所以 $ O{1}B\\!=\\!\\frac{1}{2}\\",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "又因为 $ O{1}A\\!=\\!\\sqrt{(\\sqrt{2})^{2}\\!-\\!\\left(\\frac{\\sqrt{6}}{3}\\right)^{2}}\\!=\\!\\frac{2\\sqrt{3}}{3} $ ,所以 $ \\left({\\fr",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "因此外接球的表面积为 $ 4\\pi\\times\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}\\!\\!={{{3\\pi}}}, $ ,故A正确;",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "由于 $ B E\\!=\\!\\frac{\\sqrt{6}}{2},B O{1}\\!=\\!\\frac{\\sqrt{6}}{3},A O{1}\\!\\!=\\!\\frac{2\\sqrt{3}}{3} $ ,且AB与平面BCD所成的角为 $ \\angl",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "因此 $ {\\text{sin}}\\angle A B O{1}\\!=\\!\\frac{A O{1}}{A B}\\!=\\!\\frac{\\frac{\\,2\\sqrt{3}\\,}{\\,3\\,}}{\\sqrt{2}}\\!=\\!\\frac{\\,\\sq",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "因为 $ \\perp $于 E ,所以 $ A M{\\operatorname* {m i n}} \\!=\\! A E ; B E \\perp C \\! D $于 E ,所以 $ B M{\\operatorname* {m i n}}=B",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "因此当 M与 E点重合时, AM+BM最小,最小值为 $ 2 \\times\\frac{\\sqrt{6}} {2}=\\sqrt{6}, $ ,故 C正确; 在平面 ABC中过点 T作 $ \\perp $交 AC于 P ,在平面 ADC中过点",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2251" ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2000-solutions-2000s-page-001",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2000_Solutions_2000s_page_001.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 7
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "text", "text", "formula", "text", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "formula", "text", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Solutions to the 61st William Lowell Putnam Mathematical Competition",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Solutions to the 6lst William Lowell Putnam Mathematical Competition Saturday, December 2,2000",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Manjul Bhargava,Kiran Kedlaya,and Lenny Ng",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "A-1 The possible values comprise the interval $(0, A^2)$.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To see that the values must lie in this interval, note that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "so $\\sum{j=0}^{m} xj^2 \\leq A^2 - 2x0x1$. Letting $m \\to \\infty$, we have $\\sum{j=0}^{\\infty} xj^2 \\leq A^2 - 2x0x1 < A^",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To show that all values in $(0,A^2)$ can be obtained, we use geometric progressions with $x1/x0 = x2/x1 = \\cdots = d$ fo",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "As $d$ increases from 0 to 1, $(1-d)/(1+d)$ decreases from 1 to 0. Thus if we take geometric progressions with $\\sum{j=0",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

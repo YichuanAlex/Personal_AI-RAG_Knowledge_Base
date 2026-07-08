@@ -1,0 +1,86 @@
+{
+  "docId" : "docstructbench-llm-raw-scihub-o-o-s00128-009-9752-2-pdf-5",
+  "sourcePath" : "omnidocbench:docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 15,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "tributyltin from antifouling paints. J Mar Biol Assoc UK 66:767-777",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Gibbs PE, Bryan GW (1996) TBT-induced imposex in neogastropods snail: masculinization to mass extinction. In: de Mora SJ",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Hong HK, Takahashi S,Min BY, Tanabe S (2002) Butyltin residues in blue mussels (Mytilus edulis) and arkshells (Scapharca",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Hwang HM,Oh JR,Kahng SH,Lee KW (1999)Tributyltin compounds in mussels, oysters and sediments of Chinhae Bay, Korea. Mar",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "IMO (2006) International convention on the control of harmful antifouling systems on ships, Available from: http://www.i",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Kannan K, Tanabe S (2009)Global contamination by organotin compounds. In: Arai T, Harino H, Ohji M, Langston WJ (eds) Ec",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Kwok KWH, Leung KMY (2005) Toxicity of antifouling biocides to the intertidal harpacticoid copepod Tifriopus japonicus (",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Matthiessen P, Gibbs PE (1998) Critical appraisal of the evidence for tributyltin-mediated endocrine disruption in mollu",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "243",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Bull Environ Contam Toxicol (2009) 83:239-243",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Springer",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=6" ]
+  }
+}

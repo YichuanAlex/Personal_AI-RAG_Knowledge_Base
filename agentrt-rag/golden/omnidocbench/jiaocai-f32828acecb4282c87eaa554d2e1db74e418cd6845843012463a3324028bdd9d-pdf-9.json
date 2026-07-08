@@ -1,0 +1,76 @@
+{
+  "docId" : "jiaocai-f32828acecb4282c87eaa554d2e1db74e418cd6845843012463a3324028bdd9d-pdf-9",
+  "sourcePath" : "omnidocbench:jiaocai_f32828acecb4282c87eaa554d2e1db74e418cd6845843012463a3324028bdd9d.pdf_9.jpg",
+  "docType" : "magazine",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 10,
+      "text" : 12,
+      "table" : 0,
+      "figure" : 5,
+      "formula" : 0
+    },
+    "readingOrder" : [ "figure", "title", "text", "title", "text", "figure", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "title", "text", "text", "figure", "text", "text", "title", "figure", "figure", "title" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Local First",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Is a non-profit organization that leads the development of an economy grounded in local ownership that meets the basic n",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Local First support locally owned business",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Local isn't a place,it is people.It's reintegrating our lives,connecting in practical ways with the people we live and w",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Local isn't just a place on a map.It's people:your neighbors and their families, their businesses,farms,nonprofits,event",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "When we say local, we mean",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Locally Owned Headquartered in West Michigan Privately Held (not traded on the stock market)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "By eating locally.you will:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "APPENDIXA.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1151" ]
+  }
+}

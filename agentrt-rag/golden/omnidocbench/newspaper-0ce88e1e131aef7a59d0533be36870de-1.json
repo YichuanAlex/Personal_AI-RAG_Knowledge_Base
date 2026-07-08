@@ -1,0 +1,81 @@
+{
+  "docId" : "newspaper-0ce88e1e131aef7a59d0533be36870de-1",
+  "sourcePath" : "omnidocbench:newspaper_0ce88e1e131aef7a59d0533be36870de_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 14,
+      "text" : 46,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "title", "text", "text", "text", "text", "text", "text", "title", "title", "figure", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "figure", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "FARMERS'DAILY",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "户籍制度改革探索进入深层论证阶段",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "新华社北京12月23日电(记者 周婷玉 周英峰)记者从正在召开的十一届全国人大常委会第十八次会议上获悉,目前,公安部正在会同有关部门就进一步推进户籍管理制度改革的有关问题进行深入研究论证.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "十一届全国人大常委会第十四次会议审议了《国务院关于转移农村劳动力保障农民工权益工作情况的报告》,国务院办公厅日前向全国人大常委会办公厅转发了人力资源和社会保障部关于落实",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "全国人大常委会审议意见的报告.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "报告指出,今年年初,国务院明确由公安部会同发展改革委,人力资源社会保障部等有关部门.按照中央有关文件要求,深化户籍制度改革,加快落实放宽中小城市小城跑特别是县城和中心的落户条件的政策,促进符合条件的农业转移人口在城镇落户并享有与当地城镇居民",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "报告指出,今年以来,各地积极探索户籍管理制度改革,推进农民工在就业地落户工作取得了新进展.6月,广东省出",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2010年12月24日 星期五农历康辰年十一月十九 十二月初三小寒",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "国内统一刊号:CN11-0055 邮发代号: 1-39第8708期(今日八版)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

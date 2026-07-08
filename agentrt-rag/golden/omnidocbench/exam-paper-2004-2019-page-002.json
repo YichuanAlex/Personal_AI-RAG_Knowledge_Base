@@ -1,0 +1,81 @@
+{
+  "docId" : "exam-paper-2004-2019-page-002",
+  "sourcePath" : "omnidocbench:exam_paper_2004-2019上海高考英语听力原文和答案_page_002.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 9,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "title", "text", "title", "text", "text", "title", "text", "title", "text", "text", "text", "title" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Q:What can be learned about the man? (B)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "10. W: You've been dealing with that budget report for nearly an hour. Anything wrong? M: I keep adding and reading the",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Section B",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Directions: In Section B, you will hear two passages and one longer conversation, after each passage or conversation you",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Questions 11 through 13 are based on the following passage.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "It's common for you, nonfiction writers, to go forth into an area you know little about. You may worry that you are not",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "They didn't ask, because I was sincere. It was obvious to those men that I really wanted to know how they did their work",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Questions:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "灿烂在六月 听力文字和参考答案",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "第2页(共52页)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=3" ]
+  }
+}

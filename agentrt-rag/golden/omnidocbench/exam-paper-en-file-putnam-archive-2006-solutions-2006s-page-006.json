@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2006-solutions-2006s-page-006",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_006.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 21,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 10
+    },
+    "readingOrder" : [ "text", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "formula", "text", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "formula", "text", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Zaslavsky, Extremal arrangements of hyperplanes, Ann. N. Y. Acad. Sci. 440 (1985), 69-87.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B-4 The maximum is $2^k$, achieved for instance by the subspace",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "First solution: More generally, we show that any affine k-dimensional plane in $\\mathbb{R}^n$ can contain at most $2^k$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Suppose that $V$ is a $k$-plane in $\\mathbb{R}^n$. Denote the hyperplanes $\\{xn = 0\\}$ and $\\{xn = 1\\}$ by $V0$ and $V1$",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Second solution: Let $S$ be a subset of $Z$ contained in a $k$-dimensional subspace of $V$. This is equivalent to asking",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Let $\\mathbb{F}2$ denote the field of two elements, and let $\\bar{S} \\subseteq \\mathbb{F}2^n$ be the reductions modulo 2",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Variant (suggested by David Savitt): if $\\bar S$ contained $k+1$ linearly independent elements, the $(k+1) \\times n$ mat",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Third solution: (by Catalin Zara) Let $V$ be a $k$-dimensional subspace. Form the matrix whose rows are the elements of",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "6",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

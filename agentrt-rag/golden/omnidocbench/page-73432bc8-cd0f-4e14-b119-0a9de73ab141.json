@@ -1,0 +1,137 @@
+{
+  "docId" : "page-73432bc8-cd0f-4e14-b119-0a9de73ab141",
+  "sourcePath" : "omnidocbench:page-73432bc8-cd0f-4e14-b119-0a9de73ab141.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 2,
+      "text" : 11,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "table", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "中国银河证券",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "CHINA GALAXY SECURITIES",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "研究院",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "每日晨报",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "分析师承诺及简介",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本人承诺以勤勉的执业态度,独立、客观地出具本报告,本报告清晰准确地反映本人的研究观点.本人薪酬的任何部分过去不曾与、现在不与、未来也将不会与本报告的具体推荐或观点直接或间接相关.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "周颖 策略分析师.清华大学本硕,2007 年进入证券行业,2011 年加入银河证券研究院.多年消费行业研究经历.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "免责声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告由中国银河证券股份有限公司(以下简称银河证券)向其客户提供.银河证券无需因接收人收到本报告而视其为客户.若您并非银河证券客户中的专业投资者,为保证服务质量、控制投资风险、应首先联系银河证券机构销售部门或客户经理,完成投资者适当性匹配,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告所载的全部内容只提供给客户做参考之用,并不构成对客户的投资咨询建议,并非作为买卖、认购证券或其它金融工具的邀请或保证.客户不应单纯依靠本报告而取代自我独立判断.银河证券认为本报告资料来源是可靠的,所载内容及观点客观公正,但不担保其准确",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告可能附带其它网站的地址或超级链接,对于可能涉及的银河证券网站以外的地址或超级链接,银河证券不对其内容负责.链接网站的内容不构成本报告的任何部分,客户需自行承担浏览这些网站的费用或风险.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "银河证券在法律允许的情况下可参与、投资或持有本报告涉及的证券或进行证券交易,或向本报告涉及的公司提供或争取提供包括投资银行业务在内的服务或业务支持.银河证券可能与本报告涉及的公司之间存在业务关系,并无需事先或在获得业务关系后通知客户.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "请务必阅读正文最后的中国银河证劵股份有限公司免责声明.",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_11",
+      "rows" : 8,
+      "cols" : 4,
+      "html" : "<table><tr><td colspan=\"2\">评级标准</td><td>评级</td><td>说明</td></tr><tr><td rowspan=\"7\">评级标准为报告发布日后的 6 到 12 个月行业指数(或公司股价)相对市场表现,其中:A 股市场以沪深 300 指数为基准,新三板市场以三板成指(针对协议转让标的)或三板做市指数(针对做市转让标的)为基准,北交所市场以北证 50 指数为基准,香港市场以摩根士丹利中国指数为基准。</td><td rowspan=\"3\">行业评级</td><td>推荐:</td><td>相对基准指数涨幅10%以上</td></tr><tr><td>中性:</td><td>相对基准指数涨幅在-5%~10%之间</td></tr><tr><td>回避:</td><td>相对基准指数跌幅5%以上</td></tr><tr><td rowspan=\"4\">公司评级</td><td>推荐:</td><td>相对基准指数涨幅20%以上</td></tr><tr><td>谨慎推荐:</td><td>相对基准指数涨幅在5%~20%之间</td></tr><tr><td>中性:</td><td>相对基准指数涨幅在-5%~5%之间</td></tr><tr><td>回避:</td><td>相对基准指数跌幅5%以上</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "评级标准"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "评级"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "说明"
+      } ]
+    }, {
+      "tableId" : "tbox_id_13",
+      "rows" : 7,
+      "cols" : 5,
+      "html" : "<table><tr><td>中国银河证券股份有限公司研究院</td><td colspan=\"4\">机构请致电:</td></tr><tr><td rowspan=\"2\">深圳市福田区金田路3088号中洲大厦20层</td><td rowspan=\"2\">深广地区:</td><td>程曦</td><td>0755-83471683</td><td>chengxi_yj@chinastock.com.cn</td></tr><tr><td>苏一耘</td><td>0755-83479312</td><td>suyiyun_yj@chinastock.com.cn</td></tr><tr><td rowspan=\"2\">上海浦东新区富城路99号震旦大厦31层</td><td rowspan=\"2\">上海地区:</td><td>陆韵如</td><td>021-60387901</td><td>luyunru_yj@chinastock.com.cn</td></tr><tr><td>李洋洋</td><td>021-20252671</td><td>liyangyang_yj@chinastock.com.cn</td></tr><tr><td rowspan=\"2\">北京市丰台区西营街8号院1号楼青海金融大厦</td><td rowspan=\"2\">北京地区:</td><td>田薇</td><td>010-80927721</td><td>tianwei@chinastock.com.cn</td></tr><tr><td>唐嫚羚</td><td>010-80927722</td><td>tangmanling_bj@chinastock.com.cn</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "中国银河证券股份有限公司研究院"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "机构请致电:"
+      }, {
+        "row" : 2,
+        "col" : 1,
+        "value" : "深圳市福田区金田路3088号中洲大厦20层"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

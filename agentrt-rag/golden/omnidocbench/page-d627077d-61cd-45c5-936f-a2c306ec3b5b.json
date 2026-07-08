@@ -1,0 +1,142 @@
+{
+  "docId" : "page-d627077d-61cd-45c5-936f-a2c306ec3b5b",
+  "sourcePath" : "omnidocbench:page-d627077d-61cd-45c5-936f-a2c306ec3b5b.png",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 8,
+      "table" : 2,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "title", "text", "title", "text", "text", "table", "title", "text", "text", "table", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "报告期内变更上述债券募集资金用途的说明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\square$适用 $\\surd$不适用",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "其他说明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\square$适用 $\\surd$不适用",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "5. 信用评级结果调整情况",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\square$适用 $\\surd$不适用",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "其他说明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\square$适用 $\\surd$不适用",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "137",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2023年年度报告",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ANNUAL REPORT",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关于我们",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "战略与经营分析",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "公司治理",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "财务报告与其他",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ {
+      "tableId" : "tbox_id_9",
+      "rows" : 2,
+      "cols" : 7,
+      "html" : "<table><tr><td>现状</td><td>执行情况</td><td>是否发生变更</td><td>变更后情况</td><td>变更原因</td><td>变更是否已取得有权机构批准</td><td>变更对债券投资者权益的影响</td></tr><tr><td>公司存续的公司债券均无担保,偿债计划均根据募集说明书的约定履行。<br/>设置的偿债保障措施包括制定《债券持有人会议规则》、设立专门的偿付工作小组、制定并严格执行资金管理计划、通过外部融资渠道保障偿债、充分发挥债券受托管理人的作用、严格履行信息披露义务、发行人承诺等</td><td>按照募集说明书约定执行</td><td>否</td><td>不适用</td><td>不适用</td><td>不适用</td><td>不适用</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "现状"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "执行情况"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "是否发生变更"
+      } ]
+    }, {
+      "tableId" : "tbox_id_13",
+      "rows" : 9,
+      "cols" : 7,
+      "html" : "<table><tr><td rowspan=\"2\">项目</td><td colspan=\"3\">母公司口径</td><td colspan=\"3\">合并口径</td></tr><tr><td>2023 年 12 月 31 日</td><td>2022 年 12 月 31 日</td><td>变动比例</td><td>2023 年 12 月 31 日</td><td>2022 年 12 月 31 日</td><td>变动比例</td></tr><tr><td>短期借款</td><td>0.00</td><td>0.00</td><td>0.00</td><td>26.08</td><td>31.68</td><td>-17.68%</td></tr><tr><td>应付短期融资款</td><td>78.01</td><td>115.04</td><td>-32.19%</td><td>79.28</td><td>112.37</td><td>-29.45%</td></tr><tr><td>拆入资金</td><td>20.14</td><td>35.24</td><td>-42.85%</td><td>20.14</td><td>35.24</td><td>-42.85%</td></tr><tr><td>卖出回购金融资产款</td><td>240.97</td><td>235.17</td><td>2.47%</td><td>256.85</td><td>252.72</td><td>1.63%</td></tr><tr><td>应付债券</td><td>446.61</td><td>416.74</td><td>7.17%</td><td>460.78</td><td>437.93</td><td>5.22%</td></tr><tr><td>长期借款</td><td>0.00</td><td>0.00</td><td>0.00</td><td>12.39</td><td>14.00</td><td>-11.50%</td></tr><tr><td>合计</td><td>785.73</td><td>802.19</td><td>-2.05%</td><td>855.52</td><td>883.94</td><td>-3.22%</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "项目"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "母公司口径"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "合并口径"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

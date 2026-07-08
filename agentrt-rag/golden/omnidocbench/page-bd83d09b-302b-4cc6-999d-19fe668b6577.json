@@ -1,0 +1,71 @@
+{
+  "docId" : "page-bd83d09b-302b-4cc6-999d-19fe668b6577",
+  "sourcePath" : "omnidocbench:page-bd83d09b-302b-4cc6-999d-19fe668b6577.png",
+  "docType" : "book",
+  "difficulty" : [ "plain_text" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 6,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "271",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "百八十万,也就是百分之六十是无产阶級.如果我們在急剧分化的无产阶级中再加上与它有关的社会成分一一只是形式上独立而实际上受資本家奴役的所謂“独立”生产者、低級官員、士兵等等,那末这个数字就更具有說服力.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "但是,在經济工业化和人民无产阶級化方面占第一位的无疑是英国.在一九O一年,英国农业、林业和渔业中所雇用的人数是二百三十万,而工业、商业和运輸业中雇用的人数是一千二百五十万.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "因此,我們看到,在主要的欧洲国家中,城市人口在数量上超过了农村人口.但是城市人口的优势不仅在于它所构成的生产力大得多,而且在于它的质量方面.城市把农村中最强健、最能干和最有知識的分子吸引了来.要从統計上证明这一点很困难,虽然城市和农村人口的",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "这一切使我們得出这样的結論:經济发展(工业的增长,大企业的增长,城市的增长,整个无产阶级的增长,尤其是工业无产阶級的增长),不仅已經为无产阶級争取政权、幷且为夺取这个政权准备好了战場.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(三)現在我們再来談社会主义的第三个先决条件一一无产阶級专政.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "政治是社会主义的客观先决条件和主观先决条件互相交叉的場所.在一定技术和社会經济条件下,一个阶级会自觉地为自己定一个目标—一夺取政权;它需要团結自己的力量,衡量敌人的实",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "58",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

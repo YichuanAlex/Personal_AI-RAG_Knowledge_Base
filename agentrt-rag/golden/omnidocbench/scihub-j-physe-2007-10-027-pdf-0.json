@@ -1,0 +1,101 @@
+{
+  "docId" : "scihub-j-physe-2007-10-027-pdf-0",
+  "sourcePath" : "omnidocbench:scihub_j.physe.2007.10.027.pdf_0.jpg",
+  "docType" : "academic_literature",
+  "difficulty" : [ "plain_text" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 4,
+      "text" : 10,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "title", "text", "text", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "Anomalous temperature dependence of microwave resonance-induced resistivity of surface-state electrons on liquid $ \\math",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Denis Konstantinov $ ^{a,\\ast } $ , Yuriy Monarkha $ ^{b} $ , Kimitoshi Kono $ ^{a} $",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ ^{a} $ Low Temperature Physics Laboratory, RIKEN, Hirosawa2-1, Wako 351-0198, Japan $ ^{b} $ Institute for Low Tempera",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Available online 13 October 2007",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Abstract",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "The behavior of the linear magneto-resistivity $ \\sigma{x x}^{-1} $ of the surface-state electrons (SSE) on liquid $ \\ma",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$ \\copyright $ 2007 Published by Elsevier B.V.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "PACS:67.90.+z; 73.20.-r;73.25.+i; 78.70.Gq",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Available online at www.sciencedirect.com ScienceDirect",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "PHYSICA E",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "ELSEVIER",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "Physica E 40 (2008) 1668-1670",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "www.elsevier.com/locate/physe",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "1386-9477/$-see front matter $ \\copyright $ 2007 Published by Elsevier B.V. doi:10.1016/j.physe.2007.10.027",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2899" ]
+  }
+}

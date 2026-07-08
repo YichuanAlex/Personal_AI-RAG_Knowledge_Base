@@ -1,0 +1,89 @@
+{
+  "docId" : "eastmoney-dcf347592d4160dffacffdf00a9c39aa75cf9859205a7543c283d1df8bb14f90-pdf-1",
+  "sourcePath" : "omnidocbench:eastmoney_dcf347592d4160dffacffdf00a9c39aa75cf9859205a7543c283d1df8bb14f90.pdf_1.jpg",
+  "docType" : "research_report",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 10,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "title", "text", "text", "text", "title", "text", "text", "table", "text", "title", "title", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "分析师声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本人具有中国证券业协会授予的证券投资咨询执业资格并注册为证券分析师,以勤勉的职业态度,独立、客观地出具本报告.本报告清晰准确地反映了本人的研究观点.本人不曾因,不因,也将不会因本报告中的具体推荐意见或观点而直接或间接收到任何形式的补偿.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "一般声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "华福证券有限责任公司(以下简称“本公司”)具有中国证监会许可的证券投资咨询业务资格.本报告仅供本公司的客户使用.本公司不会因接收人收到本报告而视其为客户.在任何情况下,本公司不对任何人因使用本报告中的任何内容所引致的任何损失负任何责任.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报告的信息均来源于本公司认为可信的公开资料,该等公开资料的准确性及完整性由其发布者负责,本公司及其研究人员对该等信息不作任何保证.本报告中的资料、意见及预测仅反映本公司于发布本报告当日的判断,之后可能会随情况的变化而调整.在不同时期,本公",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "在任何情况下,本报告所载的信息或所做出的任何建议、意见及推测并不构成所述证券买卖的出价或询价,也不构成对所述金融产品、产品发行或管理人作出任何形式的保证.在任何情况下,本公司仅承诺以勤勉的职业态度,独立、客观地出具本报告以供投资者参考,但不",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "特别声明",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "投资者应注意,在法律许可的情况下,本公司及其本公司的关联机构可能会持有本报告中涉及的公司所发行的证券并进行交易,也可能为这些公司正在提供或争取提供投资银行、财务顾问和金融产品等各种金融服务.投资者请勿将本报告视为投资或其他决定的唯一参考依据",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ {
+      "tableId" : "t3",
+      "rows" : 9,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td>类别</td><td>评级</td><td>评级说明</td></tr><tr><td rowspan=\"5\">公司评级</td><td>买入</td><td>未来6个月内，个股相对市场基准指数涨幅在 20%以上</td></tr><tr><td>持者</td><td>未来6个月内，个股相对市场基准指数涨幅介于 10%与20%之间</td></tr><tr><td>中性</td><td>未来6个月内，个股相对市场基准指数涨幅介于-10%与 10%之间</td></tr><tr><td>回避</td><td>未来6个月内，个股相对市场基准指数涨幅介于-20%与-10%之间</td></tr><tr><td>卖出</td><td>未来6个月内，个股相对市场基准指数涨幅在-20%以下</td></tr><tr><td rowspan=\"3\">行业评级</td><td>强于大市</td><td>未来6个月内，行业整体回报高于市场基准指数5%以上</td></tr><tr><td>跟随大市</td><td>未来6个月内，行业整体回报介于市场基准指数-5%与 5%之间</td></tr><tr><td>弱于大市</td><td>未来6个月内，行业整体回报低于市场基准指数-5%以下</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "类别"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "评级"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "评级说明"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

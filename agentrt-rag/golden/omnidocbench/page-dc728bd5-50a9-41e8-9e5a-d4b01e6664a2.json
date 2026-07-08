@@ -1,0 +1,66 @@
+{
+  "docId" : "page-dc728bd5-50a9-41e8-9e5a-d4b01e6664a2",
+  "sourcePath" : "omnidocbench:page-dc728bd5-50a9-41e8-9e5a-d4b01e6664a2.png",
+  "docType" : "academic_literature",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 5,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 12
+    },
+    "readingOrder" : [ "text", "formula", "text", "formula", "formula", "formula", "formula", "formula", "formula", "text", "formula", "formula", "text", "formula", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "56",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "X.CEN AND Z. SONG",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "We claim that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Clearly, this follows directly from the definitions that",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Combining above estimate (4.27), we obtain",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Since $ {A}{\\widetilde{\\mathcal{S}}} $ is self-adjoint, we conclude",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "where $ {\\mathcal{A}}{\\eta ,\\tilde{\\mathcal{S}},{\\eta }{\\tau \\left( 1\\right) }}\\left( \\vec{\\mathbf{A}}\\right) $ means th",
+      "page" : 1,
+      "reason" : null
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

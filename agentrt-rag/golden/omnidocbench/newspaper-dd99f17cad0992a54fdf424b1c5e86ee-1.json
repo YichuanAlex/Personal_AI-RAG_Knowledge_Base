@@ -1,0 +1,91 @@
+{
+  "docId" : "newspaper-dd99f17cad0992a54fdf424b1c5e86ee-1",
+  "sourcePath" : "omnidocbench:newspaper_dd99f17cad0992a54fdf424b1c5e86ee_1.jpg",
+  "docType" : "newspaper",
+  "difficulty" : [ "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 17,
+      "text" : 65,
+      "table" : 0,
+      "figure" : 1,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "text", "text", "title", "text", "text", "title", "text", "text", "title", "title", "title", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "figure", "title", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "title", "text", "text", "text", "text", "text", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "浙江省农作物病虫害防治条例1月1日实施",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯国内首部有关农作物病虫害防治工作的地方性法规《浙江省农作物病虫害防治条例》.于2011年1月1日起在该省实施.自此,农作物病虫害防治开始在浙江走上法制化轨道.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "浙江地处东南沿海,是各类农作物病虫害频繁发生的一个省份,尤其是近年来,受气候、环境变化等影响,全省病虫害的发生和危害已呈上升趋势.据有关部门统计,全国1640多种农作物病虫害,在浙江大部分都已出现.如何做好各类农作物病虫害的防治,确保农业增",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "新条列对浙江农作物病虫害防治的工作主体,监测与预报制度、财政投入机制及农药经营和农药废弃包装物回收制度等各个方面均做了明确的规定.历宝仙",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "湖北省农业厅四个结合推进公开承诺",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "本报讯(记者 何红卫 通讯员 尚祥杰近年来,湖北省农业厅把公开承诺作为创建优秀基层党组织和争当优秀共产党员的助推器,在基层党组织和党员中扎实开展公开承诺、履职践诺活动,充分激发了基层党组织和党员创先争优内在动力,取得了实实在在的成效.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "结合目标要求定诺.省经管局结合实际提出了严格执行支农优惠政策等七项承诺.省水产局从提升水产产业发展水平等方面做出承诺.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "结合党务公开示诺.厅办公室设置了 “严之又严、细之又细”的提示牌挂在醒目位置,省种子管理站站出了依法查处重大种子案件,确保结案率100%”的承诺标语.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2综合新闻",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "農民日報",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2011年1月4日星期二",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "编辑:赵广飞校对:邓技钢新闻热线:01085831572E-mail.zbs2250@263.nel",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=2" ]
+  }
+}

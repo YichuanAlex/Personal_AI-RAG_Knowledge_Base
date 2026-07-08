@@ -1,0 +1,86 @@
+{
+  "docId" : "page-fbfad23e-60e1-40d5-ba55-e7a1bcb26c97",
+  "sourcePath" : "omnidocbench:page-fbfad23e-60e1-40d5-ba55-e7a1bcb26c97.png",
+  "docType" : "book",
+  "difficulty" : [ "formula", "mixed_text_image" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 19,
+      "table" : 0,
+      "figure" : 2,
+      "formula" : 2
+    },
+    "readingOrder" : [ "text", "text", "text", "text", "figure", "text", "text", "text", "text", "figure", "text", "text", "formula", "text", "formula", "text", "text", "text", "text", "text", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "附录 I",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "初等数学几个内容简介",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_contain",
+      "value" : "为极轴. 这样建立的坐标系称为极坐标系.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "当点 $M$ 在极点时,极径 $\\rho = 0$ ,极角 $\\theta$ 可取任意值.在极坐标系中,除了极点 $O$ 以外,平面上任一点$M$与有序实数对 $( \\rho , \\theta )$ 之间建立了一一对应关系.但在实际应用中,",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "有时为了方便起见,在极坐标中,允许 $\\rho$ 和 $\\theta$ 可取一切实数.这时,设有两个任意实数$ \\rho$和 $\\theta$ ,先作射线$O P$ ,使 $\\angle A O P = \\theta$ ,如果 $\\rho",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "$\\left( \\rho , \\theta + 2 k \\pi \\right)$ 或 $\\left( - \\rho , \\theta + \\left( 2 k + 1 \\right) \\pi \\right)$ 表示同一个点,这里 $k$ 取",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "图 3",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "与直角坐标系一样,在极坐标系中,把曲线看作适合某种条件的点的集合,用曲线上的点的极坐标 $\\rho , \\theta$ 的关系式 $\\varphi ( \\rho , \\theta ) = 0$ 表示的方程,就是曲线的极坐标方程.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "当极坐标系中的极点与直角坐标系中的原点重合,极轴与 $\\boldsymbol { \\mathscr { x } }$ 轴正半轴重合,两种",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "坐标系的长度单位一致时(图4),极坐标与直角坐标可以互换.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "358",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=1" ]
+  }
+}

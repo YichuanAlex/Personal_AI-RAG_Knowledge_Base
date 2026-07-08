@@ -1,0 +1,59 @@
+{
+  "docId" : "yanbaor2-yanbaoppt-5877",
+  "sourcePath" : "omnidocbench:yanbaor2_yanbaoPPT_5877.jpg",
+  "docType" : "book",
+  "difficulty" : [ "complex_table" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 0,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "table" ],
+    "textAnchors" : [ {
+      "type" : "must_not_contain",
+      "value" : "科技人才储备实力研究",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "44",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 38,
+      "cols" : 7,
+      "html" : "<table border=\"1\"><tr><td>一级主题词</td><td>二级主题词</td><td>三级主题词</td><td>四级主题词</td><td>五级主题词</td><td>六级主题词</td><td>七级主题词</td></tr><tr><td></td><td></td><td rowspan=\"2\">分布式系统共识</td><td>Paxos算法</td><td></td><td></td><td></td></tr><tr><td></td><td></td><td>Raft算法</td><td></td><td></td><td></td></tr><tr><td></td><td></td><td rowspan=\"2\">拜占庭问题与算法</td><td>拜占庭问题</td><td></td><td></td><td></td></tr><tr><td></td><td></td><td>BFT算法</td><td></td><td></td><td></td></tr><tr><td rowspan=\"33\">大数据</td><td rowspan=\"3\">基础技术</td><td>数据分片式路由</td><td></td><td></td><td></td><td></td></tr><tr><td>数据复制&amp;一致性</td><td></td><td></td><td></td><td></td></tr><tr><td>大数据常用算法与数据结构</td><td></td><td></td><td></td><td></td></tr><tr><td rowspan=\"3\">数据采集</td><td>系统日志采集</td><td></td><td></td><td></td><td></td></tr><tr><td>外部数据采集</td><td></td><td></td><td></td><td></td></tr><tr><td>IOT 设备数据采集</td><td></td><td></td><td></td><td></td></tr><tr><td rowspan=\"4\">数据传输</td><td>消息队列</td><td></td><td></td><td></td><td></td></tr><tr><td>数据同步</td><td></td><td></td><td></td><td></td></tr><tr><td>数据订阅</td><td></td><td></td><td></td><td></td></tr><tr><td>序列化</td><td></td><td></td><td></td><td></td></tr><tr><td rowspan=\"13\">数据存储</td><td>物理存储</td><td></td><td></td><td></td><td></td></tr><tr><td>分布式文件/对象存储系统</td><td></td><td></td><td></td><td></td></tr><tr><td>分布式关系型数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>分析型数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>搜索引擎</td><td></td><td></td><td></td><td></td></tr><tr><td>键值存储数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>图数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>列存储数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>文档数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>时序数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>RDF数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>多媒体数据库</td><td></td><td></td><td></td><td></td></tr><tr><td>事件存储数据库</td><td></td><td></td><td></td><td></td></tr><tr><td rowspan=\"6\">数据处理</td><td>数据计算</td><td></td><td></td><td></td><td></td></tr><tr><td>数据仓库</td><td></td><td></td><td></td><td></td></tr><tr><td>数据湖</td><td></td><td></td><td></td><td></td></tr><tr><td>数据分析</td><td></td><td></td><td></td><td></td></tr><tr><td>数据挖掘</td><td></td><td></td><td></td><td></td></tr><tr><td>平台工具</td><td></td><td></td><td></td><td></td></tr><tr><td rowspan=\"4\">数据应用</td><td>数据服务</td><td></td><td></td><td></td><td></td></tr><tr><td>数据可视化</td><td></td><td></td><td></td><td></td></tr><tr><td>数据共享</td><td></td><td></td><td></td><td></td></tr><tr><td>数据预警</td><td></td><td></td><td></td><td></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "一级主题词"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "二级主题词"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "三级主题词"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=5878" ]
+  }
+}

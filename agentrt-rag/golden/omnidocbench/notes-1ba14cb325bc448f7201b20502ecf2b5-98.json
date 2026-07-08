@@ -1,0 +1,74 @@
+{
+  "docId" : "notes-1ba14cb325bc448f7201b20502ecf2b5-98",
+  "sourcePath" : "omnidocbench:notes_1ba14cb325bc448f7201b20502ecf2b5_98.jpg",
+  "docType" : "note",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 2,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "在世界中求发展",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(1) 中国与WTO $ \\textcircled{1} $ 2001年12月11日. 卡塔尔首都多哈,中国成为WTO143个成员国. $ \\textcircled{2} $中国加入WTO原因: 发挥优势:中国是一个发展中的大国,综合国力逐",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "(3) 中国未来的发展之路",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "NO. Date",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "93",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t14",
+      "rows" : 4,
+      "cols" : 3,
+      "html" : "<table border=\"1\"><tr><td rowspan=\"2\">国内</td><td>利用有利条件，因地制宜，合理改造不利条件</td><td rowspan=\"4\">走可持续发展道路</td></tr><tr><td>加强区域合作，发展地区优势，互利互惠。</td></tr><tr><td rowspan=\"2\">国际</td><td>①要积极融入经济全球化的过程中，加强与世界各国、各地区的经济合作。引进资金和先进的技术，管理经验，努力开拓国际市场。</td></tr><tr><td>②保卫世界和平，保护地球生态环境，促使人类社会的进步，肩负着重大责任。</td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "国内"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "利用有利条件,因地制宜,合理改造不利条件"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "走可持续发展道路"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=99" ]
+  }
+}

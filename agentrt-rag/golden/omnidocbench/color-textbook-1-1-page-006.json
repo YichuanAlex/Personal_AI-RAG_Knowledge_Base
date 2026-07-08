@@ -1,0 +1,104 @@
+{
+  "docId" : "color-textbook-1-1-page-006",
+  "sourcePath" : "omnidocbench:color_textbook_教材全解1+1二年级下册英语上海牛津版_page_006.png",
+  "docType" : "colorful_textbook",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 5,
+      "text" : 9,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "table", "title", "title", "title", "text", "text", "text", "text", "text", "text", "text", "text", "title", "text" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "词汇清单",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "互动学习",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "重点讲解 · 吃透教材",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "see 和 look的区别",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "see 通常指看的客观结果,即“看见”,后面可以直接跟看见的东西.如:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "I can see the colourful rainbow in the sky.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "我能看见色彩缤纷的彩虹挂在天空.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "look 通常表示主动地、有意识地“看”,侧重于看的行为,后面不能直接跟东西.如:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "教材全解 /+/ 二年级英语(第二学期)",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as header"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "关注微信公众号“教辅资料站”获取更多学习资料",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    } ],
+    "tables" : [ {
+      "tableId" : "t3",
+      "rows" : 6,
+      "cols" : 5,
+      "html" : "<table><thead><tr><td>单词</td><td>音标</td><td>词性</td><td>词义</td><td>运用</td></tr></thead><tbody><tr><td>beautiful</td><td>/'bjuːtɪfl/</td><td>adj.</td><td>美丽的</td><td>What a beautiful flower！多美的一朵花啊！<br/>Linda has a beautiful doll. 琳达有一个漂亮的洋娃娃。</td></tr><tr><td>rainbow</td><td>/'reinbəu/</td><td>n.</td><td>彩虹</td><td>There is a rainbow in the sky. 天空中挂着一道彩虹。 <br/>Do you like the rainbow？你喜欢那道彩虹吗？</td></tr><tr><td>shine</td><td>/ʃaɪn/</td><td>v.</td><td>照耀；闪耀</td><td>The sun shines through the window. 阳光透过窗户照耀进来。 <br/>It's a beautiful morning and the sun is shining. 这是个迷人的早晨，阳光照耀。</td></tr><tr><td>outside</td><td>/aʊt'saɪd/</td><td>adv. &amp; prep.</td><td>在外面</td><td>I can hear the dog barking outside. 我能听到外面的狗叫声。 <br/>Paul puts on the coat and walks outside. 保罗穿上大衣走了出去。</td></tr><tr><td>window</td><td>/'wɪndəʊ/</td><td>n.</td><td>窗户；橱窗</td><td>It's cold outside. Can you close the window for me，please？外面很冷。你能为我关窗吗？ <br/>I do like the beautiful dress in the window. 我很喜欢橱窗里那条漂亮的连衣裙。</td></tr></tbody></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "单词"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "音标"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "词性"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

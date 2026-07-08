@@ -1,0 +1,69 @@
+{
+  "docId" : "yanbaor2-75f9d788216f5e26469269defcd466aa8d250542b2142c72782103913bc6e61b-pdf-6",
+  "sourcePath" : "omnidocbench:yanbaor2_75f9d788216f5e26469269defcd466aa8d250542b2142c72782103913bc6e61b.pdf_6.jpg",
+  "docType" : "PPT2PDF",
+  "difficulty" : [ "complex_table" ],
+  "language" : "zh",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 1,
+      "text" : 1,
+      "table" : 1,
+      "figure" : 0,
+      "formula" : 0
+    },
+    "readingOrder" : [ "title", "text", "table" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "2.2行政处罚和行政干预情况分析(续)",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "2023年一季度证监会等监管机构披露的95笔罚单中,行政处罚和行政干预情况列示如下:",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "2023年一季度证券期货行业监管处罚分析普华永道",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as footer"
+    }, {
+      "type" : "must_not_contain",
+      "value" : "7",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ {
+      "tableId" : "t0",
+      "rows" : 4,
+      "cols" : 4,
+      "html" : "<table border=\"1\"><tr><td>处罚情形</td><td>主要违法违规事由</td><td>罚单数量</td><td>机构或个人示例</td></tr><tr><td>采取责令改正并暂停新增客户3个月的行政监督管理措施</td><td>证券投资顾问人员数量、业务能力、合规管理和风险控制无法支撑客户服务和继续展业。</td><td>1</td><td><li>某证券投资咨询公司四川分公司</li></td></tr><tr><td>暂停新开证券账户6个月</td><td>1.未有效执行公司代销金融产品业务管理等各项内控制度，分公司个别员工私自销售非本公司自主发行或代销的金融产品；2.原负责人涉嫌刑事犯罪被司法部门采取强制措施。</td><td>1</td><td><li>某证券公司云南分公司</li></td></tr><tr><td>采取暂停资产管理产品备案3个月的行政监管措施</td><td>违规新增定向资产管理计划规模。</td><td>1</td><td><li>某证券公司</li></td></tr></table>",
+      "keyCells" : [ {
+        "row" : 1,
+        "col" : 1,
+        "value" : "处罚情形"
+      }, {
+        "row" : 1,
+        "col" : 2,
+        "value" : "主要违法违规事由"
+      }, {
+        "row" : 1,
+        "col" : 3,
+        "value" : "罚单数量"
+      } ]
+    } ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=7" ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "docId" : "exam-paper-en-file-putnam-archive-2015-solutions-2015s-page-005",
+  "sourcePath" : "omnidocbench:exam_paper_en-file-putnam-archive_2015_Solutions_2015s_page_005.png",
+  "docType" : "exam_paper",
+  "difficulty" : [ "formula" ],
+  "language" : "en",
+  "pageCount" : 1,
+  "annotator" : "opendatalab/OmniDocBench",
+  "reviewedBy" : "opendatalab/OmniDocBench",
+  "annotatedAt" : "2026-07-07",
+  "guidelineVersion" : "1.0",
+  "pages" : [ {
+    "page" : 1,
+    "regions" : {
+      "title" : 0,
+      "text" : 17,
+      "table" : 0,
+      "figure" : 0,
+      "formula" : 6
+    },
+    "readingOrder" : [ "text", "text", "text", "formula", "text", "formula", "text", "text", "text", "text", "text", "text", "formula", "text", "text", "text", "formula", "text", "text", "text", "formula", "text", "formula" ],
+    "textAnchors" : [ {
+      "type" : "must_contain",
+      "value" : "- $(a)n$ implies $(b)n$; - $ (a)n $ and $ (b)1, \\ldots, (b)n $ together imply $ (a){n+1} $.",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "To produce a value of n for which $sn \\equiv 2015\\pmod {10000}$, we take $n = 3m+1$ for some nonnegative integer m for w",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Remark: With a bit more work, we can give a complete description of $sn$, and in particular find the first term in the s",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "which takes values in $\\{ - 1 , 0 , 1 \\}$; we then have",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "Consequently, if we write $n$ in base 3, then $f(n) = 0$ unless the expansion ends with 2 followed by a string of 1s of",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "In this notation, we have $sn \\equiv 2015 \\pmod {10000}$ if and only if $n = 3m+1$ for some nonnegative integer $m$ for",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "B3 First solution: Any element of $S$ can be written as $M = \\alpha A + \\beta B$, where $A =\\binom {11}{11} $, $B = \\bin",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_contain",
+      "value" : "We claim that these are also the only matrices in $S$ satisfying the given condition. Indeed, suppose $M = \\alpha A + \\b",
+      "page" : 1,
+      "reason" : null
+    }, {
+      "type" : "must_not_contain",
+      "value" : "5",
+      "page" : 1,
+      "reason" : "OmniDocBench marks as page_number"
+    } ],
+    "tables" : [ ],
+    "formulas" : [ ]
+  } ],
+  "docLevel" : {
+    "hasTextLayer" : true,
+    "expectedOcr" : false,
+    "knownIssues" : [ "converted_from_omnidocbench", "source_page_no=6" ]
+  }
+}
