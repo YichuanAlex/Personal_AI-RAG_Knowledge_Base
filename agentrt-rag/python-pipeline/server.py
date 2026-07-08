@@ -178,6 +178,10 @@ def _build_layout_kwargs():
         kwargs["layout_merge_bboxes_mode"] = OCR_LAYOUT_MERGE_MODE
     if OCR_MERGE_LAYOUT_BLOCKS is not None:
         kwargs["merge_layout_blocks"] = OCR_MERGE_LAYOUT_BLOCKS
+    # 页眉/页脚保留到 markdown：PaddleOCR-VL 默认 markdown_ignore_labels 会丢弃
+    # header/footer，传空列表则全部保留（页眉对下游切块有语义作用）。
+    if KEEP_HEADER_FOOTER:
+        kwargs["markdown_ignore_labels"] = []
     return kwargs
 
 

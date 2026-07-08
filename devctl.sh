@@ -30,8 +30,9 @@ FRONTEND_PORT=5173
 # ocr-pipeline: Python FastAPI, PP-DocLayout 版面检测 + 图裁切 + 编排
 OCR_LLAMA_PORT="${OCR_LLAMA_PORT:-8127}"
 OCR_PIPELINE_PORT="${OCR_PIPELINE_PORT:-8128}"
-# llama-server 并发槽位，先默认 1 保证 OCR/VL 稳定；并行压测通过后再显式调高。
-OCR_LLAMA_PARALLEL="${OCR_LLAMA_PARALLEL:-1}"
+# llama-server 并发槽位：与 python pipeline PAGE_CONCURRENCY(默认3) 对齐，实现多页并行 OCR。
+# 单模型单进程，仅 KV cache 随槽位增长；context 相应提高到 24576 保证每槽 ~8192 token。
+OCR_LLAMA_PARALLEL="${OCR_LLAMA_PARALLEL:-3}"
 # Python pipeline worker 默认 1。多个 worker 会重复加载 0.9B 模型，M4 32GB 下会导致 worker 死亡/空响应。
 OCR_PIPELINE_WORKERS="${OCR_PIPELINE_WORKERS:-1}"
 OCR_MODEL_DIR="$RUN_ROOT/models/paddleocr-vl"
@@ -379,7 +380,7 @@ cmd_start() {
                 "$PID_DIR/ocr-llama.pid" \
                 "$OCR_LLAMA_PORT" \
                 "$OCR_MODEL_DIR" \
-                "llama-server -m PaddleOCR-VL-1.6.gguf --mmproj PaddleOCR-VL-1.6-mmproj.gguf --host 127.0.0.1 --port $OCR_LLAMA_PORT --temp 0 -ngl 99 --jinja -c 16384 --parallel ${OCR_LLAMA_PARALLEL:-1}"
+                "llama-server -m PaddleOCR-VL-1.6.gguf --mmproj PaddleOCR-VL-1.6-mmproj.gguf --host 127.0.0.1 --port $OCR_LLAMA_PORT --temp 0 -ngl 99 --jinja -c 24576 --parallel ${OCR_LLAMA_PARALLEL:-3}"
             ;;
         ocr-pipeline)
             # Python FastAPI: 版面检测 + 图裁切 + 编排。首次请求懒加载 layout+VL 模型。
