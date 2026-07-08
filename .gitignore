@@ -36,6 +36,3 @@ agentrt-rag/golden/omnidocbench/
 
 # 工具自动生成的报告
 frontend/code-review-*.html
-
-# Benchmark 生成的 golden set（构建产物，非源码）
-agentrt-rag/golden/omnidocbench/
