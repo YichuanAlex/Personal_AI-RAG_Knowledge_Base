@@ -64,10 +64,10 @@ public interface KnowledgeMapper {
         """)
     void createFilterIndexIfAbsent();
 
-    /** 全文索引（BM25 路使用）。 */
+    /** 全文索引。表达式须与检索查询一致: to_tsvector('simple', coalesce(tokens, content))。 */
     @Update("""
         CREATE INDEX IF NOT EXISTS idx_knowledge_chunk_tokens_fts
-        ON agentrt_knowledge_chunk USING GIN (to_tsvector('simple', content))
+        ON agentrt_knowledge_chunk USING GIN (to_tsvector('simple', coalesce(tokens, content)))
         """)
     void createFtsIndexIfAbsent();
 

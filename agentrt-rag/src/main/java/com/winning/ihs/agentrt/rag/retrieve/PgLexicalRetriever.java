@@ -26,7 +26,8 @@ public class PgLexicalRetriever implements RagLexicalRetriever {
             log.debug("PgLexicalRetriever: all tokens filtered out for query='{}'", trunc(query));
             return List.of();
         }
-        String tsquery = queryTokens.stream().collect(Collectors.joining(" "));
+        // OR 友好：token 用 ' | ' 连接，任一词命中即可召回（避免长医学 query 多词 AND 零命中）。
+        String tsquery = queryTokens.stream().collect(Collectors.joining(" | "));
         var jdbc = vectorStore.mappers();
         try {
             List<KnowledgeChunkEntity> rows = (filters != null && !filters.isEmpty())
@@ -82,11 +83,21 @@ public class PgLexicalRetriever implements RagLexicalRetriever {
     }
 
     /**
-     * 转义 PG 单引号（'' 双写语法）。
-     * websearch_to_tsquery 是自然语言输入，不需要转义操作符。
+     * 转义 PG tsquery 特殊字符，防止 tsquery 注入/语法错（to_tsquery 严格解析）。
+     *
+     * <p>逃逸顺序：反斜杠 -> 操作符 (& | ! ( ) :) -> 单引号('')。
+     * token 间由调用方以 ' | ' 拼接为 OR，单 token 内的 '|' 等会被此处转义为字面量，
+     * 不会污染 OR 语义。
      */
     private static String escapeTsquery(String w) {
-        return w.replace("'", "''");
+        return w.replace("\\", "\\\\")
+                .replace("&", "\\&")
+                .replace("|", "\\|")
+                .replace("!", "\\!")
+                .replace("(", "\\(")
+                .replace(")", "\\)")
+                .replace(":", "\\:")
+                .replace("'", "''");
     }
 
     private static String trunc(String s) {

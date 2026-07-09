@@ -705,6 +705,38 @@ public class KnowledgeManagementService {
         );
     }
 
+    // ==================== Debug Endpoints ====================
+
+    public List<ChunkTreeNode> listChunksFull(String docId) {
+        RagService svc = rag();
+        return svc.listChunksFull(docId);
+    }
+
+    public DebugRetrieveResult retrieveDebug(KnowledgeRetrieveTestRequest req) {
+        if (req.getDirectory() == null || req.getDirectory().isBlank()) {
+            throw new IllegalArgumentException("directory is required");
+        }
+        String scope = resolveScope(req.getDirectory());
+        RagService svc = rag();
+
+        RetrieveMode mode = "vector_only".equalsIgnoreCase(req.getMode()) ? RetrieveMode.VECTOR_ONLY
+                : "hybrid_rerank".equalsIgnoreCase(req.getMode()) ? RetrieveMode.HYBRID_RERANK
+                : RetrieveMode.HYBRID;
+        int topK = clamp(req.getTopK(), 1, 50, 5);
+        double minScore = clamp(req.getMinScore(), 0.0, 1.0, 0.1);
+
+        RagQuery query = new RagQuery(req.getQuery(), scope,
+                req.getCollection() != null ? req.getCollection() : "",
+                null, topK, minScore, mode, true);
+
+        try {
+            return svc.retrieveDebug(query);
+        } catch (Exception e) {
+            log.error("retrieveDebug failed: {}", e.getMessage(), e);
+            throw new RuntimeException("RAG debug retrieval failed: " + e.getMessage(), e);
+        }
+    }
+
     // ==================== Config workbench ====================
 
     /** 读取当前运行时配置（API Key 做脱敏处理）。 */

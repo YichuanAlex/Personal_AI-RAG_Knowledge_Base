@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * RagService 默认实现 —— 门面，组合摄入/检索管线。
@@ -46,6 +47,19 @@ public class DefaultRagService implements RagService {
     }
 
     @Override public List<KnowledgePassage> retrieve(RagQuery query) { return retrievalPipeline.execute(query); }
+
+    @Override public DebugRetrieveResult retrieveDebug(RagQuery query) {
+        return retrievalPipeline.executeDebug(query);
+    }
+
+    @Override public List<ChunkTreeNode> listChunksFull(String docId) {
+        if (!(vectorStore instanceof PgVectorStore p)) { return List.of(); }
+        return p.mappers().listChunksFull(docId).stream()
+                .map(r -> new ChunkTreeNode(r.id(), r.seq(), r.chunkLevel(), r.content(),
+                        r.tokenCount(), r.blockRole(), r.bbox(), r.headingPath(),
+                        r.parentChunkId(), r.pageNo(), Map.of()))
+                .toList();
+    }
     @Override public IngestResult ingest(IngestRequest request) { return ingestionPipeline.execute(request); }
 
     @Override public int delete(DeleteRequest request) {

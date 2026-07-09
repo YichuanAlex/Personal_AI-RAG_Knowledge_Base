@@ -89,6 +89,14 @@ public class LazyRagService implements RagService {
         return List.of();
     }
 
+    @Override public DebugRetrieveResult retrieveDebug(RagQuery query) {
+        return retrievalPipeline.executeDebug(query);
+    }
+
+    @Override public List<ChunkTreeNode> listChunksFull(String docId) {
+        return List.of();
+    }
+
     private static String nz(String s) { return s != null ? s : ""; }
 
     private boolean testEmbedder() { try { embedder.embed("healthcheck"); return true; } catch (Exception e) { return false; } }

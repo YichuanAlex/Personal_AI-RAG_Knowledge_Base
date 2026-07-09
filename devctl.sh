@@ -157,6 +157,48 @@ wait_pid_gone() {
     ! kill -0 "$pid" 2>/dev/null
 }
 
+# 等待端口不再有 LISTEN（仅关心监听态，TIME_WAIT 不影响启动）
+wait_port_free() {
+    local port="$1"
+    local max_wait="${2:-20}"
+    local waited=0
+    while [[ -n "$(listen_pids "$port")" ]]; do
+        if [[ $waited -ge $max_wait ]]; then
+            return 1
+        fi
+        sleep 1
+        waited=$((waited + 1))
+    done
+    return 0
+}
+
+# 整树清理：spring-boot:run 派生 perl→bash→mvn→java 进程树同属一个会话/进程组
+# （setsid 使启动包装进程成为组首）。按进程组发信号可一次清空整棵树，
+# 避免只杀 JVM 监听 PID 而遗留 mvn 父进程。禁止误杀自身所在进程组。
+kill_group() {
+    local pid="$1"
+    local signal="${2:-TERM}"
+    local sig_flag="-TERM"
+    [[ "$signal" == "KILL" ]] && sig_flag="-KILL"
+
+    local pgid
+    pgid=$(ps -p "$pid" -o pgid= 2>/dev/null | tr -d ' ')
+    if [[ -z "$pgid" || "$pgid" == "1" ]]; then
+        kill "$sig_flag" "$pid" 2>/dev/null || true
+        return
+    fi
+
+    local my_pgid
+    my_pgid=$(ps -p "$$" -o pgid= 2>/dev/null | tr -d ' ')
+
+    if [[ -n "$my_pgid" && "$pgid" == "$my_pgid" ]]; then
+        kill_tree "$pid" "$signal"
+        return
+    fi
+
+    kill "$sig_flag" "-$pgid" 2>/dev/null || kill_tree "$pid" "$signal"
+}
+
 # 端口兜底：清理归属本服务的残留监听，拒绝清理非本服务进程
 stop_port_listeners() {
     local name="$1"
@@ -186,13 +228,29 @@ stop_port_listeners() {
     fi
 
     for pid in "${to_kill[@]}"; do
-        log_warn "端口 ${port} 仍有本服务残留监听，清理 PID: $pid"
-        kill_tree "$pid" TERM
+        log_warn "端口 ${port} 仍有本服务残留监听，清理进程组 (根 PID: $pid)"
+        kill_group "$pid" TERM
         if ! wait_pid_gone "$pid" 10; then
-            kill_tree "$pid" KILL
+            log_warn "优雅关闭超时，对进程组强杀 (根 PID: $pid)"
+            kill_group "$pid" KILL
+        fi
+        if ! wait_pid_gone "$pid" 5; then
+            log_warn "进程 (PID: $pid) 仍存活，二次强杀"
+            kill_group "$pid" KILL
             sleep 1
         fi
     done
+
+    # 关键修复：轮询端口直到真正无 LISTEN，避免僵尸 mvn/java 仍占端口
+    # 导致后续 start 的 assert_port_available 失败（连续 restart 崩溃根因）。
+    if ! wait_port_free "$port" 20; then
+        log_error "等待端口 ${port} 释放超时，仍存在以下监听:"
+        for pid in $(listen_pids "$port"); do
+            describe_pid "$pid"
+        done
+        exit 1
+    fi
+    log_info "端口 ${port} 已确认释放"
 }
 
 assert_port_available() {
@@ -237,10 +295,10 @@ stop_process() {
         local pid
         pid=$(cat "$pid_file")
         log_info "正在停止 ${name} (PID: $pid)..."
-        kill_tree "$pid" TERM
+        kill_group "$pid" TERM
         if ! wait_pid_gone "$pid" 10; then
             log_warn "优雅关闭超时，强制终止进程树 (根 PID: $pid)"
-            kill_tree "$pid" KILL
+            kill_group "$pid" KILL
             sleep 1
         fi
     else

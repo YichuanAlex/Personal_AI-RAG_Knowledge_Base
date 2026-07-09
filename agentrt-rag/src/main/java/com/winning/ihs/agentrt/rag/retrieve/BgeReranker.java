@@ -27,7 +27,12 @@ public class BgeReranker implements RagReranker {
 
     public BgeReranker(RagProperties properties) {
         this.properties = properties;
-        this.baseUrl = properties.getEmbedding().getBaseUrl();
+        String rerankBase = properties.getRerank().getBaseUrl();
+        if (rerankBase != null && !rerankBase.isEmpty()) {
+            this.baseUrl = rerankBase.replaceAll("/v1$", "");
+        } else {
+            this.baseUrl = properties.getEmbedding().getBaseUrl().replaceAll("/v1$", "");
+        }
         var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(10));
         factory.setReadTimeout(Duration.ofSeconds(30));

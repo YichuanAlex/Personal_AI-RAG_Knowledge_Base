@@ -3,6 +3,7 @@ package com.winning.ihs.agentic.modules.knowledge;
 import com.winning.ihs.agentic.common.response.ApiResponse;
 import com.winning.ihs.agentic.common.response.PageResponse;
 import com.winning.ihs.agentic.modules.knowledge.dto.*;
+import com.winning.ihs.agentrt.rag.api.DebugRetrieveResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -152,5 +153,21 @@ public class KnowledgeController {
         String lower = path.toLowerCase();
         MediaType type = lower.endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
         return ResponseEntity.ok().contentType(type).body(data);
+    }
+
+    // ==================== 调试端点（只读，无鉴权风险，内网调试用） ====================
+
+    /** 获取某文档的完整 chunk 层级树（含 parent/children/bbox 等）。 */
+    @GetMapping("/chunks")
+    public ApiResponse<List<com.winning.ihs.agentrt.rag.api.ChunkTreeNode>> chunks(
+            @RequestParam String docId) {
+        return ApiResponse.ok(knowledgeManagementService.listChunksFull(docId));
+    }
+
+    /** 调试检索：返回完整流程中间态。 */
+    @PostMapping("/retrieve-debug")
+    public ApiResponse<DebugRetrieveResult> retrieveDebug(
+            @RequestBody com.winning.ihs.agentic.modules.knowledge.dto.KnowledgeRetrieveTestRequest req) {
+        return ApiResponse.ok(knowledgeManagementService.retrieveDebug(req));
     }
 }

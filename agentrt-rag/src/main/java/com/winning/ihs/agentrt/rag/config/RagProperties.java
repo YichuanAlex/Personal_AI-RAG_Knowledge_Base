@@ -30,6 +30,9 @@ public class RagProperties {
     /** 检索配置（对齐记忆设计 §10）。 */
     private Search search = new Search();
 
+    /** 候选深度等运行期检索参数（agentrt.rag.retrieval.*）。 */
+    private Retrieval retrieval = new Retrieval();
+
     /** 切分配置。 */
     private Chunk chunk = new Chunk();
 
@@ -45,6 +48,9 @@ public class RagProperties {
     /** MinerU 外部解析器配置。 */
     private MinerU minerU = new MinerU();
 
+    /** OpenDataLoader 本地 CLI 解析器配置。 */
+    private OpenDataLoader openDataLoader = new OpenDataLoader();
+
     /** PaddleOCR-VL 本地 llama-server 解析器配置。 */
     private PaddleOcrVl paddleOcrVl = new PaddleOcrVl();
 
@@ -57,7 +63,17 @@ public class RagProperties {
     /** 产物落盘配置。 */
     private Artifact artifact = new Artifact();
 
-    // ===== 内嵌配置类 =====
+    /** 查询理解（QueryPlanner）配置。 */
+    private QueryPlannerConfig queryPlanner = new QueryPlannerConfig();
+
+    /** 多样性池化（DiversityPooler）配置。 */
+    private DiversityConfig diversity = new DiversityConfig();
+
+    /** 证据选择（EvidenceSelector）配置。 */
+    private EvidenceConfig evidence = new EvidenceConfig();
+
+    /** 带引用回答（GroundedAnswerService）配置。 */
+    private GroundedAnswerConfig groundedAnswer = new GroundedAnswerConfig();
 
     public static class Embedding {
         /** provider 选择: bge | openai | ollama。 */
@@ -95,31 +111,63 @@ public class RagProperties {
     }
 
     public static class Search {
-        /** 向量路权重（对齐记忆设计 §10）。 */
+        /** @deprecated 用 rrf.denseWeight。历史死配置，未进入 RRF。 */
+        @Deprecated
         private double vectorWeight = 0.7;
-        /** BM25 路权重。 */
+        /** @deprecated 用 rrf.lexicalWeight。历史死配置，未进入 RRF。 */
+        @Deprecated
         private double bm25Weight = 0.3;
         /** 融合模式：rrf | union | weighted。 */
         private String mergeMode = "rrf";
-        /** 降级模式：bm25_only。 */
-        private String fallbackMode = "bm25_only";
+        /** 降级模式：lexical_only（旧值 bm25_only 仍兼容）。 */
+        private String fallbackMode = "lexical_only";
+        /** RRF 融合配置（denseWeight/lexicalWeight/k），真实进入融合。 */
+        private Rrf rrf = new Rrf();
         /** small-to-big 父块扩展。 */
         private SmallToBig smallToBig = new SmallToBig();
         /** query 改写/扩展。 */
         private QueryTransform queryTransform = new QueryTransform();
 
-        public double getVectorWeight() { return vectorWeight; }
-        public void setVectorWeight(double vectorWeight) { this.vectorWeight = vectorWeight; }
-        public double getBm25Weight() { return bm25Weight; }
-        public void setBm25Weight(double bm25Weight) { this.bm25Weight = bm25Weight; }
+        @Deprecated public double getVectorWeight() { return vectorWeight; }
+        @Deprecated public void setVectorWeight(double vectorWeight) { this.vectorWeight = vectorWeight; }
+        @Deprecated public double getBm25Weight() { return bm25Weight; }
+        @Deprecated public void setBm25Weight(double bm25Weight) { this.bm25Weight = bm25Weight; }
         public String getMergeMode() { return mergeMode; }
         public void setMergeMode(String mergeMode) { this.mergeMode = mergeMode; }
         public String getFallbackMode() { return fallbackMode; }
         public void setFallbackMode(String fallbackMode) { this.fallbackMode = fallbackMode; }
+        public Rrf getRrf() { return rrf; }
+        public void setRrf(Rrf rrf) { this.rrf = rrf; }
         public SmallToBig getSmallToBig() { return smallToBig; }
         public void setSmallToBig(SmallToBig smallToBig) { this.smallToBig = smallToBig; }
         public QueryTransform getQueryTransform() { return queryTransform; }
         public void setQueryTransform(QueryTransform queryTransform) { this.queryTransform = queryTransform; }
+    }
+
+    /** RRF 融合权重与常数（agentrt.rag.search.rrf.*）。真实进入 rrfFuse。 */
+    public static class Rrf {
+        /** dense（向量）路权重。 */
+        private double denseWeight = 0.7;
+        /** lexical（PG_FTS）路权重。 */
+        private double lexicalWeight = 0.3;
+        /** RRF 常数 k。 */
+        private double k = 60.0;
+
+        public double getDenseWeight() { return denseWeight; }
+        public void setDenseWeight(double denseWeight) { this.denseWeight = denseWeight; }
+        public double getLexicalWeight() { return lexicalWeight; }
+        public void setLexicalWeight(double lexicalWeight) { this.lexicalWeight = lexicalWeight; }
+        public double getK() { return k; }
+        public void setK(double k) { this.k = k; }
+    }
+
+    /** 运行期检索参数（agentrt.rag.retrieval.*）。 */
+    public static class Retrieval {
+        /** 每路候选深度。<=0 时回退 topK*3。 */
+        private int candidateDepth = 0;
+
+        public int getCandidateDepth() { return candidateDepth; }
+        public void setCandidateDepth(int candidateDepth) { this.candidateDepth = candidateDepth; }
     }
 
     public static class SmallToBig {
@@ -340,6 +388,18 @@ public class RagProperties {
         public void setDir(String dir) { this.dir = dir; }
     }
 
+    public static class OpenDataLoader {
+        /** opendataloader-pdf-cli.jar 路径。默认 tools/opendataloader-pdf-cli.jar。 */
+        private String jarPath = "agentrt-rag/tools/opendataloader-pdf-cli.jar";
+        /** 是否启用。默认 true——若 jar 不可用则自动降级。 */
+        private boolean enabled = true;
+
+        public String getJarPath() { return jarPath; }
+        public void setJarPath(String jarPath) { this.jarPath = jarPath; }
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+
     public static class PaddleOcrVl {
         /** Python paddleocr pipeline 服务端点（做 layout+图裁切+编排）。 */
         private String pipelineUrl = "http://127.0.0.1:8128";
@@ -364,6 +424,39 @@ public class RagProperties {
         public void setImageBaseDir(String imageBaseDir) { this.imageBaseDir = imageBaseDir; }
     }
 
+    public static class QueryPlannerConfig {
+        private boolean enabled = true;
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+    public static class DiversityConfig {
+        private boolean enabled = false;
+        private int maxPerParent = 3;
+        private int maxPerDoc = 5;
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public int getMaxPerParent() { return maxPerParent; }
+        public void setMaxPerParent(int v) { this.maxPerParent = v; }
+        public int getMaxPerDoc() { return maxPerDoc; }
+        public void setMaxPerDoc(int v) { this.maxPerDoc = v; }
+    }
+    public static class EvidenceConfig {
+        private boolean enabled = false;
+        private int maxSentences = 3;
+        private double minRelevance = 0.3;
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public int getMaxSentences() { return maxSentences; }
+        public void setMaxSentences(int v) { this.maxSentences = v; }
+        public double getMinRelevance() { return minRelevance; }
+        public void setMinRelevance(double v) { this.minRelevance = v; }
+    }
+    public static class GroundedAnswerConfig {
+        private boolean enabled = false;
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+
     // ===== 顶层 getter/setter =====
 
     public boolean isEnabled() { return enabled; }
@@ -380,6 +473,8 @@ public class RagProperties {
     public void setStore(Store store) { this.store = store; }
     public Search getSearch() { return search; }
     public void setSearch(Search search) { this.search = search; }
+    public Retrieval getRetrieval() { return retrieval; }
+    public void setRetrieval(Retrieval retrieval) { this.retrieval = retrieval; }
     public Chunk getChunk() { return chunk; }
     public void setChunk(Chunk chunk) { this.chunk = chunk; }
     public Rerank getRerank() { return rerank; }
@@ -390,6 +485,8 @@ public class RagProperties {
     public void setDocling(Docling docling) { this.docling = docling; }
     public MinerU getMinerU() { return minerU; }
     public void setMinerU(MinerU minerU) { this.minerU = minerU; }
+    public OpenDataLoader getOpenDataLoader() { return openDataLoader; }
+    public void setOpenDataLoader(OpenDataLoader o) { this.openDataLoader = o; }
     public PaddleOcrVl getPaddleOcrVl() { return paddleOcrVl; }
     public void setPaddleOcrVl(PaddleOcrVl paddleOcrVl) { this.paddleOcrVl = paddleOcrVl; }
     public Quality getQuality() { return quality; }
@@ -398,4 +495,12 @@ public class RagProperties {
     public void setVision(Vision vision) { this.vision = vision; }
     public Artifact getArtifact() { return artifact; }
     public void setArtifact(Artifact artifact) { this.artifact = artifact; }
+    public QueryPlannerConfig getQueryPlanner() { return queryPlanner; }
+    public void setQueryPlanner(QueryPlannerConfig q) { this.queryPlanner = q; }
+    public DiversityConfig getDiversity() { return diversity; }
+    public void setDiversity(DiversityConfig d) { this.diversity = d; }
+    public EvidenceConfig getEvidence() { return evidence; }
+    public void setEvidence(EvidenceConfig e) { this.evidence = e; }
+    public GroundedAnswerConfig getGroundedAnswer() { return groundedAnswer; }
+    public void setGroundedAnswer(GroundedAnswerConfig g) { this.groundedAnswer = g; }
 }

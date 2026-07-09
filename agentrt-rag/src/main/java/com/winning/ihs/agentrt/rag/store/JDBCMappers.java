@@ -82,9 +82,55 @@ public class JDBCMappers {
         } catch (Exception e) { log.error("JDBC listChunksByDocId failed", e); return List.of(); }
     }
 
-    public record KnowledgeChunkRow(String id, String docId, int seq,
-                                     String content, String contextPrefix,
-                                     int tokenCount, String status) {}
+public record KnowledgeChunkRow(String id, String docId, int seq,
+                                      String content, String contextPrefix,
+                                      int tokenCount, String status) {}
+
+    public List<ChunkTreeNodeRow> listChunksFull(String docId) {
+        String sql = """
+            SELECT id, doc_id, seq, content, token_count, metadata,
+                   parent_id, chunk_level, heading_path, bbox, page_no
+            FROM agentrt_knowledge_chunk
+            WHERE doc_id = ? AND status = 'active'
+            ORDER BY seq""";
+        try (var c = ds.getConnection(); var ps = c.prepareStatement(sql)) {
+            ps.setString(1, docId);
+            try (var rs = ps.executeQuery()) {
+                var rows = new ArrayList<ChunkTreeNodeRow>();
+                while (rs.next()) {
+                    String metaJson = rs.getString("metadata");
+                    String blockRole = "";
+                    try {
+                        if (metaJson != null && metaJson.contains("\"blockRole\"")) {
+                            int idx = metaJson.indexOf("\"blockRole\"");
+                            int valStart = metaJson.indexOf('"', idx + 12) + 1;
+                            int valEnd = metaJson.indexOf('"', valStart);
+                            if (valStart > 0 && valEnd > valStart) {
+                                blockRole = metaJson.substring(valStart, valEnd);
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                    rows.add(new ChunkTreeNodeRow(
+                            rs.getString("id"), rs.getInt("seq"),
+                            rs.getObject("chunk_level") != null ? rs.getInt("chunk_level") : null,
+                            rs.getString("content"),
+                            rs.getInt("token_count"),
+                            blockRole,
+                            rs.getString("bbox"),
+                            rs.getString("heading_path"),
+                            rs.getString("parent_id"),
+                            rs.getObject("page_no") != null ? rs.getInt("page_no") : null
+                    ));
+                }
+                return rows;
+            }
+        } catch (Exception e) { log.error("JDBC listChunksFull failed", e); return List.of(); }
+    }
+
+    public record ChunkTreeNodeRow(String id, int seq, Integer chunkLevel,
+                                    String content, int tokenCount, String blockRole,
+                                    String bbox, String headingPath, String parentChunkId,
+                                    Integer pageNo) {}
 
     public List<KnowledgeChunkEntity> searchByVector(String queryVector, int limit, String scope, String collection) {
         String sql = """
@@ -122,10 +168,10 @@ public class JDBCMappers {
     public List<KnowledgeChunkEntity> searchByTokens(String tsquery, int limit, String scope, String collection) {
         String sql = """
             SELECT id, doc_id, content, context_prefix, metadata, source_uri,
-                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), websearch_to_tsquery('simple', ?)) AS score
+                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), to_tsquery('simple', ?)) AS score
             FROM agentrt_knowledge_chunk
             WHERE status = 'active'
-              AND to_tsvector('simple', coalesce(tokens, content)) @@ websearch_to_tsquery('simple', ?)
+              AND to_tsvector('simple', coalesce(tokens, content)) @@ to_tsquery('simple', ?)
               AND (? = '' OR workspace_scope = ? OR workspace_scope = '')
               AND (? = '' OR collection = ? OR collection = 'default')
             ORDER BY score DESC LIMIT ?""";
@@ -141,10 +187,10 @@ public class JDBCMappers {
     public List<KnowledgeChunkEntity> searchByTokensFiltered(String tsquery, int limit, String scope, String collection, Map<String, String> filters) {
         StringBuilder sql = new StringBuilder("""
             SELECT id, doc_id, content, context_prefix, metadata, source_uri,
-                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), websearch_to_tsquery('simple', ?)) AS score
+                   ts_rank(to_tsvector('simple', coalesce(tokens, content)), to_tsquery('simple', ?)) AS score
             FROM agentrt_knowledge_chunk
             WHERE status = 'active'
-              AND to_tsvector('simple', coalesce(tokens, content)) @@ websearch_to_tsquery('simple', ?)
+              AND to_tsvector('simple', coalesce(tokens, content)) @@ to_tsquery('simple', ?)
               AND (? = '' OR workspace_scope = ? OR workspace_scope = '')
               AND (? = '' OR collection = ? OR collection = 'default') """);
         if (filters != null) {

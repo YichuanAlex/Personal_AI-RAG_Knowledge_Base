@@ -59,7 +59,11 @@ public class BgeEmbedder implements RagEmbedder {
                     .baseUrl(baseUrl)
                     .apiKey(key)
                     .build();
-            var model = new org.springframework.ai.openai.OpenAiEmbeddingModel(api);
+            var model = new org.springframework.ai.openai.OpenAiEmbeddingModel(api,
+                    org.springframework.ai.document.MetadataMode.EMBED,
+                    org.springframework.ai.openai.OpenAiEmbeddingOptions.builder()
+                            .model(e.getModel())
+                            .build());
             delegate = model;
             lastKey = key;
             return model;

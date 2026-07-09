@@ -1,5 +1,6 @@
 package com.winning.ihs.agentrt.rag.retrieve;
 
+import com.winning.ihs.agentrt.rag.api.DebugRetrieveResult.DebugCandidate;
 import com.winning.ihs.agentrt.rag.api.KnowledgePassage;
 import com.winning.ihs.agentrt.rag.spi.ScoredRecord;
 import com.winning.ihs.agentrt.rag.spi.VectorRecord;
@@ -199,6 +200,62 @@ class RetrievalPipelineTest {
         assertNotNull(merged);
         assertEquals(1, merged.size(), "Single sibling should pass through unchanged");
         assertEquals("doc-single#1", merged.get(0).id());
+    }
+
+    @Test
+    void toDebugCandidatesShouldPreserveRank() {
+        List<ScoredRecord> records = List.of(
+                record("a1", "chunk a", 0.95),
+                record("a2", "chunk b", 0.85),
+                record("a3", "chunk c", 0.75)
+        );
+        List<DebugCandidate> debug = RetrievalPipeline.toDebugCandidates(records);
+        assertEquals(3, debug.size());
+        assertEquals(1, debug.get(0).rank());
+        assertEquals("a1", debug.get(0).chunkId());
+        assertEquals(0.95, debug.get(0).score());
+        assertEquals("chunk a", debug.get(0).content());
+        assertEquals(2, debug.get(1).rank());
+        assertEquals(3, debug.get(2).rank());
+    }
+
+    @Test
+    void toDebugCandidatesShouldHandleEmptyAndNull() {
+        assertTrue(RetrievalPipeline.toDebugCandidates(List.of()).isEmpty());
+        assertTrue(RetrievalPipeline.toDebugCandidates(null).isEmpty());
+    }
+
+    @Test
+    void rrfWeightedHandCalcAndContributions() {
+        // dense: A(rank0), B(rank1) ; lexical: B(rank0), C(rank1)
+        // 权重 dense=0.7 lexical=0.3, k=60
+        // A = 0.7/(60+1)                     = 0.7/61      = 0.0114754...
+        // B = 0.7/(60+2) + 0.3/(60+1)        = 0.7/62+0.3/61
+        // C = 0.3/(60+2)                     = 0.3/62      = 0.0048387...
+        var dense = List.of(record("A", "a", 0.9), record("B", "b", 0.8));
+        var lexical = List.of(record("B", "b", 0.7), record("C", "c", 0.6));
+        java.util.Map<String, double[]> contrib = new java.util.LinkedHashMap<>();
+
+        var merged = RetrievalPipeline.rrfFuse(List.of(dense, lexical), new double[]{0.7, 0.3}, 60.0, contrib);
+
+        double aExp = 0.7 / 61;
+        double bExp = 0.7 / 62 + 0.3 / 61;
+        double cExp = 0.3 / 62;
+        // B 双路命中，分数最高
+        assertEquals("B", merged.get(0).id(), "双路命中的 B 应排第一");
+        assertEquals(bExp, scoreById(merged, "B"), 1e-9, "B 的 RRF 分应等于手算值");
+        assertEquals(aExp, scoreById(merged, "A"), 1e-9, "A 的 RRF 分应等于手算值");
+        assertEquals(cExp, scoreById(merged, "C"), 1e-9, "C 的 RRF 分应等于手算值");
+        // 分路贡献: B 的 dense 贡献=0.7/62, lexical 贡献=0.3/61
+        assertEquals(0.7 / 62, contrib.get("B")[0], 1e-9, "B dense 贡献");
+        assertEquals(0.3 / 61, contrib.get("B")[1], 1e-9, "B lexical 贡献");
+        // A 只有 dense 贡献
+        assertEquals(0.7 / 61, contrib.get("A")[0], 1e-9);
+        assertEquals(0.0, contrib.get("A")[1], 1e-9, "A 无 lexical 贡献");
+    }
+
+    private static double scoreById(List<ScoredRecord> list, String id) {
+        return list.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow().score();
     }
 
     // ===== helper =====

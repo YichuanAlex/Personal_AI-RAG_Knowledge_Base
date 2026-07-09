@@ -181,9 +181,24 @@ public class RagAutoConfiguration {
     }
 
     @Bean
+    @org.springframework.core.annotation.Order(0)
+    @ConditionalOnProperty(prefix = "agentrt.rag.open-data-loader", name = "enabled", havingValue = "true", matchIfMissing = true)
+    ParserEngine tieredParserEngine(RagProperties p,
+            @org.springframework.context.annotation.Lazy @org.springframework.beans.factory.annotation.Autowired(required = false) ParserEngine paddleOcrVlEngine) {
+        log.info("RAG parser engine: TieredParserEngine (ODL primary + VL per-page fallback)");
+        var odl = new OpenDataLoaderParserEngine(p.getOpenDataLoader().getJarPath());
+        ParserEngine vl = paddleOcrVlEngine;
+        if (vl == null || !vl.isAvailable() || !"paddleocr-vl".equals(vl.name())) {
+            log.warn("TieredParserEngine: PaddleOcrVlEngine not available, ODL-only mode");
+            vl = null;
+        }
+        return new TieredParserEngine(odl, vl);
+    }
+
+    @Bean
     @org.springframework.core.annotation.Order(50)
     @ConditionalOnProperty(prefix = "agentrt.rag.paddle-ocr-vl", name = "enabled", havingValue = "true")
-    ParserEngine paddleOcrVlEngine(RagProperties p) {
+    PaddleOcrVlEngine paddleOcrVlEngine(RagProperties p) {
         log.info("RAG parser engine: PaddleOcrVlEngine (primary, layout pipeline)");
         RagProperties.PaddleOcrVl c = p.getPaddleOcrVl();
         return new PaddleOcrVlEngine(
@@ -233,9 +248,35 @@ public class RagAutoConfiguration {
     }
 
     @Bean @ConditionalOnMissingBean
+    QueryPlanner queryPlanner() { return new QueryPlanner(); }
+
+    @Bean @ConditionalOnMissingBean
+    com.winning.ihs.agentrt.rag.retrieve.NoopDiversityPooler diversityPooler() {
+        return new com.winning.ihs.agentrt.rag.retrieve.NoopDiversityPooler();
+    }
+
+    @Bean @ConditionalOnMissingBean
+    com.winning.ihs.agentrt.rag.retrieve.NoopEvidenceSelector evidenceSelector() {
+        return new com.winning.ihs.agentrt.rag.retrieve.NoopEvidenceSelector();
+    }
+
+    @Bean @ConditionalOnMissingBean
+    com.winning.ihs.agentrt.rag.retrieve.NoopGroundedAnswerService groundedAnswerService() {
+        return new com.winning.ihs.agentrt.rag.retrieve.NoopGroundedAnswerService();
+    }
+
+    @Bean @ConditionalOnMissingBean
     RetrievalPipeline rp(RagEmbedder e, RagVectorStore vs, RagLexicalRetriever l, RagReranker rr,
                          RagProperties p,
-                         @org.springframework.beans.factory.annotation.Autowired(required = false) QueryTransformer qt) {
-        return new RetrievalPipeline(e, vs, l, rr, p, qt);
+                         @org.springframework.beans.factory.annotation.Autowired(required = false) QueryTransformer qt,
+                         @org.springframework.beans.factory.annotation.Autowired(required = false) QueryPlanner qp,
+                         @org.springframework.beans.factory.annotation.Autowired(required = false) com.winning.ihs.agentrt.rag.spi.DiversityPooler dp,
+                         @org.springframework.beans.factory.annotation.Autowired(required = false) com.winning.ihs.agentrt.rag.spi.EvidenceSelector es,
+                         @org.springframework.beans.factory.annotation.Autowired(required = false) com.winning.ihs.agentrt.rag.spi.GroundedAnswerService gas) {
+        return new RetrievalPipeline(e, vs, l, rr, p, qt,
+                qp != null ? qp : new QueryPlanner(),
+                dp != null ? dp : new com.winning.ihs.agentrt.rag.retrieve.NoopDiversityPooler(),
+                es != null ? es : new com.winning.ihs.agentrt.rag.retrieve.NoopEvidenceSelector(),
+                gas != null ? gas : new com.winning.ihs.agentrt.rag.retrieve.NoopGroundedAnswerService());
     }
 }

@@ -14,6 +14,12 @@ public interface RagService {
     /** 检索：返回排序后的知识片段。主系统只调这一个。 */
     List<KnowledgePassage> retrieve(RagQuery query);
 
+    /** 调试检索：返回完整中间态。 */
+    DebugRetrieveResult retrieveDebug(RagQuery query);
+
+    /** 获取某文档全部 chunk 详细信息（含层级/bbox 等字段，用于 debug 端点）。 */
+    List<ChunkTreeNode> listChunksFull(String docId);
+
     /** 摄入：把一个文档源切分、embedding、入库。供管理端/批处理调用。 */
     IngestResult ingest(IngestRequest request);
 
