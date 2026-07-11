@@ -1,0 +1,1 @@
+The shared projection receives whichever modality is present for a sample. When a mini-batch contains both multi-view sequence and IMU examples, their encoded vectors are represented as separate batch elements in the common embedding space. The projection is residual:

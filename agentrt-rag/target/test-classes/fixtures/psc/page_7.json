@@ -1,0 +1,882 @@
+{
+  "res": {
+    "input_path": "/var/folders/qc/340wb9_132vcn1563k54y7g40000gn/T/tmpuuek96w6.pdf",
+    "page_index": 6,
+    "page_count": 7,
+    "width": 1225,
+    "height": 1650,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "header",
+        "block_content": "中华肝脏病杂志2023年1月第31卷第1期 Chin J Hepatol, January 2023, Vol.31, No.1",
+        "block_bbox": [
+          153,
+          127,
+          853,
+          148
+        ],
+        "block_id": 0,
+        "block_order": null,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            170.0,
+            128.0
+          ],
+          [
+            836.0,
+            128.0
+          ],
+          [
+            836.0,
+            147.0
+          ],
+          [
+            170.0,
+            147.0
+          ]
+        ]
+      },
+      {
+        "block_label": "number",
+        "block_content": "41",
+        "block_bbox": [
+          1049,
+          128,
+          1075,
+          147
+        ],
+        "block_id": 1,
+        "block_order": 1,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            1050.0,
+            129.0
+          ],
+          [
+            1074.0,
+            129.0
+          ],
+          [
+            1074.0,
+            146.0
+          ],
+          [
+            1050.0,
+            146.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "临床结果。",
+        "block_bbox": [
+          140,
+          167,
+          231,
+          190
+        ],
+        "block_id": 2,
+        "block_order": 2,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            143.0,
+            168.0
+          ],
+          [
+            228.0,
+            168.0
+          ],
+          [
+            228.0,
+            189.0
+          ],
+          [
+            143.0,
+            189.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "2. 开发 PSC 专用工具，准确测量患者报告的结果，包含患者整体感受，但不限于腹痛、瘙痒和疲劳。",
+        "block_bbox": [
+          131,
+          195,
+          627,
+          249
+        ],
+        "block_id": 3,
+        "block_order": 3,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            143.0,
+            197.0
+          ],
+          [
+            616.0,
+            197.0
+          ],
+          [
+            616.0,
+            248.0
+          ],
+          [
+            143.0,
+            248.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "3. 开发和验证新的分子成像技术，用于合并或无 PSC 的 CCA 患者的诊断和风险分层。",
+        "block_bbox": [
+          131,
+          251,
+          626,
+          305
+        ],
+        "block_id": 4,
+        "block_order": 4,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            143.0,
+            253.0
+          ],
+          [
+            615.0,
+            253.0
+          ],
+          [
+            615.0,
+            304.0
+          ],
+          [
+            143.0,
+            304.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "4. 进一步分析 CCA，以提高对肿瘤分子基础和异质性的理解，最终提供个性化治疗。\n\n利益冲突 所有作者均声明不存在利益冲突",
+        "block_bbox": [
+          131,
+          307,
+          626,
+          363
+        ],
+        "block_id": 5,
+        "block_order": 5,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            143.0,
+            309.0
+          ],
+          [
+            615.0,
+            309.0
+          ],
+          [
+            615.0,
+            362.0
+          ],
+          [
+            143.0,
+            362.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          642,
+          168,
+          930,
+          188
+        ],
+        "block_id": 6,
+        "block_order": 6,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            649.0,
+            169.0
+          ],
+          [
+            923.0,
+            169.0
+          ],
+          [
+            923.0,
+            187.0
+          ],
+          [
+            649.0,
+            187.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "作者贡献声明 袁洁：实施研究、分析数据、论文撰写；韩国宏：数据整理、对文章的知识性内容作批评性审阅、支持性贡献",
+        "block_bbox": [
+          634,
+          193,
+          1129,
+          247
+        ],
+        "block_id": 7,
+        "block_order": 7,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            646.0,
+            195.0
+          ],
+          [
+            1118.0,
+            195.0
+          ],
+          [
+            1118.0,
+            246.0
+          ],
+          [
+            646.0,
+            246.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "参 考 文 献",
+        "block_bbox": [
+          815,
+          265,
+          955,
+          290
+        ],
+        "block_id": 8,
+        "block_order": 8,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            819.0,
+            266.0
+          ],
+          [
+            952.0,
+            266.0
+          ],
+          [
+            952.0,
+            290.0
+          ],
+          [
+            819.0,
+            290.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "[1] Bowlus CL, Arrivé L, Bergquist A, et al. AASLD practice guidance on primary sclerosing cholangitis and cholangiocarcinoma[J]. Hepatology, 77(2): 659-702. DOI: 10.1002/hep.32771.",
+        "block_bbox": [
+          638,
+          306,
+          1130,
+          376
+        ],
+        "block_id": 9,
+        "block_order": 9,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            650.0,
+            308.0
+          ],
+          [
+            1119.0,
+            308.0
+          ],
+          [
+            1119.0,
+            375.0
+          ],
+          [
+            650.0,
+            375.0
+          ]
+        ]
+      },
+      {
+        "block_label": "seal",
+        "block_content": "",
+        "block_bbox": [
+          365,
+          506,
+          843,
+          972
+        ],
+        "block_id": 10,
+        "block_order": 10,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            377.0,
+            518.0
+          ],
+          [
+            832.0,
+            518.0
+          ],
+          [
+            832.0,
+            961.0
+          ],
+          [
+            377.0,
+            961.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "《中华肝脏病杂志》特邀编委名单",
+        "block_bbox": [
+          127,
+          1039,
+          636,
+          1076
+        ],
+        "block_id": 11,
+        "block_order": 11,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            140.0,
+            1040.0
+          ],
+          [
+            624.0,
+            1040.0
+          ],
+          [
+            624.0,
+            1076.0
+          ],
+          [
+            140.0,
+            1076.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "（以下按姓氏汉语拼音排序）",
+        "block_bbox": [
+          135,
+          1081,
+          501,
+          1116
+        ],
+        "block_id": 12,
+        "block_order": 12,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            144.0,
+            1082.0
+          ],
+          [
+            493.0,
+            1082.0
+          ],
+          [
+            493.0,
+            1116.0
+          ],
+          [
+            144.0,
+            1116.0
+          ]
+        ]
+      },
+      {
+        "block_label": "table",
+        "block_content": "<table><tr><td>白 菡</td><td>白 浪</td><td>蔡大川</td><td>陈 刚</td><td>陈可和</td><td>陈 敏</td><td>陈敏山</td><td>陈平圣</td><td>陈荣新</td><td>陈所贤</td><td>陈伟庆</td><td>陈希纲</td></tr><tr><td>陈香梅</td><td>陈晓品</td><td>程昌盛</td><td>丛 敏</td><td>丁向春</td><td>杜成友</td><td>段雪飞</td><td>高春芳</td><td>官泳松</td><td>管小琴</td><td>郭大静</td><td>郭 红</td></tr><tr><td>郭进军</td><td>郭武华</td><td>蒿艳蓉</td><td>何 松</td><td>胡和平</td><td>胡晓桦</td><td>胡义扬</td><td>黄建荣</td><td>黄力毅</td><td>黄利华</td><td>贾战生</td><td>康 谊</td></tr><tr><td>兰英华</td><td>李 海</td><td>李 红</td><td>李家斌</td><td>李 武</td><td>李永强</td><td>厉有名</td><td>梁 明</td><td>廖 飞</td><td>刘成海</td><td>刘 峰</td><td>刘付宝</td></tr><tr><td>刘华宝</td><td>刘 敏</td><td>刘天奇</td><td>刘银坤</td><td>刘作金</td><td>柳雅立</td><td>娄国强</td><td>鲁晓岚</td><td>陆 爽</td><td>陆忠华</td><td>罗荣光</td><td>罗诗樵</td></tr><tr><td>罗银灯</td><td>马 红</td><td>马 良</td><td>马 臻</td><td>孟春城</td><td>孟繁坤</td><td>孟庆华</td><td>聂青和</td><td>潘 勤</td><td>彭 亮</td><td>彭明利</td><td>彭 涛</td></tr><tr><td>冉海涛</td><td>施光峰</td><td>施军平</td><td>石小枫</td><td>时永全</td><td>侍效春</td><td>苏 铭</td><td>苏智雄</td><td>孙丽华</td><td>唐开福</td><td>涂 兵</td><td>涂植光</td></tr><tr><td>王炳元</td><td>王 阁</td><td>王 晖</td><td>王建设</td><td>王 琳</td><td>王荣琦</td><td>王伟昱</td><td>王小红</td><td>王英杰</td><td>郭林泉</td><td>吴赤红</td><td>吴飞翔</td></tr><tr><td>吴 宁</td><td>向邦德</td><td>辛永宁</td><td>徐东平</td><td>徐 敬</td><td>徐铭益</td><td>徐小东</td><td>许红梅</td><td>杨 林</td><td>杨盛力</td><td>杨小军</td><td>杨轶轩</td></tr><tr><td>姚 敏</td><td>叶新平</td><td>尹珊珊</td><td>余 雷</td><td>余祖江</td><td>喻智勇</td><td>臧国庆</td><td>张 斌</td><td>张剑权</td><td>张莉萍</td><td>张伦理</td><td>张沛怡</td></tr><tr><td>张绪清</td><td>张雅敏</td><td>赵彩彦</td><td>赵英仁</td><td>赵长青</td><td>赵中夫</td><td>郑 敏</td><td>郑 昕</td><td>郑元义</td><td>钟 森</td><td>钟晓妮</td><td>周伯平</td></tr><tr><td>周伟平</td><td>周晓东</td><td>周 峰</td><td>朱传龙</td><td>朱虹光</td><td>朱幼芙</td><td>朱月永</td><td>邹桂丹</td><td>邹利光</td><td></td><td></td><td></td></tr></table>",
+        "block_bbox": [
+          152,
+          1142,
+          1127,
+          1560
+        ],
+        "block_id": 13,
+        "block_order": null,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            176.0,
+            1152.0
+          ],
+          [
+            1104.0,
+            1152.0
+          ],
+          [
+            1104.0,
+            1551.0
+          ],
+          [
+            176.0,
+            1551.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 12,
+          "label": "header",
+          "score": 0.866044282913208,
+          "coordinate": [
+            153,
+            127,
+            853,
+            148
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              170.0,
+              128.0
+            ],
+            [
+              836.0,
+              128.0
+            ],
+            [
+              836.0,
+              147.0
+            ],
+            [
+              170.0,
+              147.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 16,
+          "label": "number",
+          "score": 0.6923890709877014,
+          "coordinate": [
+            1049,
+            128,
+            1075,
+            147
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              1050.0,
+              129.0
+            ],
+            [
+              1074.0,
+              129.0
+            ],
+            [
+              1074.0,
+              146.0
+            ],
+            [
+              1050.0,
+              146.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.752849280834198,
+          "coordinate": [
+            140,
+            167,
+            231,
+            190
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              143.0,
+              168.0
+            ],
+            [
+              228.0,
+              168.0
+            ],
+            [
+              228.0,
+              189.0
+            ],
+            [
+              143.0,
+              189.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9059122800827026,
+          "coordinate": [
+            131,
+            195,
+            627,
+            249
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              143.0,
+              197.0
+            ],
+            [
+              616.0,
+              197.0
+            ],
+            [
+              616.0,
+              248.0
+            ],
+            [
+              143.0,
+              248.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9104195833206177,
+          "coordinate": [
+            131,
+            251,
+            626,
+            305
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              143.0,
+              253.0
+            ],
+            [
+              615.0,
+              253.0
+            ],
+            [
+              615.0,
+              304.0
+            ],
+            [
+              143.0,
+              304.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9059737920761108,
+          "coordinate": [
+            131,
+            307,
+            626,
+            363
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              143.0,
+              309.0
+            ],
+            [
+              615.0,
+              309.0
+            ],
+            [
+              615.0,
+              362.0
+            ],
+            [
+              143.0,
+              362.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.415081262588501,
+          "coordinate": [
+            642,
+            168,
+            930,
+            188
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              649.0,
+              169.0
+            ],
+            [
+              923.0,
+              169.0
+            ],
+            [
+              923.0,
+              187.0
+            ],
+            [
+              649.0,
+              187.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8559795618057251,
+          "coordinate": [
+            634,
+            193,
+            1129,
+            247
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              646.0,
+              195.0
+            ],
+            [
+              1118.0,
+              195.0
+            ],
+            [
+              1118.0,
+              246.0
+            ],
+            [
+              646.0,
+              246.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8047657012939453,
+          "coordinate": [
+            815,
+            265,
+            955,
+            290
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              819.0,
+              266.0
+            ],
+            [
+              952.0,
+              266.0
+            ],
+            [
+              952.0,
+              290.0
+            ],
+            [
+              819.0,
+              290.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9068920016288757,
+          "coordinate": [
+            638,
+            306,
+            1130,
+            376
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              650.0,
+              308.0
+            ],
+            [
+              1119.0,
+              308.0
+            ],
+            [
+              1119.0,
+              375.0
+            ],
+            [
+              650.0,
+              375.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 20,
+          "label": "seal",
+          "score": 0.41631025075912476,
+          "coordinate": [
+            365,
+            506,
+            843,
+            972
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              377.0,
+              518.0
+            ],
+            [
+              832.0,
+              518.0
+            ],
+            [
+              832.0,
+              961.0
+            ],
+            [
+              377.0,
+              961.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8621619939804077,
+          "coordinate": [
+            127,
+            1039,
+            636,
+            1076
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              140.0,
+              1040.0
+            ],
+            [
+              624.0,
+              1040.0
+            ],
+            [
+              624.0,
+              1076.0
+            ],
+            [
+              140.0,
+              1076.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.7577597498893738,
+          "coordinate": [
+            135,
+            1081,
+            501,
+            1116
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              144.0,
+              1082.0
+            ],
+            [
+              493.0,
+              1082.0
+            ],
+            [
+              493.0,
+              1116.0
+            ],
+            [
+              144.0,
+              1116.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 21,
+          "label": "table",
+          "score": 0.8505575656890869,
+          "coordinate": [
+            152,
+            1142,
+            1127,
+            1560
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              176.0,
+              1152.0
+            ],
+            [
+              1104.0,
+              1152.0
+            ],
+            [
+              1104.0,
+              1551.0
+            ],
+            [
+              176.0,
+              1551.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

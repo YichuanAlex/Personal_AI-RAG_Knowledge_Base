@@ -1,0 +1,1 @@
+Let  $ r_i = (m_i, y_i) $ be the main support route and let  $ \mathcal{R}^+ $ =  $ \{r : |S_r(\tau)| \geq 2\} $. For a mini-batch B, define  $ B_r = \{i \in B : r_i = r\} $,  $ B_{r,s} = \{i \in B_r : s_i = s\} $,  $ Z_{r,s} = \{z_i : i \in B_{r,s}\} $, and valid source-pair set  $ \mathcal{P}_r = \{(s, t) : s < t, |B_{r,s}| > 0, |B_{r,t}| > 0\} $. The source and MMD terms are

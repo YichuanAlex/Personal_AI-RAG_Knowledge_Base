@@ -1,0 +1,503 @@
+{
+  "queryId" : "RG-007",
+  "query" : "新生儿围手术期血糖控制有什么推荐意见",
+  "laneTopK" : 20,
+  "poolSize" : 34,
+  "laneCounts" : {
+    "bm25" : 20,
+    "dense" : 20,
+    "rrf" : 20,
+    "rerank" : 20
+  },
+  "candidates" : [ {
+    "chunkId" : "ui-795e46ca#3",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n接受手术治疗的新生儿目前尚未被充分研究，本次解读倡导各医疗中心评估指南的相关医疗结局，为将来推出基于高质量研究数据、更强有力的建议提供依据，助力新生儿ERAS方案的完善。指南规范了NICU的新生儿围手术期管理方案，建议临床医生基于指南结合各单位实际情况对患儿实行ERAS管理，以减轻患儿围手术期创伤和应激，加快患儿康复进程，减少患儿术后并发症发生，促进我国ERAS理念的发展。\n\n[26] Berrios-Torres SI, Umscheid CA, Bratzler DW, et al. Centers for disease control and prevention guideline for the prevention of surgical site infection, 2017[J]. JAMA Surg, 2017, 152(8): 784-791. DOI: 10.1001/jamasurg.2017.0904.\n\n[49] Sadhwani A, Asaro LA, Goldberg C, et al. Impact of tight glycemic control on neurodevelopmental outcomes at 1 year of age for children with congenital heart disease: a randomized controlled trial[J]. J Pediatr, 2016, 174: 193-198. DOI: 10.1016/j.jpeds.2016.03.048.\n\n通信作者：唐维兵，Email：twbcn@163.com\n\nERAS协会单独成立了国际化的指南制定委员会（guideline development committee, GDC），GDC包括小儿普外科和胸外科专家、小儿麻醉专家、新生儿专家以及ERAS方法学专家。同时邀请营养学、药学和外科各亚专业的代表组成特别咨询顾问团队，以征求一些特殊的专业建议。患儿父母代表也全程参与咨询。\n\n推荐意见11：围手术期确保患儿摄入足够的葡萄糖，以避免出现低血糖。不推荐常规注射胰岛素以严格控制血糖。（证据质量：低；推荐强度：弱）\n\n利益冲突 所有作者均声明不存在利益冲突\n\n[27] Wade RG, Burr NE, McCauley G, et al. The comparative efficacy of chlorhexidine gluconate and povidone-iodine antiseptics for the prevention of infection in clean surgery: a systematic review and network meta-analysis[J]. Ann Surg, 2021, 274(6): e481-e488. DOI: 10.1097/sla.0000000000004076.\n\n[50] 中华医学会麻醉学分会. 小儿围手术期液体和输血管理指南 (2014) [J]. 实用器官移植电子杂志, 2015, 3(6): 328-332. DOI:10.3969/j.issn.2095-5332.2015.06.002.\n\nBranch of Anesthesiology, Chinese Medical Association. Guidelines for fluid and blood transfusion management during pediatric perioperative period (2014) [J]. Practic J Organ Transplantation (Electronic Version), 2015, 3(6): 328-332. DOI: 10.3969/j.issn.2095-5332.2015.06.002.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 5,
+      "score" : 0.7847845765563103
+    }, {
+      "lane" : "rrf",
+      "rank" : 11,
+      "score" : 0.010769230769230769
+    }, {
+      "lane" : "rerank",
+      "rank" : 1,
+      "score" : 0.9985094666481018
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#5",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n推荐意见6：出生时胎龄>35周、体重>1500g的新生儿和婴儿使用氯己定类消毒剂进行手术部位的皮肤准备。（证据质量：高；推荐强度：强）\n\n新生儿需要持续的葡萄糖供应来支持大脑发育，长期低血糖容易出现神经发育后遗症。对容易发生低血糖或高血糖并发症的新生儿，应以维持围手术期血糖正常为目标，监测患儿术中和术后血糖 $ ^{[47]} $。严格控制血糖并输注胰岛素与接受心脏手术患儿（年龄<60 d）的感染高风险相关，但严格控制血糖并未对神经发育造成影响，提示严格控制血糖可能存在潜在损害 $ ^{[48-49]} $。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 1,
+      "score" : 0.8322937288634513
+    }, {
+      "lane" : "rrf",
+      "rank" : 7,
+      "score" : 0.011475409836065573
+    }, {
+      "lane" : "rerank",
+      "rank" : 3,
+      "score" : 0.9970065951347351
+    } ]
+  }, {
+    "chunkId" : "ui-d4424302#3",
+    "docId" : "ui-d4424302",
+    "content" : "## • 指南与共识 •\n时注意监测患儿血 糖。术中优先选用含葡萄糖的等渗溶液，当晶体液\n\n新生儿气管直径微小、肺泡稚嫩，容易发生气道 狭窄和气压损伤。术中应监测呼吸末二氧化碳分压 和潮气量，避免肺损伤[32⁃33]。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile6.png)\n\n4\n\n月儿的首选肠内喂养食物[56]。对于足月儿，母乳已 被证明可以减少严重腹泻、急性中耳炎、下呼吸道感 染和肥胖[57]。在早产儿中，母乳可以降低坏死性小 肠结肠炎、迟发性败血症、慢性肺病、早产儿视网膜 病变综合征等疾病发生率，同时可以改善神经发育 预后[58]。即使是胃肠道畸形（如腹裂）患儿，术后纯 母乳喂养也可较早恢复患儿肠内自主营养[59]。\n\n不足以恢复正常血容量而需要使用胶体液时，应根 据其药理特性和临床特点合理选用。\n\n（八）围手术期血糖控制\n\n推荐意见11：围手术期确保患儿摄入足够的葡 萄糖，以避免出现低血糖。不推荐常规注射胰岛素 以严格控制血糖。（证据质量：低；推荐强度：弱）\n\n新生儿需要持续的葡萄糖供应来支持大脑发 育，长期低血糖容易出现神经发育后遗症。对容易 发生低血糖或高血糖并发症的新生儿，应以维持围 手术期血糖正常为目标，监测患儿术中和术后血 糖[47]。严格控制血糖并输注胰岛素与接受心脏手术 患儿（年龄<60 d）的感染高风险相关，但严格控制 血糖并未对神经发育造成影响，提示严格控制血糖 可能存在潜在损害[48⁃49]。\n\n推荐意见 15：制定并实施术后喂养方案，促进 早期肠内营养的引入和推进。（证据质量：低；推荐强 度：弱）\n\n早期肠内喂养可以减少患儿的住院时间和感染 的发生率[60⁃61]。指南适用的患儿个体差异较大，故 指南对于术后喂养的早期时间没有提出明确、具体 的建议。多项研究支持术后结构化喂养方案可使肠 道尽快耐受肠内营养、减少肠衰竭等相关肝病的发 生率[62⁃64]。建议采用滋养型、标准化的喂养方案，推 进全肠内喂养，并尽量避免因医生的个人观念而改 变方案。建议各医疗团队基于指南制定早期喂养方 案，更快实现肠内喂养目标，减少肠外营养时间和中 心静脉导管的使用。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile7.png)\n\n《小儿围手术期液体和输血管理指南（2014）》[50] 指出，新生儿术中应使用含糖 1. 0%~2. 5% 的葡萄 糖维持液，并监测血糖。早产儿、脓毒血症新生儿、 接受全肠外营养患儿和母亲患有糖尿病的患儿，术 中可用 2. 5%~5. 0% 葡萄糖溶液，同时监测血糖水 平，避免单次静脉输注高渗葡萄糖；而术前已输注含 糖液的早产儿和新生儿术中应继续输注含糖液。\n\n（十一）父母参与照护\n\n推荐意见 16：在入院初期，鼓励家长动手护理 和进行有目的的实践，以满足患儿术后护理的需 求。提高父母关于患儿疾病的护理知识、技能和信 心，承担照护主导作用，帮助护理人员做好安全过渡 或从 NICU 转出的准备。（证据质量：高；推荐强 度：强）\n\n（九）输血阈值\n\n研究显示以家庭为中心的护理模式与患儿体重 增长改善、住院时间缩短和再入院率降低有关[65]。 许多新生儿病房已开展父母参与护理工作，让父母 提供适合患儿发育的感官刺激、参与家庭综合护理 等已被证明对患儿有益[66⁃67]。父母应提前接受外科 相关护理实践技能的培训，如鼻饲、换药和肠造口护 理等，为患儿转出 NICU 做准备[68]。出院前家长接 受照护培训可以提高其护理技能和心理准备程度， 降低再入院率[69⁃70]。\n\n贫血和输血对新生儿都存在潜在伤害，需要谨 慎评估以指导输血操作[51]。新生儿贫血和血小板减 少很常见，大多数早产儿在入住 NICU 时至少接受 过 1 次输血[52]。加拿大儿科协会曾表示，在确定输 血阈值时应考虑生后年龄和呼吸支持的需要[53]。大 样本随机对照试验显示，限制和自由输血并不影响 新生儿相关临床结局，因此大多数专家选择输血阈 值时都比较保守[54⁃55]。建议各医疗团队制定本单位 NICU的输血方案，在充分考虑相关临床特征后，保 证输血指征的一致性。 （十）肠内喂养\n\n三、讨论 既往的ERAS指南都是为接受特定外科手术的 患儿而设计，而本指南不限制患儿疾病，为接受非心 脏外科手术的新生儿提供普适性建议，以便在所有 NICU 单元内联动实施 ERAS 方案，减少围手术期 管理的随意性，加强循证实践。指南16项推荐意见 中有 8项证据质量低，GDC认为与其在等待更有力 的证据时将这些主题排除在外，还不如将这些薄弱\n\n推荐意见14：母乳是新生儿围手术期肠内营养 的首选。（证据质量：高；推荐强度：强）\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile8.png)\n\n母乳是NICU中无肠内喂养禁忌证早产儿和足\n\n5\n\n的建议纳入其中，以突出临床需要进一步研究的领 域，为未来的高质量研究指引方向。\n\n接受手术治疗的新生儿目前尚未被充分研究，\n\n本次解读倡导各医疗中心评估指南的相关医疗结 局，为将来推出基于高质量研究数据、更强有力的建 议提供依据，助力新生儿 ERAS方案的完善。指南 规范了 NICU 的新生儿围手术期管理方案，建议临 床医生基于指南结合各单位实际情况对患儿实行 ERAS管理，以减轻患儿围手术期创伤和应激，加快 患儿康复进程，减少患儿术后并发症发生，促进我国 ERAS理念的发展。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile9.png)\n\n利益冲突 所有作者均声明不存在利益冲突\n\n参 考 文 献\n\n!",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 2,
+      "score" : 0.07801813632249832
+    }, {
+      "lane" : "dense",
+      "rank" : 9,
+      "score" : 0.7604745340913033
+    }, {
+      "lane" : "rrf",
+      "rank" : 1,
+      "score" : 0.014983637213651238
+    }, {
+      "lane" : "rerank",
+      "rank" : 6,
+      "score" : 0.9965407252311707
+    } ]
+  }, {
+    "chunkId" : "ui-d4424302#8",
+    "docId" : "ui-d4424302",
+    "content" : "## • 指南与共识 •\n## 2024 版《加速康复外科协会新生儿围手术期 管理指南》解读\n时注意监测患儿血 糖。术中优先选用含葡萄糖的等渗溶液，当晶体液\n\n新生儿气管直径微小、肺泡稚嫩，容易发生气道 狭窄和气压损伤。术中应监测呼吸末二氧化碳分压 和潮气量，避免肺损伤[32⁃33]。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile6.png)\n\n4\n\n月儿的首选肠内喂养食物[56]。对于足月儿，母乳已 被证明可以减少严重腹泻、急性中耳炎、下呼吸道感 染和肥胖[57]。在早产儿中，母乳可以降低坏死性小 肠结肠炎、迟发性败血症、慢性肺病、早产儿视网膜 病变综合征等疾病发生率，同时可以改善神经发育 预后[58]。即使是胃肠道畸形（如腹裂）患儿，术后纯 母乳喂养也可较早恢复患儿肠内自主营养[59]。\n\n不足以恢复正常血容量而需要使用胶体液时，应根 据其药理特性和临床特点合理选用。\n\n（八）围手术期血糖控制\n\n推荐意见11：围手术期确保患儿摄入足够的葡 萄糖，以避免出现低血糖。不推荐常规注射胰岛素 以严格控制血糖。（证据质量：低；推荐强度：弱）\n\n新生儿需要持续的葡萄糖供应来支持大脑发 育，长期低血糖容易出现神经发育后遗症。对容易 发生低血糖或高血糖并发症的新生儿，应以维持围 手术期血糖正常为目标，监测患儿术中和术后血 糖[47]。严格控制血糖并输注胰岛素与接受心脏手术 患儿（年龄<60 d）的感染高风险相关，但严格控制 血糖并未对神经发育造成影响，提示严格控制血糖 可能存在潜在损害[48⁃49]。\n\n推荐意见 15：制定并实施术后喂养方案，促进 早期肠内营养的引入和推进。（证据质量：低；推荐强 度：弱）\n\n早期肠内喂养可以减少患儿的住院时间和感染 的发生率[60⁃61]。指南适用的患儿个体差异较大，故 指南对于术后喂养的早期时间没有提出明确、具体 的建议。多项研究支持术后结构化喂养方案可使肠 道尽快耐受肠内营养、减少肠衰竭等相关肝病的发 生率[62⁃64]。建议采用滋养型、标准化的喂养方案，推 进全肠内喂养，并尽量避免因医生的个人观念而改 变方案。建议各医疗团队基于指南制定早期喂养方 案，更快实现肠内喂养目标，减少肠外营养时间和中 心静脉导管的使用。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile7.png)\n\n《小儿围手术期液体和输血管理指南（2014）》[50] 指出，新生儿术中应使用含糖 1. 0%~2. 5% 的葡萄 糖维持液，并监测血糖。早产儿、脓毒血症新生儿、 接受全肠外营养患儿和母亲患有糖尿病的患儿，术 中可用 2. 5%~5. 0% 葡萄糖溶液，同时监测血糖水 平，避免单次静脉输注高渗葡萄糖；而术前已输注含 糖液的早产儿和新生儿术中应继续输注含糖液。\n\n（十一）父母参与照护\n\n推荐意见 16：在入院初期，鼓励家长动手护理 和进行有目的的实践，以满足患儿术后护理的需 求。提高父母关于患儿疾病的护理知识、技能和信 心，承担照护主导作用，帮助护理人员做好安全过渡 或从 NICU 转出的准备。（证据质量：高；推荐强 度：强）\n\n（九）输血阈值\n\n研究显示以家庭为中心的护理模式与患儿体重 增长改善、住院时间缩短和再入院率降低有关[65]。 许多新生儿病房已开展父母参与护理工作，让父母 提供适合患儿发育的感官刺激、参与家庭综合护理 等已被证明对患儿有益[66⁃67]。父母应提前接受外科 相关护理实践技能的培训，如鼻饲、换药和肠造口护 理等，为患儿转出 NICU 做准备[68]。出院前家长接 受照护培训可以提高其护理技能和心理准备程度， 降低再入院率[69⁃70]。\n\n贫血和输血对新生儿都存在潜在伤害，需要谨 慎评估以指导输血操作[51]。新生儿贫血和血小板减 少很常见，大多数早产儿在入住 NICU 时至少接受 过 1 次输血[52]。加拿大儿科协会曾表示，在确定输 血阈值时应考虑生后年龄和呼吸支持的需要[53]。大 样本随机对照试验显示，限制和自由输血并不影响 新生儿相关临床结局，因此大多数专家选择输血阈 值时都比较保守[54⁃55]。建议各医疗团队制定本单位 NICU的输血方案，在充分考虑相关临床特征后，保 证输血指征的一致性。 （十）肠内喂养\n\n三、讨论 既往的ERAS指南都是为接受特定外科手术的 患儿而设计，而本指南不限制患儿疾病，为接受非心 脏外科手术的新生儿提供普适性建议，以便在所有 NICU 单元内联动实施 ERAS 方案，减少围手术期 管理的随意性，加强循证实践。指南16项推荐意见 中有 8项证据质量低，GDC认为与其在等待更有力 的证据时将这些主题排除在外，还不如将这些薄弱\n\n推荐意见14：母乳是新生儿围手术期肠内营养 的首选。（证据质量：高；推荐强度：强）\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile8.png)\n\n母乳是NICU中无肠内喂养禁忌证早产儿和足\n\n5\n\n的建议纳入其中，以突出临床需要进一步研究的领 域，为未来的高质量研究指引方向。\n\n接受手术治疗的新生儿目前尚未被充分研究，\n\n本次解读倡导各医疗中心评估指南的相关医疗结 局，为将来推出基于高质量研究数据、更强有力的建 议提供依据，助力新生儿 ERAS方案的完善。指南 规范了 NICU 的新生儿围手术期管理方案，建议临 床医生基于指南结合各单位实际情况对患儿实行 ERAS管理，以减轻患儿围手术期创伤和应激，加快 患儿康复进程，减少患儿术后并发症发生，促进我国 ERAS理念的发展。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile9.png)\n\n利益冲突 所有作者均声明不存在利益冲突\n\n参 考 文 献\n\n!",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 1,
+      "score" : 0.07813853770494461
+    }, {
+      "lane" : "dense",
+      "rank" : 12,
+      "score" : 0.7571508305432393
+    }, {
+      "lane" : "rrf",
+      "rank" : 2,
+      "score" : 0.014640255009107468
+    }, {
+      "lane" : "rerank",
+      "rank" : 5,
+      "score" : 0.9969469904899597
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#3",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n接受手术治疗的新生儿目前尚未被充分研究，本次解读倡导各医疗中心评估指南的相关医疗结局，为将来推出基于高质量研究数据、更强有力的建议提供依据，助力新生儿ERAS方案的完善。指南规范了NICU的新生儿围手术期管理方案，建议临床医生基于指南结合各单位实际情况对患儿实行ERAS管理，以减轻患儿围手术期创伤和应激，加快患儿康复进程，减少患儿术后并发症发生，促进我国ERAS理念的发展。\n\n[26] Berrios-Torres SI, Umscheid CA, Bratzler DW, et al. Centers for disease control and prevention guideline for the prevention of surgical site infection, 2017[J]. JAMA Surg, 2017, 152(8): 784-791. DOI: 10.1001/jamasurg.2017.0904.\n\n[49] Sadhwani A, Asaro LA, Goldberg C, et al. Impact of tight glycemic control on neurodevelopmental outcomes at 1 year of age for children with congenital heart disease: a randomized controlled trial[J]. J Pediatr, 2016, 174: 193-198. DOI: 10.1016/j.jpeds.2016.03.048.\n\n通信作者：唐维兵，Email：twbcn@163.com\n\nERAS协会单独成立了国际化的指南制定委员会（guideline development committee, GDC），GDC包括小儿普外科和胸外科专家、小儿麻醉专家、新生儿专家以及ERAS方法学专家。同时邀请营养学、药学和外科各亚专业的代表组成特别咨询顾问团队，以征求一些特殊的专业建议。患儿父母代表也全程参与咨询。\n\n推荐意见11：围手术期确保患儿摄入足够的葡萄糖，以避免出现低血糖。不推荐常规注射胰岛素以严格控制血糖。（证据质量：低；推荐强度：弱）\n\n利益冲突 所有作者均声明不存在利益冲突\n\n[27] Wade RG, Burr NE, McCauley G, et al. The comparative efficacy of chlorhexidine gluconate and povidone-iodine antiseptics for the prevention of infection in clean surgery: a systematic review and network meta-analysis[J]. Ann Surg, 2021, 274(6): e481-e488. DOI: 10.1097/sla.0000000000004076.\n\n[50] 中华医学会麻醉学分会. 小儿围手术期液体和输血管理指南 (2014) [J]. 实用器官移植电子杂志, 2015, 3(6): 328-332. DOI:10.3969/j.issn.2095-5332.2015.06.002.\n\nBranch of Anesthesiology, Chinese Medical Association. Guidelines for fluid and blood transfusion management during pediatric perioperative period (2014) [J]. Practic J Organ Transplantation (Electronic Version), 2015, 3(6): 328-332. DOI: 10.3969/j.issn.2095-5332.2015.06.002.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 6,
+      "score" : 0.7847845765563103
+    }, {
+      "lane" : "rrf",
+      "rank" : 12,
+      "score" : 0.010606060606060605
+    }, {
+      "lane" : "rerank",
+      "rank" : 2,
+      "score" : 0.9985094666481018
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#5",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n推荐意见6：出生时胎龄>35周、体重>1500g的新生儿和婴儿使用氯己定类消毒剂进行手术部位的皮肤准备。（证据质量：高；推荐强度：强）\n\n新生儿需要持续的葡萄糖供应来支持大脑发育，长期低血糖容易出现神经发育后遗症。对容易发生低血糖或高血糖并发症的新生儿，应以维持围手术期血糖正常为目标，监测患儿术中和术后血糖 $ ^{[47]} $。严格控制血糖并输注胰岛素与接受心脏手术患儿（年龄<60 d）的感染高风险相关，但严格控制血糖并未对神经发育造成影响，提示严格控制血糖可能存在潜在损害 $ ^{[48-49]} $。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 2,
+      "score" : 0.8322937288634513
+    }, {
+      "lane" : "rrf",
+      "rank" : 8,
+      "score" : 0.01129032258064516
+    }, {
+      "lane" : "rerank",
+      "rank" : 4,
+      "score" : 0.9970065951347351
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#4",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n推荐意见11：围手术期确保患儿摄入足够的葡萄糖，以避免出现低血糖。不推荐常规注射胰岛素以严格控制血糖。（证据质量：低；推荐强度：弱）\n\n利益冲突 所有作者均声明不存在利益冲突\n\n[27] Wade RG, Burr NE, McCauley G, et al. The comparative efficacy of chlorhexidine gluconate and povidone-iodine antiseptics for the prevention of infection in clean surgery: a systematic review and network meta-analysis[J]. Ann Surg, 2021, 274(6): e481-e488. DOI: 10.1097/sla.0000000000004076.\n\n[50] 中华医学会麻醉学分会. 小儿围手术期液体和输血管理指南 (2014) [J]. 实用器官移植电子杂志, 2015, 3(6): 328-332. DOI:10.3969/j.issn.2095-5332.2015.06.002.\n\nBranch of Anesthesiology, Chinese Medical Association. Guidelines for fluid and blood transfusion management during pediatric perioperative period (2014) [J]. Practic J Organ Transplantation (Electronic Version), 2015, 3(6): 328-332. DOI: 10.3969/j.issn.2095-5332.2015.06.002.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 3,
+      "score" : 0.8122710473699132
+    }, {
+      "lane" : "rrf",
+      "rank" : 9,
+      "score" : 0.01111111111111111
+    }, {
+      "lane" : "rerank",
+      "rank" : 7,
+      "score" : 0.9961632490158081
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#6",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n推荐意见6：出生时胎龄>35周、体重>1500g的新生儿和婴儿使用氯己定类消毒剂进行手术部位的皮肤准备。（证据质量：高；推荐强度：强）\n\n新生儿需要持续的葡萄糖供应来支持大脑发育，长期低血糖容易出现神经发育后遗症。对容易发生低血糖或高血糖并发症的新生儿，应以维持围手术期血糖正常为目标，监测患儿术中和术后血糖 $ ^{[47]} $。严格控制血糖并输注胰岛素与接受心脏手术患儿（年龄<60 d）的感染高风险相关，但严格控制血糖并未对神经发育造成影响，提示严格控制血糖可能存在潜在损害 $ ^{[48-49]} $。\n\n[28] Chen S, Chen JW, Guo B, et al. Preoperative antisepsis with chlorhexidine versus povidone-iodine for the prevention of surgical site infection: a systematic review and meta-analysis[J]. World J Surg, 2020, 44(5): 1412-1424. DOI: 10.1007/s00268-020-05384-7.\n\n[51] Goobie SM, Faraoni D, Zurakowski D, et al. Association of preoperative anemia with postoperative mortality in neonates[J]. JAMA Pediatr, 2016, 170(9):855-862. DOI: 10.1001/jamapediatrics.2016.1032.\n\n【关键词】围手术期医护；加速康复外科；新生儿重症监护治疗病房；新生儿；解读\n\n指南使用改进的Delphi法来创建ERAS相关管理措施和(或)条目，对于超过70%GDC成员同意的措施和(或)条目，形成最终的主题和推荐意见。指南在2020版《新生儿肠道手术ERAS指南》基础上，重点检索2017年至2022年Ovid Medline数据库中更新的英文文献，并重新评估2020年的推荐意见，以适用于更广泛的新生儿手术群体。依据推荐分级的评价、制定和评估(grading of recommendations, assessment, development, evaluation; GRADE)系统，对纳入措施和(或)条目的证据质量和推荐强度进行评估分级，证据质量分为“高”“中”“低”，推荐强度分为“强”和“弱” $ ^{[7]} $。\n\n使用消毒剂对皮肤进行消毒来减少切皮前皮肤病原体负荷，是手术部位皮肤准备的核心原则。高质量证据显示氯己定类消毒剂在成人患者中有降低SSI风险的优势 $ ^{[27-28]} $。由于新生儿皮肤容易受到灼伤，临床最初将其应用于新生儿群体时存在一些犹豫。最近的一项前瞻性质量改进计划研究显示，以氯己定类消毒剂为基础的婴儿（出生时胎龄＞35周，体重＞1500 g）皮肤制剂使用时未发生任何皮肤不良反应 $ ^{[29]} $。\n\n《小儿围手术期液体和输血管理指南（2014）》 $ ^{[50]} $指出，新生儿术中应使用含糖1.0%～2.5%的葡萄糖维持液，并监测血糖。早产儿、脓毒血症新生儿、接受全肠外营养患儿和母亲患有糖尿病的患儿，术中可用2.5%～5.0%葡萄糖溶液，同时监测血糖水平，避免单次静脉输注高渗葡萄糖；而术前已输注含糖液的早产儿和新生儿术中应继续输注含糖液。\n\n[1] Engelman DT, Ben Ali W, Williams JB, et al. Guidelines for perioperative care in cardiac surgery: Enhanced Recovery After Surgery Society recommendations[J]. JAMA Surg, 2019, 154(8): 755-766. DOI: 10.1001/jamasurg.2019.1153.\n\n[29] Carr S, Gogal C, Afshar K, et al. Optimizing skin antisepsis for neonatal surgery: a quality improvement initiative[J]. J Pediatr Surg, 2022, 57(7): 1235-1241. DOI: 10.1016/j.jpedsurg.2022.02.027.\n\n[52] Lopriore E. Updates in red blood cell and platelet transfusions in preterm neonates[J]. Am J Perinatol, 2019, 36(s02): S37-S40. DOI: 10.1055/s-0039-1691775.\n\nDOI: 10.3760/cma.j.cn421158-20240909-00390",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 15,
+      "score" : 0.07137151062488556
+    }, {
+      "lane" : "dense",
+      "rank" : 10,
+      "score" : 0.7600336527844582
+    }, {
+      "lane" : "rrf",
+      "rank" : 3,
+      "score" : 0.014
+    }, {
+      "lane" : "rerank",
+      "rank" : 9,
+      "score" : 0.9933092594146729
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#18",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n24 h内）拔管的新生儿呼吸不良事件较低，住院时间较短 $ ^{[40]} $。鉴于影响再插管的因素较多，鼓励NICU制定相关方案，以便患儿状态允许时尽早拔管。\n\n推荐意见15：制定并实施术后喂养方案，促进早期肠内营养的引入和推进。（证据质量：低；推荐强度：弱）\n\n[10] Guidash JC, Berman L, Panagos PG, et al. Engaging frontline providers prevents hypothermia and improves communication in the postoperative neonate[J]. Adv Neonatal Care, 2021, 21(5):379-386. DOI: 10.1097/anc.0000000000000839.\n\ntube in neonates with anorectal malformations[J]. Cureus, 2021, 13(7):e16798. DOI: 10.7759/cureus.16798.\n\n[60] Ekingen G, Ceran C, Guvenc BH, et al. Early enteral feeding in newborn surgical patients[J]. Nutrition, 2005, 21(2): 142 - 146. DOI: 10.1016/j.nut.2004.10.003.\n\n儿童患者，尤其是新生儿，更容易受到手术创伤和应激反应的打击。当前多数ERAS指南仅针对成人患者，直接将相关指南应用到新生儿群体中并不合适，因此有必要为新生儿群体提供基于循证医学证据支持的ERAS方案。在2020年，仅有ERAS协会颁布的《新生儿肠道手术ERAS指南》 $ ^{[4]} $被用于新生儿的围手术期管理。新生儿重症监护治疗病房（neonatal intensive care unit，NICU）中需要手术的新生儿虽病因不一，但他们在围手术期管理上仍有诸多共同点，可制定广泛适用于该群体的ERAS指南来减轻围手术期的创伤应激。ERAS协会参考并重新评估了2020版《新生儿肠道手术ERAS指南》 $ ^{[4]} $，更新和补充了相关条款，并最终在JAMA Surgery发布了2024版《加速康复外科协会新生儿围手术期管理指南》 $ ^{[6]} $（以下简称“指南”），以适用于更广泛的新生儿外科手术人群。该指南在NICU内实施，旨在为多学科和多专业的医疗团队创建一套科学的新生儿围手术期管理模式和规范。现对该指南进行解读，为国内临床应用提供参考。\n\n气管插管拔除后，较麻醉诱导及气管插管时，患儿更容易发生与气道相关的不良事件。拔管前需评估该患儿拔管的风险，若存在严重气管结构畸形、术中气道恶化、术后气道操作受限等高风险因素，可考虑延迟拔管，尽可能降低拔管后再次插管的概率。新生儿宜在完全清醒下拔管，拔管后需密切观察通气情况，维持气道通畅，防止气道梗阻和反流误吸 $ ^{[41-42]} $\n\n早期肠内喂养可以减少患儿的住院时间和感染的发生率 $ ^{[60-61]} $。指南适用的患儿个体差异较大，故指南对于术后喂养的早期时间没有提出明确、具体的建议。多项研究支持术后结构化喂养方案可使肠道尽快耐受肠内营养、减少肠衰竭等相关肝病的发生率 $ ^{[62-64]} $。建议采用滋养型、标准化的喂养方案，推进全肠内喂养，并尽量避免因医生的个人观念而改变方案。建议各医疗团队基于指南制定早期喂养方案，更快实现肠内喂养目标，减少肠外营养时间和中心静脉导管的使用。\n\n[11] Brodsky D, Gupta M, Quinn M, et al. Building collaborative teams in neonatal intensive care[J]. BMJ Qual Saf, 2013, 22(5): 374-382. DOI: 10.1136/bmjqs-2012-000909.\n\n[38] Zhang Q, Zhao H, Feng Y. Laryngeal mask airway with pressure support ventilation vs. endotracheal tube with pressure controlled ventilation in preterm infants undergoing ROP surgery: a propensity score matching analysis of perioperative complications[J]. J Clin Anesth, 2019, 57: 141 - 142. DOI: 10.1016/j.jclinane.2019.04.001.\n\n[61] Gungi RPG, Rao JVS, Aziz A, et al. Early enteral nutrition in neonates following abdominal surgery[J]. J Neonat Surg, 2018, 7(2):21. DOI:10.21699/jns.v7i2.740.\n\n推荐意见3：术中持续监测核心体温，采取预防措施防止体温过低（＜36.5℃）；在转出NICU接受手术前即开始维持正常体温。（证据质量：中；推荐强度：强）\n\n推荐意见10：精准补液以维持组织血液灌注，防止患儿出现低血容量、液体超负荷和低钠血症。（证据质量：中；推荐强度：弱）",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 3,
+      "score" : 0.07670183479785919
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#18",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n24 h内）拔管的新生儿呼吸不良事件较低，住院时间较短 $ ^{[40]} $。鉴于影响再插管的因素较多，鼓励NICU制定相关方案，以便患儿状态允许时尽早拔管。\n\n推荐意见15：制定并实施术后喂养方案，促进早期肠内营养的引入和推进。（证据质量：低；推荐强度：弱）\n\n[10] Guidash JC, Berman L, Panagos PG, et al. Engaging frontline providers prevents hypothermia and improves communication in the postoperative neonate[J]. Adv Neonatal Care, 2021, 21(5):379-386. DOI: 10.1097/anc.0000000000000839.\n\ntube in neonates with anorectal malformations[J]. Cureus, 2021, 13(7):e16798. DOI: 10.7759/cureus.16798.\n\n[60] Ekingen G, Ceran C, Guvenc BH, et al. Early enteral feeding in newborn surgical patients[J]. Nutrition, 2005, 21(2): 142 - 146. DOI: 10.1016/j.nut.2004.10.003.\n\n儿童患者，尤其是新生儿，更容易受到手术创伤和应激反应的打击。当前多数ERAS指南仅针对成人患者，直接将相关指南应用到新生儿群体中并不合适，因此有必要为新生儿群体提供基于循证医学证据支持的ERAS方案。在2020年，仅有ERAS协会颁布的《新生儿肠道手术ERAS指南》 $ ^{[4]} $被用于新生儿的围手术期管理。新生儿重症监护治疗病房（neonatal intensive care unit，NICU）中需要手术的新生儿虽病因不一，但他们在围手术期管理上仍有诸多共同点，可制定广泛适用于该群体的ERAS指南来减轻围手术期的创伤应激。ERAS协会参考并重新评估了2020版《新生儿肠道手术ERAS指南》 $ ^{[4]} $，更新和补充了相关条款，并最终在JAMA Surgery发布了2024版《加速康复外科协会新生儿围手术期管理指南》 $ ^{[6]} $（以下简称“指南”），以适用于更广泛的新生儿外科手术人群。该指南在NICU内实施，旨在为多学科和多专业的医疗团队创建一套科学的新生儿围手术期管理模式和规范。现对该指南进行解读，为国内临床应用提供参考。\n\n气管插管拔除后，较麻醉诱导及气管插管时，患儿更容易发生与气道相关的不良事件。拔管前需评估该患儿拔管的风险，若存在严重气管结构畸形、术中气道恶化、术后气道操作受限等高风险因素，可考虑延迟拔管，尽可能降低拔管后再次插管的概率。新生儿宜在完全清醒下拔管，拔管后需密切观察通气情况，维持气道通畅，防止气道梗阻和反流误吸 $ ^{[41-42]} $\n\n早期肠内喂养可以减少患儿的住院时间和感染的发生率 $ ^{[60-61]} $。指南适用的患儿个体差异较大，故指南对于术后喂养的早期时间没有提出明确、具体的建议。多项研究支持术后结构化喂养方案可使肠道尽快耐受肠内营养、减少肠衰竭等相关肝病的发生率 $ ^{[62-64]} $。建议采用滋养型、标准化的喂养方案，推进全肠内喂养，并尽量避免因医生的个人观念而改变方案。建议各医疗团队基于指南制定早期喂养方案，更快实现肠内喂养目标，减少肠外营养时间和中心静脉导管的使用。\n\n[11] Brodsky D, Gupta M, Quinn M, et al. Building collaborative teams in neonatal intensive care[J]. BMJ Qual Saf, 2013, 22(5): 374-382. DOI: 10.1136/bmjqs-2012-000909.\n\n[38] Zhang Q, Zhao H, Feng Y. Laryngeal mask airway with pressure support ventilation vs. endotracheal tube with pressure controlled ventilation in preterm infants undergoing ROP surgery: a propensity score matching analysis of perioperative complications[J]. J Clin Anesth, 2019, 57: 141 - 142. DOI: 10.1016/j.jclinane.2019.04.001.\n\n[61] Gungi RPG, Rao JVS, Aziz A, et al. Early enteral nutrition in neonates following abdominal surgery[J]. J Neonat Surg, 2018, 7(2):21. DOI:10.21699/jns.v7i2.740.\n\n推荐意见3：术中持续监测核心体温，采取预防措施防止体温过低（＜36.5℃）；在转出NICU接受手术前即开始维持正常体温。（证据质量：中；推荐强度：强）\n\n推荐意见10：精准补液以维持组织血液灌注，防止患儿出现低血容量、液体超负荷和低钠血症。（证据质量：中；推荐强度：弱）",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 4,
+      "score" : 0.07670183479785919
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#4",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n推荐意见11：围手术期确保患儿摄入足够的葡萄糖，以避免出现低血糖。不推荐常规注射胰岛素以严格控制血糖。（证据质量：低；推荐强度：弱）\n\n利益冲突 所有作者均声明不存在利益冲突\n\n[27] Wade RG, Burr NE, McCauley G, et al. The comparative efficacy of chlorhexidine gluconate and povidone-iodine antiseptics for the prevention of infection in clean surgery: a systematic review and network meta-analysis[J]. Ann Surg, 2021, 274(6): e481-e488. DOI: 10.1097/sla.0000000000004076.\n\n[50] 中华医学会麻醉学分会. 小儿围手术期液体和输血管理指南 (2014) [J]. 实用器官移植电子杂志, 2015, 3(6): 328-332. DOI:10.3969/j.issn.2095-5332.2015.06.002.\n\nBranch of Anesthesiology, Chinese Medical Association. Guidelines for fluid and blood transfusion management during pediatric perioperative period (2014) [J]. Practic J Organ Transplantation (Electronic Version), 2015, 3(6): 328-332. DOI: 10.3969/j.issn.2095-5332.2015.06.002.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 4,
+      "score" : 0.8122710473699132
+    }, {
+      "lane" : "rrf",
+      "rank" : 10,
+      "score" : 0.0109375
+    }, {
+      "lane" : "rerank",
+      "rank" : 8,
+      "score" : 0.9961632490158081
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#6",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n推荐意见6：出生时胎龄>35周、体重>1500g的新生儿和婴儿使用氯己定类消毒剂进行手术部位的皮肤准备。（证据质量：高；推荐强度：强）\n\n新生儿需要持续的葡萄糖供应来支持大脑发育，长期低血糖容易出现神经发育后遗症。对容易发生低血糖或高血糖并发症的新生儿，应以维持围手术期血糖正常为目标，监测患儿术中和术后血糖 $ ^{[47]} $。严格控制血糖并输注胰岛素与接受心脏手术患儿（年龄<60 d）的感染高风险相关，但严格控制血糖并未对神经发育造成影响，提示严格控制血糖可能存在潜在损害 $ ^{[48-49]} $。\n\n[28] Chen S, Chen JW, Guo B, et al. Preoperative antisepsis with chlorhexidine versus povidone-iodine for the prevention of surgical site infection: a systematic review and meta-analysis[J]. World J Surg, 2020, 44(5): 1412-1424. DOI: 10.1007/s00268-020-05384-7.\n\n[51] Goobie SM, Faraoni D, Zurakowski D, et al. Association of preoperative anemia with postoperative mortality in neonates[J]. JAMA Pediatr, 2016, 170(9):855-862. DOI: 10.1001/jamapediatrics.2016.1032.\n\n【关键词】围手术期医护；加速康复外科；新生儿重症监护治疗病房；新生儿；解读\n\n指南使用改进的Delphi法来创建ERAS相关管理措施和(或)条目，对于超过70%GDC成员同意的措施和(或)条目，形成最终的主题和推荐意见。指南在2020版《新生儿肠道手术ERAS指南》基础上，重点检索2017年至2022年Ovid Medline数据库中更新的英文文献，并重新评估2020年的推荐意见，以适用于更广泛的新生儿手术群体。依据推荐分级的评价、制定和评估(grading of recommendations, assessment, development, evaluation; GRADE)系统，对纳入措施和(或)条目的证据质量和推荐强度进行评估分级，证据质量分为“高”“中”“低”，推荐强度分为“强”和“弱” $ ^{[7]} $。\n\n使用消毒剂对皮肤进行消毒来减少切皮前皮肤病原体负荷，是手术部位皮肤准备的核心原则。高质量证据显示氯己定类消毒剂在成人患者中有降低SSI风险的优势 $ ^{[27-28]} $。由于新生儿皮肤容易受到灼伤，临床最初将其应用于新生儿群体时存在一些犹豫。最近的一项前瞻性质量改进计划研究显示，以氯己定类消毒剂为基础的婴儿（出生时胎龄＞35周，体重＞1500 g）皮肤制剂使用时未发生任何皮肤不良反应 $ ^{[29]} $。\n\n《小儿围手术期液体和输血管理指南（2014）》 $ ^{[50]} $指出，新生儿术中应使用含糖1.0%～2.5%的葡萄糖维持液，并监测血糖。早产儿、脓毒血症新生儿、接受全肠外营养患儿和母亲患有糖尿病的患儿，术中可用2.5%～5.0%葡萄糖溶液，同时监测血糖水平，避免单次静脉输注高渗葡萄糖；而术前已输注含糖液的早产儿和新生儿术中应继续输注含糖液。\n\n[1] Engelman DT, Ben Ali W, Williams JB, et al. Guidelines for perioperative care in cardiac surgery: Enhanced Recovery After Surgery Society recommendations[J]. JAMA Surg, 2019, 154(8): 755-766. DOI: 10.1001/jamasurg.2019.1153.\n\n[29] Carr S, Gogal C, Afshar K, et al. Optimizing skin antisepsis for neonatal surgery: a quality improvement initiative[J]. J Pediatr Surg, 2022, 57(7): 1235-1241. DOI: 10.1016/j.jpedsurg.2022.02.027.\n\n[52] Lopriore E. Updates in red blood cell and platelet transfusions in preterm neonates[J]. Am J Perinatol, 2019, 36(s02): S37-S40. DOI: 10.1055/s-0039-1691775.\n\nDOI: 10.3760/cma.j.cn421158-20240909-00390",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 16,
+      "score" : 0.07137151062488556
+    }, {
+      "lane" : "dense",
+      "rank" : 11,
+      "score" : 0.7600336527844582
+    }, {
+      "lane" : "rrf",
+      "rank" : 4,
+      "score" : 0.013806523350630096
+    }, {
+      "lane" : "rerank",
+      "rank" : 10,
+      "score" : 0.9933092594146729
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#16",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n91121. DOI: 10.1542/peds.2019-1121.\n\n[37] Kannojiya DP, Gautam S, Srivastava VK, et al. A comparative study of the ProSeal laryngeal mask airway versus endotracheal\n\n10.1016/j.jpedsurg.2021.12.045.\n\n加速康复外科(enhanced recovery after surgery, ERAS)理念和技术已在超过20种外科手术群体中得到广泛应用并形成指南 $ ^{[1-4]} $。在成人患者中，ERAS管理方案已明确展现出减少并发症发生率、缩短住院时间（且不增加再入院率）、降低医疗费用等优势 $ ^{[5]} $。\n\n减少禁食以降低分解代谢反应是ERAS的核心组成部分 $ ^{[12]} $。目前麻醉指南也已逐渐表明，术前饮食造成食物反流、引起窒息的风险不高，甚至允许患儿术前1 h摄入清饮料 $ ^{[13-15]} $。新生儿能量储备较少，长时间禁食对新生儿影响较大，指南推荐尽量减少禁食。但指南并未明确具体饮食摄入量，各医疗团队可以以推荐意见为原则制定具体实施方案，减少禁食时间，鼓励术前摄入清饮料。\n\n早期拔管与降低术后并发症发生率、缩短NICU时间和住院时间有关 $ ^{[39]} $。在接受非心脏手术气管插管的新生儿中，早期（手术后24 h内）拔管的新生儿呼吸不良事件较低，住院时间较短 $ ^{[40]} $。鉴于影响再插管的因素较多，鼓励NICU制定相关方案，以便患儿状态允许时尽早拔管。\n\n推荐意见15：制定并实施术后喂养方案，促进早期肠内营养的引入和推进。（证据质量：低；推荐强度：弱）\n\n[10] Guidash JC, Berman L, Panagos PG, et al. Engaging frontline providers prevents hypothermia and improves communication in the postoperative neonate[J]. Adv Neonatal Care, 2021, 21(5):379-386. DOI: 10.1097/anc.0000000000000839.\n\ntube in neonates with anorectal malformations[J]. Cureus, 2021, 13(7):e16798. DOI: 10.7759/cureus.16798.\n\n[60] Ekingen G, Ceran C, Guvenc BH, et al. Early enteral feeding in newborn surgical patients[J]. Nutrition, 2005, 21(2): 142 - 146. DOI: 10.1016/j.nut.2004.10.003.\n\n儿童患者，尤其是新生儿，更容易受到手术创伤和应激反应的打击。当前多数ERAS指南仅针对成人患者，直接将相关指南应用到新生儿群体中并不合适，因此有必要为新生儿群体提供基于循证医学证据支持的ERAS方案。在2020年，仅有ERAS协会颁布的《新生儿肠道手术ERAS指南》 $ ^{[4]} $被用于新生儿的围手术期管理。新生儿重症监护治疗病房（neonatal intensive care unit，NICU）中需要手术的新生儿虽病因不一，但他们在围手术期管理上仍有诸多共同点，可制定广泛适用于该群体的ERAS指南来减轻围手术期的创伤应激。ERAS协会参考并重新评估了2020版《新生儿肠道手术ERAS指南》 $ ^{[4]} $，更新和补充了相关条款，并最终在JAMA Surgery发布了2024版《加速康复外科协会新生儿围手术期管理指南》 $ ^{[6]} $（以下简称“指南”），以适用于更广泛的新生儿外科手术人群。该指南在NICU内实施，旨在为多学科和多专业的医疗团队创建一套科学的新生儿围手术期管理模式和规范。现对该指南进行解读，为国内临床应用提供参考。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 5,
+      "score" : 0.07607617974281311
+    }, {
+      "lane" : "rerank",
+      "rank" : 17,
+      "score" : 0.9839892983436584
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#7",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n[28] Chen S, Chen JW, Guo B, et al. Preoperative antisepsis with chlorhexidine versus povidone-iodine for the prevention of surgical site infection: a systematic review and meta-analysis[J]. World J Surg, 2020, 44(5): 1412-1424. DOI: 10.1007/s00268-020-05384-7.\n\n[51] Goobie SM, Faraoni D, Zurakowski D, et al. Association of preoperative anemia with postoperative mortality in neonates[J]. JAMA Pediatr, 2016, 170(9):855-862. DOI: 10.1001/jamapediatrics.2016.1032.\n\n【关键词】围手术期医护；加速康复外科；新生儿重症监护治疗病房；新生儿；解读\n\n指南使用改进的Delphi法来创建ERAS相关管理措施和(或)条目，对于超过70%GDC成员同意的措施和(或)条目，形成最终的主题和推荐意见。指南在2020版《新生儿肠道手术ERAS指南》基础上，重点检索2017年至2022年Ovid Medline数据库中更新的英文文献，并重新评估2020年的推荐意见，以适用于更广泛的新生儿手术群体。依据推荐分级的评价、制定和评估(grading of recommendations, assessment, development, evaluation; GRADE)系统，对纳入措施和(或)条目的证据质量和推荐强度进行评估分级，证据质量分为“高”“中”“低”，推荐强度分为“强”和“弱” $ ^{[7]} $。\n\n使用消毒剂对皮肤进行消毒来减少切皮前皮肤病原体负荷，是手术部位皮肤准备的核心原则。高质量证据显示氯己定类消毒剂在成人患者中有降低SSI风险的优势 $ ^{[27-28]} $。由于新生儿皮肤容易受到灼伤，临床最初将其应用于新生儿群体时存在一些犹豫。最近的一项前瞻性质量改进计划研究显示，以氯己定类消毒剂为基础的婴儿（出生时胎龄＞35周，体重＞1500 g）皮肤制剂使用时未发生任何皮肤不良反应 $ ^{[29]} $。\n\n《小儿围手术期液体和输血管理指南（2014）》 $ ^{[50]} $指出，新生儿术中应使用含糖1.0%～2.5%的葡萄糖维持液，并监测血糖。早产儿、脓毒血症新生儿、接受全肠外营养患儿和母亲患有糖尿病的患儿，术中可用2.5%～5.0%葡萄糖溶液，同时监测血糖水平，避免单次静脉输注高渗葡萄糖；而术前已输注含糖液的早产儿和新生儿术中应继续输注含糖液。\n\n[1] Engelman DT, Ben Ali W, Williams JB, et al. Guidelines for perioperative care in cardiac surgery: Enhanced Recovery After Surgery Society recommendations[J]. JAMA Surg, 2019, 154(8): 755-766. DOI: 10.1001/jamasurg.2019.1153.\n\n[29] Carr S, Gogal C, Afshar K, et al. Optimizing skin antisepsis for neonatal surgery: a quality improvement initiative[J]. J Pediatr Surg, 2022, 57(7): 1235-1241. DOI: 10.1016/j.jpedsurg.2022.02.027.\n\n[52] Lopriore E. Updates in red blood cell and platelet transfusions in preterm neonates[J]. Am J Perinatol, 2019, 36(s02): S37-S40. DOI: 10.1055/s-0039-1691775.\n\nDOI: 10.3760/cma.j.cn421158-20240909-00390\n\n我国卫生行业标准《WS/T 367-2012 医疗机构消毒技术规范》 $ ^{[30]} $指出，适用于手术部位皮肤消毒的液体消毒剂有碘伏、碘酊、氯己定类等。2022年王建军 $ ^{[31]} $发表于《中国卫生标准管理》的研究显示，2%葡萄糖酸氯己定消毒效果优于5%聚维酮碘，可显著降低新生儿SSI发生率。指南基于最新的循证医学证据，从使用安全性和有效性出发，推荐优先使用氯己定类消毒剂。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 8,
+      "score" : 0.07573339343070984
+    }, {
+      "lane" : "dense",
+      "rank" : 19,
+      "score" : 0.7351503652513515
+    }, {
+      "lane" : "rrf",
+      "rank" : 5,
+      "score" : 0.013272524199553238
+    }, {
+      "lane" : "rerank",
+      "rank" : 19,
+      "score" : 0.9823369979858398
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#16",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n91121. DOI: 10.1542/peds.2019-1121.\n\n[37] Kannojiya DP, Gautam S, Srivastava VK, et al. A comparative study of the ProSeal laryngeal mask airway versus endotracheal\n\n10.1016/j.jpedsurg.2021.12.045.\n\n加速康复外科(enhanced recovery after surgery, ERAS)理念和技术已在超过20种外科手术群体中得到广泛应用并形成指南 $ ^{[1-4]} $。在成人患者中，ERAS管理方案已明确展现出减少并发症发生率、缩短住院时间（且不增加再入院率）、降低医疗费用等优势 $ ^{[5]} $。\n\n减少禁食以降低分解代谢反应是ERAS的核心组成部分 $ ^{[12]} $。目前麻醉指南也已逐渐表明，术前饮食造成食物反流、引起窒息的风险不高，甚至允许患儿术前1 h摄入清饮料 $ ^{[13-15]} $。新生儿能量储备较少，长时间禁食对新生儿影响较大，指南推荐尽量减少禁食。但指南并未明确具体饮食摄入量，各医疗团队可以以推荐意见为原则制定具体实施方案，减少禁食时间，鼓励术前摄入清饮料。\n\n早期拔管与降低术后并发症发生率、缩短NICU时间和住院时间有关 $ ^{[39]} $。在接受非心脏手术气管插管的新生儿中，早期（手术后24 h内）拔管的新生儿呼吸不良事件较低，住院时间较短 $ ^{[40]} $。鉴于影响再插管的因素较多，鼓励NICU制定相关方案，以便患儿状态允许时尽早拔管。\n\n推荐意见15：制定并实施术后喂养方案，促进早期肠内营养的引入和推进。（证据质量：低；推荐强度：弱）\n\n[10] Guidash JC, Berman L, Panagos PG, et al. Engaging frontline providers prevents hypothermia and improves communication in the postoperative neonate[J]. Adv Neonatal Care, 2021, 21(5):379-386. DOI: 10.1097/anc.0000000000000839.\n\ntube in neonates with anorectal malformations[J]. Cureus, 2021, 13(7):e16798. DOI: 10.7759/cureus.16798.\n\n[60] Ekingen G, Ceran C, Guvenc BH, et al. Early enteral feeding in newborn surgical patients[J]. Nutrition, 2005, 21(2): 142 - 146. DOI: 10.1016/j.nut.2004.10.003.\n\n儿童患者，尤其是新生儿，更容易受到手术创伤和应激反应的打击。当前多数ERAS指南仅针对成人患者，直接将相关指南应用到新生儿群体中并不合适，因此有必要为新生儿群体提供基于循证医学证据支持的ERAS方案。在2020年，仅有ERAS协会颁布的《新生儿肠道手术ERAS指南》 $ ^{[4]} $被用于新生儿的围手术期管理。新生儿重症监护治疗病房（neonatal intensive care unit，NICU）中需要手术的新生儿虽病因不一，但他们在围手术期管理上仍有诸多共同点，可制定广泛适用于该群体的ERAS指南来减轻围手术期的创伤应激。ERAS协会参考并重新评估了2020版《新生儿肠道手术ERAS指南》 $ ^{[4]} $，更新和补充了相关条款，并最终在JAMA Surgery发布了2024版《加速康复外科协会新生儿围手术期管理指南》 $ ^{[6]} $（以下简称“指南”），以适用于更广泛的新生儿外科手术人群。该指南在NICU内实施，旨在为多学科和多专业的医疗团队创建一套科学的新生儿围手术期管理模式和规范。现对该指南进行解读，为国内临床应用提供参考。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 6,
+      "score" : 0.07607617974281311
+    }, {
+      "lane" : "rerank",
+      "rank" : 18,
+      "score" : 0.9839892983436584
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#7",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n[28] Chen S, Chen JW, Guo B, et al. Preoperative antisepsis with chlorhexidine versus povidone-iodine for the prevention of surgical site infection: a systematic review and meta-analysis[J]. World J Surg, 2020, 44(5): 1412-1424. DOI: 10.1007/s00268-020-05384-7.\n\n[51] Goobie SM, Faraoni D, Zurakowski D, et al. Association of preoperative anemia with postoperative mortality in neonates[J]. JAMA Pediatr, 2016, 170(9):855-862. DOI: 10.1001/jamapediatrics.2016.1032.\n\n【关键词】围手术期医护；加速康复外科；新生儿重症监护治疗病房；新生儿；解读\n\n指南使用改进的Delphi法来创建ERAS相关管理措施和(或)条目，对于超过70%GDC成员同意的措施和(或)条目，形成最终的主题和推荐意见。指南在2020版《新生儿肠道手术ERAS指南》基础上，重点检索2017年至2022年Ovid Medline数据库中更新的英文文献，并重新评估2020年的推荐意见，以适用于更广泛的新生儿手术群体。依据推荐分级的评价、制定和评估(grading of recommendations, assessment, development, evaluation; GRADE)系统，对纳入措施和(或)条目的证据质量和推荐强度进行评估分级，证据质量分为“高”“中”“低”，推荐强度分为“强”和“弱” $ ^{[7]} $。\n\n使用消毒剂对皮肤进行消毒来减少切皮前皮肤病原体负荷，是手术部位皮肤准备的核心原则。高质量证据显示氯己定类消毒剂在成人患者中有降低SSI风险的优势 $ ^{[27-28]} $。由于新生儿皮肤容易受到灼伤，临床最初将其应用于新生儿群体时存在一些犹豫。最近的一项前瞻性质量改进计划研究显示，以氯己定类消毒剂为基础的婴儿（出生时胎龄＞35周，体重＞1500 g）皮肤制剂使用时未发生任何皮肤不良反应 $ ^{[29]} $。\n\n《小儿围手术期液体和输血管理指南（2014）》 $ ^{[50]} $指出，新生儿术中应使用含糖1.0%～2.5%的葡萄糖维持液，并监测血糖。早产儿、脓毒血症新生儿、接受全肠外营养患儿和母亲患有糖尿病的患儿，术中可用2.5%～5.0%葡萄糖溶液，同时监测血糖水平，避免单次静脉输注高渗葡萄糖；而术前已输注含糖液的早产儿和新生儿术中应继续输注含糖液。\n\n[1] Engelman DT, Ben Ali W, Williams JB, et al. Guidelines for perioperative care in cardiac surgery: Enhanced Recovery After Surgery Society recommendations[J]. JAMA Surg, 2019, 154(8): 755-766. DOI: 10.1001/jamasurg.2019.1153.\n\n[29] Carr S, Gogal C, Afshar K, et al. Optimizing skin antisepsis for neonatal surgery: a quality improvement initiative[J]. J Pediatr Surg, 2022, 57(7): 1235-1241. DOI: 10.1016/j.jpedsurg.2022.02.027.\n\n[52] Lopriore E. Updates in red blood cell and platelet transfusions in preterm neonates[J]. Am J Perinatol, 2019, 36(s02): S37-S40. DOI: 10.1055/s-0039-1691775.\n\nDOI: 10.3760/cma.j.cn421158-20240909-00390\n\n我国卫生行业标准《WS/T 367-2012 医疗机构消毒技术规范》 $ ^{[30]} $指出，适用于手术部位皮肤消毒的液体消毒剂有碘伏、碘酊、氯己定类等。2022年王建军 $ ^{[31]} $发表于《中国卫生标准管理》的研究显示，2%葡萄糖酸氯己定消毒效果优于5%聚维酮碘，可显著降低新生儿SSI发生率。指南基于最新的循证医学证据，从使用安全性和有效性出发，推荐优先使用氯己定类消毒剂。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 7,
+      "score" : 0.07573339343070984
+    }, {
+      "lane" : "dense",
+      "rank" : 20,
+      "score" : 0.7351503652513515
+    }, {
+      "lane" : "rrf",
+      "rank" : 6,
+      "score" : 0.013227611940298506
+    }, {
+      "lane" : "rerank",
+      "rank" : 20,
+      "score" : 0.9823369979858398
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#22",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n出院前家长接受照护培训可以提高其护理技能和心理准备程度，降低再入院率 $ ^{[69-70]} $。\n\n[14] Rosen D, Gamble J, Matava C, et al. Canadian Pediatric Anesthesia Society statement on clear fluid fasting for elective pediatric anesthesia[J]. Can J Anesth Can D'anesthésie, 2019, 66(8):991-992. DOI: 10.1007/s12630-019-01382-z.\n\n41] Wakimoto Y, Burjonrappa S. Enhanced recovery after surgery (ERAS) protocols in neonates should focus on the respiratory tract[J]. Pediatr Surg Int, 2019, 35(6): 635-642. DOI: 10.1007/s00383-019-04437-w.\n\n[64] Lagerquist E, Al-Haddad BJS, Irvine J, et al. Feeding volume advancement in preterm neonates: a level 4 neonatal intensive care unit quality improvement initiative[J]. Nutr Clin Pract, 2023, 38(5): 1175-1180. DOI: 10.1002/ncp.10992.\n\n（四）预防性抗菌药物的使用\n\n新生儿发生低血糖或高血糖的风险高，应适当补充含糖液体及钠、钾电解质，同时注意监测患儿血糖。术中优先选用含葡萄糖的等渗溶液，当晶体液",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 7,
+      "score" : 0.7618326856890596
+    }, {
+      "lane" : "rrf",
+      "rank" : 13,
+      "score" : 0.01044776119402985
+    }, {
+      "lane" : "rerank",
+      "rank" : 13,
+      "score" : 0.984281599521637
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#22",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n出院前家长接受照护培训可以提高其护理技能和心理准备程度，降低再入院率 $ ^{[69-70]} $。\n\n[14] Rosen D, Gamble J, Matava C, et al. Canadian Pediatric Anesthesia Society statement on clear fluid fasting for elective pediatric anesthesia[J]. Can J Anesth Can D'anesthésie, 2019, 66(8):991-992. DOI: 10.1007/s12630-019-01382-z.\n\n41] Wakimoto Y, Burjonrappa S. Enhanced recovery after surgery (ERAS) protocols in neonates should focus on the respiratory tract[J]. Pediatr Surg Int, 2019, 35(6): 635-642. DOI: 10.1007/s00383-019-04437-w.\n\n[64] Lagerquist E, Al-Haddad BJS, Irvine J, et al. Feeding volume advancement in preterm neonates: a level 4 neonatal intensive care unit quality improvement initiative[J]. Nutr Clin Pract, 2023, 38(5): 1175-1180. DOI: 10.1002/ncp.10992.\n\n（四）预防性抗菌药物的使用\n\n新生儿发生低血糖或高血糖的风险高，应适当补充含糖液体及钠、钾电解质，同时注意监测患儿血糖。术中优先选用含葡萄糖的等渗溶液，当晶体液",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 8,
+      "score" : 0.761060535907767
+    }, {
+      "lane" : "rrf",
+      "rank" : 14,
+      "score" : 0.010294117647058823
+    }, {
+      "lane" : "rerank",
+      "rank" : 14,
+      "score" : 0.984281599521637
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#19",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n气管插管拔除后，较麻醉诱导及气管插管时，患儿更容易发生与气道相关的不良事件。拔管前需评估该患儿拔管的风险，若存在严重气管结构畸形、术中气道恶化、术后气道操作受限等高风险因素，可考虑延迟拔管，尽可能降低拔管后再次插管的概率。新生儿宜在完全清醒下拔管，拔管后需密切观察通气情况，维持气道通畅，防止气道梗阻和反流误吸 $ ^{[41-42]} $\n\n早期肠内喂养可以减少患儿的住院时间和感染的发生率 $ ^{[60-61]} $。指南适用的患儿个体差异较大，故指南对于术后喂养的早期时间没有提出明确、具体的建议。多项研究支持术后结构化喂养方案可使肠道尽快耐受肠内营养、减少肠衰竭等相关肝病的发生率 $ ^{[62-64]} $。建议采用滋养型、标准化的喂养方案，推进全肠内喂养，并尽量避免因医生的个人观念而改变方案。建议各医疗团队基于指南制定早期喂养方案，更快实现肠内喂养目标，减少肠外营养时间和中心静脉导管的使用。\n\n[11] Brodsky D, Gupta M, Quinn M, et al. Building collaborative teams in neonatal intensive care[J]. BMJ Qual Saf, 2013, 22(5): 374-382. DOI: 10.1136/bmjqs-2012-000909.\n\n[38] Zhang Q, Zhao H, Feng Y. Laryngeal mask airway with pressure support ventilation vs. endotracheal tube with pressure controlled ventilation in preterm infants undergoing ROP surgery: a propensity score matching analysis of perioperative complications[J]. J Clin Anesth, 2019, 57: 141 - 142. DOI: 10.1016/j.jclinane.2019.04.001.\n\n[61] Gungi RPG, Rao JVS, Aziz A, et al. Early enteral nutrition in neonates following abdominal surgery[J]. J Neonat Surg, 2018, 7(2):21. DOI:10.21699/jns.v7i2.740.\n\n推荐意见3：术中持续监测核心体温，采取预防措施防止体温过低（＜36.5℃）；在转出NICU接受手术前即开始维持正常体温。（证据质量：中；推荐强度：强）\n\n推荐意见10：精准补液以维持组织血液灌注，防止患儿出现低血容量、液体超负荷和低钠血症。（证据质量：中；推荐强度：弱）\n\n[12] Ljungqvist O, Søreide E. Preoperative fasting[J]. Br J Surg, 2003, 90(4): 400-406. DOI: 10.1002/bjs.4066.\n\n[39] Su MP, Hu PY, Lin JY, et al. Comparison of laryngeal mask airway and endotracheal tube in preterm neonates receiving general anesthesia for inguinal hernia surgery: a retrospective study[J]. BMC Anesthesiol, 2021, 21(1): 195. DOI: 10.1186/s12871-021-01418-2.\n\n[62] Shakeel F, Newkirk M, Sellers A, et al. Postoperative feeding guidelines improve outcomes in surgical infants[J]. JPEN J Parenter Enteral Nutr, 2020, 44(6): 1047-1056. DOI: 10.1002/jpen.1726.\n\n仲梁晋孝全杂志社\n\n与正常体温新生儿相比，围手术期低体温患儿容易发生呼吸系统不良事件，需要加强体温调节、呼吸调节和心脏干预 $ ^{[16]} $。此外，低体温还与伤口愈合延迟、切口感染风险增加、凝血功能障碍、麻醉苏醒延迟等围手术期并发症密切相关。\n\n（七）液体管理\n\n推荐意见16：在入院初期，鼓励家长动手护理和进行有目的的实践，以满足患儿术后护理的需求。提高父母关于患儿疾病的护理知识、技能和信心，承担照护主导作用，帮助护理人员做好安全过渡或从NICU转出的准备。（证据质量：高；推荐强度：强）\n\n[13] Frykholm P, Disma N, Andersson H, et al. Pre-operative fasting in children: a guideline from the European Society of Anaesthesiology and Intensive Care[J]. Eur J Anaesthesiol, 2022, 39(1): 425. DOI: 10.1097/eja.0000000000001599.\n\n[40] Harris KC, Holowachuk S, Pitfield S, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 9,
+      "score" : 0.0734337717294693
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#19",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n气管插管拔除后，较麻醉诱导及气管插管时，患儿更容易发生与气道相关的不良事件。拔管前需评估该患儿拔管的风险，若存在严重气管结构畸形、术中气道恶化、术后气道操作受限等高风险因素，可考虑延迟拔管，尽可能降低拔管后再次插管的概率。新生儿宜在完全清醒下拔管，拔管后需密切观察通气情况，维持气道通畅，防止气道梗阻和反流误吸 $ ^{[41-42]} $\n\n早期肠内喂养可以减少患儿的住院时间和感染的发生率 $ ^{[60-61]} $。指南适用的患儿个体差异较大，故指南对于术后喂养的早期时间没有提出明确、具体的建议。多项研究支持术后结构化喂养方案可使肠道尽快耐受肠内营养、减少肠衰竭等相关肝病的发生率 $ ^{[62-64]} $。建议采用滋养型、标准化的喂养方案，推进全肠内喂养，并尽量避免因医生的个人观念而改变方案。建议各医疗团队基于指南制定早期喂养方案，更快实现肠内喂养目标，减少肠外营养时间和中心静脉导管的使用。\n\n[11] Brodsky D, Gupta M, Quinn M, et al. Building collaborative teams in neonatal intensive care[J]. BMJ Qual Saf, 2013, 22(5): 374-382. DOI: 10.1136/bmjqs-2012-000909.\n\n[38] Zhang Q, Zhao H, Feng Y. Laryngeal mask airway with pressure support ventilation vs. endotracheal tube with pressure controlled ventilation in preterm infants undergoing ROP surgery: a propensity score matching analysis of perioperative complications[J]. J Clin Anesth, 2019, 57: 141 - 142. DOI: 10.1016/j.jclinane.2019.04.001.\n\n[61] Gungi RPG, Rao JVS, Aziz A, et al. Early enteral nutrition in neonates following abdominal surgery[J]. J Neonat Surg, 2018, 7(2):21. DOI:10.21699/jns.v7i2.740.\n\n推荐意见3：术中持续监测核心体温，采取预防措施防止体温过低（＜36.5℃）；在转出NICU接受手术前即开始维持正常体温。（证据质量：中；推荐强度：强）\n\n推荐意见10：精准补液以维持组织血液灌注，防止患儿出现低血容量、液体超负荷和低钠血症。（证据质量：中；推荐强度：弱）\n\n[12] Ljungqvist O, Søreide E. Preoperative fasting[J]. Br J Surg, 2003, 90(4): 400-406. DOI: 10.1002/bjs.4066.\n\n[39] Su MP, Hu PY, Lin JY, et al. Comparison of laryngeal mask airway and endotracheal tube in preterm neonates receiving general anesthesia for inguinal hernia surgery: a retrospective study[J]. BMC Anesthesiol, 2021, 21(1): 195. DOI: 10.1186/s12871-021-01418-2.\n\n[62] Shakeel F, Newkirk M, Sellers A, et al. Postoperative feeding guidelines improve outcomes in surgical infants[J]. JPEN J Parenter Enteral Nutr, 2020, 44(6): 1047-1056. DOI: 10.1002/jpen.1726.\n\n仲梁晋孝全杂志社\n\n与正常体温新生儿相比，围手术期低体温患儿容易发生呼吸系统不良事件，需要加强体温调节、呼吸调节和心脏干预 $ ^{[16]} $。此外，低体温还与伤口愈合延迟、切口感染风险增加、凝血功能障碍、麻醉苏醒延迟等围手术期并发症密切相关。\n\n（七）液体管理\n\n推荐意见16：在入院初期，鼓励家长动手护理和进行有目的的实践，以满足患儿术后护理的需求。提高父母关于患儿疾病的护理知识、技能和信心，承担照护主导作用，帮助护理人员做好安全过渡或从NICU转出的准备。（证据质量：高；推荐强度：强）\n\n[13] Frykholm P, Disma N, Andersson H, et al. Pre-operative fasting in children: a guideline from the European Society of Anaesthesiology and Intensive Care[J]. Eur J Anaesthesiol, 2022, 39(1): 425. DOI: 10.1097/eja.0000000000001599.\n\n[40] Harris KC, Holowachuk S, Pitfield S, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 10,
+      "score" : 0.0734337717294693
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#20",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n：强）\n\n[13] Frykholm P, Disma N, Andersson H, et al. Pre-operative fasting in children: a guideline from the European Society of Anaesthesiology and Intensive Care[J]. Eur J Anaesthesiol, 2022, 39(1): 425. DOI: 10.1097/eja.0000000000001599.\n\n[40] Harris KC, Holowachuk S, Pitfield S, et al. Should early extubation be the goal for children after congenital cardiac surgery? [J]. J Thorac Cardiovasc Surg, 2014, 148(6): 2642 - 2648. DOI: 10.1016/j.jtcvs.2014.06.093.\n\n[63] Shores DR, Alaish SM, Aucott SW, et al. Postoperative enteral nutrition guidelines reduce the risk of intestinal failure - associated liver disease in surgical infants[J]. J Pediatr, 2018, 195: 140-147. DOI: 10.1016/j.jpeds.2017.11.058.\n\nChinese Medical Association Publishing House 版权所有 ©2023\n\n建议维持新生儿中心体温不低于 $ 36.5^{\\circ}C $。可采取的常用保温措施包括使用保温毯，将消毒液、冲洗液、静脉输入液体等加温至 $ 37^{\\circ}C $，减少体表及内脏器官的暴露等。整个围手术期应动态连续监测体温。术中可持续或每隔 $ 15\\sim30\\ min $监测体温1次，术后在麻醉后监测治疗室内仍应持续监测体温，以评估术中体温保护措施的效果，并为后续治疗提供参考。新生儿转运阶段通常是热量丢失的重要时期，围手术期的标准化转运有助于维持正常体温 $ ^{[9-10,17-19]} $。多个前瞻性研究表明，需要采取多种保温和主动升温方法来防止转运期间和在手术室发生低体温 $ ^{[9,19]} $。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 13,
+      "score" : 0.7569710918630524
+    }, {
+      "lane" : "rrf",
+      "rank" : 15,
+      "score" : 0.00958904109589041
+    }, {
+      "lane" : "rerank",
+      "rank" : 11,
+      "score" : 0.9865177273750305
+    } ]
+  }, {
+    "chunkId" : "ui-d0fdcc2e#17",
+    "docId" : "ui-d0fdcc2e",
+    "content" : "## • 指南与共识 •\n## 肾脏移植受者术后切口并发症 临床诊疗指南\n风险降 低约 70%[28]。鉴于上述证据，除非手术部位或受者 情况不宜（如在黏膜部位操作、对 CHG 或酒精过 敏），术前皮肤消毒应以 CHG⁃酒精制剂为首选方 案。标准用法为将含醇 CHG 消毒液均匀涂擦于手 术区域皮肤并作用足够时间（≥2 min）直至自然风 干，以形成持久抗菌屏障；若含醇制剂禁用于特定手 术部位，则可改用不含酒精的皮肤消毒剂（如水溶性 碘伏）替代。\n\n临床问题 8：肾脏移植术中及围手术期如何预 防切口感染?\n\n推荐意见10：建议严格无菌操作，精细手术，彻 底止血，严密缝合切口各层及冲洗切口，尽量减少术 中出血及输血（推荐强度D，证据等级5）。\n\n保持血糖水平稳定，围手术期餐后 2 h 血糖均应控 制在 200 mg/dl（11. 1 mmol/L）以下（推荐强度 A， 证据等级1a）。\n\n推荐意见 13：建议保持引流管通畅，及时评估 引流管状况，条件允许情况下尽早拔除（推荐强度\n\n![](肾脏移植受者术后切口并发症临床诊疗指南_images/imageFile10.png)\n\n266\n\nD，证据等级5）。 推荐意见说明： 切口感染是肾脏移植受者术后早期感染的主要\n\n指南，维持患者的正常体温非常重要。然而，关于如 何及何时实施保温措施、设定体温的下限，这些指南 并未提供详细指导。NICE指南则提供了更为具体 的操作指导，要求在低温手术中采取一定的预防和 处理措施，主要措施包括：\n\n形式，是导致受者术后住院时间延长和死亡的重要 原因，发生率高于普通手术患者，需引起足够重视， 建议在围手术期进行预防性抗感染治疗。肾脏移植 术属于清洁⁃污染手术，由于供者条件复杂，对接受 有潜在感染供肾的受者，建议根据供者感染情况、受 者实际状况、免疫诱导措施及所在移植医院耐药菌 的流行病学特征等因素综合判断，制定个体化感染 预防方案并适度升级强化[30]。手术中应严格无菌操 作，精细手术，彻底止血，严密缝合切口各层，尽量减 少术中出血及输血；术中切口冲洗指关闭切口前使 用液体冲洗开放伤口表面，通过物理方式去除组织 碎屑、表面细菌和体液，达到减少切口感染风险的目 的。\n\n术前阶段：在患者离开病房前1 h内测量并记录 体温，如果体温低于 36. 0°C，且在临床情况允许的 条件下，应在病房或急诊科开始主动保温；如果体温 在 36. 0°C 及以上，且不会延误紧急手术，建议在麻 醉诱导前至少30 min开始主动保温。\n\n术中阶段：在麻醉诱导前测量并记录体温，然后 每30 min监测1次，直至手术结束；患者暴露时的手 术室环境温度应至少保持在 21°C；使用强制空气加 温设备进行主动保温，特别是对于预计麻醉时间超 过 30 min 的患者；输注的静脉液体（500 ml及以上） 和血液制品应使用加温设备加热至37°C。\n\n![](肾脏移植受者术后切口并发症临床诊疗指南_images/imageFile11.png)\n\n在围手术期，不论受者是否患有糖尿病，都应将 餐后2 h血糖控制在200 mg/dl（11. 1 mmol/L）以下， 但尚未有随机对照研究确定更严格的血糖控制范围、 最佳时机和给药途径。CDC 的研究发现，在 80~ 100 mg/dl（4. 4~5. 6 mmol/L）、80~130 mg/dl（4. 4~ 7. 2 mmol/L）和160~200 mg/dl（8. 9~11. 1 mmol/L）\n\n术后阶段：在恢复室测量并记录患者的体温，确 保体温达到36. 0°C或以上后再转移至病房；返回病 房后，继续监测体温，并根据需要提供保温措施，确 保患者保持舒适的温暖状态。\n\n这些措施旨在通过主动和被动保温策略，预防 和管理围手术期的非预期低体温，减少相关并发症 的发生[37]。SHEA指南明确提出了在围手术期要保 持患者的体温在 35. 5℃以上[38]，但并没有具体说明 采取哪些措施来实现这一目标。因此，在术中采取 适当的保温措施，如使用温暖的被褥、床上加热设备 等，以确保患者的体温维持在正常范围内，是预防切 口感染的一项重要措施[39]。\n\n范围内的血糖控制效果对感染率差异无统计学意 义[31]。一些大规模心脏手术队列研究表明，术后强 化血糖控制可以降低切口感染的风险，尤其是严重 并发症如胸骨后切口感染的发生。然而，对于非糖 尿病患者，常规使用胰岛素控制术后血糖到正常范 围的证据有限[32]。因此，英国国家卫生和临床技术 优化研究所（National Institute for Health and Clini⁃ cal Excellence，NICE）指南建议对于未患有糖尿病 的受者人群，不常规使用胰岛素控制血糖[33]。\n\n术中把引流管放置于合适的位置，术后保持引 流管通畅，及时评估引流管状况，条件允许情况下尽 早拔除引流管，也是预防术后切口感染的方法。即 使大部分中心选择在肾脏移植术后放置引流管，但 有研究表明，引流管虽然可以使移植区域组织液积 聚得到明显改善，但是否放置引流管与切口相关并 发症的发生率无明显联系[40]。\n\n根据 SHEA等机构联合发布的指南，对于气管 插管的患者，建议在手术开始时给予高流量吸氧，并 且在术后的 2~6 h 内保持吸氧；同时强调只有在保 持正常体温和充足血容量的情况下，高流量吸氧才 能发挥最佳效果[23]。上述针对高流量吸氧的结论\n\n临床问题9：肾脏移植受者切口感染如何处理? 推荐意见 14：建议积极外科引流、清创和解除\n\n（即术中气管插管机械通气患者术后立即应用可能 获益）需谨慎推广至合并肺部疾病的受者群体。高 氧暴露（吸氧条件下 SpO2>90%）可能造成此类患 者肺部损伤[34]。\n\n尿漏，治疗肾脏移植受者切口感染（推荐强度 D，证 据等级5）。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 11,
+      "score" : 0.07206471264362335
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#20",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n：强）\n\n[13] Frykholm P, Disma N, Andersson H, et al. Pre-operative fasting in children: a guideline from the European Society of Anaesthesiology and Intensive Care[J]. Eur J Anaesthesiol, 2022, 39(1): 425. DOI: 10.1097/eja.0000000000001599.\n\n[40] Harris KC, Holowachuk S, Pitfield S, et al. Should early extubation be the goal for children after congenital cardiac surgery? [J]. J Thorac Cardiovasc Surg, 2014, 148(6): 2642 - 2648. DOI: 10.1016/j.jtcvs.2014.06.093.\n\n[63] Shores DR, Alaish SM, Aucott SW, et al. Postoperative enteral nutrition guidelines reduce the risk of intestinal failure - associated liver disease in surgical infants[J]. J Pediatr, 2018, 195: 140-147. DOI: 10.1016/j.jpeds.2017.11.058.\n\nChinese Medical Association Publishing House 版权所有 ©2023\n\n建议维持新生儿中心体温不低于 $ 36.5^{\\circ}C $。可采取的常用保温措施包括使用保温毯，将消毒液、冲洗液、静脉输入液体等加温至 $ 37^{\\circ}C $，减少体表及内脏器官的暴露等。整个围手术期应动态连续监测体温。术中可持续或每隔 $ 15\\sim30\\ min $监测体温1次，术后在麻醉后监测治疗室内仍应持续监测体温，以评估术中体温保护措施的效果，并为后续治疗提供参考。新生儿转运阶段通常是热量丢失的重要时期，围手术期的标准化转运有助于维持正常体温 $ ^{[9-10,17-19]} $。多个前瞻性研究表明，需要采取多种保温和主动升温方法来防止转运期间和在手术室发生低体温 $ ^{[9,19]} $。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 14,
+      "score" : 0.7560577101776308
+    }, {
+      "lane" : "rrf",
+      "rank" : 16,
+      "score" : 0.009459459459459458
+    }, {
+      "lane" : "rerank",
+      "rank" : 12,
+      "score" : 0.9865177273750305
+    } ]
+  }, {
+    "chunkId" : "ui-d0fdcc2e#5",
+    "docId" : "ui-d0fdcc2e",
+    "content" : "## • 指南与共识 •\n风险降 低约 70%[28]。鉴于上述证据，除非手术部位或受者 情况不宜（如在黏膜部位操作、对 CHG 或酒精过 敏），术前皮肤消毒应以 CHG⁃酒精制剂为首选方 案。标准用法为将含醇 CHG 消毒液均匀涂擦于手 术区域皮肤并作用足够时间（≥2 min）直至自然风 干，以形成持久抗菌屏障；若含醇制剂禁用于特定手 术部位，则可改用不含酒精的皮肤消毒剂（如水溶性 碘伏）替代。\n\n临床问题 8：肾脏移植术中及围手术期如何预 防切口感染?\n\n推荐意见10：建议严格无菌操作，精细手术，彻 底止血，严密缝合切口各层及冲洗切口，尽量减少术 中出血及输血（推荐强度D，证据等级5）。\n\n保持血糖水平稳定，围手术期餐后 2 h 血糖均应控 制在 200 mg/dl（11. 1 mmol/L）以下（推荐强度 A， 证据等级1a）。\n\n推荐意见 13：建议保持引流管通畅，及时评估 引流管状况，条件允许情况下尽早拔除（推荐强度\n\n![](肾脏移植受者术后切口并发症临床诊疗指南_images/imageFile10.png)\n\n266\n\nD，证据等级5）。 推荐意见说明： 切口感染是肾脏移植受者术后早期感染的主要\n\n指南，维持患者的正常体温非常重要。然而，关于如 何及何时实施保温措施、设定体温的下限，这些指南 并未提供详细指导。NICE指南则提供了更为具体 的操作指导，要求在低温手术中采取一定的预防和 处理措施，主要措施包括：\n\n形式，是导致受者术后住院时间延长和死亡的重要 原因，发生率高于普通手术患者，需引起足够重视， 建议在围手术期进行预防性抗感染治疗。肾脏移植 术属于清洁⁃污染手术，由于供者条件复杂，对接受 有潜在感染供肾的受者，建议根据供者感染情况、受 者实际状况、免疫诱导措施及所在移植医院耐药菌 的流行病学特征等因素综合判断，制定个体化感染 预防方案并适度升级强化[30]。手术中应严格无菌操 作，精细手术，彻底止血，严密缝合切口各层，尽量减 少术中出血及输血；术中切口冲洗指关闭切口前使 用液体冲洗开放伤口表面，通过物理方式去除组织 碎屑、表面细菌和体液，达到减少切口感染风险的目 的。\n\n术前阶段：在患者离开病房前1 h内测量并记录 体温，如果体温低于 36. 0°C，且在临床情况允许的 条件下，应在病房或急诊科开始主动保温；如果体温 在 36. 0°C 及以上，且不会延误紧急手术，建议在麻 醉诱导前至少30 min开始主动保温。\n\n术中阶段：在麻醉诱导前测量并记录体温，然后 每30 min监测1次，直至手术结束；患者暴露时的手 术室环境温度应至少保持在 21°C；使用强制空气加 温设备进行主动保温，特别是对于预计麻醉时间超 过 30 min 的患者；输注的静脉液体（500 ml及以上） 和血液制品应使用加温设备加热至37°C。\n\n![](肾脏移植受者术后切口并发症临床诊疗指南_images/imageFile11.png)\n\n在围手术期，不论受者是否患有糖尿病，都应将 餐后2 h血糖控制在200 mg/dl（11. 1 mmol/L）以下， 但尚未有随机对照研究确定更严格的血糖控制范围、 最佳时机和给药途径。CDC 的研究发现，在 80~ 100 mg/dl（4. 4~5. 6 mmol/L）、80~130 mg/dl（4. 4~ 7. 2 mmol/L）和160~200 mg/dl（8. 9~11. 1 mmol/L）\n\n术后阶段：在恢复室测量并记录患者的体温，确 保体温达到36. 0°C或以上后再转移至病房；返回病 房后，继续监测体温，并根据需要提供保温措施，确 保患者保持舒适的温暖状态。\n\n这些措施旨在通过主动和被动保温策略，预防 和管理围手术期的非预期低体温，减少相关并发症 的发生[37]。SHEA指南明确提出了在围手术期要保 持患者的体温在 35. 5℃以上[38]，但并没有具体说明 采取哪些措施来实现这一目标。因此，在术中采取 适当的保温措施，如使用温暖的被褥、床上加热设备 等，以确保患者的体温维持在正常范围内，是预防切 口感染的一项重要措施[39]。\n\n范围内的血糖控制效果对感染率差异无统计学意 义[31]。一些大规模心脏手术队列研究表明，术后强 化血糖控制可以降低切口感染的风险，尤其是严重 并发症如胸骨后切口感染的发生。然而，对于非糖 尿病患者，常规使用胰岛素控制术后血糖到正常范 围的证据有限[32]。因此，英国国家卫生和临床技术 优化研究所（National Institute for Health and Clini⁃ cal Excellence，NICE）指南建议对于未患有糖尿病 的受者人群，不常规使用胰岛素控制血糖[33]。\n\n术中把引流管放置于合适的位置，术后保持引 流管通畅，及时评估引流管状况，条件允许情况下尽 早拔除引流管，也是预防术后切口感染的方法。即 使大部分中心选择在肾脏移植术后放置引流管，但 有研究表明，引流管虽然可以使移植区域组织液积 聚得到明显改善，但是否放置引流管与切口相关并 发症的发生率无明显联系[40]。\n\n根据 SHEA等机构联合发布的指南，对于气管 插管的患者，建议在手术开始时给予高流量吸氧，并 且在术后的 2~6 h 内保持吸氧；同时强调只有在保 持正常体温和充足血容量的情况下，高流量吸氧才 能发挥最佳效果[23]。上述针对高流量吸氧的结论\n\n临床问题9：肾脏移植受者切口感染如何处理? 推荐意见 14：建议积极外科引流、清创和解除\n\n（即术中气管插管机械通气患者术后立即应用可能 获益）需谨慎推广至合并肺部疾病的受者群体。高 氧暴露（吸氧条件下 SpO2>90%）可能造成此类患 者肺部损伤[34]。\n\n尿漏，治疗肾脏移植受者切口感染（推荐强度 D，证 据等级5）。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 12,
+      "score" : 0.07206471264362335
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#21",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n[12] Ljungqvist O, Søreide E. Preoperative fasting[J]. Br J Surg, 2003, 90(4): 400-406. DOI: 10.1002/bjs.4066.\n\n[39] Su MP, Hu PY, Lin JY, et al. Comparison of laryngeal mask airway and endotracheal tube in preterm neonates receiving general anesthesia for inguinal hernia surgery: a retrospective study[J]. BMC Anesthesiol, 2021, 21(1): 195. DOI: 10.1186/s12871-021-01418-2.\n\n[62] Shakeel F, Newkirk M, Sellers A, et al. Postoperative feeding guidelines improve outcomes in surgical infants[J]. JPEN J Parenter Enteral Nutr, 2020, 44(6): 1047-1056. DOI: 10.1002/jpen.1726.\n\n仲梁晋孝全杂志社\n\n与正常体温新生儿相比，围手术期低体温患儿容易发生呼吸系统不良事件，需要加强体温调节、呼吸调节和心脏干预 $ ^{[16]} $。此外，低体温还与伤口愈合延迟、切口感染风险增加、凝血功能障碍、麻醉苏醒延迟等围手术期并发症密切相关。\n\n（七）液体管理\n\n推荐意见16：在入院初期，鼓励家长动手护理和进行有目的的实践，以满足患儿术后护理的需求。提高父母关于患儿疾病的护理知识、技能和信心，承担照护主导作用，帮助护理人员做好安全过渡或从NICU转出的准备。（证据质量：高；推荐强度：强）\n\n[13] Frykholm P, Disma N, Andersson H, et al. Pre-operative fasting in children: a guideline from the European Society of Anaesthesiology and Intensive Care[J]. Eur J Anaesthesiol, 2022, 39(1): 425. DOI: 10.1097/eja.0000000000001599.\n\n[40] Harris KC, Holowachuk S, Pitfield S, et al. Should early extubation be the goal for children after congenital cardiac surgery? [J]. J Thorac Cardiovasc Surg, 2014, 148(6): 2642 - 2648. DOI: 10.1016/j.jtcvs.2014.06.093.\n\n[63] Shores DR, Alaish SM, Aucott SW, et al. Postoperative enteral nutrition guidelines reduce the risk of intestinal failure - associated liver disease in surgical infants[J]. J Pediatr, 2018, 195: 140-147. DOI: 10.1016/j.jpeds.2017.11.058.\n\nChinese Medical Association Publishing House 版权所有 ©2023\n\n建议维持新生儿中心体温不低于 $ 36.5^{\\circ}C $。可采取的常用保温措施包括使用保温毯，将消毒液、冲洗液、静脉输入液体等加温至 $ 37^{\\circ}C $，减少体表及内脏器官的暴露等。整个围手术期应动态连续监测体温。术中可持续或每隔 $ 15\\sim30\\ min $监测体温1次，术后在麻醉后监测治疗室内仍应持续监测体温，以评估术中体温保护措施的效果，并为后续治疗提供参考。新生儿转运阶段通常是热量丢失的重要时期，围手术期的标准化转运有助于维持正常体温 $ ^{[9-10,17-19]} $。多个前瞻性研究表明，需要采取多种保温和主动升温方法来防止转运期间和在手术室发生低体温 $ ^{[9,19]} $。\n\n研究显示以家庭为中心的护理模式与患儿体重增长改善、住院时间缩短和再入院率降低有关 $ ^{[65]} $。许多新生儿病房已开展父母参与护理工作，让父母提供适合患儿发育的感官刺激、参与家庭综合护理等已被证明对患儿有益 $ ^{[66-67]} $。父母应提前接受外科相关护理实践技能的培训，如鼻饲、换药和肠造口护理等，为患儿转出NICU做准备 $ ^{[68]} $。出院前家长接受照护培训可以提高其护理技能和心理准备程度，降低再入院率 $ ^{[69-70]} $。\n\n[14] Rosen D, Gamble J, Matava C, et al. Canadian Pediatric Anesthesia Society statement on clear fluid fasting for elective pediatric anesthesia[J]. Can J Anesth Can D'anesthésie, 2019, 66(8):991-992. DOI: 10.1007/s12630-019-01382-z.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 13,
+      "score" : 0.07186492532491684
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#21",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n[12] Ljungqvist O, Søreide E. Preoperative fasting[J]. Br J Surg, 2003, 90(4): 400-406. DOI: 10.1002/bjs.4066.\n\n[39] Su MP, Hu PY, Lin JY, et al. Comparison of laryngeal mask airway and endotracheal tube in preterm neonates receiving general anesthesia for inguinal hernia surgery: a retrospective study[J]. BMC Anesthesiol, 2021, 21(1): 195. DOI: 10.1186/s12871-021-01418-2.\n\n[62] Shakeel F, Newkirk M, Sellers A, et al. Postoperative feeding guidelines improve outcomes in surgical infants[J]. JPEN J Parenter Enteral Nutr, 2020, 44(6): 1047-1056. DOI: 10.1002/jpen.1726.\n\n仲梁晋孝全杂志社\n\n与正常体温新生儿相比，围手术期低体温患儿容易发生呼吸系统不良事件，需要加强体温调节、呼吸调节和心脏干预 $ ^{[16]} $。此外，低体温还与伤口愈合延迟、切口感染风险增加、凝血功能障碍、麻醉苏醒延迟等围手术期并发症密切相关。\n\n（七）液体管理\n\n推荐意见16：在入院初期，鼓励家长动手护理和进行有目的的实践，以满足患儿术后护理的需求。提高父母关于患儿疾病的护理知识、技能和信心，承担照护主导作用，帮助护理人员做好安全过渡或从NICU转出的准备。（证据质量：高；推荐强度：强）\n\n[13] Frykholm P, Disma N, Andersson H, et al. Pre-operative fasting in children: a guideline from the European Society of Anaesthesiology and Intensive Care[J]. Eur J Anaesthesiol, 2022, 39(1): 425. DOI: 10.1097/eja.0000000000001599.\n\n[40] Harris KC, Holowachuk S, Pitfield S, et al. Should early extubation be the goal for children after congenital cardiac surgery? [J]. J Thorac Cardiovasc Surg, 2014, 148(6): 2642 - 2648. DOI: 10.1016/j.jtcvs.2014.06.093.\n\n[63] Shores DR, Alaish SM, Aucott SW, et al. Postoperative enteral nutrition guidelines reduce the risk of intestinal failure - associated liver disease in surgical infants[J]. J Pediatr, 2018, 195: 140-147. DOI: 10.1016/j.jpeds.2017.11.058.\n\nChinese Medical Association Publishing House 版权所有 ©2023\n\n建议维持新生儿中心体温不低于 $ 36.5^{\\circ}C $。可采取的常用保温措施包括使用保温毯，将消毒液、冲洗液、静脉输入液体等加温至 $ 37^{\\circ}C $，减少体表及内脏器官的暴露等。整个围手术期应动态连续监测体温。术中可持续或每隔 $ 15\\sim30\\ min $监测体温1次，术后在麻醉后监测治疗室内仍应持续监测体温，以评估术中体温保护措施的效果，并为后续治疗提供参考。新生儿转运阶段通常是热量丢失的重要时期，围手术期的标准化转运有助于维持正常体温 $ ^{[9-10,17-19]} $。多个前瞻性研究表明，需要采取多种保温和主动升温方法来防止转运期间和在手术室发生低体温 $ ^{[9,19]} $。\n\n研究显示以家庭为中心的护理模式与患儿体重增长改善、住院时间缩短和再入院率降低有关 $ ^{[65]} $。许多新生儿病房已开展父母参与护理工作，让父母提供适合患儿发育的感官刺激、参与家庭综合护理等已被证明对患儿有益 $ ^{[66-67]} $。父母应提前接受外科相关护理实践技能的培训，如鼻饲、换药和肠造口护理等，为患儿转出NICU做准备 $ ^{[68]} $。出院前家长接受照护培训可以提高其护理技能和心理准备程度，降低再入院率 $ ^{[69-70]} $。\n\n[14] Rosen D, Gamble J, Matava C, et al. Canadian Pediatric Anesthesia Society statement on clear fluid fasting for elective pediatric anesthesia[J]. Can J Anesth Can D'anesthésie, 2019, 66(8):991-992. DOI: 10.1007/s12630-019-01382-z.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 14,
+      "score" : 0.07186492532491684
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#27",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n## 新生儿需要精准的静脉补液，特别是在刚出生的几天内 $ ^{[43-44]} $。已有专家共识指导儿童患者术中补液，但对于新生儿群体尚无指南指导临床诊疗 $ ^{[45]} $。补充的液体应根据患儿术前液体状态、术中应激和体液丢失情况以及尿量来选择，以液体平衡为目标，避免低钠血症。低渗溶液可能会导致新生儿出现低钠血症，需谨慎使用 $ ^{[46]} $。\n## 三、讨论\nDoes family-centred neonatal discharge planning reduce healthcare usage? A before and after study in South West England[J]. BMJ Open, 2016, 6(3): e010752. DOI: 10.1136/bmjopen-2015-010752.\n\n推荐意见5：除需继续接受治疗的患儿，其余患儿术后24 h内停用预防性抗生素。（证据质量：低；推荐强度：弱）\n\n[20] Segal I, Kang C, Albersheim SG, et al. Surgical site infections in infants admitted to the neonatal intensive care unit[J]. J Pediatr Surg, 2014, 49(3): 381-384. DOI: 10.1016/j.jpedsurg.2013.08.001.\n\n[47] Larsson LE, Nilsson K, Niklasson A, et al. Influence of fluid regimens on perioperative blood-glucose concentrations in neonates[J]. Br J Anaesth, 1990, 64(4): 419-424. DOI: 10.1093/bja/64.4.419.\n\n[70] Raines DA. Simulation as part of discharge teaching for parents of infants in the neonatal intensive care unit[J]. MCN Am J Matern Child Nurs, 2017, 42(2):95-100. DOI: 10.1097/nmc.0000000000000312.\n\n手术部位感染（surgical site infection, SSI）是术后并发症发生的主要原因 $ ^{[20]} $。新生儿皮肤、黏膜屏障弱，免疫力低，小日龄及接受腹部手术的新生儿SSI发生率相对更高 $ ^{[21]} $。诸多针对婴儿及年龄稍大患儿的单中心队列研究已经证实术前抗菌药物使用对降低非清洁手术患儿SSI发生率有益 $ ^{[22-25]} $。GDC\n\n[21] Catania VD, Boscarelli A, Lauriti G, et al. Risk factors for surgical site infection in neonates: a systematic review of the literature and meta-analysis[J]. Front Pediatr, 2019, 7:101. DOI: 10.3389/fped.2019.00101.\n\n[48] Agus MS, Asaro LA, Steil GM, et al. Tight glycemic control after pediatric cardiac surgery in high-risk patient populations: a secondary analysis of the safe pediatric euglycemia after cardiac\n\n（收稿日期：2024-09-09）\n\nChinese Medical Association Publishing House 版权所有 版权所有\n\n[22] Battin M, Jamalpuri V, Bough G, et al. Antibiotic prophylaxis and neonatal surgical site infection[J]. J Paediatr Child Health, 2016, 52(9): 913-914. DOI: 10.1111/jpc.13285.\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House\n\n[23] Madden NP, Agrawal M, Brereton RJ, et al. An audit of postoperative sepsis in a neonatal surgical unit[J]. Pediatr Surg Int, 1991, 6(3):185-189. DOI: 10.1007/BF00176065.\n\n[48] Agus MS, Asaro LA, Steil GM, et al. Tight glycemic control after pediatric cardiac surgery in high-risk patient populations: a secondary analysis of the safe pediatric euglycemia after cardiac\n\n（收稿日期：2024-09-09）\n\n[24] Tang XF, Bin X, Qu KY, et al. Antibiotic prophylaxis for surgical wound infections in clean and clean-contaminated surgery: an updated systematic review and meta-analysis[J]. Int J Surg, 2024, 110(9):5818-5832.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 15,
+      "score" : 0.7510786056518768
+    }, {
+      "lane" : "rrf",
+      "rank" : 17,
+      "score" : 0.009333333333333332
+    }, {
+      "lane" : "rerank",
+      "rank" : 15,
+      "score" : 0.9842755198478699
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#27",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n## 新生儿需要精准的静脉补液，特别是在刚出生的几天内 $ ^{[43-44]} $。已有专家共识指导儿童患者术中补液，但对于新生儿群体尚无指南指导临床诊疗 $ ^{[45]} $。补充的液体应根据患儿术前液体状态、术中应激和体液丢失情况以及尿量来选择，以液体平衡为目标，避免低钠血症。低渗溶液可能会导致新生儿出现低钠血症，需谨慎使用 $ ^{[46]} $。\n## 三、讨论\nDoes family-centred neonatal discharge planning reduce healthcare usage? A before and after study in South West England[J]. BMJ Open, 2016, 6(3): e010752. DOI: 10.1136/bmjopen-2015-010752.\n\n推荐意见5：除需继续接受治疗的患儿，其余患儿术后24 h内停用预防性抗生素。（证据质量：低；推荐强度：弱）\n\n[20] Segal I, Kang C, Albersheim SG, et al. Surgical site infections in infants admitted to the neonatal intensive care unit[J]. J Pediatr Surg, 2014, 49(3): 381-384. DOI: 10.1016/j.jpedsurg.2013.08.001.\n\n[47] Larsson LE, Nilsson K, Niklasson A, et al. Influence of fluid regimens on perioperative blood-glucose concentrations in neonates[J]. Br J Anaesth, 1990, 64(4): 419-424. DOI: 10.1093/bja/64.4.419.\n\n[70] Raines DA. Simulation as part of discharge teaching for parents of infants in the neonatal intensive care unit[J]. MCN Am J Matern Child Nurs, 2017, 42(2):95-100. DOI: 10.1097/nmc.0000000000000312.\n\n手术部位感染（surgical site infection, SSI）是术后并发症发生的主要原因 $ ^{[20]} $。新生儿皮肤、黏膜屏障弱，免疫力低，小日龄及接受腹部手术的新生儿SSI发生率相对更高 $ ^{[21]} $。诸多针对婴儿及年龄稍大患儿的单中心队列研究已经证实术前抗菌药物使用对降低非清洁手术患儿SSI发生率有益 $ ^{[22-25]} $。GDC\n\n[21] Catania VD, Boscarelli A, Lauriti G, et al. Risk factors for surgical site infection in neonates: a systematic review of the literature and meta-analysis[J]. Front Pediatr, 2019, 7:101. DOI: 10.3389/fped.2019.00101.\n\n[48] Agus MS, Asaro LA, Steil GM, et al. Tight glycemic control after pediatric cardiac surgery in high-risk patient populations: a secondary analysis of the safe pediatric euglycemia after cardiac\n\n（收稿日期：2024-09-09）\n\nChinese Medical Association Publishing House 版权所有 版权所有\n\n[22] Battin M, Jamalpuri V, Bough G, et al. Antibiotic prophylaxis and neonatal surgical site infection[J]. J Paediatr Child Health, 2016, 52(9): 913-914. DOI: 10.1111/jpc.13285.\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House\n\n[23] Madden NP, Agrawal M, Brereton RJ, et al. An audit of postoperative sepsis in a neonatal surgical unit[J]. Pediatr Surg Int, 1991, 6(3):185-189. DOI: 10.1007/BF00176065.\n\n[48] Agus MS, Asaro LA, Steil GM, et al. Tight glycemic control after pediatric cardiac surgery in high-risk patient populations: a secondary analysis of the safe pediatric euglycemia after cardiac\n\n（收稿日期：2024-09-09）\n\n[24] Tang XF, Bin X, Qu KY, et al. Antibiotic prophylaxis for surgical wound infections in clean and clean-contaminated surgery: an updated systematic review and meta-analysis[J]. Int J Surg, 2024, 110(9):5818-5832.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 16,
+      "score" : 0.7505999207496856
+    }, {
+      "lane" : "rrf",
+      "rank" : 18,
+      "score" : 0.009210526315789473
+    }, {
+      "lane" : "rerank",
+      "rank" : 16,
+      "score" : 0.9842755198478699
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#28",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n## 新生儿需要精准的静脉补液，特别是在刚出生的几天内 $ ^{[43-44]} $。已有专家共识指导儿童患者术中补液，但对于新生儿群体尚无指南指导临床诊疗 $ ^{[45]} $。补充的液体应根据患儿术前液体状态、术中应激和体液丢失情况以及尿量来选择，以液体平衡为目标，避免低钠血症。低渗溶液可能会导致新生儿出现低钠血症，需谨慎使用 $ ^{[46]} $。\n## 三、讨论\nlysis of the safe pediatric euglycemia after cardiac\n\n（收稿日期：2024-09-09）\n\n[24] Tang XF, Bin X, Qu KY, et al. Antibiotic prophylaxis for surgical wound infections in clean and clean-contaminated surgery: an updated systematic review and meta-analysis[J]. Int J Surg, 2024, 110(9):5818-5832. DOI: 10.1097/js9.0000000000001882.\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House\n\n[25] Anjum N, Ren J, Wang G, et al. A randomized control trial of preoperative oral antibiotics as adjunct therapy to systemic antibiotics for preventing surgical site infection in clean contaminated, contaminated, and dirty type of colorectal surgeries[J].\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House\n\n[25] Anjum N, Ren J, Wang G, et al. A randomized control trial of preoperative oral antibiotics as adjunct therapy to systemic antibiotics for preventing surgical site infection in clean contaminated, contaminated, and dirty type of colorectal surgeries[J].\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 17,
+      "score" : 0.7420256493741142
+    }, {
+      "lane" : "rrf",
+      "rank" : 19,
+      "score" : 0.00909090909090909
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#8",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n我国卫生行业标准《WS/T 367-2012 医疗机构消毒技术规范》 $ ^{[30]} $指出，适用于手术部位皮肤消毒的液体消毒剂有碘伏、碘酊、氯己定类等。2022年王建军 $ ^{[31]} $发表于《中国卫生标准管理》的研究显示，2%葡萄糖酸氯己定消毒效果优于5%聚维酮碘，可显著降低新生儿SSI发生率。指南基于最新的循证医学证据，从使用安全性和有效性出发，推荐优先使用氯己定类消毒剂。\n\n[2] Gustafsson UO, Scott MJ, Hubner M, et al. Guidelines for perioperative care in elective colorectal surgery: enhanced recovery after surgery (ERAS®) society recommendations: 2018[J]. World J Surg, 2019, 43(3): 659-695. DOI: 10.1007/s00268-018-4844-y.\n\n[30] 中华人民共和国国家卫生健康委员会. WS/T 367-2012 医疗机构消毒技术规范[S]. 北京：中华人民共和国国家卫生健康委员会，2012.\n\nNational Health Commission of the People's Republic of China. WS/T 367-2012 Technical specifications for disinfection in medical institutions[S]. Beijing: National Health Commission of the People's Republic of China, 2012.\n\n[53] Whyte RK, Jefferies AL. Red blood cell transfusion in newborn infants[J]. Paediatr Child Health, 2014, 19(4): 213 - 217. DOI: 10.1093/pch/19.4.213.\n\nInterpretation of the 2024 edition of “Enhanced Recovery After Surgery (ERAS) Society Recommendations for Neonatal Perioperative Care”\n\n指南适用于生后  $ 28 \\, d $ 内在 NICU 入住期间接受重大、非心脏手术的新生儿，不指定任何与患儿相关的排除因素（如早产、合并症），最终确定 11 个主题，形成 16 条推荐意见。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 17,
+      "score" : 0.0709807276725769
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#8",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n我国卫生行业标准《WS/T 367-2012 医疗机构消毒技术规范》 $ ^{[30]} $指出，适用于手术部位皮肤消毒的液体消毒剂有碘伏、碘酊、氯己定类等。2022年王建军 $ ^{[31]} $发表于《中国卫生标准管理》的研究显示，2%葡萄糖酸氯己定消毒效果优于5%聚维酮碘，可显著降低新生儿SSI发生率。指南基于最新的循证医学证据，从使用安全性和有效性出发，推荐优先使用氯己定类消毒剂。\n\n[2] Gustafsson UO, Scott MJ, Hubner M, et al. Guidelines for perioperative care in elective colorectal surgery: enhanced recovery after surgery (ERAS®) society recommendations: 2018[J]. World J Surg, 2019, 43(3): 659-695. DOI: 10.1007/s00268-018-4844-y.\n\n[30] 中华人民共和国国家卫生健康委员会. WS/T 367-2012 医疗机构消毒技术规范[S]. 北京：中华人民共和国国家卫生健康委员会，2012.\n\nNational Health Commission of the People's Republic of China. WS/T 367-2012 Technical specifications for disinfection in medical institutions[S]. Beijing: National Health Commission of the People's Republic of China, 2012.\n\n[53] Whyte RK, Jefferies AL. Red blood cell transfusion in newborn infants[J]. Paediatr Child Health, 2014, 19(4): 213 - 217. DOI: 10.1093/pch/19.4.213.\n\nInterpretation of the 2024 edition of “Enhanced Recovery After Surgery (ERAS) Society Recommendations for Neonatal Perioperative Care”\n\n指南适用于生后  $ 28 \\, d $ 内在 NICU 入住期间接受重大、非心脏手术的新生儿，不指定任何与患儿相关的排除因素（如早产、合并症），最终确定 11 个主题，形成 16 条推荐意见。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 18,
+      "score" : 0.0709807276725769
+    } ]
+  }, {
+    "chunkId" : "ui-795e46ca#28",
+    "docId" : "ui-795e46ca",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n## （三）体温调节\n## （十一）父母参与照护\n## 新生儿需要精准的静脉补液，特别是在刚出生的几天内 $ ^{[43-44]} $。已有专家共识指导儿童患者术中补液，但对于新生儿群体尚无指南指导临床诊疗 $ ^{[45]} $。补充的液体应根据患儿术前液体状态、术中应激和体液丢失情况以及尿量来选择，以液体平衡为目标，避免低钠血症。低渗溶液可能会导致新生儿出现低钠血症，需谨慎使用 $ ^{[46]} $。\n## 三、讨论\nlysis of the safe pediatric euglycemia after cardiac\n\n（收稿日期：2024-09-09）\n\n[24] Tang XF, Bin X, Qu KY, et al. Antibiotic prophylaxis for surgical wound infections in clean and clean-contaminated surgery: an updated systematic review and meta-analysis[J]. Int J Surg, 2024, 110(9):5818-5832. DOI: 10.1097/js9.0000000000001882.\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House\n\n[25] Anjum N, Ren J, Wang G, et al. A randomized control trial of preoperative oral antibiotics as adjunct therapy to systemic antibiotics for preventing surgical site infection in clean contaminated, contaminated, and dirty type of colorectal surgeries[J].\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House\n\n[25] Anjum N, Ren J, Wang G, et al. A randomized control trial of preoperative oral antibiotics as adjunct therapy to systemic antibiotics for preventing surgical site infection in clean contaminated, contaminated, and dirty type of colorectal surgeries[J].\n\n中华菜学会杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 18,
+      "score" : 0.7410139132754752
+    }, {
+      "lane" : "rrf",
+      "rank" : 20,
+      "score" : 0.008974358974358974
+    } ]
+  }, {
+    "chunkId" : "ui-d4424302#7",
+    "docId" : "ui-d4424302",
+    "content" : "## • 指南与共识 •\n## 2024 版《加速康复外科协会新生儿围手术期 管理指南》解读\n研究已经证实术前抗菌药物使用 对降低非清洁手术患儿 SSI发生率有益[22⁃25]。GDC\n\n（二）术前禁食\n\n推荐意见 2：术前 6 h 和 4 h 分别给新生儿提供 配方奶或母乳（不含母乳强化剂），术前1 h提供清饮\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile4.png)\n\n3\n\n推荐意见8：考虑对体重>3 kg的新生儿使用带 套囊气管插管，以优化通气，降低再插管的风险。考 虑在择期进行的简单手术中使用喉罩，若需要抢救， 麻醉医生可以直接插管进入气道。（证据质量：低；推 荐强度：弱）\n\n建议预防性使用抗生素。国内新生儿术前预防性抗 生素使用选择较为有限，较多药物无新生儿患者的 使用适应证。各医疗团队可结合各中心提供的抗菌 药物品种及相关使用说明，选择适当的抗菌药物。\n\n在接受清洁或清洁⁃污染手术的成人或儿童患 者中，预防性抗生素的扩大使用并未显示可以降低 SSI 的风险[26]。如果由于坏死性小肠结肠炎、感染 源未完全控制等原因需要持续治疗，临床应根据实 际情况制定抗生素使用疗程。在抗菌药物使用过程 中，建议监测患儿血常规、C 反应蛋白、降钙素原等 感染指标，结合患儿临床表现，适时停药，避免过度 使用抗菌药物。\n\n新生儿因意外拔管和随后再次插管的概率很 高[34]。一项非盲随机对照试验比较了NICU中患儿 接受带套囊和未带套囊的气管插管差异，发现使用 带套囊气管插管时，重新插管以寻找合适的插管管 径的次数更少、肺不张发作次数更少，两种插管技术 拔管后并发症差异无统计学意义[35]。而对于择期手 术的新生儿临床上往往选择使用喉罩，喉罩控制气 道后血流动力学变化较小，术后并发症少[36⁃38]。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile5.png)\n\n（五）手术部位皮肤准备\n\n推荐意见9：综合考虑患儿出生胎龄、呼吸衰竭 风险和手术类型等因素，术后尽早拔管。（证据质量： 中；推荐强度：弱）\n\n推荐意见6：出生时胎龄>35周、体重>1 500 g 的新生儿和婴儿使用氯己定类消毒剂进行手术部位 的皮肤准备。（证据质量：高；推荐强度：强）\n\n早期拔管与降低术后并发症发生 率 、缩短 NICU 时间和住院时间有关[39]。在接受非心脏手术 气管插管的新生儿中，早期（手术后 24 h内）拔管的 新生儿呼吸不良事件较低，住院时间较短[40]。鉴于 影响再插管的因素较多，鼓励NICU制定相关方案， 以便患儿状态允许时尽早拔管。\n\n使用消毒剂对皮肤进行消毒来减少切皮前皮肤 病原体负荷，是手术部位皮肤准备的核心原则。高 质量证据显示氯己定类消毒剂在成人患者中有降低 SSI 风险的优势[27⁃28]。由于新生儿皮肤容易受到灼 伤，临床最初将其应用于新生儿群体时存在一些犹 豫。最近的一项前瞻性质量改进计划研究显示，以 氯己定类消毒剂为基础的婴儿（出生时胎龄>35周， 体重>1 500 g）皮肤制剂使用时未发生任何皮肤不 良反应[29]。\n\n气管插管拔除后，较麻醉诱导及气管插管时，患 儿更容易发生与气道相关的不良事件。拔管前需评 估该患儿拔管的风险，若存在严重气管结构畸形、术 中气道恶化、术后气道操作受限等高风险因素，可考 虑延迟拔管，尽可能降低拔管后再次插管的概率。 新生儿宜在完全清醒下拔管，拔管后需密切观察通 气 情 况 ，维 持 气 道 通 畅 ，防 止 气 道 梗 阻 和 反 流 误吸[41⁃42]。\n\n我国卫生行业标准《WS/T 367⁃2012 医疗机构 消毒技术规范》[30]指出，适用于手术部位皮肤消毒的 液体消毒剂有碘伏、碘酊、氯己定类等。2022 年王 建军[31]发表于《中国卫生标准管理》的研究显示，2% 葡萄糖酸氯己定消毒效果优于 5% 聚维酮碘，可显 著降低新生儿SSI发生率。指南基于最新的循证医 学证据，从使用安全性和有效性出发，推荐优先使用 氯己定类消毒剂。\n\n（七）液体管理\n\n推荐意见 10：精准补液以维持组织血液灌注， 防止患儿出现低血容量、液体超负荷和低钠血症。\n\n（证据质量：中；推荐强度：弱）\n\n（六）围手术期机械通气\n\n新生儿需要精准的静脉补液，特别是在刚出生 的几天内[43⁃44]。已有专家共识指导儿童患者术中补 液，但对于新生儿群体尚无指南指导临床诊疗[45]。 补充的液体应根据患儿术前液体状态、术中应激和 体液丢失情况以及尿量来选择，以液体平衡为目标， 避免低钠血症。低渗溶液可能会导致新生儿出现低 钠血症，需谨慎使用[46]。\n\n围手术期机械通气是新生儿发生气道或肺部并 发症的高危因素。\n\n推荐意见 7：使用肺保护策略[如设定潮气量为 4~8 ml/kg，总量不超过 10 ml/kg，呼气末正压约为 5 cmH2O（1 cmH2O=0. 098 kPa）]。术中监测潮气量 和呼吸末二氧化碳分压。（证据质量：低；推荐强 度：弱）\n\n新生儿发生低血糖或高血糖的风险高，应适当 补充含糖液体及钠、钾电解质，同时注意监测患儿血 糖。术中优先选用含葡萄糖的等渗溶液，当晶体液\n\n新生儿气管直径微小、肺泡稚嫩，容易发生气道 狭窄和气压损伤。术中应监测呼吸末二氧化碳分压 和潮气量，避免肺损伤[32⁃33]。\n\n![](2024版《加速康复外科协会新生儿围手术期管理指南》解读_images/imageFile6.png)\n\n4\n\n月儿的首选肠内喂养食物[56]。对于足月儿，母乳已 被证明可以减少严重腹泻、急性中耳炎、下呼吸道感 染和肥胖[57]。在早产儿中，母乳可以降低坏死性小 肠结肠炎、迟发性败血症、慢性肺病、早产儿视网膜 病变综合征等疾病发生率，同时可以改善神经发育 预后[58]。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 19,
+      "score" : 0.0697227492928505
+    } ]
+  }, {
+    "chunkId" : "ui-1753f972#17",
+    "docId" : "ui-1753f972",
+    "content" : "## 2024版《加速康复外科协会新生儿围手术期\n管理指南》解读\n## 一、指南制定的办法\n## （一）成立指南制定委员会\n## （八）围手术期血糖控制\n## （五）手术部位皮肤准备\n## 【摘要】2024版《加速康复外科协会新生儿围手术期管理指南》在JAMA Surgery 2024年第9期发表，该指南适用于需要手术的新生儿童重症监护治疗病房中的患儿，指南从团队沟通、术前禁食、体温调节等11个方面，最终形成16条推荐意见，详细介绍了新生儿围手术期的管理办法。现对该指南展开解读，向国内儿童医疗团队介绍并推广最新的新生儿围手术期管理模式和规范，以提高国内新生儿围手术期管理水平。\n## （二）确定主题以及文献检索\n## 参 考 文 献\n## 二、指南主要内容\n## （九）输血阈值\n## （六）围手术期机械通气\n## Tang Jie, Tang Weibing\n## （一）团队沟通\n## （十）肠内喂养\n## （二）术前禁食\n## 【Key words】Perioperative care; Enhanced recovery after surgery; Neonatal intensive care unit; Newborn; Interpretation\n推荐意见2：术前6 h和4 h分别给新生儿提供配方奶或母乳（不含母乳强化剂），术前1 h提供清饮料，以缩短禁食时间。（证据质量：中；推荐强度：强）\n\n新生儿因意外拔管和随后再次插管的概率很高 $ ^{[34]} $。一项非盲随机对照试验比较了NICU中患儿接受带套囊和未带套囊的气管插管差异，发现使用带套囊气管插管时，重新插管以寻找合适的插管管径的次数更少、肺不张发作次数更少，两种插管技术拔管后并发症差异无统计学意义 $ ^{[35]} $。而对于择期手术的新生儿临床上往往选择使用喉罩，喉罩控制气道后血流动力学变化较小，术后并发症少 $ ^{[36-38]} $。\n\n母乳是NICU中无肠内喂养禁忌证早产儿和足月儿的首选肠内喂养食物 $ ^{[56]} $。对于足月儿，母乳已被证明可以减少严重腹泻、急性中耳炎、下呼吸道感染和肥胖 $ ^{[57]} $。在早产儿中，母乳可以降低坏死性小肠结肠炎、迟发性败血症、慢性肺病、早产儿视网膜病变综合征等疾病发生率，同时可以改善神经发育预后 $ ^{[58]} $。即使是胃肠道畸形（如腹裂）患儿，术后纯母乳喂养也可较早恢复患儿肠内自主营养 $ ^{[59]} $。\n\n[8] Haynes AB, Weiser TG, Berry WR, et al. A surgical safety checklist to reduce morbidity and mortality in a global population [J]. N Engl J Med, 2009, 360(5): 491-499. DOI: 10.1056/nejmsa0810119.\n\n[36] Thomas RE, Erickson S, Hullett B, et al. Comparison of the efficacy and safety of cuffed versus uncuffed endotracheal tubes for infants in the intensive care setting: a pilot, unblinded RCT [J]. Arch Dis Child Fetal Neonatal Ed, 2021, 106(6): 614-620. DOI: 10.1136/archdischild-2020-320764.\n\n[59] Hodgson EC, Livingston MH, Robinson T, et al. Use of breast milk in infants with uncomplicated gastroschisis: a retrospective cohort study[J]. J Pediatr Surg, 2022, 57(5): 840 - 845. DOI:\n\nDOI: 10.3760/cma.j.cn421158-20240909-00390\n\n推荐意见9：综合考虑患儿出生胎龄、呼吸衰竭风险和手术类型等因素，术后尽早拔管。（证据质量：中；推荐强度：弱）\n\n[9] Brozanski BS, Piazza AJ, Chuo J, et al. STEPP IN: working together to keep infants warm in the perioperative period[J]. Pediatrics, 2020, 145(4): e20191121. DOI: 10.1542/peds.2019-1121.\n\n[37] Kannojiya DP, Gautam S, Srivastava VK, et al. A comparative study of the ProSeal laryngeal mask airway versus endotracheal\n\n10.1016/j.jpedsurg.2021.12.045.\n\n加速康复外科(enhanced recovery after surgery, ERAS)理念和技术已在超过20种外科手术群体中得到广泛应用并形成指南 $ ^{[1-4]} $。在成人患者中，ERAS管理方案已明确展现出减少并发症发生率、缩短住院时间（且不增加再入院率）、降低医疗费用等优势 $ ^{[5]} $。\n\n减少禁食以降低分解代谢反应是ERAS的核心组成部分 $ ^{[12]} $。目前麻醉指南也已逐渐表明，术前饮食造成食物反流、引起窒息的风险不高，甚至允许患儿术前1 h摄入清饮料 $ ^{[13-15]} $。新生儿能量储备较少，长时间禁食对新生儿影响较大，指南推荐尽量减少禁食。但指南并未明确具体饮食摄入量，各医疗团队可以以推荐意见为原则制定具体实施方案，减少禁食时间，鼓励术前摄入清饮料。\n\n早期拔管与降低术后并发症发生率、缩短NICU时间和住院时间有关 $ ^{[39]} $。在接受非心脏手术气管插管的新生儿中，早期（手术后24 h内）拔管的新生儿呼吸不良事件较低，住院时间较短 $ ^{[40]} $。鉴于影响再插管的因素较多，鼓励NICU制定相关方案，以便患儿状态允许时尽早拔管。\n\n推荐意见15：制定并实施术后喂养方案，促进早期肠内营养的引入和推进。（证据质量：低；推荐强度：弱）\n\n[10] Guidash JC, Berman L, Panagos PG, et al. Engaging frontline providers prevents hypothermia and improves communication in the postoperative neonate[J].",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 20,
+      "score" : 0.06947675347328186
+    } ]
+  } ]
+}

@@ -1,7 +1,0 @@
-# pip install -e 构建产物
-*.egg-info/
-
-# system_mail：dev 临时依赖；离线包为传输产物；邮箱密钥不进 git
-system_mail/dev/node_modules/
-system_mail/system_mail-offline-*.tar.gz
-system_mail/config/email.yaml

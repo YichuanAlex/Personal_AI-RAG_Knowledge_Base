@@ -1,0 +1,9 @@
+com\winning\ihs\agentic\modules\memory\MemoryManagementServiceTest.class
+com\winning\ihs\agentic\modules\knowledge\KnowledgeManagementServiceTest.class
+com\winning\ihs\agentic\modules\auth\util\UserCodeNormalizerTest.class
+com\winning\ihs\agentic\modules\dgspace\DgspaceLocalWincodeServiceAlignTest.class
+com\winning\ihs\agentic\modules\auth\pmis\PmisRestClientTest.class
+com\winning\ihs\agentic\modules\auth\service\AuthServiceTest.class
+com\winning\ihs\agentic\sync\GitDspaceSyncServiceTest.class
+com\winning\ihs\agentic\AgenticApplicationTest.class
+com\winning\ihs\agentic\modules\automation\AutomationServiceTest.class

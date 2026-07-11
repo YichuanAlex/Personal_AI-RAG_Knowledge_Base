@@ -1,0 +1,1 @@
+ $$ \begin{aligned}\mathcal{L}&=\mathcal{L}_{cls}+\mathcal{L}_{tri}+0.1\mathcal{L}_{grp}\\&\quad+0.2\mathcal{L}_{src}+0.1\mathcal{L}_{mmd}+0.05\mathcal{L}_{cal}.\end{aligned} $$ 

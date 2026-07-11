@@ -1,0 +1,1 @@
+Ong Ly, C.; Unnikrishnan, B.; Tadic, T.; Patel, T.; Duhamel, J.; Kandel, S.; Moayedi, Y.; Brudno, M.; Hope, A.; Ross, H.; and McIntosh, C. 2024. Shortcut Learning in Medical AI Hinders Generalization: Method for Estimating AI Model Generalization without External Data. npj Digital Medicine, 7: 124.

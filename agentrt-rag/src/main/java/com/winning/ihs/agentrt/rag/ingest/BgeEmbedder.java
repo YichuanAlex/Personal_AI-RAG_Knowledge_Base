@@ -81,7 +81,17 @@ public class BgeEmbedder implements RagEmbedder {
     public List<float[]> embedBatch(List<String> texts) {
         var m = ensureDelegate();
         if (m == null) throw new IllegalStateException("Embedding API key not configured");
-        return m.embed(texts);
+        int batchSize = properties.getEmbedding().getBatchSize();
+        if (batchSize <= 0 || texts.size() <= batchSize) {
+            return m.embed(texts);
+        }
+        List<float[]> all = new ArrayList<>(texts.size());
+        for (int i = 0; i < texts.size(); i += batchSize) {
+            int end = Math.min(i + batchSize, texts.size());
+            List<String> batch = texts.subList(i, end);
+            all.addAll(m.embed(batch));
+        }
+        return all;
     }
 
     @Override

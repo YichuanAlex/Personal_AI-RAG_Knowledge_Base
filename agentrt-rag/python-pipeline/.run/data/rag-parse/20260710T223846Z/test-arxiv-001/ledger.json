@@ -1,0 +1,222 @@
+{
+  "detected": 80,
+  "recognized": 61,
+  "dropped": [
+    {
+      "regionId": "page_1_r9",
+      "label": "text",
+      "bbox": [
+        619.0,
+        432.0,
+        1131.0,
+        502.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_2_r9",
+      "label": "text",
+      "bbox": [
+        619.0,
+        527.0,
+        1133.0,
+        670.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r14",
+      "label": "formula",
+      "bbox": [
+        358.0,
+        482.0,
+        388.0,
+        502.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r25",
+      "label": "formula",
+      "bbox": [
+        698.0,
+        109.0,
+        836.0,
+        133.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r30",
+      "label": "formula",
+      "bbox": [
+        761.0,
+        355.0,
+        780.0,
+        374.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r34",
+      "label": "formula",
+      "bbox": [
+        690.0,
+        496.0,
+        804.0,
+        520.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r35",
+      "label": "formula",
+      "bbox": [
+        729.0,
+        540.0,
+        838.0,
+        563.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r36",
+      "label": "formula",
+      "bbox": [
+        911.0,
+        608.0,
+        1015.0,
+        630.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r37",
+      "label": "formula",
+      "bbox": [
+        1012.0,
+        655.0,
+        1034.0,
+        673.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r38",
+      "label": "formula",
+      "bbox": [
+        710.0,
+        676.0,
+        730.0,
+        696.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r39",
+      "label": "formula",
+      "bbox": [
+        901.0,
+        738.0,
+        985.0,
+        761.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r41",
+      "label": "formula",
+      "bbox": [
+        685.0,
+        857.0,
+        705.0,
+        880.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r42",
+      "label": "formula",
+      "bbox": [
+        919.0,
+        837.0,
+        974.0,
+        860.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r43",
+      "label": "formula",
+      "bbox": [
+        1015.0,
+        836.0,
+        1118.0,
+        860.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r44",
+      "label": "formula",
+      "bbox": [
+        1078.0,
+        859.0,
+        1093.0,
+        879.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r45",
+      "label": "formula",
+      "bbox": [
+        764.0,
+        902.0,
+        795.0,
+        925.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r46",
+      "label": "formula",
+      "bbox": [
+        711.0,
+        924.0,
+        732.0,
+        947.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r47",
+      "label": "formula",
+      "bbox": [
+        984.0,
+        946.0,
+        1113.0,
+        969.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r48",
+      "label": "formula",
+      "bbox": [
+        710.0,
+        1034.0,
+        743.0,
+        1056.0
+      ],
+      "reason": "no recognition output from VL backend"
+    }
+  ],
+  "droppedCount": 19,
+  "ignored": [],
+  "ignoredCount": 0,
+  "status": "OK",
+  "coverageRatio": 0.7982,
+  "coverageStatus": "OK",
+  "recovered": 0
+}

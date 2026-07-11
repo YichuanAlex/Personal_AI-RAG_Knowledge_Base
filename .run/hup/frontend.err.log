@@ -1,0 +1,40 @@
+[2m8:01:18 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:21 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:24 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:27 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:30 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:33 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:36 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:39 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:42 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)
+[2m8:01:45 AM[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /api/debug/logs?lines=80&source=backend[39m
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7)

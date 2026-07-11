@@ -38,11 +38,15 @@ public class KnowledgeManagementService {
     @Autowired(required = false)
     private com.winning.ihs.agentrt.rag.spi.ParserEngineRegistry parserEngineRegistry;
 
+    public static final String SCOPE_ALL = "__all__";
+
     /**
      * 将前端 directory 映射为 workspaceScope。
      * 沿用记忆系统规则：directory 即 scope；空 → ""（全局）。
+     * 若 directory == "__all__" → 返回 ""（全 scope）。
      */
     private static String resolveScope(String directory) {
+        if (SCOPE_ALL.equals(directory)) return "";
         return directory != null && !directory.isBlank() ? directory : "";
     }
 
@@ -385,32 +389,83 @@ public class KnowledgeManagementService {
             return List.of();
         }
 
-        RetrieveMode mode = "vector_only".equalsIgnoreCase(req.getMode()) ? RetrieveMode.VECTOR_ONLY
-                : "hybrid_rerank".equalsIgnoreCase(req.getMode()) ? RetrieveMode.HYBRID_RERANK
-                : RetrieveMode.HYBRID;
+        RetrieveMode mode = switch (req.getMode() != null ? req.getMode().toLowerCase() : "") {
+            case "vector_only" -> RetrieveMode.VECTOR_ONLY;
+            case "lexical_only", "bm25_only" -> RetrieveMode.LEXICAL_ONLY;
+            case "hybrid_rerank" -> RetrieveMode.HYBRID_RERANK;
+            default -> RetrieveMode.HYBRID;
+        };
         // 后端 clamp：topK 1–50，minScore 0–1，NaN→默认
         int topK = clamp(req.getTopK(), 1, 50, 5);
         double minScore = clamp(req.getMinScore(), 0.0, 1.0, 0.1);
 
         RagQuery query = new RagQuery(req.getQuery(), scope,
                 req.getCollection() != null ? req.getCollection() : "",
-                null, topK, minScore, mode);
+                null, topK, minScore, mode, true);
 
         try {
-            List<KnowledgePassage> passages = svc.retrieve(query);
-            return passages.stream().map(p -> {
+            // 走 debug 通路以拿到真实执行 trace(rerank 状态 + 全链路 rank), 保证 score source 不谎报。
+            com.winning.ihs.agentrt.rag.api.DebugRetrieveResult dbg = svc.retrieveDebug(query);
+            List<KnowledgePassage> passages = List.of();
+            com.winning.ihs.agentrt.rag.api.RetrievalTrace trace = null;
+            for (var st : dbg.stages()) {
+                if ("finalPassages".equals(st.stageName()) && st.data() instanceof List<?> l) {
+                    @SuppressWarnings("unchecked")
+                    List<KnowledgePassage> ps = (List<KnowledgePassage>) l;
+                    passages = ps;
+                } else if ("retrievalTrace".equals(st.stageName())
+                        && st.data() instanceof com.winning.ihs.agentrt.rag.api.RetrievalTrace t) {
+                    trace = t;
+                }
+            }
+
+            String rerankStatus = trace != null && trace.rerank() != null ? trace.rerank().status() : null;
+            String scoreSource = resolveScoreSource(mode, rerankStatus);
+            Map<String, com.winning.ihs.agentrt.rag.api.RetrievalTrace.TracedCandidate> traceById = new java.util.HashMap<>();
+            if (trace != null && trace.candidates() != null) {
+                for (var tc : trace.candidates()) traceById.put(tc.id(), tc);
+            }
+
+            List<KnowledgeRetrieveHit> hits = new ArrayList<>();
+            int finalRank = 0;
+            for (KnowledgePassage p : passages) {
+                finalRank++;
                 KnowledgeRetrieveHit hit = new KnowledgeRetrieveHit();
                 hit.setId(p.id());
                 hit.setDocId(p.docId());
                 hit.setContent(p.content());
                 hit.setScore(p.score());
                 hit.setSourceUri(p.sourceUri());
-                return hit;
-            }).toList();
+                hit.setScoreSource(scoreSource);
+                hit.setFinalRank(finalRank);
+                var tc = traceById.get(p.id());
+                if (tc != null) {
+                    hit.setDenseRank(tc.denseRank());
+                    hit.setLexicalRank(tc.lexicalRank());
+                    hit.setRrfRank(tc.rrfRank());
+                    hit.setRerankRank(tc.rerankRank());
+                    hit.setPageNo(tc.pageNo() > 0 ? tc.pageNo() : null);
+                    hit.setHeadingPath(tc.headingPath());
+                }
+                hits.add(hit);
+            }
+            return hits;
         } catch (Exception e) {
             log.error("retrieveTest failed: {}", e.getMessage(), e);
             throw new RuntimeException("RAG retrieval failed: " + e.getMessage(), e);
         }
+    }
+
+    /** 依据实际执行的 rerank 状态推导真实分数来源, 不按请求 mode 谎报。 */
+    private static String resolveScoreSource(RetrieveMode mode, String rerankStatus) {
+        return switch (mode) {
+            case VECTOR_ONLY -> "dense_cosine";
+            case LEXICAL_ONLY, BM25_ONLY -> "bm25";
+            case HYBRID_RERANK -> "RERANK_ACTIVE".equals(rerankStatus)
+                    ? "reranker_relevance"
+                    : "rrf_fusion_rerank_degraded";
+            default -> "rrf_fusion";
+        };
     }
 
     /**
@@ -719,9 +774,12 @@ public class KnowledgeManagementService {
         String scope = resolveScope(req.getDirectory());
         RagService svc = rag();
 
-        RetrieveMode mode = "vector_only".equalsIgnoreCase(req.getMode()) ? RetrieveMode.VECTOR_ONLY
-                : "hybrid_rerank".equalsIgnoreCase(req.getMode()) ? RetrieveMode.HYBRID_RERANK
-                : RetrieveMode.HYBRID;
+        RetrieveMode mode = switch (req.getMode() != null ? req.getMode().toLowerCase() : "") {
+            case "vector_only" -> RetrieveMode.VECTOR_ONLY;
+            case "lexical_only", "bm25_only" -> RetrieveMode.LEXICAL_ONLY;
+            case "hybrid_rerank" -> RetrieveMode.HYBRID_RERANK;
+            default -> RetrieveMode.HYBRID;
+        };
         int topK = clamp(req.getTopK(), 1, 50, 5);
         double minScore = clamp(req.getMinScore(), 0.0, 1.0, 0.1);
 

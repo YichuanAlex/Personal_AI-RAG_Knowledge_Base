@@ -129,6 +129,20 @@ app = FastAPI(title="PaddleOCR-VL Pipeline Service")
 _pipeline = None
 
 
+def _safe_unlink(path: str, retries: int = 5, delay: float = 0.2) -> None:
+    """Windows 下临时文件可能被 pipeline 子线程占用，重试删除。"""
+    for i in range(retries):
+        try:
+            if os.path.exists(path):
+                os.unlink(path)
+            return
+        except PermissionError:
+            if i == retries - 1:
+                logging.warning("Failed to unlink temp file %s after %d retries", path, retries)
+                return
+            time.sleep(delay * (i + 1))
+
+
 def _doc_output_dir(doc_id: str) -> Path:
     RUN_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     _update_latest_symlink()
@@ -316,10 +330,11 @@ def _do_parse(
             "elapsedMs": int((time.time() - t0) * 1000),
         }
     except Exception as e:
+        logging.error("parse failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"parse failed: {e}")
     finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.unlink(tmp_path)
+        if tmp_path:
+            _safe_unlink(tmp_path)
 
 
 def _do_parse_events(
@@ -423,6 +438,7 @@ def _do_parse_events(
             "at": int(time.time() * 1000),
         }
     except Exception as e:
+        logging.error("parse stream failed: %s", e, exc_info=True)
         yield {
             "type": "job.failed",
             "docId": doc_id,
@@ -430,8 +446,8 @@ def _do_parse_events(
             "at": int(time.time() * 1000),
         }
     finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.unlink(tmp_path)
+        if tmp_path:
+            _safe_unlink(tmp_path)
 
 
 def _extract_structured_regions(res, page_dir: Path, doc_out: Path, page_no: int):
@@ -949,26 +965,48 @@ def _same_bbox(a, b):
 
 
 def _normalize_label(label: str) -> str:
-    """规范化 region label 到 contract 词表 {text,title,table,figure,formula}。"""
+    """规范化 region label 到 contract 词表。
+
+    关键: 保留标题层级(doc_title/section_heading/paragraph_heading)与边界角色
+    (header/footer/page_number),不再把它们一律坍缩成 title/text。下游据此建正确
+    的文档树并隔离页眉页脚样板,避免非连续内容污染正文 chunk。
+    document-agnostic: 仅按版面模型 label 归一化,不含任何具体文本规则。
+    """
     label = (label or "").strip().lower()
     mapping = {
+        # ---- 正文 ----
         "text": "text",
-        "title": "title",
-        "paragraph_title": "title",
-        "doc_title": "title",
-        "section_header": "title",
+        "abstract": "text",
+        "reference_content": "text",
+        "figure_title": "text",
+        "table_title": "text",
+        "formula_number": "text",
+        "algorithm": "text",
+        "vision_footnote": "text",
+        # ---- 标题(保留层级) ----
+        "doc_title": "doc_title",
+        "title": "section_heading",
+        "section_header": "section_heading",
+        "section_heading": "section_heading",
+        "paragraph_title": "paragraph_heading",
+        "paragraph_heading": "paragraph_heading",
+        # ---- 边界/样板(保留角色) ----
+        "header": "header",
+        "footer": "footer",
+        "footer_image": "footer",
+        "number": "page_number",
+        "page_number": "page_number",
+        # ---- 结构块 ----
         "table": "table",
         "figure": "figure",
         "image": "figure",
         "chart": "figure",
+        "seal": "figure",
         "formula": "formula",
         "equation": "formula",
         "equation_isolated": "formula",
         "equation_inline": "formula",
-        "algorithm": "text",
-        "header": "text",
-        "footer": "text",
-        "number": "text",
+        "inline_formula": "formula",
     }
     return mapping.get(label, "text")
 

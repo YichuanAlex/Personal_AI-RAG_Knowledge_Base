@@ -1,0 +1,21 @@
+{
+  "docId" : "ui-037a7830",
+  "parserName" : "TikaDocumentReader",
+  "status" : "SUCCESS",
+  "qualityScore" : 1.0,
+  "summary" : {
+    "pageCount" : 0,
+    "blockCount" : 1,
+    "acceptedBlockCount" : 1,
+    "degradedBlockCount" : 0,
+    "rejectedBlockCount" : 0,
+    "tableCount" : 0,
+    "imageCount" : 0,
+    "ocrUsed" : false
+  },
+  "issues" : [ ],
+  "gate" : {
+    "indexable" : true,
+    "reason" : "all_checks_passed"
+  }
+}

@@ -1,0 +1,1 @@
+ $$ \begin{array}{r l}{\mathcal{L}_{\mathrm{m m d}}=\displaystyle\sum_{r\in\mathcal{R}^{+}}\frac{1}{|\mathcal{P}_{r}|}\displaystyle\sum_{(s,t)\in\mathcal{P}_{r}}\mathrm{M M D}_{k}^{2}(Z_{r,s},Z_{r,t}).}\end{array} $$ 

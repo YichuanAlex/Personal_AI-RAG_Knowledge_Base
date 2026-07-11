@@ -1,0 +1,1 @@
+Let S, M, and Y denote the random variables for source, modality, and label. In an ordinary supervised benchmark, the target relation of interest is  $ Y \leftarrow X $, where X contains task-relevant movement evidence. In this project, a second relation is unavoidable:

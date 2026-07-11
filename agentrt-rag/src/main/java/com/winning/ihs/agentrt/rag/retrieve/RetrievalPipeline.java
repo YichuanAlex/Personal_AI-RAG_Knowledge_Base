@@ -230,6 +230,9 @@ public class RetrievalPipeline {
         var results = candidates.stream()
                 .filter(r -> {
                     if (r == null || r.content() == null) return false;
+                    // A4 检索策略: statement-aware Parent(章节上下文块)不参与 primary 候选竞争,
+                    // 仅作为 small-to-big / 上下文目标(经 getChunkById 解析)。避免 Parent 与其 Evidence Child 层级重复占位。
+                    if (isEvidenceParent(r.metadata())) return false;
                     return rrfUsed || r.score() >= scoreThreshold;
                 })
                 .sorted(Comparator.comparingDouble(ScoredRecord::score).reversed())
@@ -268,6 +271,9 @@ public class RetrievalPipeline {
         log.debug("RAG retrieval: mode={} query='{}' -> {} results (candidates={}, rerank={}, s2b={})",
                 mode, query.query().length() > 50 ? query.query().substring(0, 50) + "..." : query.query(),
                 results.size(), rrfSnapshot.size(), rerankStatus, s2bStatus);
+        log.info("RAG retrieval done: mode={} results={} denseLat={}ms lexicalLat={}ms totalLat={}ms rrf={} rerank={} s2b={}",
+                mode, results.size(), denseLatMs, lexicalLatMs, System.currentTimeMillis() - tStart,
+                usedRrf ? "fused" : "skipped", rerankStatus, s2bStatus);
         return results;
     }
 
@@ -386,7 +392,20 @@ public class RetrievalPipeline {
         int adj = properties.getSearch().getSmallToBig().getAdjacentCount();
         if (adj <= 0) return hits;
 
+        // 层级文档(chunk 带 headingPath/chunkLevel/parentChunkId)不做 legacy 相邻块 prepend：
+        // 它会把邻块内容拼进证据 chunk 的 hero 位置, 污染 reranker 已选中的答案段并静默打乱排序。
+        // 层级文档的父/上下文扩展只经 mergeByParent。相邻 prepend 仅保留给无结构的扁平文档。
+        boolean hierarchical = hits.stream().anyMatch(h -> h.metadata() != null
+                && (h.metadata().containsKey("headingPath")
+                    || h.metadata().containsKey("chunkLevel")
+                    || h.metadata().containsKey("parentChunkId")));
+        if (hierarchical) {
+            log.debug("smallToBig: hierarchical hits, skip legacy adjacent prepend (rely on mergeByParent)");
+            return hits;
+        }
+
         List<KnowledgePassage> expanded = new ArrayList<>();
+        int expandedCount = 0;
         for (var hit : hits) {
             String chunkId = hit.id();
             int hashIdx = chunkId.lastIndexOf('#');
@@ -404,7 +423,9 @@ public class RetrievalPipeline {
             sb.append(hit.content());
             expanded.add(new KnowledgePassage(hit.id(), hit.docId(), sb.toString(),
                     hit.score(), hit.metadata(), hit.sourceUri()));
+            expandedCount++;
         }
+        if (mergedOut != null && mergedOut.length > 0) mergedOut[0] = expandedCount;
         log.debug("smallToBig: expanded {} hits (adj={})", expanded.size(), adj);
         return expanded;
     }
@@ -450,8 +471,15 @@ public class RetrievalPipeline {
                 continue;
             }
 
-            VectorRecord parent = vectorStore.getChunkById(parentId, scope, collection);
+            VectorRecord parent = resolveParentChunk(parentId, siblings.get(0).docId(), scope, collection);
             if (parent == null) {
+                result.addAll(siblings);
+                continue;
+            }
+
+            // A3/A4: statement-aware Evidence Child 是独立原子检索单元, 绝不 small-to-big 合并回 Parent 大块。
+            // Parent(chunkRole=parent)仅作上下文, 不得吞并其命中的 statement children。
+            if (parent.metadata() != null && "parent".equals(parent.metadata().get("chunkRole"))) {
                 result.addAll(siblings);
                 continue;
             }
@@ -487,6 +515,18 @@ public class RetrievalPipeline {
         if (mergedOut != null && mergedOut.length > 0) mergedOut[0] = mergedParents;
         log.info("mergeByParent: {} hits -> {} hits (merged {} parents, replaced {} children)", hits.size(), result.size(), mergedParents, replacedChildren);
         return result;
+    }
+
+    private VectorRecord resolveParentChunk(String parentId, String docId, String scope, String collection) {
+        VectorRecord parent = vectorStore.getChunkById(parentId, scope, collection);
+        if (parent != null) return parent;
+        if (parentId == null || !parentId.startsWith("chunk_")) return null;
+        try {
+            int seq = Integer.parseInt(parentId.substring(6));
+            return vectorStore.getChunkById(docId + "#" + seq, scope, collection);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private List<String> parseJsonStringArray(String json) {
@@ -592,6 +632,10 @@ public class RetrievalPipeline {
     }
 
     private static int size(List<?> l) { return l == null ? 0 : l.size(); }
+    /** statement-aware Parent 上下文块: 排除出 primary 候选结果(A4 策略)。 */
+    private static boolean isEvidenceParent(Map<String, String> md) {
+        return md != null && "parent".equals(md.get("chunkRole"));
+    }
 
     private static String strMeta(Map<String, String> md, String... keys) {
         for (String k : keys) { String v = md.get(k); if (v != null && !v.isEmpty()) return v; }
@@ -625,8 +669,7 @@ public class RetrievalPipeline {
         }
     }
 
-    static List<DebugCandidate> toDebugCandidates(List<ScoredRecord> records) {
-        if (records == null) return List.of();
+    static List<DebugCandidate> toDebugCandidates(List<ScoredRecord> records) {        if (records == null) return List.of();
         List<DebugCandidate> result = new ArrayList<>(records.size());
         for (int i = 0; i < records.size(); i++) {
             ScoredRecord r = records.get(i);

@@ -1,0 +1,1 @@
+Using the variables defined in the problem formulation, SourceGuard-Gait maps each admitted movement sample into a shared embedding  $ z_i \in \mathbb{R}^d $, with  $ d = 256 $:

@@ -1,0 +1,224 @@
+{
+  "docId" : "ui-4a6fd1a1",
+  "parserName" : "paddleocr-vl",
+  "status" : "SUCCESS",
+  "qualityScore" : 0.9349112426035503,
+  "summary" : {
+    "pageCount" : 7,
+    "blockCount" : 169,
+    "acceptedBlockCount" : 140,
+    "degradedBlockCount" : 18,
+    "rejectedBlockCount" : 11,
+    "tableCount" : 3,
+    "imageCount" : 5,
+    "ocrUsed" : false
+  },
+  "issues" : [ {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 1,
+    "blockId" : "page_1_r1"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 1,
+    "blockId" : "page_1_r2"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 1,
+    "blockId" : "page_1_r4"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r29"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r31"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r32"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 2,
+    "blockId" : "page_2_r0"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 2,
+    "blockId" : "page_2_r14"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 2,
+    "blockId" : "page_2_r17"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 3,
+    "blockId" : "page_3_r1"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 3,
+    "blockId" : "page_3_r17"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 4,
+    "blockId" : "page_4_r0"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 4,
+    "blockId" : "page_4_r3"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 4,
+    "blockId" : "page_4_r7"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 4,
+    "blockId" : "page_4_r9"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 4,
+    "blockId" : "page_4_r13"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 5,
+    "blockId" : "page_5_r1"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 5,
+    "blockId" : "page_5_r2"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 5,
+    "blockId" : "page_5_r20"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 5,
+    "blockId" : "page_5_r32"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 6,
+    "blockId" : "page_6_r0"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 6,
+    "blockId" : "page_6_r3"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 6,
+    "blockId" : "page_6_r4"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 6,
+    "blockId" : "page_6_r6"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 7,
+    "blockId" : "page_7_r1"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 7,
+    "blockId" : "page_7_r2"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 7,
+    "blockId" : "page_7_r6"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 7,
+    "blockId" : "page_7_r10"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 7,
+    "blockId" : "page_7_r13"
+  } ],
+  "gate" : {
+    "indexable" : true,
+    "reason" : "all_checks_passed"
+  }
+}

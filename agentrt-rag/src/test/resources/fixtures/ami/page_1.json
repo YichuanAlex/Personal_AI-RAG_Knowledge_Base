@@ -1,0 +1,20 @@
+{
+  "res": {
+    "input_path": "synthetic://ui-af3456bb/rep-page.json",
+    "page_index": 0,
+    "page_count": 9,
+    "parsing_res_list": [
+      { "block_label": "header", "block_content": "中华心血管病杂志 2023年 第51卷 第1期 Chin J Cardiol, 2023, Vol.51, No.1" },
+      { "block_label": "number", "block_content": "88" },
+      { "block_label": "doc_title", "block_content": "急性ST段抬高型心肌梗死诊断和治疗指南" },
+      { "block_label": "section_heading", "block_content": "再灌注治疗" },
+      { "block_label": "paragraph_heading", "block_content": "Door-to-Balloon 时间" },
+      { "block_label": "text", "block_content": "STEMI 患者早期再灌注可挽救心肌，决策应基于进门至导丝通过时间。" },
+      { "block_label": "text", "block_content": "STEMI 患者 Door-to-Balloon 时间应控制在 90 分钟以内，有条件者力争更短。" },
+      { "block_label": "figure_title", "block_content": "图2 急性心梗再灌注策略流程图" },
+      { "block_label": "table", "block_content": "<table><tr><td>策略</td><td>推荐类别</td></tr><tr><td>直接PCI</td><td>I类</td></tr><tr><td>溶栓治疗</td><td>IIa类</td></tr><tr><td>急诊CABG</td><td>IIb类</td></tr></table>" },
+      { "block_label": "formula", "block_content": "TIMI = \\sum_{i=1}^{7} w_i \\cdot x_i" },
+      { "block_label": "footer", "block_content": "引用本文：某某等.急性ST段抬高型心肌梗死诊断和治疗指南[J].中华心血管病杂志,2023,51(1):88-95." }
+    ]
+  }
+}

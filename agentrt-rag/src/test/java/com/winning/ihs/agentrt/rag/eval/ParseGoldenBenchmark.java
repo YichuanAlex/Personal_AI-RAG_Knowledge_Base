@@ -7,6 +7,8 @@ import com.winning.ihs.agentrt.rag.golden.ParseBenchmarkReportWriter;
 import com.winning.ihs.agentrt.rag.golden.ParseGoldenScorer;
 import com.winning.ihs.agentrt.rag.golden.ParseScoreResult;
 import com.winning.ihs.agentrt.rag.golden.PredictedDocument;
+import com.winning.ihs.agentrt.rag.spi.DocumentBlock;
+import com.winning.ihs.agentrt.rag.spi.ParsedArtifact;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -207,5 +209,58 @@ class ParseGoldenBenchmark {
                 .filter(t -> t.getHtml() != null && !t.getHtml().isBlank())
                 .map(t -> new PredictedDocument.PredictedTable(t.getTableId(), t.getHtml()))
                 .toList();
+    }
+
+    // ===== T6: Parser Semantic Unit Test（通用 8 类断言） =====
+
+    private static final List<String> SEMANTIC_GOLDENS = List.of(
+            "/golden/semantic/psc-eaf5bc0e.json",
+            "/golden/semantic/neonate-795e46ca.json",
+            "/golden/semantic/ami-af3456bb.json");
+
+    @Test
+    void semanticAssertions_passForAllThemes() throws Exception {
+        for (String res : SEMANTIC_GOLDENS) {
+            ParserSemanticGolden golden = ParserSemanticGolden.load(res);
+            ParsedArtifact artifact = LegacyPaddleResLoader.loadArtifact(golden.fixtures(), golden.docId());
+            var results = SemanticAssertionRunner.run(artifact, golden.assertions());
+            var failed = results.stream().filter(r -> !r.passed()).toList();
+            assertEquals(List.of(), failed,
+                    golden.theme() + " [" + golden.boundaries() + "] 断言应全通过，失败: " + failed);
+        }
+    }
+
+    @Test
+    void semanticAssertions_selfCheckFailability() throws Exception {
+        for (String res : SEMANTIC_GOLDENS) {
+            ParserSemanticGolden golden = ParserSemanticGolden.load(res);
+            ParsedArtifact artifact = LegacyPaddleResLoader.loadArtifact(golden.fixtures(), golden.docId());
+
+            // 1) golden-as-prediction 必须全通过（尺子对准）
+            var passResults = SemanticAssertionRunner.run(artifact, golden.assertions());
+            assertTrue(passResults.stream().allMatch(SemanticAssertionRunner.AssertionResult::passed),
+                    golden.theme() + " 真实 fixture 应全通过: " + passResults);
+
+            // 2) 构造损坏预测（全部 block pageNumber=0）→ 至少一条断言必须 FAIL（非恒 PASS）
+            ParsedArtifact broken = stripPageGrounding(artifact);
+            var brokenResults = SemanticAssertionRunner.run(broken, golden.assertions());
+            boolean anyFailed = brokenResults.stream().anyMatch(r -> !r.passed());
+            assertTrue(anyFailed,
+                    golden.theme() + " 损坏预测(页码清零)应触发断言失败，但全部通过 → 断言恒 PASS 不可接受: "
+                            + brokenResults);
+        }
+    }
+
+    private static ParsedArtifact stripPageGrounding(ParsedArtifact artifact) {
+        List<DocumentBlock> stripped = artifact.blocks().stream()
+                .map(b -> new DocumentBlock(
+                        b.id(), b.type(), 0, b.order(), b.text(), b.markdown(),
+                        b.html(), b.bbox(), b.headingPath(), b.assetPath(), b.metadata(), b.quality()))
+                .toList();
+        return new ParsedArtifact(artifact.docId(), artifact.fileName(), artifact.mimeType(),
+                artifact.parserName(), artifact.parserVersion(), artifact.fileHash(), artifact.pageCount(),
+                artifact.parsedMarkdownPath(), artifact.blocksPath(), artifact.contentListPath(),
+                artifact.qualityReportPath(), artifact.assetsDir(), artifact.rawJsonPath(),
+                stripped, artifact.qualityReport(), artifact.status(), artifact.errorMessage(), artifact.parsedAt());
     }
 }

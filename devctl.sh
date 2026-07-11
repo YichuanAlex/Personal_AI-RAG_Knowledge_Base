@@ -1,8 +1,8 @@
 #!/bin/bash
 # ============================================================
 # devctl.sh - AgentRT 开发环境控制脚本
-# 覆盖 backend (后端, 5800) + frontend (前端, 5173)
-# ihsmdt 由 ../ihsmdt/devctl.sh 管理，本脚本不涉及
+# 覆盖 backend (后端, 5800) + frontend (前端, 5174)
+# 覆盖 backend (后端, 5800) + frontend (前端, 5174)
 # ============================================================
 
 set -e
@@ -23,7 +23,7 @@ FRONTEND_DIR="$SCRIPT_DIR/frontend"
 
 # 端口与 application.properties / vite.config.ts 保持一致
 BACKEND_PORT=5800
-FRONTEND_PORT=5173
+FRONTEND_PORT=5174
 
 # ---- RAG 文档解析 OCR 子服务(随 backend 一起启停) ----
 # ocr-llama:    llama.cpp server, PaddleOCR-VL 模型做 VL 识别
@@ -469,7 +469,7 @@ cmd_start() {
                 "$PID_DIR/frontend.pid" \
                 "$FRONTEND_PORT" \
                 "$FRONTEND_DIR" \
-                npx vite
+                npm run dev
             ;;
         all|"")
             cmd_start backend

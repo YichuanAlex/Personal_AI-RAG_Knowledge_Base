@@ -1,0 +1,1 @@
+Table 3: Public-source manifest, subject-disjoint split audit, and source-stratified held-out behavior. Validation is drawn inside the development split; derived views, clips, templates, and renders inherit the parent subject key. Rec./FPR reports recall for sources with positives and false-positive rate for reference-negative sources.

@@ -1,38 +1,7 @@
-target/
-.idea/
-*.iml
-.env
-.env.local
-.run/
-data/
-llm/
-logs/
-*.log
-.DS_Store
-.claude/
-node_modules/
-dist/
-*.class
-*.jar
-*.war
-agt2java/logs/
-agt2java/data/
-.devctl/
-.pi/
-temp/
-agentrt-rag/target/
-agentrt-rag/golden/omnidocbench-full/
-agt2java/git_dspace/
-/desktop/resources/
-/material/
-/default/
-.omo/
-__pycache__/
-*.pyc
-docinfos/testcase/rag/datasets/CMB-main/
-docinfos/testcase/rag/datasets/cmb_clin.zip
-# Benchmark 生成的 golden set（构建产物，非源码）
-agentrt-rag/golden/omnidocbench/
-
-# 工具自动生成的报告
-frontend/code-review-*.html
+# 超大文件（>100MB），GitHub 普通推送限制
+.run/models/
+.venv-paddleocr/lib/python3.13/site-packages/paddle/base/libpaddle.so
+.venv-paddleocr-win/Lib/site-packages/paddle/base/libpaddle.pyd
+backend/target/agentic-0.1.0-SNAPSHOT-exec.jar
+agt2java/target/agentrt-0.1.16-SNAPSHOT-exec.jar
+.venv-paddleocr/lib/python3.13/site-packages/paddle/libs/libphi_core.dylib

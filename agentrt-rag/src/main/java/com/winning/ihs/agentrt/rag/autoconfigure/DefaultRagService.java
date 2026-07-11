@@ -8,6 +8,7 @@ import com.winning.ihs.agentrt.rag.spi.*;
 import com.winning.ihs.agentrt.rag.store.KnowledgeDocRow;
 import com.winning.ihs.agentrt.rag.store.KnowledgeMapper;
 import com.winning.ihs.agentrt.rag.store.PgVectorStore;
+import com.winning.ihs.agentrt.rag.store.SqliteVectorStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,12 +54,22 @@ public class DefaultRagService implements RagService {
     }
 
     @Override public List<ChunkTreeNode> listChunksFull(String docId) {
+        if (vectorStore instanceof SqliteVectorStore s) {
+            return s.listChunksFull(docId);
+        }
         if (!(vectorStore instanceof PgVectorStore p)) { return List.of(); }
         return p.mappers().listChunksFull(docId).stream()
                 .map(r -> new ChunkTreeNode(r.id(), r.seq(), r.chunkLevel(), r.content(),
                         r.tokenCount(), r.blockRole(), r.bbox(), r.headingPath(),
-                        r.parentChunkId(), r.pageNo(), Map.of()))
+                        r.parentChunkId(), r.pageNo(), buildNodeMeta(r)))
                 .toList();
+    }
+
+    private static Map<String, String> buildNodeMeta(com.winning.ihs.agentrt.rag.store.JDBCMappers.ChunkTreeNodeRow r) {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        if (r.chunkRole() != null && !r.chunkRole().isBlank()) m.put("chunkRole", r.chunkRole());
+        if (r.statementOrdinal() != null && !r.statementOrdinal().isBlank()) m.put("statementOrdinal", r.statementOrdinal());
+        return m;
     }
     @Override public IngestResult ingest(IngestRequest request) { return ingestionPipeline.execute(request); }
 
@@ -77,6 +88,11 @@ public class DefaultRagService implements RagService {
     }
 
     @Override public List<KnowledgeDoc> listDocs(ListDocsRequest req) {
+        if (vectorStore instanceof SqliteVectorStore s) {
+            return s.listDocs(nz(req.collection()), nz(req.workspaceScope()),
+                    nz(req.keyword()), Math.max(0, req.offset()),
+                    req.limit() > 0 ? req.limit() : ListDocsRequest.DEFAULT_LIMIT);
+        }
         if (!(vectorStore instanceof PgVectorStore p)) { return List.of(); }
         var rows = p.mappers().listDocs(nz(req.collection()), nz(req.workspaceScope()),
                 nz(req.keyword()), Math.max(0, req.offset()),
@@ -87,6 +103,9 @@ public class DefaultRagService implements RagService {
     }
 
     @Override public List<KnowledgeChunk> listChunks(String docId) {
+        if (vectorStore instanceof SqliteVectorStore s) {
+            return s.listChunksByDocId(docId);
+        }
         if (!(vectorStore instanceof PgVectorStore p)) { return List.of(); }
         var rows = p.mappers().listChunksByDocId(docId);
         return rows.stream().map(r -> new KnowledgeChunk(

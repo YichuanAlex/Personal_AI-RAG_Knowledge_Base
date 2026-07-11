@@ -6,6 +6,7 @@ import com.winning.ihs.agentrt.rag.ingest.*;
 import com.winning.ihs.agentrt.rag.retrieve.*;
 import com.winning.ihs.agentrt.rag.spi.*;
 import com.winning.ihs.agentrt.rag.store.PgVectorStore;
+import com.winning.ihs.agentrt.rag.store.SqliteVectorStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -66,8 +67,23 @@ public class RagAutoConfiguration {
         return new PgVectorStore(p, ds);
     }
 
-    @Bean @ConditionalOnMissingBean
+    @Bean
+    @ConditionalOnProperty(prefix = "agentrt.rag.store", name = "provider", havingValue = "pgvector", matchIfMissing = true)
     RagLexicalRetriever lexical(RagVectorStore vs) { return new PgLexicalRetriever((PgVectorStore) vs); }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "agentrt.rag.store", name = "provider", havingValue = "sqlite")
+    SqliteVectorStore sqliteVectorStore(RagProperties p) {
+        log.info("RAG store: sqlite (brute-force cosine, single-file db)");
+        return new SqliteVectorStore(p);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "agentrt.rag.store", name = "provider", havingValue = "sqlite")
+    RagLexicalRetriever sqliteLexicalRetriever(SqliteVectorStore vs) {
+        log.info("RAG lexical: sqlite (FTS5 + bm25)");
+        return new SqliteLexicalRetriever(vs);
+    }
 
     /**
      * BGE Embedder —— 延迟创建模式。
@@ -171,7 +187,7 @@ public class RagAutoConfiguration {
 
     @Bean
     @org.springframework.core.annotation.Order(100)
-    @ConditionalOnProperty(prefix = "agentrt.rag.docling", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "agentrt.rag.docling", name = "enabled", havingValue = "true", matchIfMissing = false)
     ParserEngine doclingParserEngine(RagProperties p) {
         log.info("RAG parser engine: DoclingParserEngine (fallback)");
         return new DoclingParserEngine(
@@ -182,11 +198,11 @@ public class RagAutoConfiguration {
 
     @Bean
     @org.springframework.core.annotation.Order(0)
-    @ConditionalOnProperty(prefix = "agentrt.rag.open-data-loader", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "agentrt.rag.open-data-loader", name = "enabled", havingValue = "true", matchIfMissing = false)
     ParserEngine tieredParserEngine(RagProperties p,
             @org.springframework.context.annotation.Lazy @org.springframework.beans.factory.annotation.Autowired(required = false) ParserEngine paddleOcrVlEngine) {
         log.info("RAG parser engine: TieredParserEngine (ODL primary + VL per-page fallback)");
-        var odl = new OpenDataLoaderParserEngine(p.getOpenDataLoader().getJarPath());
+        var odl = new OpenDataLoaderParserEngine(p.getOpenDataLoader().getJarPath(), p.getArtifact().getDir());
         ParserEngine vl = paddleOcrVlEngine;
         if (vl == null || !vl.isAvailable() || !"paddleocr-vl".equals(vl.name())) {
             log.warn("TieredParserEngine: PaddleOcrVlEngine not available, ODL-only mode");

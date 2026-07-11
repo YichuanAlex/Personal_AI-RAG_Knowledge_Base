@@ -1,7 +1,0 @@
-table: agentrt_job_instance
-description: "执行实例心跳与负载"
-columns:
-  - { name: instance_id, type: VARCHAR(128), primary_key: true }
-  - { name: status, type: VARCHAR(16), not_null: true }
-  - { name: lease_until, type: CHAR(19), not_null: true }
-  - { name: updated_at, type: CHAR(19), not_null: true }

@@ -1,5 +1,7 @@
 package com.winning.ihs.agentrt.rag.eval.golden;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -11,6 +13,9 @@ import java.util.List;
 public class RetrievalGoldenLoader {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private static final String LEGACY_REVIEWED = "REVIEWED";
+    private static final String LEGACY_REVIEWED_MAPPED = "NEED_HUMAN_REVIEW";
 
     private RetrievalGoldenLoader() {}
 
@@ -29,9 +34,21 @@ public class RetrievalGoldenLoader {
         var cases = new ArrayList<RetrievalGoldenCase>(lines.size());
         for (var line : lines) {
             if (line.isBlank()) continue;
-            cases.add(MAPPER.readValue(line, RetrievalGoldenCase.class));
+            cases.add(readCase(line));
         }
         return cases;
+    }
+
+    private static RetrievalGoldenCase readCase(String line) throws IOException {
+        var node = MAPPER.readTree(line);
+        var status = node.path("reviewStatus");
+        if (status.isTextual() && LEGACY_REVIEWED.equals(status.asText())) {
+            ((com.fasterxml.jackson.databind.node.ObjectNode) node)
+                .put("reviewStatus", LEGACY_REVIEWED_MAPPED);
+            System.err.println("[RetrievalGoldenLoader] DEPRECATED reviewStatus='REVIEWED' mapped to '"
+                + LEGACY_REVIEWED_MAPPED + "'; migrate the golden data and stop writing 'REVIEWED'.");
+        }
+        return MAPPER.treeToValue(node, RetrievalGoldenCase.class);
     }
 
     public static void writeQrels(Path qrelsJsonlFile, List<QrelEntry> entries) throws IOException {
@@ -54,5 +71,6 @@ public class RetrievalGoldenLoader {
         return entries;
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record QrelEntry(String queryId, String evidenceId, int grade) {}
 }

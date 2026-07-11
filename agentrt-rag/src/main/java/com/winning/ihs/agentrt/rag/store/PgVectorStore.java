@@ -47,6 +47,8 @@ public class PgVectorStore implements RagVectorStore {
                 try { s.execute("ALTER TABLE agentrt_knowledge_chunk ADD COLUMN IF NOT EXISTS region_ids JSONB DEFAULT '[]'"); } catch (Exception ig) {}
                 try { s.execute("ALTER TABLE agentrt_knowledge_chunk ADD COLUMN IF NOT EXISTS bbox JSONB"); } catch (Exception ig) {}
                 try { s.execute("ALTER TABLE agentrt_knowledge_chunk ADD COLUMN IF NOT EXISTS source_spans JSONB"); } catch (Exception ig) {}
+                try { s.execute("ALTER TABLE agentrt_knowledge_doc ADD COLUMN IF NOT EXISTS content_hash TEXT"); } catch (Exception ig) {}
+                try { s.execute("CREATE INDEX IF NOT EXISTS idx_knowledge_doc_content_hash ON agentrt_knowledge_doc(content_hash)"); } catch (Exception ig) {}
                 schemaReady = true;
                 log.info("RAG schema ready (dim={})", dim);
             } catch (Exception e) { log.error("RAG schema failed", e); }
@@ -148,6 +150,32 @@ public class PgVectorStore implements RagVectorStore {
                 return list;
             }
         } catch (Exception e) { log.error("RAG search err", e); return List.of(); }
+    }
+
+    @Override public List<String> findDocIdsByContentHash(String contentHash, String scope, String coll) {
+        if (contentHash == null || contentHash.isBlank()) return List.of();
+        try (var c = dataSource.getConnection();
+             var ps = c.prepareStatement(
+                "SELECT doc_id FROM agentrt_knowledge_doc WHERE content_hash=? "
+                + "AND (?='' OR workspace_scope=?) AND (?='' OR collection=?)")) {
+            ps.setString(1, contentHash);
+            ps.setString(2, scope); ps.setString(3, scope);
+            ps.setString(4, coll); ps.setString(5, coll);
+            try (var rs = ps.executeQuery()) {
+                var out = new ArrayList<String>();
+                while (rs.next()) out.add(rs.getString(1));
+                return out;
+            }
+        } catch (Exception e) { log.warn("findDocIdsByContentHash err: {}", e.getMessage()); return List.of(); }
+    }
+
+    @Override public void setDocContentHash(String docId, String contentHash) {
+        if (docId == null || contentHash == null) return;
+        try (var c = dataSource.getConnection();
+             var ps = c.prepareStatement("UPDATE agentrt_knowledge_doc SET content_hash=? WHERE doc_id=?")) {
+            ps.setString(1, contentHash); ps.setString(2, docId);
+            ps.executeUpdate();
+        } catch (Exception e) { log.warn("setDocContentHash err: {}", e.getMessage()); }
     }
 
     @Override public int deleteByDoc(String id, String scope, String coll) {

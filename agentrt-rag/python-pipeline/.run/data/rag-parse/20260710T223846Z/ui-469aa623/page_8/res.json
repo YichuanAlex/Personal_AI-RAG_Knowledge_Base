@@ -1,0 +1,1979 @@
+{
+  "res": {
+    "input_path": "C:\\Users\\User\\AppData\\Local\\Temp\\tmpiudydui2.pdf",
+    "page_index": 7,
+    "page_count": 8,
+    "width": 1224,
+    "height": 1584,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "paragraph_title",
+        "block_content": "References",
+        "block_bbox": [
+          285,
+          107,
+          406,
+          133
+        ],
+        "block_id": 0,
+        "block_order": 1,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            288.0,
+            108.0
+          ],
+          [
+            404.0,
+            108.0
+          ],
+          [
+            404.0,
+            133.0
+          ],
+          [
+            288.0,
+            133.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Adeli, V.; Klabucar, I.; Rajabi, J.; Filtjens, B.; Mehraban, S.; Wang, D.; Seo, H.; Hoang, T.-H.; Do, M. N.; Muller, C.; et al. 2025. CARE-PD: A Multi-Site Anonymized Clinical Dataset for Parkinson's Disease Gait Assessment. In Advances in Neural Information Processing Systems, volume 38.",
+        "block_bbox": [
+          91,
+          137,
+          600,
+          252
+        ],
+        "block_id": 1,
+        "block_order": 2,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            104.0,
+            140.0
+          ],
+          [
+            588.0,
+            140.0
+          ],
+          [
+            588.0,
+            250.0
+          ],
+          [
+            104.0,
+            250.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Arjovsky, M.; Bottou, L.; Gulrajani, I.; and Lopez-Paz, D. 2019. Invariant Risk Minimization. arXiv preprint arXiv:1907.02893.",
+        "block_bbox": [
+          91,
+          253,
+          599,
+          322
+        ],
+        "block_id": 2,
+        "block_order": 3,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            104.0,
+            255.0
+          ],
+          [
+            587.0,
+            255.0
+          ],
+          [
+            587.0,
+            321.0
+          ],
+          [
+            104.0,
+            321.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Chao, H.; He, Y.; Zhang, J.; and Feng, J. 2019. GaitSet: Regarding Gait as a Set for Cross-View Gait Recognition. In Proceedings of the AAAI Conference on Artificial Intelligence, volume 33, 8126–8133.",
+        "block_bbox": [
+          91,
+          323,
+          599,
+          417
+        ],
+        "block_id": 3,
+        "block_order": 4,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            104.0,
+            326.0
+          ],
+          [
+            587.0,
+            326.0
+          ],
+          [
+            587.0,
+            415.0
+          ],
+          [
+            104.0,
+            415.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "DeGrave, A. J.; Janizek, J. D.; and Lee, S.-I. 2021. AI for Radiographic COVID-19 Detection Selects Shortcuts over Signal. Nature Machine Intelligence, 3: 610–619.",
+        "block_bbox": [
+          91,
+          418,
+          600,
+          488
+        ],
+        "block_id": 4,
+        "block_order": 5,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            104.0,
+            420.0
+          ],
+          [
+            588.0,
+            420.0
+          ],
+          [
+            588.0,
+            487.0
+          ],
+          [
+            104.0,
+            487.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Fan, C.; Peng, Y.; Cao, C.; Liu, X.; Hou, S.; Chi, J.; Huang, Y.; Li, Q.; and He, Z. 2020. GaitPart: Temporal Part-Based Model for Gait Recognition. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, 14225–14233.",
+        "block_bbox": [
+          92,
+          489,
+          600,
+          603
+        ],
+        "block_id": 5,
+        "block_order": 6,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            105.0,
+            492.0
+          ],
+          [
+            588.0,
+            492.0
+          ],
+          [
+            588.0,
+            601.0
+          ],
+          [
+            105.0,
+            601.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Ganin, Y.; Ustinova, E.; Ajakan, H.; Germain, P.; Larochelle, H.; Laviolette, F.; Marchand, M.; and Lempitsky, V. 2016. Domain-Adversarial Training of Neural Networks. Journal of Machine Learning Research, 17(59): 1–35.",
+        "block_bbox": [
+          92,
+          604,
+          599,
+          697
+        ],
+        "block_id": 6,
+        "block_order": 7,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            105.0,
+            607.0
+          ],
+          [
+            587.0,
+            607.0
+          ],
+          [
+            587.0,
+            695.0
+          ],
+          [
+            105.0,
+            695.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Geirhos, R.; Jacobsen, J.-H.; Michaelis, C.; Zemel, R.; Brendel, W.; Bethge, M.; and Wichmann, F. A. 2020. Shortcut Learning in Deep Neural Networks. Nature Machine Intelligence, 2: 665–673.",
+        "block_bbox": [
+          91,
+          697,
+          599,
+          790
+        ],
+        "block_id": 7,
+        "block_order": 8,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            104.0,
+            700.0
+          ],
+          [
+            587.0,
+            700.0
+          ],
+          [
+            587.0,
+            788.0
+          ],
+          [
+            104.0,
+            788.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Gretton, A.; Borgwardt, K. M.; Rasch, M. J.; Scholkopf, B.; and Smola, A. 2012. A Kernel Two-Sample Test. Journal of Machine Learning Research, 13: 723–773.",
+        "block_bbox": [
+          91,
+          791,
+          600,
+          861
+        ],
+        "block_id": 8,
+        "block_order": 9,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            104.0,
+            793.0
+          ],
+          [
+            588.0,
+            793.0
+          ],
+          [
+            588.0,
+            860.0
+          ],
+          [
+            104.0,
+            860.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Gulrajani, I.; and Lopez-Paz, D. 2021. In Search of Lost Domain Generalization. International Conference on Learning Representations.",
+        "block_bbox": [
+          91,
+          863,
+          599,
+          933
+        ],
+        "block_id": 9,
+        "block_order": 10,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            104.0,
+            865.0
+          ],
+          [
+            587.0,
+            865.0
+          ],
+          [
+            587.0,
+            932.0
+          ],
+          [
+            104.0,
+            932.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Guo, C.; Pleiss, G.; Sun, Y.; and Weinberger, K. Q. 2017. On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, 1321–1330.",
+        "block_bbox": [
+          91,
+          933,
+          599,
+          1027
+        ],
+        "block_id": 10,
+        "block_order": 11,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            104.0,
+            936.0
+          ],
+          [
+            587.0,
+            936.0
+          ],
+          [
+            587.0,
+            1025.0
+          ],
+          [
+            104.0,
+            1025.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Han, J.; and Bhanu, B. 2006. Individual Recognition Using Gait Energy Image. IEEE Transactions on Pattern Analysis and Machine Intelligence, 28(2): 316–322.",
+        "block_bbox": [
+          91,
+          1028,
+          598,
+          1097
+        ],
+        "block_id": 11,
+        "block_order": 12,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            104.0,
+            1030.0
+          ],
+          [
+            586.0,
+            1030.0
+          ],
+          [
+            586.0,
+            1096.0
+          ],
+          [
+            104.0,
+            1096.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Institute of Automation, Chinese Academy of Sciences.\n2016. CASIA Gait Database. Accessed: 2026-07-03.",
+        "block_bbox": [
+          91,
+          1100,
+          597,
+          1146
+        ],
+        "block_id": 12,
+        "block_order": 13,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            104.0,
+            1102.0
+          ],
+          [
+            585.0,
+            1102.0
+          ],
+          [
+            585.0,
+            1145.0
+          ],
+          [
+            104.0,
+            1145.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Instituto de Telecomunicacoes. n.d.a. GAIT-IST Dataset. Accessed: 2026-07-03.",
+        "block_bbox": [
+          91,
+          1148,
+          598,
+          1196
+        ],
+        "block_id": 13,
+        "block_order": 14,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            104.0,
+            1150.0
+          ],
+          [
+            586.0,
+            1150.0
+          ],
+          [
+            586.0,
+            1195.0
+          ],
+          [
+            104.0,
+            1195.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Instituto de Telecomunicacoes. n.d.b. GAIT-IT Dataset. Accessed: 2026-07-03.",
+        "block_bbox": [
+          91,
+          1198,
+          598,
+          1246
+        ],
+        "block_id": 14,
+        "block_order": 15,
+        "group_id": 14,
+        "block_polygon_points": [
+          [
+            104.0,
+            1200.0
+          ],
+          [
+            586.0,
+            1200.0
+          ],
+          [
+            586.0,
+            1245.0
+          ],
+          [
+            104.0,
+            1245.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Koh, P. W.; Sagawa, S.; Marklund, H.; Xie, S. M.; Zhang, M.; Balsubramani, A.; Hu, W.; Yasunaga, M.; Phillips, R. L.; Gao, I.; et al. 2021. WILDS: A Benchmark of in-the-Wild Distribution Shifts. Proceedings of the 38th International Conference on Machine Learning, 5637–5664.",
+        "block_bbox": [
+          91,
+          1247,
+          600,
+          1361
+        ],
+        "block_id": 15,
+        "block_order": 16,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            104.0,
+            1250.0
+          ],
+          [
+            588.0,
+            1250.0
+          ],
+          [
+            588.0,
+            1359.0
+          ],
+          [
+            104.0,
+            1359.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Krueger, D.; Caballero, E.; Jacobsen, J.-H.; Zhang, A.; Binas, J.; Zhang, D.; Le Priol, R.; and Courville, A. 2021.",
+        "block_bbox": [
+          91,
+          1362,
+          600,
+          1411
+        ],
+        "block_id": 16,
+        "block_order": 17,
+        "group_id": 16,
+        "block_polygon_points": [
+          [
+            104.0,
+            1364.0
+          ],
+          [
+            588.0,
+            1364.0
+          ],
+          [
+            588.0,
+            1410.0
+          ],
+          [
+            104.0,
+            1410.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Out-of-Distribution Generalization via Risk Extrapolation. In Proceedings of the 38th International Conference on Machine Learning, 5815–5826.",
+        "block_bbox": [
+          622,
+          109,
+          1129,
+          178
+        ],
+        "block_id": 17,
+        "block_order": 18,
+        "group_id": 17,
+        "block_polygon_points": [
+          [
+            635.0,
+            111.0
+          ],
+          [
+            1117.0,
+            111.0
+          ],
+          [
+            1117.0,
+            177.0
+          ],
+          [
+            635.0,
+            177.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Lin, T.-Y.; Goyal, P.; Girshick, R.; He, K.; and Dollar, P. 2017. Focal Loss for Dense Object Detection. In Proceedings of the IEEE International Conference on Computer Vision, 2980–2988.",
+        "block_bbox": [
+          622,
+          179,
+          1130,
+          270
+        ],
+        "block_id": 18,
+        "block_order": 19,
+        "group_id": 18,
+        "block_polygon_points": [
+          [
+            635.0,
+            182.0
+          ],
+          [
+            1118.0,
+            182.0
+          ],
+          [
+            1118.0,
+            268.0
+          ],
+          [
+            635.0,
+            268.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Liu, X.; Li, Q.; Hou, S.; Ren, M.; Hu, X.; and Huang, Y. 2024. Depression Risk Recognition Based on Gait: A Benchmark. Neurocomputing, 128045.",
+        "block_bbox": [
+          623,
+          272,
+          1129,
+          341
+        ],
+        "block_id": 19,
+        "block_order": 20,
+        "group_id": 19,
+        "block_polygon_points": [
+          [
+            636.0,
+            274.0
+          ],
+          [
+            1117.0,
+            274.0
+          ],
+          [
+            1117.0,
+            340.0
+          ],
+          [
+            636.0,
+            340.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Long, M.; Cao, Z.; Wang, J.; and Jordan, M. I. 2018. Conditional Adversarial Domain Adaptation. In Advances in Neural Information Processing Systems, volume 31.",
+        "block_bbox": [
+          622,
+          342,
+          1131,
+          412
+        ],
+        "block_id": 20,
+        "block_order": 21,
+        "group_id": 20,
+        "block_polygon_points": [
+          [
+            635.0,
+            344.0
+          ],
+          [
+            1119.0,
+            344.0
+          ],
+          [
+            1119.0,
+            411.0
+          ],
+          [
+            635.0,
+            411.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Loureiro, J.; and Correia, P. L. 2020. Using a Skeleton Gait Energy Image for Pathological Gait Classification. In Proceedings of the 15th IEEE International Conference on Automatic Face and Gesture Recognition, 410–414.",
+        "block_bbox": [
+          622,
+          412,
+          1130,
+          506
+        ],
+        "block_id": 21,
+        "block_order": 22,
+        "group_id": 21,
+        "block_polygon_points": [
+          [
+            635.0,
+            415.0
+          ],
+          [
+            1118.0,
+            415.0
+          ],
+          [
+            1118.0,
+            504.0
+          ],
+          [
+            635.0,
+            504.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Ong Ly, C.; Unnikrishnan, B.; Tadic, T.; Patel, T.; Duhamel, J.; Kandel, S.; Moayedi, Y.; Brudno, M.; Hope, A.; Ross, H.; and McIntosh, C. 2024. Shortcut Learning in Medical AI Hinders Generalization: Method for Estimating AI Model Generalization without External Data. npj Digital Medicine, 7: 124.",
+        "block_bbox": [
+          622,
+          504,
+          1130,
+          643
+        ],
+        "block_id": 22,
+        "block_order": 23,
+        "group_id": 22,
+        "block_polygon_points": [
+          [
+            635.0,
+            508.0
+          ],
+          [
+            1118.0,
+            508.0
+          ],
+          [
+            1118.0,
+            640.0
+          ],
+          [
+            635.0,
+            640.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Ranjan, R.; Ahmedt-Aristizabal, D.; Ali Armin, M.; and Kim, J. 2025. Computer Vision for Clinical Gait Analysis: A Gait Abnormality Video Dataset. IEEE Access, 13:45321–45339.",
+        "block_bbox": [
+          624,
+          642,
+          1130,
+          735
+        ],
+        "block_id": 23,
+        "block_order": 24,
+        "group_id": 23,
+        "block_polygon_points": [
+          [
+            637.0,
+            645.0
+          ],
+          [
+            1118.0,
+            645.0
+          ],
+          [
+            1118.0,
+            733.0
+          ],
+          [
+            637.0,
+            733.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Sagawa, S.; Koh, P. W.; Hashimoto, T. B.; and Liang, P. 2020. Distributionally Robust Neural Networks for Group Shifts: On the Importance of Regularization for Worst-Case Generalization. In International Conference on Learning Representations.",
+        "block_bbox": [
+          623,
+          735,
+          1130,
+          849
+        ],
+        "block_id": 24,
+        "block_order": 25,
+        "group_id": 24,
+        "block_polygon_points": [
+          [
+            636.0,
+            738.0
+          ],
+          [
+            1118.0,
+            738.0
+          ],
+          [
+            1118.0,
+            847.0
+          ],
+          [
+            636.0,
+            847.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Schroff, F.; Kalenichenko, D.; and Philbin, J. 2015. FaceNet: A Unified Embedding for Face Recognition and Clustering. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 815–823.",
+        "block_bbox": [
+          622,
+          849,
+          1130,
+          942
+        ],
+        "block_id": 25,
+        "block_order": 26,
+        "group_id": 25,
+        "block_polygon_points": [
+          [
+            635.0,
+            852.0
+          ],
+          [
+            1118.0,
+            852.0
+          ],
+          [
+            1118.0,
+            940.0
+          ],
+          [
+            635.0,
+            940.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Sun, B.; and Saenko, K. 2016. Deep CORAL: Correlation Alignment for Deep Domain Adaptation. In European Conference on Computer Vision Workshops, 443–450.",
+        "block_bbox": [
+          622,
+          943,
+          1130,
+          1013
+        ],
+        "block_id": 26,
+        "block_order": 27,
+        "group_id": 26,
+        "block_polygon_points": [
+          [
+            635.0,
+            945.0
+          ],
+          [
+            1118.0,
+            945.0
+          ],
+          [
+            1118.0,
+            1012.0
+          ],
+          [
+            635.0,
+            1012.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "U.S. Food and Drug Administration. 2024. WearGait-PD: Wearables Dataset for Gait in Parkinson's Disease and Age-Matched Controls. Catalog of Regulatory Science Tools, RST24NO01.1. Accessed: 2026-07-03.",
+        "block_bbox": [
+          623,
+          1013,
+          1129,
+          1106
+        ],
+        "block_id": 27,
+        "block_order": 28,
+        "group_id": 27,
+        "block_polygon_points": [
+          [
+            636.0,
+            1016.0
+          ],
+          [
+            1117.0,
+            1016.0
+          ],
+          [
+            1117.0,
+            1104.0
+          ],
+          [
+            636.0,
+            1104.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Yu, S.; Tan, D.; and Tan, T. 2006. A Framework for Evaluating the Effect of View Angle, Clothing and Carrying Condition on Gait Recognition. In Proceedings of the 18th International Conference on Pattern Recognition, volume 4, 441–444.",
+        "block_bbox": [
+          622,
+          1105,
+          1130,
+          1220
+        ],
+        "block_id": 28,
+        "block_order": 29,
+        "group_id": 28,
+        "block_polygon_points": [
+          [
+            635.0,
+            1108.0
+          ],
+          [
+            1118.0,
+            1108.0
+          ],
+          [
+            1118.0,
+            1218.0
+          ],
+          [
+            635.0,
+            1218.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Zafra-Palma, J.; Marin-Jimenez, N.; Castro-Pinero, J.; Cuenca-Garcia, M.; Munoz-Salinas, R.; and Marin-Jimenez, M. J. 2025. Health & Gait: A Dataset for Gait-Based Analysis. Scientific Data, 12(1).",
+        "block_bbox": [
+          622,
+          1220,
+          1130,
+          1314
+        ],
+        "block_id": 29,
+        "block_order": 30,
+        "group_id": 29,
+        "block_polygon_points": [
+          [
+            635.0,
+            1223.0
+          ],
+          [
+            1118.0,
+            1223.0
+          ],
+          [
+            1118.0,
+            1312.0
+          ],
+          [
+            635.0,
+            1312.0
+          ]
+        ]
+      },
+      {
+        "block_label": "reference_content",
+        "block_content": "Zhou, K.; Yang, Y.; Qiao, Y.; and Xiang, T. 2021. Domain Generalization with MixStyle. arXiv preprint arXiv:2104.02008.",
+        "block_bbox": [
+          622,
+          1313,
+          1131,
+          1382
+        ],
+        "block_id": 30,
+        "block_order": 31,
+        "group_id": 30,
+        "block_polygon_points": [
+          [
+            635.0,
+            1315.0
+          ],
+          [
+            1119.0,
+            1315.0
+          ],
+          [
+            1119.0,
+            1381.0
+          ],
+          [
+            635.0,
+            1381.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.7451432347297668,
+          "coordinate": [
+            285,
+            107,
+            406,
+            133
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              288.0,
+              108.0
+            ],
+            [
+              404.0,
+              108.0
+            ],
+            [
+              404.0,
+              133.0
+            ],
+            [
+              288.0,
+              133.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 18,
+          "label": "reference",
+          "score": 0.9661404490470886,
+          "coordinate": [
+            88,
+            103,
+            600,
+            1433
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              101.0,
+              135.0
+            ],
+            [
+              588.0,
+              135.0
+            ],
+            [
+              588.0,
+              1402.0
+            ],
+            [
+              101.0,
+              1402.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.967488706111908,
+          "coordinate": [
+            91,
+            137,
+            600,
+            252
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              104.0,
+              140.0
+            ],
+            [
+              588.0,
+              140.0
+            ],
+            [
+              588.0,
+              250.0
+            ],
+            [
+              104.0,
+              250.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9501426219940186,
+          "coordinate": [
+            91,
+            253,
+            599,
+            322
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              104.0,
+              255.0
+            ],
+            [
+              587.0,
+              255.0
+            ],
+            [
+              587.0,
+              321.0
+            ],
+            [
+              104.0,
+              321.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9533161520957947,
+          "coordinate": [
+            91,
+            323,
+            599,
+            417
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              104.0,
+              326.0
+            ],
+            [
+              587.0,
+              326.0
+            ],
+            [
+              587.0,
+              415.0
+            ],
+            [
+              104.0,
+              415.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9445492625236511,
+          "coordinate": [
+            91,
+            418,
+            600,
+            488
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              104.0,
+              420.0
+            ],
+            [
+              588.0,
+              420.0
+            ],
+            [
+              588.0,
+              487.0
+            ],
+            [
+              104.0,
+              487.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9626370668411255,
+          "coordinate": [
+            92,
+            489,
+            600,
+            603
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              105.0,
+              492.0
+            ],
+            [
+              588.0,
+              492.0
+            ],
+            [
+              588.0,
+              601.0
+            ],
+            [
+              105.0,
+              601.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.961161732673645,
+          "coordinate": [
+            92,
+            604,
+            599,
+            697
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              105.0,
+              607.0
+            ],
+            [
+              587.0,
+              607.0
+            ],
+            [
+              587.0,
+              695.0
+            ],
+            [
+              105.0,
+              695.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9667732119560242,
+          "coordinate": [
+            91,
+            697,
+            599,
+            790
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              104.0,
+              700.0
+            ],
+            [
+              587.0,
+              700.0
+            ],
+            [
+              587.0,
+              788.0
+            ],
+            [
+              104.0,
+              788.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9577986001968384,
+          "coordinate": [
+            91,
+            791,
+            600,
+            861
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              104.0,
+              793.0
+            ],
+            [
+              588.0,
+              793.0
+            ],
+            [
+              588.0,
+              860.0
+            ],
+            [
+              104.0,
+              860.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9509462714195251,
+          "coordinate": [
+            91,
+            863,
+            599,
+            933
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              104.0,
+              865.0
+            ],
+            [
+              587.0,
+              865.0
+            ],
+            [
+              587.0,
+              932.0
+            ],
+            [
+              104.0,
+              932.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9578022956848145,
+          "coordinate": [
+            91,
+            933,
+            599,
+            1027
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              104.0,
+              936.0
+            ],
+            [
+              587.0,
+              936.0
+            ],
+            [
+              587.0,
+              1025.0
+            ],
+            [
+              104.0,
+              1025.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9486935138702393,
+          "coordinate": [
+            91,
+            1028,
+            598,
+            1097
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              104.0,
+              1030.0
+            ],
+            [
+              586.0,
+              1030.0
+            ],
+            [
+              586.0,
+              1096.0
+            ],
+            [
+              104.0,
+              1096.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9230380058288574,
+          "coordinate": [
+            91,
+            1100,
+            597,
+            1146
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              104.0,
+              1102.0
+            ],
+            [
+              585.0,
+              1102.0
+            ],
+            [
+              585.0,
+              1145.0
+            ],
+            [
+              104.0,
+              1145.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9108865857124329,
+          "coordinate": [
+            91,
+            1148,
+            598,
+            1196
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              104.0,
+              1150.0
+            ],
+            [
+              586.0,
+              1150.0
+            ],
+            [
+              586.0,
+              1195.0
+            ],
+            [
+              104.0,
+              1195.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9194499254226685,
+          "coordinate": [
+            91,
+            1198,
+            598,
+            1246
+          ],
+          "order": 16,
+          "polygon_points": [
+            [
+              104.0,
+              1200.0
+            ],
+            [
+              586.0,
+              1200.0
+            ],
+            [
+              586.0,
+              1245.0
+            ],
+            [
+              104.0,
+              1245.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9625778794288635,
+          "coordinate": [
+            91,
+            1247,
+            600,
+            1361
+          ],
+          "order": 17,
+          "polygon_points": [
+            [
+              104.0,
+              1250.0
+            ],
+            [
+              588.0,
+              1250.0
+            ],
+            [
+              588.0,
+              1359.0
+            ],
+            [
+              104.0,
+              1359.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 18,
+          "label": "reference",
+          "score": 0.9527801275253296,
+          "coordinate": [
+            620,
+            79,
+            1130,
+            1412
+          ],
+          "order": 18,
+          "polygon_points": [
+            [
+              633.0,
+              111.0
+            ],
+            [
+              1118.0,
+              111.0
+            ],
+            [
+              1118.0,
+              1381.0
+            ],
+            [
+              633.0,
+              1381.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9486120939254761,
+          "coordinate": [
+            91,
+            1362,
+            600,
+            1411
+          ],
+          "order": 19,
+          "polygon_points": [
+            [
+              104.0,
+              1364.0
+            ],
+            [
+              588.0,
+              1364.0
+            ],
+            [
+              588.0,
+              1410.0
+            ],
+            [
+              104.0,
+              1410.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9614540934562683,
+          "coordinate": [
+            622,
+            109,
+            1129,
+            178
+          ],
+          "order": 20,
+          "polygon_points": [
+            [
+              635.0,
+              111.0
+            ],
+            [
+              1117.0,
+              111.0
+            ],
+            [
+              1117.0,
+              177.0
+            ],
+            [
+              635.0,
+              177.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9653260111808777,
+          "coordinate": [
+            622,
+            179,
+            1130,
+            270
+          ],
+          "order": 21,
+          "polygon_points": [
+            [
+              635.0,
+              182.0
+            ],
+            [
+              1118.0,
+              182.0
+            ],
+            [
+              1118.0,
+              268.0
+            ],
+            [
+              635.0,
+              268.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9513528347015381,
+          "coordinate": [
+            623,
+            272,
+            1129,
+            341
+          ],
+          "order": 22,
+          "polygon_points": [
+            [
+              636.0,
+              274.0
+            ],
+            [
+              1117.0,
+              274.0
+            ],
+            [
+              1117.0,
+              340.0
+            ],
+            [
+              636.0,
+              340.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9439592361450195,
+          "coordinate": [
+            622,
+            342,
+            1131,
+            412
+          ],
+          "order": 23,
+          "polygon_points": [
+            [
+              635.0,
+              344.0
+            ],
+            [
+              1119.0,
+              344.0
+            ],
+            [
+              1119.0,
+              411.0
+            ],
+            [
+              635.0,
+              411.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9550836086273193,
+          "coordinate": [
+            622,
+            412,
+            1130,
+            506
+          ],
+          "order": 24,
+          "polygon_points": [
+            [
+              635.0,
+              415.0
+            ],
+            [
+              1118.0,
+              415.0
+            ],
+            [
+              1118.0,
+              504.0
+            ],
+            [
+              635.0,
+              504.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9619058966636658,
+          "coordinate": [
+            622,
+            504,
+            1130,
+            643
+          ],
+          "order": 25,
+          "polygon_points": [
+            [
+              635.0,
+              508.0
+            ],
+            [
+              1118.0,
+              508.0
+            ],
+            [
+              1118.0,
+              640.0
+            ],
+            [
+              635.0,
+              640.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9617616534233093,
+          "coordinate": [
+            624,
+            642,
+            1130,
+            735
+          ],
+          "order": 26,
+          "polygon_points": [
+            [
+              637.0,
+              645.0
+            ],
+            [
+              1118.0,
+              645.0
+            ],
+            [
+              1118.0,
+              733.0
+            ],
+            [
+              637.0,
+              733.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9706742763519287,
+          "coordinate": [
+            623,
+            735,
+            1130,
+            849
+          ],
+          "order": 27,
+          "polygon_points": [
+            [
+              636.0,
+              738.0
+            ],
+            [
+              1118.0,
+              738.0
+            ],
+            [
+              1118.0,
+              847.0
+            ],
+            [
+              636.0,
+              847.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.96832275390625,
+          "coordinate": [
+            622,
+            849,
+            1130,
+            942
+          ],
+          "order": 28,
+          "polygon_points": [
+            [
+              635.0,
+              852.0
+            ],
+            [
+              1118.0,
+              852.0
+            ],
+            [
+              1118.0,
+              940.0
+            ],
+            [
+              635.0,
+              940.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9508520364761353,
+          "coordinate": [
+            622,
+            943,
+            1130,
+            1013
+          ],
+          "order": 29,
+          "polygon_points": [
+            [
+              635.0,
+              945.0
+            ],
+            [
+              1118.0,
+              945.0
+            ],
+            [
+              1118.0,
+              1012.0
+            ],
+            [
+              635.0,
+              1012.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9486566185951233,
+          "coordinate": [
+            623,
+            1013,
+            1129,
+            1106
+          ],
+          "order": 30,
+          "polygon_points": [
+            [
+              636.0,
+              1016.0
+            ],
+            [
+              1117.0,
+              1016.0
+            ],
+            [
+              1117.0,
+              1104.0
+            ],
+            [
+              636.0,
+              1104.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9535507559776306,
+          "coordinate": [
+            622,
+            1105,
+            1130,
+            1220
+          ],
+          "order": 31,
+          "polygon_points": [
+            [
+              635.0,
+              1108.0
+            ],
+            [
+              1118.0,
+              1108.0
+            ],
+            [
+              1118.0,
+              1218.0
+            ],
+            [
+              635.0,
+              1218.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9592462778091431,
+          "coordinate": [
+            622,
+            1220,
+            1130,
+            1314
+          ],
+          "order": 32,
+          "polygon_points": [
+            [
+              635.0,
+              1223.0
+            ],
+            [
+              1118.0,
+              1223.0
+            ],
+            [
+              1118.0,
+              1312.0
+            ],
+            [
+              635.0,
+              1312.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 19,
+          "label": "reference_content",
+          "score": 0.9447001814842224,
+          "coordinate": [
+            622,
+            1313,
+            1131,
+            1382
+          ],
+          "order": 33,
+          "polygon_points": [
+            [
+              635.0,
+              1315.0
+            ],
+            [
+              1119.0,
+              1315.0
+            ],
+            [
+              1119.0,
+              1381.0
+            ],
+            [
+              635.0,
+              1381.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

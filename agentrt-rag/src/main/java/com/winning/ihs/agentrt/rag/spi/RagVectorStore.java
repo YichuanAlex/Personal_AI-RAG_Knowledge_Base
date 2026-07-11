@@ -34,4 +34,16 @@ public interface RagVectorStore {
     default VectorRecord getChunkById(String chunkId, String scope, String collection) {
         return null;
     }
+
+    /**
+     * KB(collection+scope)范围内, 查找 normalized content hash 相同的其它文档 docId。
+     * 用于幂等摄入去重(同一 PDF 重复上传得到不同 docId)。默认空(不支持去重)。
+     */
+    default List<String> findDocIdsByContentHash(String contentHash, String scope, String collection) {
+        return List.of();
+    }
+
+    /** 记录/更新文档级 content hash(供后续去重比对)。默认 no-op。 */
+    default void setDocContentHash(String docId, String contentHash) {
+    }
 }

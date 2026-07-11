@@ -1,0 +1,77 @@
+{
+  "docId" : "ui-8e4ac7a2",
+  "parserName" : "paddleocr-vl",
+  "status" : "SUCCESS",
+  "qualityScore" : 0.8148148148148148,
+  "summary" : {
+    "pageCount" : 1,
+    "blockCount" : 27,
+    "acceptedBlockCount" : 19,
+    "degradedBlockCount" : 3,
+    "rejectedBlockCount" : 5,
+    "tableCount" : 1,
+    "imageCount" : 0,
+    "ocrUsed" : false
+  },
+  "issues" : [ {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 1,
+    "blockId" : "page_1_r7"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 1,
+    "blockId" : "page_1_r8"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 1,
+    "blockId" : "page_1_r20"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r23"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r24"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r25"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r26"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "warning",
+    "code" : "empty_text",
+    "message" : "Block text is empty or pure symbols",
+    "page" : 1,
+    "blockId" : "page_1_r27"
+  } ],
+  "gate" : {
+    "indexable" : true,
+    "reason" : "all_checks_passed"
+  }
+}

@@ -1,0 +1,1 @@
+Here  $ G_{m_i} $ is the encoder selected by modality,  $ F_\theta $ is a lightweight residual projection into the shared space, and  $ w^\top z_i + b $ is a scalar binary screening head. The support gate controls which source-based losses and claims are active for the stratum containing sample i.

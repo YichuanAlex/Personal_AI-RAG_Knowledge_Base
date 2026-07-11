@@ -1,0 +1,1 @@
+bounded invariance protocol centered on the support matrix. The matrix gates adversarial source suppression and distribution alignment, keeps unsupported strata in screening learning, and converts missing cross-source evidence into explicit support-gap reports.

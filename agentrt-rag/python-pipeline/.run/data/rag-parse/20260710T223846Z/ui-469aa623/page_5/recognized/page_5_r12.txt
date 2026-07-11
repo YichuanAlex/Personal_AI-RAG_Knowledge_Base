@@ -1,0 +1,1 @@
+ $$ \mathcal{L}_{\mathrm{g r p}}=|G_{B}|^{-1}\sum_{g\in G_{B}}(\ell_{g}-\bar{\ell})^{2}, $$ 

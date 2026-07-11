@@ -1,0 +1,100 @@
+[
+  {
+    "canonicalTitle": "儿童代谢综合征临床防治指南（2025）",
+    "goldDocId": "ui-0dfc8404",
+    "duplicateDocIds": ["ui-6748ad2c", "ui-95ea6697"],
+    "chunkCounts": {
+      "ui-0dfc8404": 36,
+      "ui-6748ad2c": 36,
+      "ui-95ea6697": 18
+    }
+  },
+  {
+    "canonicalTitle": "糖尿病诊疗指南",
+    "goldDocId": "ui-11cbfe31",
+    "duplicateDocIds": [],
+    "chunkCounts": {
+      "ui-11cbfe31": 4
+    }
+  },
+  {
+    "canonicalTitle": "疟疾诊疗指南",
+    "goldDocId": "ui-20542e28",
+    "duplicateDocIds": ["ui-21a61b9a", "ui-dbc8837e"],
+    "chunkCounts": {
+      "ui-20542e28": 46,
+      "ui-21a61b9a": 10,
+      "ui-dbc8837e": 46
+    }
+  },
+  {
+    "canonicalTitle": "2024版《加速康复外科协会新生儿围手术期管理指南》解读",
+    "goldDocId": "ui-795e46ca",
+    "duplicateDocIds": ["ui-1753f972", "ui-d4424302"],
+    "chunkCounts": {
+      "ui-795e46ca": 32,
+      "ui-1753f972": 32,
+      "ui-d4424302": 11
+    }
+  },
+  {
+    "canonicalTitle": "《2022年美国肝病学会临床实践指南：原发性硬化性胆管炎和胆管癌的管理》摘译.pdf",
+    "goldDocId": "ui-7cd73c8b",
+    "duplicateDocIds": [],
+    "chunkCounts": {
+      "ui-7cd73c8b": 20
+    }
+  },
+  {
+    "canonicalTitle": "标准化糖尿病足等级中心建设专家指导意见（2025版）",
+    "goldDocId": "ui-9422d511",
+    "duplicateDocIds": ["ui-2c2fb0b5", "ui-f3cd50f0"],
+    "chunkCounts": {
+      "ui-9422d511": 42,
+      "ui-2c2fb0b5": 16,
+      "ui-f3cd50f0": 42
+    }
+  },
+  {
+    "canonicalTitle": "胆管炎摘译-v3",
+    "goldDocId": "ui-a20c7a26",
+    "duplicateDocIds": [],
+    "chunkCounts": {
+      "ui-a20c7a26": 27
+    }
+  },
+  {
+    "canonicalTitle": "急性心肌梗死诊疗指南",
+    "goldDocId": "ui-af3456bb",
+    "duplicateDocIds": [],
+    "chunkCounts": {
+      "ui-af3456bb": 4
+    }
+  },
+  {
+    "canonicalTitle": "人工肝血液净化系统治疗指南（2023年版）",
+    "goldDocId": "ui-e9b9d512",
+    "duplicateDocIds": ["ui-1a3ffc66", "ui-64b1b887"],
+    "chunkCounts": {
+      "ui-e9b9d512": 49,
+      "ui-1a3ffc66": 13,
+      "ui-64b1b887": 49
+    }
+  },
+  {
+    "canonicalTitle": "糖尿病\"三师共管\"诊疗模式应用指南（2024版）",
+    "goldDocId": "ui-eb946bad",
+    "duplicateDocIds": [],
+    "chunkCounts": {
+      "ui-eb946bad": 45
+    }
+  },
+  {
+    "canonicalTitle": "肥厚型心肌病指南测试",
+    "goldDocId": "ui-ff3dc207",
+    "duplicateDocIds": [],
+    "chunkCounts": {
+      "ui-ff3dc207": 53
+    }
+  }
+]

@@ -1,0 +1,1 @@
+ $$ \begin{aligned}\mathcal{L}&=\lambda_{cls}\mathcal{L}_{cls}+\lambda_{tri}\mathcal{L}_{tri}+\lambda_{grp}\mathcal{L}_{grp}\\&\quad+\lambda_{src}\mathcal{L}_{src}+\lambda_{mmd}\mathcal{L}_{mmd}+\lambda_{cal}\mathcal{L}_{cal}.\end{aligned} $$ 

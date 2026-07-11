@@ -1,0 +1,29 @@
+ulation of residual source information. A critic may be weak, undertrained, or defeated by optimization dynamics while source cues remain accessible. SourceGuard-Gait therefore freezes the best screening encoder and trains source probes after training: The evaluation uses a capacity ladder, beginning with a linear probe and then moving to a shallow MLP. Probe accuracy is reported with chance and balanced accuracy because the held-out source distribution is imbalanced. Overall probes are summary checks; the main residual-source claim uses multi-view-only and modality-label-conditioned probes so that recoverability is not dominated by the fact that WearGait-PD is the only IMU source.
+
+## Experiments
+
+The experiments test whether support-gated source suppression improves abnormal-gait screening while making incomplete public-source support auditable. The main questions are screening utility, support validity, and residual source information. Every split is subject-disjoint within source; every result includes source-aware or modality-aware evidence; and every source-suppression claim is paired with frozen-embedding source-probe evaluation.
+
+Unless otherwise stated, SourceGuard-Gait denotes the full configuration with metadata-filtered movement inputs, subject-disjoint splitting, source-balanced group sampling, support-gated source regularization, stratum-conditional alignment, a Brier-style calibration penalty, and frozen source-probe evaluation. All comparisons use the same train-test partition, preprocessing interface, source-balanced sampler, class balancing, threshold 0.5, seed list, and hyperparameter budget; they differ only in the source-handling objective.
+
+## Data Manifest and Split
+
+The experimental manifest is built from public sources only. Each usable record is converted into one of two admitted inputs: an IMU trajectory or a multi-view gait sequence. GAVD videos are retrieved from public links and converted into person-centric frame sequences using the released annotations; CARE-PD meshes are rendered from canonical walking views; and video or silhouette sources are normalized into the same visual sequence interface (Ranjan et al. 2025; Adeli et al. 2025; Zafra-Palma et al. 2025; Liu et al. 2024). The binary label is assigned as screen-negative or screen-positive, with the original condition family retained for stratified evaluation. The split is performed within each source by subject key before any source-balanced sampling or support computation. Every derived view, trial, clip, GEI/SEI aggregate, and rendered camera inherits the same subject key as its parent recording, so derived samples cannot cross train/test boundaries.
+
+Across sources, preprocessing removes 596 of 43,872 raw units before splitting. Failures are dominated by sensor gaps, incomplete silhouettes, short clips, unavailable public videos, mesh rendering errors, and tracking failures; failure logs are retained for bias checks and are never used as model inputs.
+
+## Implementation Details
+
+Multi-view gait sequences are normalized to  $ 64 \times 64 $. Training samples 30 frames per view when temporal clips are available; GEI/SEI-style aggregates are repeated only to match the sequence interface. Mesh sources are rendered from fixed canonical cameras, public videos are cropped around the annotated walking subject, and wearable records are standardized within sequence. Split files are generated over source-subject units before preprocessing expansion. Support matrices and source-balanced sampling groups are computed from the training split only, while hyperparameters are selected on a source-stratified validation split. The main hyperparameters are in Table 2; the objective is
+
+ $$ \begin{aligned}\mathcal{L}&=\mathcal{L}_{cls}+\mathcal{L}_{tri}+0.1\mathcal{L}_{grp}\\&\quad+0.2\mathcal{L}_{src}+0.1\mathcal{L}_{mmd}+0.05\mathcal{L}_{cal}.\end{aligned} $$ 
+
+The source term is written with a positive coefficient because the gradient reversal layer supplies the sign change to the encoder. The coefficient 0.2 is the base source-loss weight; the GRL multiplier  $ \lambda_{s} $ starts at 1.0 and increases when validation F1 plateaus, with an upper bound of 5.0, so the effective reversed encoder pressure is  $ 0.2\lambda_{s} $. The source critic is optimized first on each batch; the encoder is then updated after a second forward pass.
+
+## Metrics and Probe Protocol
+
+The primary screening metrics are accuracy, precision, pathological recall, and F1 score, with class 1 denoting pathological gait. We also report macro-F1, PR-AUC, ten-bin expected calibration error (Guo et al. 2017), and confusion counts. Worst-F1 is the minimum positive-class F1 over predefined source-condition-acquisition audit cells with at least 30 held-out samples and at least 10 positives. The worst SourceGuard-Gait cell is an uncontrolled oblique-video subset of GAVD with n = 146, 61 negatives, 85 positives, TP/FP/FN = 63/26/22, recall 74.1, and F1 = 72.4. Source probes are trained after freezing the screening encoder, using a held-out embedding split. We report chance and balanced accuracy; conditional probes cover supported multi-view strata only, excluding single-source IMU strata.
+
+## Main Results
+
+The main comparison asks whether support-gated source suppression improves screening utility while reducing recoverable source information in the representation. SourceGuard-Gait gives the best overall trade-off: it improves F1, recall, calibration, and worst-stratum F1 over shortcut-prone pooling, while avoiding the recall loss observed under stronger unconditional alignment. The sourceprior baseline receives no movement input and predicts  $ \hat{p} = P_{train}(Y = 1 \mid S = s) $ with the same threshold 0.5; it measures how much label information is available from source identity alone.

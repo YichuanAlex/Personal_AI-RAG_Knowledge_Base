@@ -22,7 +22,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.*;
 
-import static com.winning.ihs.agentrt.rag.api.RetrievalTrace.RerankStat.ACTIVE;
 import static com.winning.ihs.agentrt.rag.api.RetrievalTrace.SmallToBigStat.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -140,7 +139,7 @@ class DemoPreflight {
                 var dbg = pipeline.executeDebug(new RagQuery(query, "", COLLECTION,
                         null, 10, 0.0, RetrieveMode.HYBRID_RERANK, true));
                 trace = traceOf(dbg);
-                if (ACTIVE.equals(trace.rerank().status()) || attempt == 5) return trace;
+                if (RetrievalTrace.RerankStat.ACTIVE.equals(trace.rerank().status()) || attempt == 5) return trace;
             } catch (Exception e) {
                 trace = null;
             }
@@ -219,7 +218,7 @@ class DemoPreflight {
             // trace 真实性：HYBRID_RERANK 查询，断言 rerank.status==RERANK_ACTIVE（重试排除限流抖动）
             RetrievalTrace trace = fetchRerankTrace(pipeline, SEMANTIC_QUERY);
             lastRerankTrace = trace;
-            if (trace == null || !ACTIVE.equals(trace.rerank().status()))
+            if (trace == null || !RetrievalTrace.RerankStat.ACTIVE.equals(trace.rerank().status()))
                 return new Check("RERANKER_PREFLIGHT", Status.FAIL,
                         "DEMO_QUALITY PRECHECK FAIL: trace.rerank.status=" + (trace == null ? "null" : trace.rerank().status())
                                 + " (期望 RERANK_ACTIVE，禁止静默切 Noop 还显示 RERANKED)");
@@ -385,7 +384,7 @@ class DemoPreflight {
 
             // rerank executed ACTIVE（复用 rerankerPreflight 已取的真实 HYBRID_RERANK trace）
             var rt = lastRerankTrace;
-            checks.add(new Check("RERANK_EXECUTED", rt != null && ACTIVE.equals(rt.rerank().status()) ? Status.PASS : Status.FAIL,
+            checks.add(new Check("RERANK_EXECUTED", rt != null && RetrievalTrace.RerankStat.ACTIVE.equals(rt.rerank().status()) ? Status.PASS : Status.FAIL,
                     "rerank.status=" + (rt == null ? "null" : rt.rerank().status())));
 
             // S2B 机制 probe

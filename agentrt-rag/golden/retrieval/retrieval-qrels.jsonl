@@ -44,3 +44,11 @@
 {"queryId":"RG-031","evidenceId":"ui-ff3dc207#3","grade":2}
 {"queryId":"RG-032","evidenceId":"ui-11cbfe31#3","grade":1}
 {"queryId":"RG-033","evidenceId":"ui-20542e28#7","grade":3}
+{"queryId": "RG-008", "evidenceId": "ui-95ea6697#6", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-009", "evidenceId": "ui-2c2fb0b5#6", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-011", "evidenceId": "ui-f79573c3#1", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-015", "evidenceId": "ui-f79573c3#4", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-016", "evidenceId": "ui-1a3ffc66#2", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-020", "evidenceId": "ui-0dfc8404#28", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-028", "evidenceId": "ui-6748ad2c#21", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}
+{"queryId": "RG-033", "evidenceId": "ui-21a61b9a#5", "grade": 3, "source": "REVIEWED_MANUAL_20260709"}

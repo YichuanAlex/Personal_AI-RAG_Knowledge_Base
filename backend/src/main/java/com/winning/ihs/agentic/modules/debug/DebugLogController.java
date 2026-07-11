@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.*;
+import java.nio.charset.MalformedInputException;
 import java.nio.file.*;
 import java.util.List;
 
@@ -28,7 +29,7 @@ public class DebugLogController {
                 return "No log found for source: " + source;
             }
 
-            List<String> allLines = Files.readAllLines(logFile).stream()
+            List<String> allLines = readLogLines(logFile).stream()
                     .filter(line -> !isNoise(line))
                     .toList();
             int start = Math.max(0, allLines.size() - lines);
@@ -59,11 +60,36 @@ public class DebugLogController {
         String projectRoot = Paths.get(System.getProperty("user.dir")).getParent().toString();
         switch (source) {
             case "backend":
-                return Paths.get(projectRoot, ".run/hup/backend.log");
+                return firstExistingLog(projectRoot, "backend");
             case "frontend":
-                return Paths.get(projectRoot, ".run/hup/frontend.log");
+                return firstExistingLog(projectRoot, "frontend");
             default:
-                return Paths.get(projectRoot, ".run/hup/" + source + ".log");
+                return firstExistingLog(projectRoot, source);
+        }
+    }
+
+    private Path firstExistingLog(String projectRoot, String source) {
+        Path hupDir = Paths.get(projectRoot, ".run/hup");
+        Path canonical = hupDir.resolve(source + ".log");
+        if (Files.exists(canonical)) {
+            return canonical;
+        }
+        Path stdout = hupDir.resolve(source + ".out.log");
+        if (Files.exists(stdout)) {
+            return stdout;
+        }
+        Path stderr = hupDir.resolve(source + ".err.log");
+        if (Files.exists(stderr)) {
+            return stderr;
+        }
+        return canonical;
+    }
+
+    private List<String> readLogLines(Path logFile) throws IOException {
+        try {
+            return Files.readAllLines(logFile);
+        } catch (MalformedInputException e) {
+            return Files.readAllLines(logFile, java.nio.charset.Charset.defaultCharset());
         }
     }
 

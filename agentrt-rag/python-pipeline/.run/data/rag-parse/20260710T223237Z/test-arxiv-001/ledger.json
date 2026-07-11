@@ -1,0 +1,24 @@
+{
+  "detected": 15,
+  "recognized": 14,
+  "dropped": [
+    {
+      "regionId": "page_1_r9",
+      "label": "text",
+      "bbox": [
+        619.0,
+        432.0,
+        1131.0,
+        502.0
+      ],
+      "reason": "no recognition output from VL backend"
+    }
+  ],
+  "droppedCount": 1,
+  "ignored": [],
+  "ignoredCount": 0,
+  "status": "OK",
+  "coverageRatio": 0.7475,
+  "coverageStatus": "OK",
+  "recovered": 0
+}

@@ -1,0 +1,1165 @@
+{
+  "res": {
+    "input_path": "C:\\Users\\User\\AppData\\Local\\Temp\\tmp3e1bys6j.pdf",
+    "page_index": 5,
+    "page_count": 8,
+    "width": 1224,
+    "height": 1584,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "text",
+        "block_content": "ulation of residual source information. A critic may be weak, undertrained, or defeated by optimization dynamics while source cues remain accessible. SourceGuard-Gait therefore freezes the best screening encoder and trains source probes after training: The evaluation uses a capacity ladder, beginning with a linear probe and then moving to a shallow MLP. Probe accuracy is reported with chance and balanced accuracy because the held-out source distribution is imbalanced. Overall probes are summary checks; the main residual-source claim uses multi-view-only and modality-label-conditioned probes so that recoverability is not dominated by the fact that WearGait-PD is the only IMU source.",
+        "block_bbox": [
+          88,
+          103,
+          601,
+          383
+        ],
+        "block_id": 0,
+        "block_order": 1,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            101.0,
+            110.0
+          ],
+          [
+            589.0,
+            110.0
+          ],
+          [
+            589.0,
+            377.0
+          ],
+          [
+            101.0,
+            377.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Experiments",
+        "block_bbox": [
+          273,
+          402,
+          419,
+          429
+        ],
+        "block_id": 1,
+        "block_order": 2,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            277.0,
+            403.0
+          ],
+          [
+            416.0,
+            403.0
+          ],
+          [
+            416.0,
+            429.0
+          ],
+          [
+            277.0,
+            429.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The experiments test whether support-gated source suppression improves abnormal-gait screening while making incomplete public-source support auditable. The main questions are screening utility, support validity, and residual source information. Every split is subject-disjoint within source; every result includes source-aware or modality-aware evidence; and every source-suppression claim is paired with frozen-embedding source-probe evaluation.",
+        "block_bbox": [
+          89,
+          436,
+          601,
+          622
+        ],
+        "block_id": 2,
+        "block_order": 3,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            102.0,
+            441.0
+          ],
+          [
+            589.0,
+            441.0
+          ],
+          [
+            589.0,
+            618.0
+          ],
+          [
+            102.0,
+            618.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Unless otherwise stated, SourceGuard-Gait denotes the full configuration with metadata-filtered movement inputs, subject-disjoint splitting, source-balanced group sampling, support-gated source regularization, stratum-conditional alignment, a Brier-style calibration penalty, and frozen source-probe evaluation. All comparisons use the same train-test partition, preprocessing interface, source-balanced sampler, class balancing, threshold 0.5, seed list, and hyperparameter budget; they differ only in the source-handling objective.",
+        "block_bbox": [
+          88,
+          613,
+          601,
+          846
+        ],
+        "block_id": 3,
+        "block_order": 4,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            101.0,
+            619.0
+          ],
+          [
+            589.0,
+            619.0
+          ],
+          [
+            589.0,
+            841.0
+          ],
+          [
+            101.0,
+            841.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Data Manifest and Split",
+        "block_bbox": [
+          97,
+          864,
+          339,
+          890
+        ],
+        "block_id": 4,
+        "block_order": 5,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            103.0,
+            865.0
+          ],
+          [
+            334.0,
+            865.0
+          ],
+          [
+            334.0,
+            890.0
+          ],
+          [
+            103.0,
+            890.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The experimental manifest is built from public sources only. Each usable record is converted into one of two admitted inputs: an IMU trajectory or a multi-view gait sequence. GAVD videos are retrieved from public links and converted into person-centric frame sequences using the released annotations; CARE-PD meshes are rendered from canonical walking views; and video or silhouette sources are normalized into the same visual sequence interface (Ranjan et al. 2025; Adeli et al. 2025; Zafra-Palma et al. 2025; Liu et al. 2024). The binary label is assigned as screen-negative or screen-positive, with the original condition family retained for stratified evaluation. The split is performed within each source by subject key before any source-balanced sampling or support computation. Every derived view, trial, clip, GEI/SEI aggregate, and rendered camera inherits the same subject key as its parent recording, so derived samples cannot cross train/test boundaries.",
+        "block_bbox": [
+          88,
+          890,
+          602,
+          1285
+        ],
+        "block_id": 5,
+        "block_order": 6,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            101.0,
+            900.0
+          ],
+          [
+            590.0,
+            900.0
+          ],
+          [
+            590.0,
+            1276.0
+          ],
+          [
+            101.0,
+            1276.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Across sources, preprocessing removes 596 of 43,872 raw units before splitting. Failures are dominated by sensor gaps, incomplete silhouettes, short clips, unavailable public videos, mesh rendering errors, and tracking failures; failure logs are retained for bias checks and are never used as model inputs.",
+        "block_bbox": [
+          88,
+          1272,
+          602,
+          1414
+        ],
+        "block_id": 6,
+        "block_order": 7,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            101.0,
+            1276.0
+          ],
+          [
+            590.0,
+            1276.0
+          ],
+          [
+            590.0,
+            1411.0
+          ],
+          [
+            101.0,
+            1411.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Implementation Details",
+        "block_bbox": [
+          627,
+          108,
+          867,
+          134
+        ],
+        "block_id": 7,
+        "block_order": 8,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            633.0,
+            109.0
+          ],
+          [
+            862.0,
+            109.0
+          ],
+          [
+            862.0,
+            134.0
+          ],
+          [
+            633.0,
+            134.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Multi-view gait sequences are normalized to  $ 64 \\times 64 $. Training samples 30 frames per view when temporal clips are available; GEI/SEI-style aggregates are repeated only to match the sequence interface. Mesh sources are rendered from fixed canonical cameras, public videos are cropped around the annotated walking subject, and wearable records are standardized within sequence. Split files are generated over source-subject units before preprocessing expansion. Support matrices and source-balanced sampling groups are computed from the training split only, while hyperparameters are selected on a source-stratified validation split. The main hyperparameters are in Table 2; the objective is",
+        "block_bbox": [
+          619,
+          131,
+          1132,
+          411
+        ],
+        "block_id": 8,
+        "block_order": 9,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            632.0,
+            138.0
+          ],
+          [
+            1120.0,
+            138.0
+          ],
+          [
+            1120.0,
+            405.0
+          ],
+          [
+            632.0,
+            405.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ \\begin{aligned}\\mathcal{L}&=\\mathcal{L}_{cls}+\\mathcal{L}_{tri}+0.1\\mathcal{L}_{grp}\\\\&\\quad+0.2\\mathcal{L}_{src}+0.1\\mathcal{L}_{mmd}+0.05\\mathcal{L}_{cal}.\\end{aligned} $$ ",
+        "block_bbox": [
+          704,
+          413,
+          1047,
+          469
+        ],
+        "block_id": 9,
+        "block_order": 10,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            713.0,
+            415.0
+          ],
+          [
+            1039.0,
+            415.0
+          ],
+          [
+            1039.0,
+            468.0
+          ],
+          [
+            713.0,
+            468.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The source term is written with a positive coefficient because the gradient reversal layer supplies the sign change to the encoder. The coefficient 0.2 is the base source-loss weight; the GRL multiplier  $ \\lambda_{s} $ starts at 1.0 and increases when validation F1 plateaus, with an upper bound of 5.0, so the effective reversed encoder pressure is  $ 0.2\\lambda_{s} $. The source critic is optimized first on each batch; the encoder is then updated after a second forward pass.",
+        "block_bbox": [
+          618,
+          474,
+          1132,
+          661
+        ],
+        "block_id": 10,
+        "block_order": 11,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            631.0,
+            479.0
+          ],
+          [
+            1120.0,
+            479.0
+          ],
+          [
+            1120.0,
+            657.0
+          ],
+          [
+            631.0,
+            657.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Metrics and Probe Protocol",
+        "block_bbox": [
+          626,
+          672,
+          906,
+          697
+        ],
+        "block_id": 11,
+        "block_order": 12,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            633.0,
+            673.0
+          ],
+          [
+            900.0,
+            673.0
+          ],
+          [
+            900.0,
+            697.0
+          ],
+          [
+            633.0,
+            697.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The primary screening metrics are accuracy, precision, pathological recall, and F1 score, with class 1 denoting pathological gait. We also report macro-F1, PR-AUC, ten-bin expected calibration error (Guo et al. 2017), and confusion counts. Worst-F1 is the minimum positive-class F1 over predefined source-condition-acquisition audit cells with at least 30 held-out samples and at least 10 positives. The worst SourceGuard-Gait cell is an uncontrolled oblique-video subset of GAVD with n = 146, 61 negatives, 85 positives, TP/FP/FN = 63/26/22, recall 74.1, and F1 = 72.4. Source probes are trained after freezing the screening encoder, using a held-out embedding split. We report chance and balanced accuracy; conditional probes cover supported multi-view strata only, excluding single-source IMU strata.",
+        "block_bbox": [
+          619,
+          695,
+          1131,
+          1018
+        ],
+        "block_id": 12,
+        "block_order": 13,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            632.0,
+            703.0
+          ],
+          [
+            1119.0,
+            703.0
+          ],
+          [
+            1119.0,
+            1011.0
+          ],
+          [
+            632.0,
+            1011.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Main Results",
+        "block_bbox": [
+          630,
+          1026,
+          770,
+          1050
+        ],
+        "block_id": 13,
+        "block_order": 14,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            634.0,
+            1027.0
+          ],
+          [
+            766.0,
+            1027.0
+          ],
+          [
+            766.0,
+            1049.0
+          ],
+          [
+            634.0,
+            1049.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The main comparison asks whether support-gated source suppression improves screening utility while reducing recoverable source information in the representation. SourceGuard-Gait gives the best overall trade-off: it improves F1, recall, calibration, and worst-stratum F1 over shortcut-prone pooling, while avoiding the recall loss observed under stronger unconditional alignment. The sourceprior baseline receives no movement input and predicts  $ \\hat{p} = P_{train}(Y = 1 \\mid S = s) $ with the same threshold 0.5; it measures how much label information is available from source identity alone.",
+        "block_bbox": [
+          618,
+          1050,
+          1132,
+          1307
+        ],
+        "block_id": 14,
+        "block_order": 15,
+        "group_id": 14,
+        "block_polygon_points": [
+          [
+            631.0,
+            1057.0
+          ],
+          [
+            1120.0,
+            1057.0
+          ],
+          [
+            1120.0,
+            1301.0
+          ],
+          [
+            631.0,
+            1301.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.962520956993103,
+          "coordinate": [
+            88,
+            103,
+            601,
+            383
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              101.0,
+              110.0
+            ],
+            [
+              589.0,
+              110.0
+            ],
+            [
+              589.0,
+              377.0
+            ],
+            [
+              101.0,
+              377.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.7840572595596313,
+          "coordinate": [
+            273,
+            402,
+            419,
+            429
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              277.0,
+              403.0
+            ],
+            [
+              416.0,
+              403.0
+            ],
+            [
+              416.0,
+              429.0
+            ],
+            [
+              277.0,
+              429.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9600959420204163,
+          "coordinate": [
+            89,
+            436,
+            601,
+            622
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              102.0,
+              441.0
+            ],
+            [
+              589.0,
+              441.0
+            ],
+            [
+              589.0,
+              618.0
+            ],
+            [
+              102.0,
+              618.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9605976343154907,
+          "coordinate": [
+            88,
+            613,
+            601,
+            846
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              101.0,
+              619.0
+            ],
+            [
+              589.0,
+              619.0
+            ],
+            [
+              589.0,
+              841.0
+            ],
+            [
+              101.0,
+              841.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8348641395568848,
+          "coordinate": [
+            97,
+            864,
+            339,
+            890
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              103.0,
+              865.0
+            ],
+            [
+              334.0,
+              865.0
+            ],
+            [
+              334.0,
+              890.0
+            ],
+            [
+              103.0,
+              890.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9678776264190674,
+          "coordinate": [
+            88,
+            890,
+            602,
+            1285
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              101.0,
+              900.0
+            ],
+            [
+              590.0,
+              900.0
+            ],
+            [
+              590.0,
+              1276.0
+            ],
+            [
+              101.0,
+              1276.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9448159337043762,
+          "coordinate": [
+            88,
+            1272,
+            602,
+            1414
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              101.0,
+              1276.0
+            ],
+            [
+              590.0,
+              1276.0
+            ],
+            [
+              590.0,
+              1411.0
+            ],
+            [
+              101.0,
+              1411.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.839898943901062,
+          "coordinate": [
+            627,
+            108,
+            867,
+            134
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              633.0,
+              109.0
+            ],
+            [
+              862.0,
+              109.0
+            ],
+            [
+              862.0,
+              134.0
+            ],
+            [
+              633.0,
+              134.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9603622555732727,
+          "coordinate": [
+            619,
+            131,
+            1132,
+            411
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              632.0,
+              138.0
+            ],
+            [
+              1120.0,
+              138.0
+            ],
+            [
+              1120.0,
+              405.0
+            ],
+            [
+              632.0,
+              405.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.20427140593528748,
+          "coordinate": [
+            992,
+            139,
+            1060,
+            160
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              994.0,
+              140.0
+            ],
+            [
+              994.0,
+              159.0
+            ],
+            [
+              1058.0,
+              159.0
+            ],
+            [
+              1058.0,
+              140.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.30133864283561707,
+          "coordinate": [
+            917,
+            381,
+            938,
+            402
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              918.0,
+              382.0
+            ],
+            [
+              937.0,
+              382.0
+            ],
+            [
+              937.0,
+              401.0
+            ],
+            [
+              918.0,
+              401.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8872575163841248,
+          "coordinate": [
+            704,
+            413,
+            1047,
+            469
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              713.0,
+              415.0
+            ],
+            [
+              1039.0,
+              415.0
+            ],
+            [
+              1039.0,
+              468.0
+            ],
+            [
+              713.0,
+              468.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9506136178970337,
+          "coordinate": [
+            618,
+            474,
+            1132,
+            661
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              631.0,
+              479.0
+            ],
+            [
+              1120.0,
+              479.0
+            ],
+            [
+              1120.0,
+              657.0
+            ],
+            [
+              631.0,
+              657.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.4709194004535675,
+          "coordinate": [
+            767,
+            545,
+            790,
+            567
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              768.0,
+              546.0
+            ],
+            [
+              768.0,
+              566.0
+            ],
+            [
+              789.0,
+              566.0
+            ],
+            [
+              789.0,
+              546.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.20507778227329254,
+          "coordinate": [
+            862,
+            587,
+            915,
+            611
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              864.0,
+              588.0
+            ],
+            [
+              913.0,
+              588.0
+            ],
+            [
+              913.0,
+              610.0
+            ],
+            [
+              864.0,
+              610.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8335169553756714,
+          "coordinate": [
+            626,
+            672,
+            906,
+            697
+          ],
+          "order": 16,
+          "polygon_points": [
+            [
+              633.0,
+              673.0
+            ],
+            [
+              900.0,
+              673.0
+            ],
+            [
+              900.0,
+              697.0
+            ],
+            [
+              633.0,
+              697.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9641147255897522,
+          "coordinate": [
+            619,
+            695,
+            1131,
+            1018
+          ],
+          "order": 17,
+          "polygon_points": [
+            [
+              632.0,
+              703.0
+            ],
+            [
+              1119.0,
+              703.0
+            ],
+            [
+              1119.0,
+              1011.0
+            ],
+            [
+              632.0,
+              1011.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.3446308374404907,
+          "coordinate": [
+            797,
+            877,
+            885,
+            899
+          ],
+          "order": 18,
+          "polygon_points": [
+            [
+              800.0,
+              878.0
+            ],
+            [
+              800.0,
+              898.0
+            ],
+            [
+              870.0,
+              898.0
+            ],
+            [
+              870.0,
+              892.0
+            ],
+            [
+              871.0,
+              891.0
+            ],
+            [
+              882.0,
+              891.0
+            ],
+            [
+              882.0,
+              878.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.2297854721546173,
+          "coordinate": [
+            624,
+            898,
+            1125,
+            922
+          ],
+          "order": 19,
+          "polygon_points": [
+            [
+              636.0,
+              899.0
+            ],
+            [
+              868.0,
+              899.0
+            ],
+            [
+              868.0,
+              921.0
+            ],
+            [
+              636.0,
+              921.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.7967163920402527,
+          "coordinate": [
+            630,
+            1026,
+            770,
+            1050
+          ],
+          "order": 20,
+          "polygon_points": [
+            [
+              634.0,
+              1027.0
+            ],
+            [
+              766.0,
+              1027.0
+            ],
+            [
+              766.0,
+              1049.0
+            ],
+            [
+              634.0,
+              1049.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9565353989601135,
+          "coordinate": [
+            618,
+            1050,
+            1132,
+            1307
+          ],
+          "order": 21,
+          "polygon_points": [
+            [
+              631.0,
+              1057.0
+            ],
+            [
+              1120.0,
+              1057.0
+            ],
+            [
+              1120.0,
+              1301.0
+            ],
+            [
+              631.0,
+              1301.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7606630325317383,
+          "coordinate": [
+            629,
+            1232,
+            881,
+            1255
+          ],
+          "order": 22,
+          "polygon_points": [
+            [
+              635.0,
+              1233.0
+            ],
+            [
+              875.0,
+              1233.0
+            ],
+            [
+              875.0,
+              1255.0
+            ],
+            [
+              635.0,
+              1255.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

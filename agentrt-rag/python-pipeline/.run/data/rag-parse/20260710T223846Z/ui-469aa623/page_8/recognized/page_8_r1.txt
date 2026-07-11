@@ -1,0 +1,1 @@
+Adeli, V.; Klabucar, I.; Rajabi, J.; Filtjens, B.; Mehraban, S.; Wang, D.; Seo, H.; Hoang, T.-H.; Do, M. N.; Muller, C.; et al. 2025. CARE-PD: A Multi-Site Anonymized Clinical Dataset for Parkinson's Disease Gait Assessment. In Advances in Neural Information Processing Systems, volume 38.

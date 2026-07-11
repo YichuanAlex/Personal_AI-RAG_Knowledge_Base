@@ -114,6 +114,36 @@ public class IngestionPipeline {
         String parserVersion = parsedMeta.getOrDefault("_parserVersion", "0");
         boolean parserAvailable = "true".equals(parsedMeta.get("_parserAvailable"));
 
+        // ①.5 KB-scoped 幂等去重: 同 (collection, scope) 内相同 normalized content 的其它文档 → SKIP / REPLACE。
+        // SKIP(默认): 阻止同一 PDF 重复上传得到第二份。
+        // REPLACE(forceReingest=true): 删旧重灌 —— 供 parser/chunker 修复后重新处理, content hash 相同不阻止重处理。
+        // 不同 KB 允许存在相同文档。
+        String docHash = normalizedDocHash(parsed.content());
+        String ingestDecision = "INSERT";
+        if (docHash != null) {
+            List<String> dupDocIds = vectorStore.findDocIdsByContentHash(docHash, scope, collection).stream()
+                    .filter(id -> id != null && !id.equals(docId))
+                    .collect(Collectors.toList());
+            if (!dupDocIds.isEmpty()) {
+                if (!options.forceReingest()) {
+                    log.warn("{}Ingestion:{} docId={} decision=SKIP —— KB(collection={}, scope={}) 内已存在相同内容文档 {} (contentHash={}). 传 forceReingest=true 可覆盖。",
+                            ANSI_YELLOW, ANSI_RESET, docId, collection, scope, dupDocIds, docHash);
+                    return new IngestResult(1, 0, 0, "duplicate",
+                            parsed.content() != null ? parsed.content().length() : 0,
+                            "skipped_duplicate",
+                            List.of("duplicate_of:" + String.join(",", dupDocIds)),
+                            "dedup", "0", true, IngestResult.QualityInfo.EMPTY);
+                }
+                ingestDecision = "REPLACE";
+                for (String dup : dupDocIds) {
+                    int del = vectorStore.deleteByDoc(dup, scope, collection);
+                    log.warn("{}Ingestion:{} docId={} decision=REPLACE —— 删除同 KB 重复文档 {} ({} chunks)",
+                            ANSI_YELLOW, ANSI_RESET, docId, dup, del);
+                }
+            }
+        }
+        log.info("Ingestion: docId={} ingestDecision={} contentHash={}", docId, ingestDecision, docHash);
+
         // ② Chunker: 切块
         ChunkOptions chunkOpts = new ChunkOptions(
                 properties.getChunk().getSizeTokens(),
@@ -226,18 +256,19 @@ public class IngestionPipeline {
             Map<String, String> medTags = medicalTags.get(c.seq());
             if (medTags != null) mergedMeta.putAll(medTags);
 
-            // Write hierarchical metadata so mergeByParent can read from ScoredRecord.metadata
-            if (hc.parentChunkId() != null) mergedMeta.put("parentChunkId", hc.parentChunkId());
-            if (hc.childrenChunkIds() != null && !hc.childrenChunkIds().isEmpty())
-                mergedMeta.put("childrenChunkIds", "[" + String.join(",", hc.childrenChunkIds().stream().map(id -> "\"" + id + "\"").toList()) + "]");
+            String dbParentId = translateChunkId(hc.parentChunkId(), docId);
+            List<String> dbChildrenIds = translateChunkIds(hc.childrenChunkIds(), docId);
+
+            if (dbParentId != null) mergedMeta.put("parentChunkId", dbParentId);
+            if (!dbChildrenIds.isEmpty())
+                mergedMeta.put("childrenChunkIds", "[" + String.join(",", dbChildrenIds.stream().map(id -> "\"" + id + "\"").toList()) + "]");
             if (hc.chunkLevel() > 0) mergedMeta.put("chunkLevel", String.valueOf(hc.chunkLevel()));
             if (hc.headingPath() != null && !hc.headingPath().isEmpty())
                 mergedMeta.put("headingPath", String.join(" > ", hc.headingPath()));
             if (hc.pageNo() > 0) mergedMeta.put("pageNo", String.valueOf(hc.pageNo()));
 
-            // Serialize hierarchical fields for DB
-            String childrenJson = hc.childrenChunkIds() != null && !hc.childrenChunkIds().isEmpty()
-                    ? "[" + String.join(",", hc.childrenChunkIds().stream().map(id -> "\"" + id + "\"").toList()) + "]"
+            String childrenJson = !dbChildrenIds.isEmpty()
+                    ? "[" + String.join(",", dbChildrenIds.stream().map(id -> "\"" + id + "\"").toList()) + "]"
                     : null;
             String headingPathJson = hc.headingPath() != null && !hc.headingPath().isEmpty()
                     ? "[" + String.join(",", hc.headingPath().stream().map(h -> "\"" + h + "\"").toList()) + "]"
@@ -258,7 +289,7 @@ public class IngestionPipeline {
                     PgVectorStore.hashContent(c.content()),
                     parsed.title(),
                     tokenizeChinese(c.content()),
-                    hc.parentChunkId(),
+                    dbParentId,
                     childrenJson,
                     hc.chunkLevel(),
                     headingPathJson,
@@ -270,6 +301,10 @@ public class IngestionPipeline {
         }
 
         vectorStore.upsert(records);
+        // 记录文档级 content hash, 供后续 KB 去重比对
+        if (docHash != null) {
+            vectorStore.setDocContentHash(docId, docHash);
+        }
 
         int embeddedCount = (int) embeddings.stream().filter(Objects::nonNull).count();
         String format = parsed.metadata() != null ? parsed.metadata().getOrDefault("format", "text") : "text";
@@ -353,6 +388,13 @@ public class IngestionPipeline {
         byte[] rawBytes = source.rawBytes();
         if (rawBytes != null && rawBytes.length > 0) {
             String mimeType = detectMime(rawBytes);
+
+            if ("application/pdf".equals(mimeType)) {
+                ReadResult nativePdf = tryNativePdfText(rawBytes, title, uri, docId, mimeType);
+                if (nativePdf != null) {
+                    return nativePdf;
+                }
+            }
 
             if (parserEngineRegistry != null && !parserEngineRegistry.all().isEmpty()) {
                 ParserEngine engine = parserEngineRegistry.resolveByMime(mimeType);
@@ -551,6 +593,14 @@ public class IngestionPipeline {
         return val != null && !val.isEmpty() ? val : defaultVal;
     }
 
+    /** 文档级 normalized content hash: 去除所有空白后哈希, 对小幅重解析差异鲁棒。 */
+    private static String normalizedDocHash(String content) {
+        if (content == null || content.isBlank()) return null;
+        String normalized = content.replaceAll("\\s+", "");
+        if (normalized.isEmpty()) return null;
+        return PgVectorStore.hashContent(normalized);
+    }
+
     private String tokenizeChinese(String text) {
         if (text == null || text.isEmpty()) return "";
         return segmenter.sentenceProcess(text).stream()
@@ -589,6 +639,52 @@ public class IngestionPipeline {
             log.warn("Ingestion: vision cross-check failed for '{}': {}", title, e.getMessage());
         }
         return parsed;
+    }
+
+    private ReadResult tryNativePdfText(byte[] rawBytes, String title, String uri, String docId, String mimeType) {
+        RagDocumentReader reader = readerRegistry.resolve(mimeType);
+        if (reader == null) {
+            return null;
+        }
+        try {
+            ParsedDocument parsed = reader.read(rawBytes, title, uri);
+            if (!hasUsefulNativePdfText(parsed)) {
+                log.info("Ingestion: native PDF text extraction insufficient for '{}', falling back to ParserEngine",
+                        title);
+                return null;
+            }
+
+            Map<String, String> meta = new LinkedHashMap<>(parsed.metadata() != null ? parsed.metadata() : Map.of());
+            meta.put("_parserName", reader.getClass().getSimpleName());
+            meta.put("_parserVersion", "1.0");
+            meta.put("_parserAvailable", "true");
+            meta.put("pdfTextLayer", "true");
+            ParsedDocument enriched = new ParsedDocument(parsed.title(), parsed.content(), meta, parsed.sourceUri());
+
+            String readerName = reader.getClass().getSimpleName();
+            ParsedDocument qualityChecked = checkContentQuality(enriched, docId, readerName, mimeType, rawBytes, title);
+            if (qualityChecked == null) {
+                log.warn("Ingestion: native PDF text extraction rejected by quality gate for '{}', falling back to ParserEngine",
+                        title);
+                return null;
+            }
+
+            log.info("{}Ingestion:{} native PDF text layer accepted for '{}', chars={}, skipping OCR",
+                    ANSI_GREEN, ANSI_RESET, title,
+                    qualityChecked.content() != null ? qualityChecked.content().length() : 0);
+            return new ReadResult(withVisionCheck(qualityChecked, rawBytes, title), null);
+        } catch (Exception e) {
+            log.warn("Ingestion: native PDF text extraction threw for '{}': {}, falling back to ParserEngine",
+                    title, e.getMessage());
+            return null;
+        }
+    }
+
+    private static boolean hasUsefulNativePdfText(ParsedDocument parsed) {
+        if (parsed == null || parsed.content() == null) {
+            return false;
+        }
+        return parsed.content().replaceAll("\\s+", "").length() >= 500;
     }
 
     private ParsedDocument toLegacyWithBlockMeta(ParsedArtifact artifact) {
@@ -654,6 +750,24 @@ public class IngestionPipeline {
     private static int parseInt(String value, int fallback) {
         try { return Integer.parseInt(value); }
         catch (Exception e) { return fallback; }
+    }
+
+    /** 将 HierarchicalChunker 的本地 chunk ID ("chunk_N") 翻译为 DB 行 ID ("{docId}#N")。 */
+    static String translateChunkId(String localId, String docId) {
+        if (localId == null || !localId.startsWith("chunk_")) return localId;
+        try {
+            int seq = Integer.parseInt(localId.substring(6));
+            return docId + "#" + seq;
+        } catch (NumberFormatException e) {
+            return localId;
+        }
+    }
+
+    static List<String> translateChunkIds(List<String> localIds, String docId) {
+        if (localIds == null || localIds.isEmpty()) return List.of();
+        return localIds.stream()
+                .map(id -> translateChunkId(id, docId))
+                .toList();
     }
 
     private static String escapeOffset(String value) {

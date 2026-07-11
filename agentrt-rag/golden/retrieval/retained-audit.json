@@ -1,0 +1,855 @@
+{
+  "generatedBy": "T2R retained audit (DeepSeek Pro, frozen-v2 baseline)",
+  "frozenVersion": "corpus-doc-index-v2.jsonl",
+  "totalItems": 39,
+  "verdictSummary": {
+    "KEEP": 27,
+    "MODIFY": 12
+  },
+  "retainedBaseline": 39,
+  "unanswerableItems": 6,
+  "v2CanonicalAssignmentsNote": "v2 canonical differs from v1 reanchor-suggestion: dupGroup_3 canonical=ui-64b1b887 (not ui-e9b9d512), dupGroup_4 canonical=ui-20542e28 (not ui-dbc8837e), dupGroup_5 canonical=ui-9422d511 (not ui-f3cd50f0), dupGroup_1 canonical=ui-0dfc8404 (not ui-6748ad2c)",
+  "reanchorStats": {
+    "suggestionCountFromV1": 33,
+    "suggestionsRejectedDueToV2CanonicalChange": 22,
+    "suggestionsAcceptedOrModified": 11,
+    "additionalGapReanchors": "ui-e9b9d512→ui-64b1b887 (RG-006/016/023/026 were not in v1 suggestions)",
+    "danglingResolved": "ui-7cd73c8b→ui-eaf5bc0e for RG-017/RG-027"
+  },
+  "coverage": {
+    "primaryAxis": {
+      "description": "QueryType distribution (retained=KEEP+MODIFY, total 33 answerable items)",
+      "retained": {
+        "FACT_LOOKUP": 12,
+        "PARAPHRASE": 3,
+        "TERMINOLOGY": 2,
+        "LIST": 6,
+        "COMPARISON": 4,
+        "MULTI_EVIDENCE": 4,
+        "HARD_NEGATIVE": 2,
+        "UNANSWERABLE": 6
+      },
+      "target": {
+        "FACT_LOOKUP": 28,
+        "PARAPHRASE": 14,
+        "TERMINOLOGY": 7,
+        "LIST": 14,
+        "COMPARISON": 14,
+        "MULTI_EVIDENCE": 14,
+        "HARD_NEGATIVE": 7,
+        "NUMERIC": 7,
+        "CROSS_SECTION": 7,
+        "UNANSWERABLE": 28
+      },
+      "planningTarget": 140,
+      "gap": {
+        "FACT_LOOKUP": {
+          "retained": 12,
+          "target": 28,
+          "gap": 16
+        },
+        "PARAPHRASE": {
+          "retained": 3,
+          "target": 14,
+          "gap": 11
+        },
+        "TERMINOLOGY": {
+          "retained": 2,
+          "target": 7,
+          "gap": 5
+        },
+        "LIST": {
+          "retained": 6,
+          "target": 14,
+          "gap": 8
+        },
+        "COMPARISON": {
+          "retained": 4,
+          "target": 14,
+          "gap": 10
+        },
+        "MULTI_EVIDENCE": {
+          "retained": 4,
+          "target": 14,
+          "gap": 10
+        },
+        "HARD_NEGATIVE": {
+          "retained": 2,
+          "target": 7,
+          "gap": 5
+        },
+        "NUMERIC": {
+          "retained": 0,
+          "target": 7,
+          "gap": 7
+        },
+        "CROSS_SECTION": {
+          "retained": 0,
+          "target": 7,
+          "gap": 7
+        },
+        "UNANSWERABLE": {
+          "retained": 6,
+          "target": 28,
+          "gap": 22
+        }
+      }
+    },
+    "diagnosticAxis": {
+      "description": "Tags coverage (current retained vs 140 target)",
+      "retained": {
+        "LEXICAL_EXACT": 5,
+        "TABLE_EVIDENCE": 1,
+        "OCR_SENSITIVE": 0,
+        "S2B_REQUIRED": 5,
+        "QUERY_TYPO": 1,
+        "ABBREVIATION": 8
+      },
+      "target": {
+        "LEXICAL_EXACT": 20,
+        "TABLE_EVIDENCE": 14,
+        "OCR_SENSITIVE": 14,
+        "S2B_REQUIRED": 14,
+        "QUERY_TYPO": 14,
+        "ABBREVIATION": 14
+      },
+      "gap": {
+        "LEXICAL_EXACT": {
+          "retained": 5,
+          "target": 20,
+          "gap": 15
+        },
+        "TABLE_EVIDENCE": {
+          "retained": 1,
+          "target": 14,
+          "gap": 13
+        },
+        "OCR_SENSITIVE": {
+          "retained": 0,
+          "target": 14,
+          "gap": 14
+        },
+        "S2B_REQUIRED": {
+          "retained": 5,
+          "target": 14,
+          "gap": 9
+        },
+        "QUERY_TYPO": {
+          "retained": 1,
+          "target": 14,
+          "gap": 13
+        },
+        "ABBREVIATION": {
+          "retained": 8,
+          "target": 14,
+          "gap": 6
+        }
+      }
+    }
+  },
+  "departmentCoverage": {
+    "current": [
+      "儿科",
+      "内分泌科",
+      "心内科",
+      "感染科/肝病",
+      "新生儿/儿科",
+      "消化科/肝病"
+    ],
+    "currentCount": 6,
+    "target": 22,
+    "recommendations": [
+      {
+        "canonicalDocId": "ui-ced0c05d",
+        "title": "急性主动脉综合征非外科强化治疗中国专家共识",
+        "department": "心外科/血管外科",
+        "priority": "HIGH",
+        "reason": "心内科已有心梗+肥厚型心肌病，心外补大血管急症"
+      },
+      {
+        "canonicalDocId": "ui-4ac65a2c",
+        "title": "中国偏头痛诊治指南（2022版）解读",
+        "department": "神经内科",
+        "priority": "HIGH",
+        "reason": "神经系统常见病，需补FACT_LOOKUP+PARAPHRASE"
+      },
+      {
+        "canonicalDocId": "ui-9f6b710e",
+        "title": "原发性干燥综合征诊疗规范",
+        "department": "风湿免疫科",
+        "priority": "HIGH",
+        "reason": "自身免疫病，补风湿免疫科室空白"
+      },
+      {
+        "canonicalDocId": "ui-94d2f7c8",
+        "title": "腰椎间盘突出症诊治与康复管理指南",
+        "department": "骨科",
+        "priority": "HIGH",
+        "reason": "常见病，覆盖骨科+康复场景"
+      },
+      {
+        "canonicalDocId": "ui-3ca85ceb",
+        "title": "中国胃肠道肿瘤双镜联合手术临床实践指南（2025）",
+        "department": "消化外科/肿瘤",
+        "priority": "HIGH",
+        "reason": "肿瘤外科方向，补CROSS_SECTION查询"
+      },
+      {
+        "canonicalDocId": "ui-d0fdcc2e",
+        "title": "肾脏移植受者术后切口并发症临床诊疗指南",
+        "department": "泌尿外科/肾移植",
+        "priority": "MEDIUM",
+        "reason": "泌尿外科+器官移植科室空白"
+      },
+      {
+        "canonicalDocId": "ui-85baa6cb",
+        "title": "甲状腺未分化癌诊疗专家共识2023",
+        "department": "甲状腺/肿瘤",
+        "priority": "MEDIUM",
+        "reason": "补甲乳外科+恶性肿瘤，强S2B_REQUIRED"
+      },
+      {
+        "canonicalDocId": "ui-ecd4e946",
+        "title": "成人阻塞性睡眠呼吸暂停诊断和外科治疗指南（2024）",
+        "department": "耳鼻喉科",
+        "priority": "MEDIUM",
+        "reason": "ENT科室空白"
+      },
+      {
+        "canonicalDocId": "ui-4543ce6c",
+        "title": "2022中国孤立性房颤复合消融治疗专家共识",
+        "department": "心内科/心律失常",
+        "priority": "MEDIUM",
+        "reason": "补心律失常亚专科，心内科已有心梗+HCM"
+      },
+      {
+        "canonicalDocId": "ui-429b93db",
+        "title": "成人强直性脊柱炎合并胸腰椎骨折临床诊疗指南（2023版）",
+        "department": "脊柱外科/风湿",
+        "priority": "MEDIUM",
+        "reason": "补脊柱创伤+风湿免疫交叉科室"
+      },
+      {
+        "canonicalDocId": "ui-bc72a0f7",
+        "title": "《成人普通感冒诊断和治疗临床实践指南(2023)》解读",
+        "department": "呼吸内科",
+        "priority": "MEDIUM",
+        "reason": "呼吸内科常见病空白"
+      },
+      {
+        "canonicalDocId": "ui-a30f33c4",
+        "title": "中国慢性创伤后疼痛诊疗指南（2023版）",
+        "department": "疼痛科",
+        "priority": "LOW",
+        "reason": "疼痛管理专科空白"
+      },
+      {
+        "canonicalDocId": "ui-044ccace",
+        "title": "中国儿童眼外伤救治专家共识（2024年）",
+        "department": "眼科",
+        "priority": "LOW",
+        "reason": "眼科+儿科交叉，补SIMPLE题源"
+      },
+      {
+        "canonicalDocId": "ui-608c6bd4",
+        "title": "基于CARE指南的护理病例报告解读",
+        "department": "护理",
+        "priority": "LOW",
+        "reason": "护理场景差异，补LIST/COMPARISON题"
+      },
+      {
+        "canonicalDocId": "ui-3a62ce6f",
+        "title": "中国肾脏移植受者血脂异常临床诊疗指南（2023版）",
+        "department": "肾内科/移植",
+        "priority": "LOW",
+        "reason": "肾内科+代谢交叉，补NUMERIC靶点"
+      }
+    ],
+    "departmentAdditionsNeeded": 16,
+    "prioritySummary": {
+      "HIGH": 5,
+      "MEDIUM": 6,
+      "LOW": 5
+    }
+  },
+  "items": [
+    {
+      "queryId": "RG-001",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-002",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-003",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-004",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-005",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-006",
+      "verdict": "MODIFY",
+      "reasons": [
+        "relevantDocumentIds 含非 canonical 副本 ['ui-e9b9d512'] → 重锚到 ['ui-64b1b887']",
+        "2 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [
+          {
+            "old": "ui-e9b9d512",
+            "new": "ui-64b1b887"
+          }
+        ],
+        "qrels": [
+          {
+            "old": "ui-e9b9d512#3",
+            "new": "ui-64b1b887#3",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          },
+          {
+            "old": "ui-e9b9d512#8",
+            "new": "ui-64b1b887#6",
+            "grade": "SUPPORTING"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-007",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-008",
+      "verdict": "MODIFY",
+      "reasons": [
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [
+          {
+            "old": "ui-95ea6697#6",
+            "new": "ui-0dfc8404#2",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-009",
+      "verdict": "MODIFY",
+      "reasons": [
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [
+          {
+            "old": "ui-2c2fb0b5#6",
+            "new": "ui-9422d511#2",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-010",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": [
+        "titleQualityFlag=contains_test_marker (肥厚型心肌病指南测试)"
+      ]
+    },
+    {
+      "queryId": "RG-011",
+      "verdict": "MODIFY",
+      "reasons": [
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [
+          {
+            "old": "ui-f79573c3#1",
+            "new": "ui-eb946bad#4",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-012",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-013",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-014",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-015",
+      "verdict": "MODIFY",
+      "reasons": [
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [
+          {
+            "old": "ui-f79573c3#4",
+            "new": "ui-eb946bad#0",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-016",
+      "verdict": "MODIFY",
+      "reasons": [
+        "relevantDocumentIds 含非 canonical 副本 ['ui-e9b9d512'] → 重锚到 ['ui-64b1b887']",
+        "3 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [
+          {
+            "old": "ui-e9b9d512",
+            "new": "ui-64b1b887"
+          }
+        ],
+        "qrels": [
+          {
+            "old": "ui-e9b9d512#3",
+            "new": "ui-64b1b887#3",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          },
+          {
+            "old": "ui-e9b9d512#8",
+            "new": "ui-64b1b887#6",
+            "grade": "SUPPORTING"
+          },
+          {
+            "old": "ui-1a3ffc66#2",
+            "new": "ui-64b1b887#0",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-017",
+      "verdict": "MODIFY",
+      "reasons": [
+        "relevantDocumentIds 含非 canonical 副本 ['ui-7cd73c8b'] → 重锚到 ['ui-eaf5bc0e']",
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [
+          {
+            "old": "ui-7cd73c8b",
+            "new": "ui-eaf5bc0e"
+          }
+        ],
+        "qrels": [
+          {
+            "old": "ui-7cd73c8b#2",
+            "new": "ui-eaf5bc0e#26",
+            "grade": "RELATED_BUT_INSUFFICIENT"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-018",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-019",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-020",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-021",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-022",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-023",
+      "verdict": "MODIFY",
+      "reasons": [
+        "relevantDocumentIds 含非 canonical 副本 ['ui-e9b9d512'] → 重锚到 ['ui-64b1b887']",
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [
+          {
+            "old": "ui-e9b9d512",
+            "new": "ui-64b1b887"
+          }
+        ],
+        "qrels": [
+          {
+            "old": "ui-e9b9d512#1",
+            "new": "ui-64b1b887#1",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-024",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-025",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-026",
+      "verdict": "MODIFY",
+      "reasons": [
+        "relevantDocumentIds 含非 canonical 副本 ['ui-e9b9d512'] → 重锚到 ['ui-64b1b887']",
+        "2 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [
+          {
+            "old": "ui-e9b9d512",
+            "new": "ui-64b1b887"
+          }
+        ],
+        "qrels": [
+          {
+            "old": "ui-e9b9d512#3",
+            "new": "ui-64b1b887#3",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          },
+          {
+            "old": "ui-e9b9d512#8",
+            "new": "ui-64b1b887#6",
+            "grade": "SUPPORTING"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-027",
+      "verdict": "MODIFY",
+      "reasons": [
+        "relevantDocumentIds 含非 canonical 副本 ['ui-7cd73c8b'] → 重锚到 ['ui-eaf5bc0e']",
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [
+          {
+            "old": "ui-7cd73c8b",
+            "new": "ui-eaf5bc0e"
+          }
+        ],
+        "qrels": [
+          {
+            "old": "ui-7cd73c8b#2",
+            "new": "ui-eaf5bc0e#26",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-028",
+      "verdict": "MODIFY",
+      "reasons": [
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [
+          {
+            "old": "ui-6748ad2c#21",
+            "new": "ui-0dfc8404#28",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-029",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-030",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-031",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": [
+        "titleQualityFlag=contains_test_marker (肥厚型心肌病指南测试)"
+      ]
+    },
+    {
+      "queryId": "RG-032",
+      "verdict": "KEEP",
+      "reasons": [],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [],
+        "hardNegativeEvidenceIds": []
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-033",
+      "verdict": "MODIFY",
+      "reasons": [
+        "1 qrel evidenceId 重锚"
+      ],
+      "anchorChanges": {
+        "relevantDocumentIds": [],
+        "qrels": [
+          {
+            "old": "ui-21a61b9a#5",
+            "new": "ui-20542e28#7",
+            "grade": "DIRECT_GOLD_EVIDENCE"
+          }
+        ],
+        "hardNegativeEvidenceIds": [
+          {
+            "old": "ui-e9b9d512#1",
+            "new": "ui-64b1b887#1"
+          }
+        ]
+      },
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-034",
+      "verdict": "KEEP",
+      "reasons": [
+        "UNANSWERABLE — no reanchor needed, no relevant docs"
+      ],
+      "anchorChanges": [],
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-035",
+      "verdict": "KEEP",
+      "reasons": [
+        "UNANSWERABLE — no reanchor needed, no relevant docs"
+      ],
+      "anchorChanges": [],
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-036",
+      "verdict": "KEEP",
+      "reasons": [
+        "UNANSWERABLE — no reanchor needed, no relevant docs"
+      ],
+      "anchorChanges": [],
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-037",
+      "verdict": "KEEP",
+      "reasons": [
+        "UNANSWERABLE — no reanchor needed, no relevant docs"
+      ],
+      "anchorChanges": [],
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-038",
+      "verdict": "KEEP",
+      "reasons": [
+        "UNANSWERABLE — no reanchor needed, no relevant docs"
+      ],
+      "anchorChanges": [],
+      "qualityFlags": []
+    },
+    {
+      "queryId": "RG-039",
+      "verdict": "KEEP",
+      "reasons": [
+        "UNANSWERABLE — no reanchor needed, no relevant docs"
+      ],
+      "anchorChanges": [],
+      "qualityFlags": []
+    }
+  ]
+}

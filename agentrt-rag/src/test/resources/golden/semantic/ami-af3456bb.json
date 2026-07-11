@@ -1,0 +1,87 @@
+{
+  "docId": "ui-af3456bb",
+  "theme": "ACUTE_MI",
+  "title": "急性心肌梗死诊疗指南",
+  "boundaries": "ALIGNED_WITH_PARSER; NOT_RETRIEVAL; NOT_E2E",
+  "fixtures": [ "/fixtures/ami/page_1.json" ],
+  "assertions": [
+    {
+      "id": "ami-text-present-d2b-rec",
+      "type": "TEXT_PRESENT",
+      "description": "关键推荐：STEMI Door-to-Balloon ≤90 分钟 必须出现在正文",
+      "severity": "MUST",
+      "page": 1,
+      "params": { "text": "STEMI 患者 Door-to-Balloon 时间应控制在 90 分钟以内" }
+    },
+    {
+      "id": "ami-text-absent-journal-in-body",
+      "type": "TEXT_ABSENT",
+      "description": "刊名 '中华心血管病杂志' 不得泄露进 page1 正文",
+      "severity": "MUST",
+      "page": 1,
+      "params": { "text": "中华心血管病杂志", "scope": "body" }
+    },
+    {
+      "id": "ami-reading-order-p1",
+      "type": "READING_ORDER",
+      "description": "page1 完整块类型序列（含页眉页脚/多级标题/表格/公式）",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "sequence": ["HEADER","PAGE_NUMBER","HEADING","HEADING","HEADING","TEXT","TEXT","TEXT","TABLE","EQUATION","FOOTER"],
+        "orderMode": "exact"
+      }
+    },
+    {
+      "id": "ami-table-cell-reperf",
+      "type": "TABLE_CELL_RELATION",
+      "description": "page1 再灌注策略表：直接PCI 与 溶栓治疗 推荐同处第2列",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "tableIndex": 0, "row": 1, "col": 1, "value": "I类",
+        "row2": 2, "col2": 1, "value2": "IIa类", "relation": "SAME_COL"
+      }
+    },
+    {
+      "id": "ami-heading-hierarchy-p1",
+      "type": "HEADING_HIERARCHY",
+      "description": "page1 标题层级 1→2→3 且三段标题文本均存在",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "orderedLevels": [1, 2, 3],
+        "present": [
+          "1:急性ST段抬高型心肌梗死诊断和治疗指南",
+          "2:再灌注治疗",
+          "3:Door-to-Balloon 时间"
+        ]
+      }
+    },
+    {
+      "id": "ami-boilerplate-absent-journal",
+      "type": "BOILERPLATE_ABSENT",
+      "description": "刊头 '中华心血管病杂志' 不得混进正文块",
+      "severity": "MUST",
+      "params": { "boilerplate": ["中华心血管病杂志"], "scope": "body" }
+    },
+    {
+      "id": "ami-formula-presence",
+      "type": "FORMULA_PRESENCE",
+      "description": "文档含公式块（TIMI），应被识别为 EQUATION",
+      "severity": "MUST",
+      "params": { "countAtLeast": 1 }
+    },
+    {
+      "id": "ami-source-grounding",
+      "type": "SOURCE_GROUNDING",
+      "description": "全部内容块须带页码溯源；D2B 推荐须定位到 page1",
+      "severity": "MUST",
+      "params": {
+        "minPageCoverage": 1.0,
+        "groundedText": "STEMI 患者 Door-to-Balloon 时间应控制在 90 分钟以内",
+        "groundedPage": 1
+      }
+    }
+  ]
+}

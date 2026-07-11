@@ -1,0 +1,98 @@
+{
+  "detected": 96,
+  "recognized": 96,
+  "dropped": [
+    {
+      "regionId": "page_1_r0",
+      "label": "text",
+      "bbox": [
+        126.0,
+        45.0,
+        232.0,
+        168.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_1_r12",
+      "label": "title",
+      "bbox": [
+        141.0,
+        856.0,
+        292.0,
+        891.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_1_r22",
+      "label": "text",
+      "bbox": [
+        134.0,
+        1481.0,
+        593.0,
+        1507.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_1_r26",
+      "label": "text",
+      "bbox": [
+        869.0,
+        1618.0,
+        1098.0,
+        1666.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_2_r11",
+      "label": "text",
+      "bbox": [
+        630.0,
+        167.0,
+        1080.0,
+        197.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r9",
+      "label": "text",
+      "bbox": [
+        628.0,
+        167.0,
+        1098.0,
+        335.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_4_r21",
+      "label": "text",
+      "bbox": [
+        712.0,
+        1585.0,
+        1011.0,
+        1643.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_4_r22",
+      "label": "text",
+      "bbox": [
+        1025.0,
+        1569.0,
+        1097.0,
+        1648.0
+      ],
+      "reason": "no recognition output from VL backend"
+    }
+  ],
+  "droppedCount": 8,
+  "ignored": [],
+  "ignoredCount": 0,
+  "status": "SILENT_LOSS"
+}

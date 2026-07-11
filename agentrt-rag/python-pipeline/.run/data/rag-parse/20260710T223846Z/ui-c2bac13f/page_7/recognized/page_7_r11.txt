@@ -1,0 +1,1 @@
+Controls address reference/clinical source confounding: source-only, modality-only, MV-only, IMU-only, and no modality-token baselines bound shortcut strength; label permutation checks leakage; matched subsets reduce source-label imbalance. IMU-only performance is single-source wearable evidence rather than a source-suppression claim, and LOSO remains a transfer test.

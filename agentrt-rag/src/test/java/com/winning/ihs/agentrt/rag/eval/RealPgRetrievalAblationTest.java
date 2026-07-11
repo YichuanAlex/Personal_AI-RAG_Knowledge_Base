@@ -74,6 +74,9 @@ class RealPgRetrievalAblationTest {
     private static Map<Mode, ModeRun> runs = new EnumMap<>(Mode.class);
     private static Map<String, int[]> laneRanks = new LinkedHashMap<>(); // queryId -> [denseRank, lexicalRank]
     private static Path outDir;
+    private static Map<String, String> docTitles;
+    private static Map<String, Set<String>> replicaDocGroups;
+    private static Map<String, String> goldEvidenceContents;
 
     @BeforeAll
     static void setUp() throws Exception {
@@ -131,6 +134,11 @@ class RealPgRetrievalAblationTest {
         } else {
             log.info("自校验 OK: 全部 {} 个 golden evidence id 在 PG 解析得到, skip=0", countGoldenIds());
         }
+
+        docTitles = loadDocTitles();
+        replicaDocGroups = buildReplicaDocGroups(docTitles);
+        goldEvidenceContents = loadGoldEvidenceContents();
+        log.info("副本集: {} 个 golden docId 有副本组, 标题总数 {}", replicaDocGroups.size(), docTitles.size());
 
         // 预跑 4 模式 + 双 lane
         runMode(Mode.DENSE_ONLY, densePipeline, RetrieveMode.VECTOR_ONLY);
@@ -200,19 +208,20 @@ class RealPgRetrievalAblationTest {
             boolean pass = goldRank > 0;
 
             List<Qrel> qrels = toEvalQrels(c);
+            List<Qrel> calQrels = expandQrelsWithReplicaHits(qrels, scored);
             perQuery.add(new QueryResult(c.queryId(), c.queryType().name(), c.difficulty().name(),
                 !c.answerable(), qrels, scored, goldRank, pass));
 
             byTypeMap.computeIfAbsent(c.queryType().name(), k -> new ArrayList<>()).add(perQuery.get(perQuery.size() - 1));
 
             if (c.answerable()) {
-                r1.add(RetrievalMetrics.recallAtK(qrels, scored, 1, GOLD_REL));
-                r3.add(RetrievalMetrics.recallAtK(qrels, scored, 3, GOLD_REL));
-                r5.add(RetrievalMetrics.recallAtK(qrels, scored, 5, GOLD_REL));
-                r10.add(RetrievalMetrics.recallAtK(qrels, scored, 10, GOLD_REL));
-                mrr.add(RetrievalMetrics.mrr(qrels, scored, GOLD_REL));
-                ndcg.add(RetrievalMetrics.ndcg(qrels, scored, 10));
-                goldRec.add(RetrievalMetrics.goldEvidenceRecall(qrels, scored));
+                r1.add(RetrievalMetrics.recallAtK(calQrels, scored, 1, GOLD_REL));
+                r3.add(RetrievalMetrics.recallAtK(calQrels, scored, 3, GOLD_REL));
+                r5.add(RetrievalMetrics.recallAtK(calQrels, scored, 5, GOLD_REL));
+                r10.add(RetrievalMetrics.recallAtK(calQrels, scored, 10, GOLD_REL));
+                mrr.add(RetrievalMetrics.mrr(calQrels, scored, GOLD_REL));
+                ndcg.add(RetrievalMetrics.ndcg(calQrels, scored, 10));
+                goldRec.add(RetrievalMetrics.goldEvidenceRecall(calQrels, scored));
             }
             hardNeg.add(RetrievalMetrics.hardNegativeRejectionRate(qrels, scored));
             if (!c.answerable()) {
@@ -246,8 +255,9 @@ class RealPgRetrievalAblationTest {
             var qs = e.getValue();
             List<Double> tr5 = new ArrayList<>(), tmrr = new ArrayList<>(), tpass = new ArrayList<>();
             for (var q : qs) {
-                tr5.add(RetrievalMetrics.recallAtK(q.qrels(), q.results(), 5, GOLD_REL));
-                tmrr.add(RetrievalMetrics.mrr(q.qrels(), q.results(), GOLD_REL));
+                var calQrels = expandQrelsWithReplicaHits(q.qrels(), q.results());
+                tr5.add(RetrievalMetrics.recallAtK(calQrels, q.results(), 5, GOLD_REL));
+                tmrr.add(RetrievalMetrics.mrr(calQrels, q.results(), GOLD_REL));
                 tpass.add(q.pass() ? 1.0 : 0.0);
             }
             Map<String, Double> tm = new LinkedHashMap<>();
@@ -268,7 +278,21 @@ class RealPgRetrievalAblationTest {
             .collect(Collectors.toSet());
         if (gold.isEmpty()) return 0;
         for (int i = 0; i < scored.size(); i++) {
-            if (gold.contains(scored.get(i).docId())) return i + 1;
+            String sid = scored.get(i).docId();
+            // (a) exact chunk id match
+            if (gold.contains(sid)) return i + 1;
+            // (b) replica-set: scored docId in gold's same-title replica group AND Jaccard>=0.6
+            String scoredDocId = docIdOf(sid);
+            for (String gid : gold) {
+                String gDocId = docIdOf(gid);
+                Set<String> replicas = replicaDocGroups.get(gDocId);
+                if (replicas != null && replicas.contains(scoredDocId)) {
+                    String gContent = goldEvidenceContents.get(gid);
+                    if (gContent != null && jaccard3(scored.get(i).content(), gContent) >= 0.6) {
+                        return i + 1;
+                    }
+                }
+            }
         }
         return 0;
     }
@@ -280,6 +304,27 @@ class RealPgRetrievalAblationTest {
         }
         for (var h : c.hardNegativeEvidenceIds()) {
             out.add(new Qrel(h, IRRELEVANT, CAT_HARD_NEGATIVE, true));
+        }
+        return out;
+    }
+
+    /** 将 gold qrels 扩展: 副本集内 Jaccard>=0.6 的召回块也视为等价的 evidence 标注 */
+    private static List<Qrel> expandQrelsWithReplicaHits(List<Qrel> qrels, List<ScoredRecord> scored) {
+        List<Qrel> out = new ArrayList<>(qrels);
+        for (var qrel : qrels) {
+            if (qrel.relevance() < GOLD_REL) continue;
+            String gDocId = docIdOf(qrel.docId());
+            Set<String> replicas = replicaDocGroups.get(gDocId);
+            if (replicas == null) continue;
+            String gContent = goldEvidenceContents.get(qrel.docId());
+            if (gContent == null) continue;
+            for (var sr : scored) {
+                String scoredDocId = docIdOf(sr.docId());
+                if (scoredDocId.equals(gDocId)) continue;
+                if (replicas.contains(scoredDocId) && jaccard3(sr.content(), gContent) >= 0.6) {
+                    out.add(new Qrel(sr.docId(), qrel.relevance(), qrel.category(), qrel.hardNegative()));
+                }
+            }
         }
         return out;
     }
@@ -505,6 +550,18 @@ class RealPgRetrievalAblationTest {
         return s.length() <= 120 ? s : s.substring(0, 120);
     }
 
+    /** 对称 3-gram Jaccard 相似度 [0,1] */
+    private static double jaccard3(String a, String b) {
+        if (a == null || b == null) return 0.0;
+        Set<String> ga = grams(a, 3);
+        Set<String> gb = grams(b, 3);
+        if (ga.isEmpty() && gb.isEmpty()) return 1.0;
+        if (ga.isEmpty() || gb.isEmpty()) return 0.0;
+        int inter = 0;
+        for (String g : ga) if (gb.contains(g)) inter++;
+        return (double) inter / (ga.size() + gb.size() - inter);
+    }
+
     /** 从 expectedFact 提取最具区分度的子串(最长连续非标点段, >=4 字) 用于 corpus 存在性校验 */
     private static String keySubstring(String fact) {
         if (fact == null || fact.isBlank()) return "";
@@ -563,6 +620,34 @@ class RealPgRetrievalAblationTest {
             if (isDuplicate(e.getKey(), goldDocId, titles)) out.add(e.getKey());
         }
         return out;
+    }
+
+    private static Map<String, Set<String>> buildReplicaDocGroups(Map<String, String> titles) {
+        Map<String, Set<String>> groups = new LinkedHashMap<>();
+        for (var c : goldenCases) {
+            for (var q : c.qrels()) {
+                String docId = docIdOf(q.evidenceId());
+                if (groups.containsKey(docId)) continue;
+                Set<String> group = new HashSet<>();
+                group.add(docId);
+                group.addAll(duplicateDocIds(docId, titles));
+                groups.put(docId, group);
+            }
+        }
+        return groups;
+    }
+
+    private static Map<String, String> loadGoldEvidenceContents() {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (var c : goldenCases) {
+            for (var q : c.qrels()) {
+                String eid = q.evidenceId();
+                if (m.containsKey(eid)) continue;
+                var chunk = store.getChunkById(eid, "", COLLECTION);
+                if (chunk != null) m.put(eid, chunk.content());
+            }
+        }
+        return m;
     }
 
     record RecHit(String chunkId, String docId, int seq, double score, String mode, String content) {}

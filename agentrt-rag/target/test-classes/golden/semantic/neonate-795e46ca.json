@@ -1,0 +1,87 @@
+{
+  "docId": "ui-795e46ca",
+  "theme": "NEONATE_PERIOP_GLUCOSE",
+  "title": "加速康复外科协会新生儿围手术期管理指南 解读",
+  "boundaries": "ALIGNED_WITH_PARSER; NOT_RETRIEVAL; NOT_E2E",
+  "fixtures": [ "/fixtures/neonate/page_1.json" ],
+  "assertions": [
+    {
+      "id": "neo-text-present-glucose-rec",
+      "type": "TEXT_PRESENT",
+      "description": "关键推荐：新生儿围手术期血糖 4.0–8.0 mmol/L 必须出现在正文",
+      "severity": "MUST",
+      "page": 1,
+      "params": { "text": "新生儿围手术期血糖应维持在 4.0–8.0 mmol/L" }
+    },
+    {
+      "id": "neo-text-absent-journal-in-body",
+      "type": "TEXT_ABSENT",
+      "description": "刊名 '临床小儿外科杂志' 不得泄露进 page1 正文",
+      "severity": "MUST",
+      "page": 1,
+      "params": { "text": "临床小儿外科杂志", "scope": "body" }
+    },
+    {
+      "id": "neo-reading-order-p1",
+      "type": "READING_ORDER",
+      "description": "page1 完整块类型序列（含页眉页脚/多级标题/表格/公式）",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "sequence": ["HEADER","PAGE_NUMBER","HEADING","HEADING","HEADING","TEXT","TEXT","TEXT","TABLE","EQUATION","FOOTER"],
+        "orderMode": "exact"
+      }
+    },
+    {
+      "id": "neo-table-cell-glucose",
+      "type": "TABLE_CELL_RELATION",
+      "description": "page1 血糖目标表：术前与术中目标同处第2列",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "tableIndex": 0, "row": 1, "col": 1, "value": "4.0",
+        "row2": 2, "col2": 1, "value2": "5.0", "relation": "SAME_COL"
+      }
+    },
+    {
+      "id": "neo-heading-hierarchy-p1",
+      "type": "HEADING_HIERARCHY",
+      "description": "page1 标题层级 1→2→3 且三段标题文本均存在",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "orderedLevels": [1, 2, 3],
+        "present": [
+          "1:加速康复外科协会新生儿围手术期管理指南",
+          "2:术前管理",
+          "3:血糖管理"
+        ]
+      }
+    },
+    {
+      "id": "neo-boilerplate-absent-journal",
+      "type": "BOILERPLATE_ABSENT",
+      "description": "刊头 '临床小儿外科杂志' 不得混进正文块",
+      "severity": "MUST",
+      "params": { "boilerplate": ["临床小儿外科杂志"], "scope": "body" }
+    },
+    {
+      "id": "neo-formula-presence",
+      "type": "FORMULA_PRESENCE",
+      "description": "文档含公式块，应被识别为 EQUATION",
+      "severity": "MUST",
+      "params": { "countAtLeast": 1 }
+    },
+    {
+      "id": "neo-source-grounding",
+      "type": "SOURCE_GROUNDING",
+      "description": "全部内容块须带页码溯源；血糖推荐须定位到 page1",
+      "severity": "MUST",
+      "params": {
+        "minPageCoverage": 1.0,
+        "groundedText": "新生儿围手术期血糖应维持在 4.0–8.0 mmol/L",
+        "groundedPage": 1
+      }
+    }
+  ]
+}

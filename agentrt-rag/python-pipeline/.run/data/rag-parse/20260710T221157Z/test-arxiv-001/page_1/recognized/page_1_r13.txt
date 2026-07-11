@@ -1,0 +1,1 @@
+First, it formulates heterogeneous public gait learning as a support-aware screening problem and gives a concise support-admissibility criterion for source suppression. The formulation separates movement evidence used for prediction from source, modality, subject, acquisition, and condition-family variables used for splitting, routing, reporting, and residual-source evaluation.

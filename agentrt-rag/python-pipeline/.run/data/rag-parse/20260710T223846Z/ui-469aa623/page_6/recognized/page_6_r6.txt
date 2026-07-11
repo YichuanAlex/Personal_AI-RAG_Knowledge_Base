@@ -1,0 +1,1 @@
+Across sources, preprocessing removes 596 of 43,872 raw units before splitting. Failures are dominated by sensor gaps, incomplete silhouettes, short clips, unavailable public videos, mesh rendering errors, and tracking failures; failure logs are retained for bias checks and are never used as model inputs.

@@ -1,0 +1,1 @@
+Sun, B.; and Saenko, K. 2016. Deep CORAL: Correlation Alignment for Deep Domain Adaptation. In European Conference on Computer Vision Workshops, 443–450.

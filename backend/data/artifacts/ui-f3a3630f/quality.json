@@ -1,0 +1,56 @@
+{
+  "docId" : "ui-f3a3630f",
+  "parserName" : "paddleocr-vl",
+  "status" : "SUCCESS",
+  "qualityScore" : 1.0,
+  "summary" : {
+    "pageCount" : 7,
+    "blockCount" : 131,
+    "acceptedBlockCount" : 126,
+    "degradedBlockCount" : 5,
+    "rejectedBlockCount" : 0,
+    "tableCount" : 3,
+    "imageCount" : 12,
+    "ocrUsed" : false
+  },
+  "issues" : [ {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 1,
+    "blockId" : "p1:b1"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 2,
+    "blockId" : "p2:b34"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 4,
+    "blockId" : "p4:b69"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "too_short",
+    "message" : "Non-heading block too short (<10 chars)",
+    "page" : 7,
+    "blockId" : "p7:b118"
+  }, {
+    "stage" : "quality_gate",
+    "severity" : "info",
+    "code" : "broken_table",
+    "message" : "Table block has no row/column structure",
+    "page" : 7,
+    "blockId" : "p7:b129"
+  } ],
+  "gate" : {
+    "indexable" : true,
+    "reason" : "all_checks_passed"
+  }
+}

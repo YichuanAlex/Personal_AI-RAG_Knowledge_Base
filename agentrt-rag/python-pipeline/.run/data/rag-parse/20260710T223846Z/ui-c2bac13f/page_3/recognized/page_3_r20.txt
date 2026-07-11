@@ -1,0 +1,1 @@
+ $$ q(m,y)=\mathbf{1}\left[\left|\mathcal{S}_{m,y}(\tau)\right|\geq2\right]. $$ 

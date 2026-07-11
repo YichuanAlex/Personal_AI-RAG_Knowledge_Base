@@ -1,0 +1,2193 @@
+{
+  "res": {
+    "input_path": "/var/folders/qc/340wb9_132vcn1563k54y7g40000gn/T/tmpuuek96w6.pdf",
+    "page_index": 4,
+    "page_count": 7,
+    "width": 1225,
+    "height": 1650,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "header",
+        "block_content": "中华肝脏病杂志2023年1月第31卷第1期 Chin J Hepatol, January 2023, Vol.31, No.1",
+        "block_bbox": [
+          153,
+          127,
+          853,
+          149
+        ],
+        "block_id": 0,
+        "block_order": null,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            170.0,
+            128.0
+          ],
+          [
+            837.0,
+            128.0
+          ],
+          [
+            837.0,
+            149.0
+          ],
+          [
+            170.0,
+            149.0
+          ]
+        ]
+      },
+      {
+        "block_label": "number",
+        "block_content": "39",
+        "block_bbox": [
+          1050,
+          128,
+          1076,
+          146
+        ],
+        "block_id": 1,
+        "block_order": 1,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            1051.0,
+            129.0
+          ],
+          [
+            1075.0,
+            129.0
+          ],
+          [
+            1075.0,
+            145.0
+          ],
+          [
+            1051.0,
+            145.0
+          ]
+        ]
+      },
+      {
+        "block_label": "vision_footnote",
+        "block_content": "潜在风险因素",
+        "block_bbox": [
+          962,
+          171,
+          1069,
+          194
+        ],
+        "block_id": 2,
+        "block_order": null,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            965.0,
+            172.0
+          ],
+          [
+            1066.0,
+            172.0
+          ],
+          [
+            1066.0,
+            193.0
+          ],
+          [
+            965.0,
+            193.0
+          ]
+        ]
+      },
+      {
+        "block_label": "image",
+        "block_content": "",
+        "block_bbox": [
+          131,
+          189,
+          1135,
+          527
+        ],
+        "block_id": 3,
+        "block_order": null,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            155.0,
+            198.0
+          ],
+          [
+            1112.0,
+            198.0
+          ],
+          [
+            1112.0,
+            519.0
+          ],
+          [
+            155.0,
+            519.0
+          ]
+        ]
+      },
+      {
+        "block_label": "vision_footnote",
+        "block_content": "注：BRCA1/2：乳腺癌基因1/2；ERBB2，Erb-B2：受体酪氨酸激酶2；HER2：人EGF受体2；MSI：微卫星不稳定性；NRTK：非受体酪氨酸激酶；TMB：肿瘤突变负荷；CCA：胆管癌",
+        "block_bbox": [
+          117,
+          529,
+          1145,
+          580
+        ],
+        "block_id": 4,
+        "block_order": null,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            142.0,
+            531.0
+          ],
+          [
+            1121.0,
+            531.0
+          ],
+          [
+            1121.0,
+            579.0
+          ],
+          [
+            142.0,
+            579.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "图4 CCA 风险因素",
+        "block_bbox": [
+          552,
+          578,
+          713,
+          599
+        ],
+        "block_id": 5,
+        "block_order": null,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            556.0,
+            579.0
+          ],
+          [
+            709.0,
+            579.0
+          ],
+          [
+            709.0,
+            598.0
+          ],
+          [
+            556.0,
+            598.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "25. 应由内镜医生决定选择胆道球囊扩张和/或支架置入。如置入胆道塑料支架，通常应在支架放置4周内取出。",
+        "block_bbox": [
+          131,
+          609,
+          628,
+          665
+        ],
+        "block_id": 6,
+        "block_order": 2,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            143.0,
+            611.0
+          ],
+          [
+            617.0,
+            611.0
+          ],
+          [
+            617.0,
+            664.0
+          ],
+          [
+            143.0,
+            664.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "26. 有瘙痒症状的 PSC 患者可采取避热、润肤剂和抗组胺药物等保守措施，若无效则一线治疗为胆汁酸螯合剂。对于难治性瘙痒，替代治疗包括舍曲林 100 mg/d、纳曲酮滴定 50 ~ 100 mg/d 和利福平 150 ~ 300 mg，2 次/d。",
+        "block_bbox": [
+          130,
+          666,
+          627,
+          778
+        ],
+        "block_id": 7,
+        "block_order": 3,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            142.0,
+            669.0
+          ],
+          [
+            616.0,
+            669.0
+          ],
+          [
+            616.0,
+            776.0
+          ],
+          [
+            142.0,
+            776.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "27. 无论是否合并 PSC，IBD 患者的管理相同。移植后仍应继续积极管理 IBD 并监测 CRC。",
+        "block_bbox": [
+          131,
+          779,
+          626,
+          834
+        ],
+        "block_id": 8,
+        "block_order": 4,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            143.0,
+            781.0
+          ],
+          [
+            615.0,
+            781.0
+          ],
+          [
+            615.0,
+            833.0
+          ],
+          [
+            143.0,
+            833.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "28. 应在 PSC 患者诊断时进行营养评估，包括但不限于生物测定和脂溶性维生素水平，此后每年进行 1 次，并根据需要补充维生素和营养干预。",
+        "block_bbox": [
+          131,
+          836,
+          626,
+          918
+        ],
+        "block_id": 9,
+        "block_order": 5,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            143.0,
+            838.0
+          ],
+          [
+            615.0,
+            838.0
+          ],
+          [
+            615.0,
+            917.0
+          ],
+          [
+            143.0,
+            917.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "29. 应在确诊时进行骨密度检查，以排除骨质减少或骨质疏松症，并根据危险因素每2～3年进行1次。",
+        "block_bbox": [
+          131,
+          921,
+          625,
+          975
+        ],
+        "block_id": 10,
+        "block_order": 6,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            143.0,
+            923.0
+          ],
+          [
+            614.0,
+            923.0
+          ],
+          [
+            614.0,
+            974.0
+          ],
+          [
+            143.0,
+            974.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "30. 所有合并终末期肝病、复发性胆管炎、顽固性瘙痒或早期肝胆管癌并发症的 PSC 患者均应考虑肝移植（liver transplantation，LT）。",
+        "block_bbox": [
+          130,
+          977,
+          628,
+          1059
+        ],
+        "block_id": 11,
+        "block_order": 7,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            142.0,
+            979.0
+          ],
+          [
+            617.0,
+            979.0
+          ],
+          [
+            617.0,
+            1058.0
+          ],
+          [
+            142.0,
+            1058.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "31. 移植后肝酶升高的患者应接受组织学和胆管造影评估，以区分复发性 PSC 与同种异体移植排斥反应和 / 或胆道并发症。",
+        "block_bbox": [
+          130,
+          1061,
+          627,
+          1143
+        ],
+        "block_id": 12,
+        "block_order": 8,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            142.0,
+            1063.0
+          ],
+          [
+            616.0,
+            1063.0
+          ],
+          [
+            616.0,
+            1142.0
+          ],
+          [
+            142.0,
+            1142.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "32. 仅有糖类抗原 19-9 升高，不应用于诊断 CCA，CCA 的风险因素见图 4，诊疗方法见图 5。",
+        "block_bbox": [
+          131,
+          1146,
+          625,
+          1201
+        ],
+        "block_id": 13,
+        "block_order": 9,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            143.0,
+            1148.0
+          ],
+          [
+            614.0,
+            1148.0
+          ],
+          [
+            614.0,
+            1200.0
+          ],
+          [
+            143.0,
+            1200.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "33. 肝内胆管癌（intrahepatic cholangiocarcinoma，iCCA）的确诊需要组织病理。",
+        "block_bbox": [
+          131,
+          1203,
+          625,
+          1256
+        ],
+        "block_id": 14,
+        "block_order": 10,
+        "group_id": 14,
+        "block_polygon_points": [
+          [
+            143.0,
+            1205.0
+          ],
+          [
+            614.0,
+            1205.0
+          ],
+          [
+            614.0,
+            1255.0
+          ],
+          [
+            143.0,
+            1255.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "34. 为了便于评估原发病灶血管侵犯、肝内或肝外转移以及可切除性，需要对肝脏进行横断面成像，如多期增强计算机断层扫描或 MRI。",
+        "block_bbox": [
+          131,
+          1259,
+          626,
+          1341
+        ],
+        "block_id": 15,
+        "block_order": 11,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            143.0,
+            1261.0
+          ],
+          [
+            615.0,
+            1261.0
+          ],
+          [
+            615.0,
+            1340.0
+          ],
+          [
+            143.0,
+            1340.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "35. 胸、腹部的横截面成像对于疾病的分期是必要的。",
+        "block_bbox": [
+          168,
+          1345,
+          612,
+          1368
+        ],
+        "block_id": 16,
+        "block_order": 12,
+        "group_id": 16,
+        "block_polygon_points": [
+          [
+            179.0,
+            1346.0
+          ],
+          [
+            602.0,
+            1346.0
+          ],
+          [
+            602.0,
+            1368.0
+          ],
+          [
+            179.0,
+            1368.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "36. 对于 CCA 原发性肿瘤的诊断不应采取正电子发射断层扫描（positron emission tomography，PET）检查。",
+        "block_bbox": [
+          130,
+          1372,
+          626,
+          1426
+        ],
+        "block_id": 17,
+        "block_order": 13,
+        "group_id": 17,
+        "block_polygon_points": [
+          [
+            142.0,
+            1374.0
+          ],
+          [
+            615.0,
+            1374.0
+          ],
+          [
+            615.0,
+            1425.0
+          ],
+          [
+            142.0,
+            1425.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "37. 对于可切除的肝功能储备良好的无转移灶的 iCCA 单结节患者，治疗是手术切除。",
+        "block_bbox": [
+          131,
+          1428,
+          626,
+          1482
+        ],
+        "block_id": 18,
+        "block_order": 14,
+        "group_id": 18,
+        "block_polygon_points": [
+          [
+            143.0,
+            1430.0
+          ],
+          [
+            615.0,
+            1430.0
+          ],
+          [
+            615.0,
+            1481.0
+          ],
+          [
+            143.0,
+            1481.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "38. 诊断为 iCCA 的患者应转诊至专业肝胆恶性肿瘤外科中心。\n39. 所有 CCA 患者均应考虑辅助卡培他滨治疗。",
+        "block_bbox": [
+          132,
+          1484,
+          626,
+          1535
+        ],
+        "block_id": 19,
+        "block_order": 15,
+        "group_id": 19,
+        "block_polygon_points": [
+          [
+            144.0,
+            1486.0
+          ],
+          [
+            615.0,
+            1486.0
+          ],
+          [
+            615.0,
+            1534.0
+          ],
+          [
+            144.0,
+            1534.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          670,
+          610,
+          1075,
+          635
+        ],
+        "block_id": 20,
+        "block_order": 16,
+        "group_id": 19,
+        "block_polygon_points": [
+          [
+            680.0,
+            611.0
+          ],
+          [
+            1066.0,
+            611.0
+          ],
+          [
+            1066.0,
+            635.0
+          ],
+          [
+            680.0,
+            635.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "40. 仅在研究方案下考虑，对不可切除的肝局部iCCA 进行LT。",
+        "block_bbox": [
+          636,
+          639,
+          1132,
+          692
+        ],
+        "block_id": 21,
+        "block_order": 17,
+        "group_id": 21,
+        "block_polygon_points": [
+          [
+            648.0,
+            641.0
+          ],
+          [
+            1121.0,
+            641.0
+          ],
+          [
+            1121.0,
+            691.0
+          ],
+          [
+            648.0,
+            691.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "41. 局部治疗（locoregional therapy，LRT）由于数据不足，难以推荐为局部晚期不可切除 iCCA 的标准治疗方法。",
+        "block_bbox": [
+          636,
+          694,
+          1131,
+          749
+        ],
+        "block_id": 22,
+        "block_order": 18,
+        "group_id": 22,
+        "block_polygon_points": [
+          [
+            648.0,
+            696.0
+          ],
+          [
+            1120.0,
+            696.0
+          ],
+          [
+            1120.0,
+            748.0
+          ],
+          [
+            648.0,
+            748.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "42. 对于疑似肝门部胆管癌（perihilar cholangiocarcinoma, pCCA）或远端胆管癌（distal cholangiocarcinoma, dCCA）的患者，需要进行横断面成像和胆道造影检查，以评估肿瘤沿胆道树的范围、鉴别病变及增强期血管包裹情况。",
+        "block_bbox": [
+          634,
+          749,
+          1132,
+          892
+        ],
+        "block_id": 23,
+        "block_order": 19,
+        "group_id": 23,
+        "block_polygon_points": [
+          [
+            646.0,
+            753.0
+          ],
+          [
+            1121.0,
+            753.0
+          ],
+          [
+            1121.0,
+            889.0
+          ],
+          [
+            646.0,
+            889.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "43. 对于疑似 pCCA 和 dCCA 的患者，应进行 ERCP 胆道细胞学刷检和 FISH 检查。",
+        "block_bbox": [
+          636,
+          892,
+          1131,
+          947
+        ],
+        "block_id": 24,
+        "block_order": 20,
+        "group_id": 24,
+        "block_polygon_points": [
+          [
+            648.0,
+            894.0
+          ],
+          [
+            1120.0,
+            894.0
+          ],
+          [
+            1120.0,
+            946.0
+          ],
+          [
+            648.0,
+            946.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "44. 对于 pCCA 患者，因超声内镜（endoscopic ultrasound, EUS）引导的细针抽吸（fine-needle aspiration, FNA）或经皮肝门部肿块活检存在肿瘤扩散的风险继而排除 LT，故不应用于诊断。如果无 LT 选择，EUS 引导的 FNA 可用于诊断检查。",
+        "block_bbox": [
+          633,
+          947,
+          1132,
+          1089
+        ],
+        "block_id": 25,
+        "block_order": 21,
+        "group_id": 25,
+        "block_polygon_points": [
+          [
+            645.0,
+            951.0
+          ],
+          [
+            1121.0,
+            951.0
+          ],
+          [
+            1121.0,
+            1086.0
+          ],
+          [
+            645.0,
+            1086.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "45. 对于接受 pCCA 或 dCCA 切除术的患者，如果存在胆道梗阻，建议术前进行内镜下残肝胆道引流术。",
+        "block_bbox": [
+          636,
+          1089,
+          1131,
+          1144
+        ],
+        "block_id": 26,
+        "block_order": 22,
+        "group_id": 26,
+        "block_polygon_points": [
+          [
+            648.0,
+            1091.0
+          ],
+          [
+            1120.0,
+            1091.0
+          ],
+          [
+            1120.0,
+            1143.0
+          ],
+          [
+            648.0,
+            1143.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "46. 手术切除是无任何转移病变的早期 pCCA 和 dCCA 患者的治疗选择。",
+        "block_bbox": [
+          636,
+          1146,
+          1130,
+          1201
+        ],
+        "block_id": 27,
+        "block_order": 23,
+        "group_id": 27,
+        "block_polygon_points": [
+          [
+            648.0,
+            1148.0
+          ],
+          [
+            1119.0,
+            1148.0
+          ],
+          [
+            1119.0,
+            1200.0
+          ],
+          [
+            648.0,
+            1200.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "47. 诊断为 pCCA 或 dCCA 的患者应转诊至专业肝胆恶性肿瘤外科中心。",
+        "block_bbox": [
+          635,
+          1202,
+          1130,
+          1256
+        ],
+        "block_id": 28,
+        "block_order": 24,
+        "group_id": 28,
+        "block_polygon_points": [
+          [
+            647.0,
+            1204.0
+          ],
+          [
+            1119.0,
+            1204.0
+          ],
+          [
+            1119.0,
+            1255.0
+          ],
+          [
+            647.0,
+            1255.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "48. 对于不可切除或出现 PSC 的 pCCA（直径 $ \\leq $3 cm）的患者，应考虑新辅助治疗后 LT。",
+        "block_bbox": [
+          636,
+          1259,
+          1130,
+          1313
+        ],
+        "block_id": 29,
+        "block_order": 25,
+        "group_id": 29,
+        "block_polygon_points": [
+          [
+            648.0,
+            1261.0
+          ],
+          [
+            1119.0,
+            1261.0
+          ],
+          [
+            1119.0,
+            1312.0
+          ],
+          [
+            648.0,
+            1312.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "49. 接受LT评估的pCCA患者在开始新辅助治疗之前，应对局部淋巴结（lymph node，LN）进行EUS-FNA以排除转移。在新辅助治疗完成后和LT前进行手术分期，以评估肝脏局部淋巴结受累和腹膜转移情况。",
+        "block_bbox": [
+          634,
+          1314,
+          1132,
+          1427
+        ],
+        "block_id": 30,
+        "block_order": 26,
+        "group_id": 30,
+        "block_polygon_points": [
+          [
+            646.0,
+            1317.0
+          ],
+          [
+            1121.0,
+            1317.0
+          ],
+          [
+            1121.0,
+            1425.0
+          ],
+          [
+            646.0,
+            1425.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "50. 晚期 CCA 的一线治疗是全身化学治疗。吉西他滨 / 顺铂是首诊患者的标准治疗。",
+        "block_bbox": [
+          634,
+          1428,
+          1132,
+          1482
+        ],
+        "block_id": 31,
+        "block_order": 27,
+        "group_id": 31,
+        "block_polygon_points": [
+          [
+            646.0,
+            1430.0
+          ],
+          [
+            1121.0,
+            1430.0
+          ],
+          [
+            1121.0,
+            1481.0
+          ],
+          [
+            646.0,
+            1481.0
+          ]
+        ]
+      },
+      {
+        "block_label": "footer_image",
+        "block_content": "",
+        "block_bbox": [
+          77,
+          1517,
+          133,
+          1576
+        ],
+        "block_id": 32,
+        "block_order": null,
+        "group_id": 32,
+        "block_polygon_points": [
+          [
+            79.0,
+            1519.0
+          ],
+          [
+            132.0,
+            1519.0
+          ],
+          [
+            132.0,
+            1575.0
+          ],
+          [
+            79.0,
+            1575.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "51. 一旦吉西他滨和铂类化学治疗进展，5-氟尿嘧啶和奥沙利铂（5-fluorouracil and oxaliplatin, FOLFOX）联",
+        "block_bbox": [
+          634,
+          1484,
+          1133,
+          1540
+        ],
+        "block_id": 33,
+        "block_order": 28,
+        "group_id": 33,
+        "block_polygon_points": [
+          [
+            646.0,
+            1486.0
+          ],
+          [
+            1122.0,
+            1486.0
+          ],
+          [
+            1122.0,
+            1539.0
+          ],
+          [
+            646.0,
+            1539.0
+          ]
+        ]
+      },
+      {
+        "block_label": "footer",
+        "block_content": "中国革命革命杂志社\n版权所有 违者必究\nChinese Medical Association Publishing House",
+        "block_bbox": [
+          128,
+          1524,
+          555,
+          1571
+        ],
+        "block_id": 34,
+        "block_order": null,
+        "group_id": 34,
+        "block_polygon_points": [
+          [
+            139.0,
+            1526.0
+          ],
+          [
+            545.0,
+            1526.0
+          ],
+          [
+            545.0,
+            1570.0
+          ],
+          [
+            139.0,
+            1570.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 12,
+          "label": "header",
+          "score": 0.8513261079788208,
+          "coordinate": [
+            153,
+            127,
+            853,
+            149
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              170.0,
+              128.0
+            ],
+            [
+              837.0,
+              128.0
+            ],
+            [
+              837.0,
+              149.0
+            ],
+            [
+              170.0,
+              149.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 16,
+          "label": "number",
+          "score": 0.6820662617683411,
+          "coordinate": [
+            1050,
+            128,
+            1076,
+            146
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              1051.0,
+              129.0
+            ],
+            [
+              1075.0,
+              129.0
+            ],
+            [
+              1075.0,
+              145.0
+            ],
+            [
+              1051.0,
+              145.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 24,
+          "label": "vision_footnote",
+          "score": 0.2671389877796173,
+          "coordinate": [
+            962,
+            171,
+            1069,
+            194
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              965.0,
+              172.0
+            ],
+            [
+              1066.0,
+              172.0
+            ],
+            [
+              1066.0,
+              193.0
+            ],
+            [
+              965.0,
+              193.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 14,
+          "label": "image",
+          "score": 0.8233176469802856,
+          "coordinate": [
+            131,
+            189,
+            1135,
+            527
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              155.0,
+              198.0
+            ],
+            [
+              1112.0,
+              198.0
+            ],
+            [
+              1112.0,
+              519.0
+            ],
+            [
+              155.0,
+              519.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 24,
+          "label": "vision_footnote",
+          "score": 0.8457902669906616,
+          "coordinate": [
+            117,
+            529,
+            1145,
+            580
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              142.0,
+              531.0
+            ],
+            [
+              1121.0,
+              531.0
+            ],
+            [
+              1121.0,
+              579.0
+            ],
+            [
+              142.0,
+              579.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.8208386301994324,
+          "coordinate": [
+            552,
+            578,
+            713,
+            599
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              556.0,
+              579.0
+            ],
+            [
+              709.0,
+              579.0
+            ],
+            [
+              709.0,
+              598.0
+            ],
+            [
+              556.0,
+              598.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8978371024131775,
+          "coordinate": [
+            131,
+            609,
+            628,
+            665
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              143.0,
+              611.0
+            ],
+            [
+              617.0,
+              611.0
+            ],
+            [
+              617.0,
+              664.0
+            ],
+            [
+              143.0,
+              664.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9479944109916687,
+          "coordinate": [
+            130,
+            666,
+            627,
+            778
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              142.0,
+              669.0
+            ],
+            [
+              616.0,
+              669.0
+            ],
+            [
+              616.0,
+              776.0
+            ],
+            [
+              142.0,
+              776.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9173790216445923,
+          "coordinate": [
+            131,
+            779,
+            626,
+            834
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              143.0,
+              781.0
+            ],
+            [
+              615.0,
+              781.0
+            ],
+            [
+              615.0,
+              833.0
+            ],
+            [
+              143.0,
+              833.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9309415221214294,
+          "coordinate": [
+            131,
+            836,
+            626,
+            918
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              143.0,
+              838.0
+            ],
+            [
+              615.0,
+              838.0
+            ],
+            [
+              615.0,
+              917.0
+            ],
+            [
+              143.0,
+              917.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9141329526901245,
+          "coordinate": [
+            131,
+            921,
+            625,
+            975
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              143.0,
+              923.0
+            ],
+            [
+              614.0,
+              923.0
+            ],
+            [
+              614.0,
+              974.0
+            ],
+            [
+              143.0,
+              974.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9330336451530457,
+          "coordinate": [
+            130,
+            977,
+            628,
+            1059
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              142.0,
+              979.0
+            ],
+            [
+              617.0,
+              979.0
+            ],
+            [
+              617.0,
+              1058.0
+            ],
+            [
+              142.0,
+              1058.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9257761836051941,
+          "coordinate": [
+            130,
+            1061,
+            627,
+            1143
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              142.0,
+              1063.0
+            ],
+            [
+              616.0,
+              1063.0
+            ],
+            [
+              616.0,
+              1142.0
+            ],
+            [
+              142.0,
+              1142.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9132105708122253,
+          "coordinate": [
+            131,
+            1146,
+            625,
+            1201
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              143.0,
+              1148.0
+            ],
+            [
+              614.0,
+              1148.0
+            ],
+            [
+              614.0,
+              1200.0
+            ],
+            [
+              143.0,
+              1200.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9179242849349976,
+          "coordinate": [
+            131,
+            1203,
+            625,
+            1256
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              143.0,
+              1205.0
+            ],
+            [
+              614.0,
+              1205.0
+            ],
+            [
+              614.0,
+              1255.0
+            ],
+            [
+              143.0,
+              1255.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9309894442558289,
+          "coordinate": [
+            131,
+            1259,
+            626,
+            1341
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              143.0,
+              1261.0
+            ],
+            [
+              615.0,
+              1261.0
+            ],
+            [
+              615.0,
+              1340.0
+            ],
+            [
+              143.0,
+              1340.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.820130467414856,
+          "coordinate": [
+            168,
+            1345,
+            612,
+            1368
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              179.0,
+              1346.0
+            ],
+            [
+              602.0,
+              1346.0
+            ],
+            [
+              602.0,
+              1368.0
+            ],
+            [
+              179.0,
+              1368.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9026604890823364,
+          "coordinate": [
+            130,
+            1372,
+            626,
+            1426
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              142.0,
+              1374.0
+            ],
+            [
+              615.0,
+              1374.0
+            ],
+            [
+              615.0,
+              1425.0
+            ],
+            [
+              142.0,
+              1425.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8967028856277466,
+          "coordinate": [
+            131,
+            1428,
+            626,
+            1482
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              143.0,
+              1430.0
+            ],
+            [
+              615.0,
+              1430.0
+            ],
+            [
+              615.0,
+              1481.0
+            ],
+            [
+              143.0,
+              1481.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.6543506383895874,
+          "coordinate": [
+            132,
+            1484,
+            626,
+            1535
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              144.0,
+              1486.0
+            ],
+            [
+              615.0,
+              1486.0
+            ],
+            [
+              615.0,
+              1534.0
+            ],
+            [
+              144.0,
+              1534.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8070570826530457,
+          "coordinate": [
+            670,
+            610,
+            1075,
+            635
+          ],
+          "order": 16,
+          "polygon_points": [
+            [
+              680.0,
+              611.0
+            ],
+            [
+              1066.0,
+              611.0
+            ],
+            [
+              1066.0,
+              635.0
+            ],
+            [
+              680.0,
+              635.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.891005277633667,
+          "coordinate": [
+            636,
+            639,
+            1132,
+            692
+          ],
+          "order": 17,
+          "polygon_points": [
+            [
+              648.0,
+              641.0
+            ],
+            [
+              1121.0,
+              641.0
+            ],
+            [
+              1121.0,
+              691.0
+            ],
+            [
+              648.0,
+              691.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9118465185165405,
+          "coordinate": [
+            636,
+            694,
+            1131,
+            749
+          ],
+          "order": 18,
+          "polygon_points": [
+            [
+              648.0,
+              696.0
+            ],
+            [
+              1120.0,
+              696.0
+            ],
+            [
+              1120.0,
+              748.0
+            ],
+            [
+              648.0,
+              748.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9487699270248413,
+          "coordinate": [
+            634,
+            749,
+            1132,
+            892
+          ],
+          "order": 19,
+          "polygon_points": [
+            [
+              646.0,
+              753.0
+            ],
+            [
+              1121.0,
+              753.0
+            ],
+            [
+              1121.0,
+              889.0
+            ],
+            [
+              646.0,
+              889.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9047918915748596,
+          "coordinate": [
+            636,
+            892,
+            1131,
+            947
+          ],
+          "order": 20,
+          "polygon_points": [
+            [
+              648.0,
+              894.0
+            ],
+            [
+              1120.0,
+              894.0
+            ],
+            [
+              1120.0,
+              946.0
+            ],
+            [
+              648.0,
+              946.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9493076205253601,
+          "coordinate": [
+            633,
+            947,
+            1132,
+            1089
+          ],
+          "order": 21,
+          "polygon_points": [
+            [
+              645.0,
+              951.0
+            ],
+            [
+              1121.0,
+              951.0
+            ],
+            [
+              1121.0,
+              1086.0
+            ],
+            [
+              645.0,
+              1086.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9121099710464478,
+          "coordinate": [
+            636,
+            1089,
+            1131,
+            1144
+          ],
+          "order": 22,
+          "polygon_points": [
+            [
+              648.0,
+              1091.0
+            ],
+            [
+              1120.0,
+              1091.0
+            ],
+            [
+              1120.0,
+              1143.0
+            ],
+            [
+              648.0,
+              1143.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9021949768066406,
+          "coordinate": [
+            636,
+            1146,
+            1130,
+            1201
+          ],
+          "order": 23,
+          "polygon_points": [
+            [
+              648.0,
+              1148.0
+            ],
+            [
+              1119.0,
+              1148.0
+            ],
+            [
+              1119.0,
+              1200.0
+            ],
+            [
+              648.0,
+              1200.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8987333178520203,
+          "coordinate": [
+            635,
+            1202,
+            1130,
+            1256
+          ],
+          "order": 24,
+          "polygon_points": [
+            [
+              647.0,
+              1204.0
+            ],
+            [
+              1119.0,
+              1204.0
+            ],
+            [
+              1119.0,
+              1255.0
+            ],
+            [
+              647.0,
+              1255.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9065038561820984,
+          "coordinate": [
+            636,
+            1259,
+            1130,
+            1313
+          ],
+          "order": 25,
+          "polygon_points": [
+            [
+              648.0,
+              1261.0
+            ],
+            [
+              1119.0,
+              1261.0
+            ],
+            [
+              1119.0,
+              1312.0
+            ],
+            [
+              648.0,
+              1312.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.948399543762207,
+          "coordinate": [
+            634,
+            1314,
+            1132,
+            1427
+          ],
+          "order": 26,
+          "polygon_points": [
+            [
+              646.0,
+              1317.0
+            ],
+            [
+              1121.0,
+              1317.0
+            ],
+            [
+              1121.0,
+              1425.0
+            ],
+            [
+              646.0,
+              1425.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9171646237373352,
+          "coordinate": [
+            634,
+            1428,
+            1132,
+            1482
+          ],
+          "order": 27,
+          "polygon_points": [
+            [
+              646.0,
+              1430.0
+            ],
+            [
+              1121.0,
+              1430.0
+            ],
+            [
+              1121.0,
+              1481.0
+            ],
+            [
+              646.0,
+              1481.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 9,
+          "label": "footer_image",
+          "score": 0.20634406805038452,
+          "coordinate": [
+            77,
+            1517,
+            133,
+            1576
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              79.0,
+              1519.0
+            ],
+            [
+              132.0,
+              1519.0
+            ],
+            [
+              132.0,
+              1575.0
+            ],
+            [
+              79.0,
+              1575.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.912683367729187,
+          "coordinate": [
+            634,
+            1484,
+            1133,
+            1540
+          ],
+          "order": 28,
+          "polygon_points": [
+            [
+              646.0,
+              1486.0
+            ],
+            [
+              1122.0,
+              1486.0
+            ],
+            [
+              1122.0,
+              1539.0
+            ],
+            [
+              646.0,
+              1539.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 8,
+          "label": "footer",
+          "score": 0.3527873158454895,
+          "coordinate": [
+            143,
+            1514,
+            209,
+            1534
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              145.0,
+              1515.0
+            ],
+            [
+              207.0,
+              1515.0
+            ],
+            [
+              207.0,
+              1533.0
+            ],
+            [
+              145.0,
+              1533.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 8,
+          "label": "footer",
+          "score": 0.27168330550193787,
+          "coordinate": [
+            128,
+            1524,
+            555,
+            1571
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              139.0,
+              1526.0
+            ],
+            [
+              545.0,
+              1526.0
+            ],
+            [
+              545.0,
+              1570.0
+            ],
+            [
+              139.0,
+              1570.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

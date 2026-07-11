@@ -1,0 +1,1 @@
+Table 1: Support-gated routing under  $ \tau = 50 $. Source suppression and MMD alignment are enabled only in comparable strata; all strata remain available for screening learning and reporting.

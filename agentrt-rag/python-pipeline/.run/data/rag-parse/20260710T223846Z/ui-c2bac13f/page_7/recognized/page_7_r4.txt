@@ -1,0 +1,1 @@
+The largest gains appear in worst-stratum F1 and calibration. CDAN, IRM, REx, and unconditional alignment do not match the final screening/probe trade-off; soft gating and rendering perturbation preserve the conclusion, while temperature scaling mainly improves calibration. Over-aligning removes slightly more source signal but loses screening utility.

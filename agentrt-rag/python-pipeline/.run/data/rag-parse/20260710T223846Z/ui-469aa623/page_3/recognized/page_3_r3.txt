@@ -1,0 +1,1 @@
+ $$ o_{i}=\left(x_{i},y_{i},s_{i},m_{i},u_{i},a_{i},c_{i}\right), $$ 

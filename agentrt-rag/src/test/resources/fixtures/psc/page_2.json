@@ -1,0 +1,1187 @@
+{
+  "res": {
+    "input_path": "/var/folders/qc/340wb9_132vcn1563k54y7g40000gn/T/tmpuuek96w6.pdf",
+    "page_index": 1,
+    "page_count": 7,
+    "width": 1225,
+    "height": 1650,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "number",
+        "block_content": "36",
+        "block_bbox": [
+          151,
+          128,
+          176,
+          146
+        ],
+        "block_id": 0,
+        "block_order": 1,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            152.0,
+            129.0
+          ],
+          [
+            175.0,
+            129.0
+          ],
+          [
+            175.0,
+            145.0
+          ],
+          [
+            152.0,
+            145.0
+          ]
+        ]
+      },
+      {
+        "block_label": "header",
+        "block_content": "中华肝脏病杂志2023年1月第31卷第1期 Chin J Hepatol, January 2023, Vol.31, No.1",
+        "block_bbox": [
+          369,
+          127,
+          1068,
+          149
+        ],
+        "block_id": 1,
+        "block_order": null,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            386.0,
+            128.0
+          ],
+          [
+            1052.0,
+            128.0
+          ],
+          [
+            1052.0,
+            149.0
+          ],
+          [
+            386.0,
+            149.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "the diagnosis and management of cholangiocarcinoma.",
+        "block_bbox": [
+          93,
+          168,
+          502,
+          191
+        ],
+        "block_id": 2,
+        "block_order": 2,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            103.0,
+            169.0
+          ],
+          [
+            493.0,
+            169.0
+          ],
+          [
+            493.0,
+            191.0
+          ],
+          [
+            103.0,
+            191.0
+          ]
+        ]
+      },
+      {
+        "block_label": "abstract",
+        "block_content": "B. Define \"related stricture\" as any biliary or hepatic duct stricture accompanied by the signs or symptoms of obstructive cholestasis and/or bacterial cholangitis.",
+        "block_bbox": [
+          84,
+          195,
+          908,
+          249
+        ],
+        "block_id": 3,
+        "block_order": 3,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            104.0,
+            197.0
+          ],
+          [
+            889.0,
+            197.0
+          ],
+          [
+            889.0,
+            248.0
+          ],
+          [
+            104.0,
+            248.0
+          ]
+        ]
+      },
+      {
+        "block_label": "abstract",
+        "block_content": "C. Patients who have had an inconclusive report from MRI and cholangiopancreatography should be reexamined by high-quality MRI/cholangiopancreatography for diagnostic purposes. Endoscopic retrograde cholangiopancreatography should be avoided for the diagnosis of PSC.",
+        "block_bbox": [
+          83,
+          252,
+          907,
+          334
+        ],
+        "block_id": 4,
+        "block_order": 4,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            103.0,
+            254.0
+          ],
+          [
+            888.0,
+            254.0
+          ],
+          [
+            888.0,
+            333.0
+          ],
+          [
+            103.0,
+            333.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "D. Patients with PSC and unknown inflammatory bowel disease (IBD) should undergo diagnostic colonoscopic histological sampling, with follow-up examination every five years until IBD is detected.",
+        "block_bbox": [
+          83,
+          336,
+          907,
+          390
+        ],
+        "block_id": 5,
+        "block_order": 5,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            103.0,
+            338.0
+          ],
+          [
+            888.0,
+            338.0
+          ],
+          [
+            888.0,
+            389.0
+          ],
+          [
+            103.0,
+            389.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "E. PSC patients with IBD should begin colon cancer monitoring at 15 years of age.",
+        "block_bbox": [
+          119,
+          393,
+          732,
+          418
+        ],
+        "block_id": 6,
+        "block_order": 6,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            134.0,
+            394.0
+          ],
+          [
+            718.0,
+            394.0
+          ],
+          [
+            718.0,
+            418.0
+          ],
+          [
+            134.0,
+            418.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "F. Individual incidence rates should be interpreted with caution when using the new clinical risk tool for PSC for risk stratification.",
+        "block_bbox": [
+          84,
+          422,
+          907,
+          473
+        ],
+        "block_id": 7,
+        "block_order": 7,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            104.0,
+            424.0
+          ],
+          [
+            888.0,
+            424.0
+          ],
+          [
+            888.0,
+            472.0
+          ],
+          [
+            104.0,
+            472.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "G. All patients with PSC should be considered for clinical trials; however, if ursodeoxycholic acid (13–23 mg/kg/day) is well tolerated and after 12 months of treatment, alkaline phosphatase ( $ \\gamma $-Glutamyltransferase in children) and/or symptoms are significantly improved, it can be considered to continue to be used.",
+        "block_bbox": [
+          83,
+          478,
+          908,
+          559
+        ],
+        "block_id": 8,
+        "block_order": 8,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            103.0,
+            480.0
+          ],
+          [
+            889.0,
+            480.0
+          ],
+          [
+            889.0,
+            558.0
+          ],
+          [
+            103.0,
+            558.0
+          ]
+        ]
+      },
+      {
+        "block_label": "abstract",
+        "block_content": "H. Endoscopic retrograde cholangiopancreatography with cholangiocytology brushing and fluorescence in situ hybridization analysis should be performed on all patients suspected of having hilar or distal cholangiocarcinoma.",
+        "block_bbox": [
+          83,
+          562,
+          908,
+          644
+        ],
+        "block_id": 9,
+        "block_order": 9,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            103.0,
+            564.0
+          ],
+          [
+            889.0,
+            564.0
+          ],
+          [
+            889.0,
+            643.0
+          ],
+          [
+            103.0,
+            643.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "I. Patients with PSC and recurrent cholangitis are now included in the new unified network organ sharing policy for the end-stage liver disease model standard.",
+        "block_bbox": [
+          84,
+          646,
+          908,
+          701
+        ],
+        "block_id": 10,
+        "block_order": 10,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            104.0,
+            648.0
+          ],
+          [
+            889.0,
+            648.0
+          ],
+          [
+            889.0,
+            700.0
+          ],
+          [
+            104.0,
+            700.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "J. Liver transplantation is recommended after neoadjuvant therapy for patients with unresectable hilar cholangiocarcinoma with diameter < 3 cm or combined with PSC and no intrahepatic (extrahepatic) metastases.",
+        "block_bbox": [
+          82,
+          704,
+          908,
+          756
+        ],
+        "block_id": 11,
+        "block_order": 11,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            102.0,
+            706.0
+          ],
+          [
+            889.0,
+            706.0
+          ],
+          [
+            889.0,
+            755.0
+          ],
+          [
+            102.0,
+            755.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "【Key words】 Primary sclerosing cholangitis; Cholangiocarcinoma; Inflammatory bowel disease; Diagnosis; Therapy; Follow-up",
+        "block_bbox": [
+          84,
+          759,
+          907,
+          814
+        ],
+        "block_id": 12,
+        "block_order": 12,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            104.0,
+            761.0
+          ],
+          [
+            888.0,
+            761.0
+          ],
+          [
+            888.0,
+            813.0
+          ],
+          [
+            104.0,
+            813.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "原发性硬化性胆管炎（primary sclerosing cholangitis, PSC）是一种以胆道树慢性纤维炎性损伤为特征的胆管病，常与炎症性肠病（inflammatory bowel disease, IBD）相关。大多数 PSC 患者胆管造影显示有纤维化性胆道狭窄，而少数患者是小胆管 PSC，其特征是胆管造影正常而肝活组织检查（肝活检）显示 PSC 的组织学特征。小部分患者合并自身免疫性肝炎（autoimmune hepatitis, AIH）的特征。PSC 可发病于任何年龄段的男性和女性，被认为是一种自身免疫性疾病，尽管人们对其病理生理学知之甚少。PSC 常导致胆汁淤积性肝损害、肝硬化和肝功能衰竭，且移植后复发率为 20%～30%。PSC 也显著增加了胆管癌（cholangiocarcinoma, CCA）和结直肠癌（colorectal cancer, CRC）的风险。目前，尚无有效的 PSC 药物治疗，临床研究也一直具有挑战性，自 2018 年起，PSC 特定的国际疾病分类（ICD）-10 诊断代码（K83.01）才被批准使用。关键定义的汇编，包括定义胆道狭窄的新术语见表 1。",
+        "block_bbox": [
+          90,
+          844,
+          589,
+          1256
+        ],
+        "block_id": 13,
+        "block_order": 13,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            102.0,
+            854.0
+          ],
+          [
+            578.0,
+            854.0
+          ],
+          [
+            578.0,
+            1247.0
+          ],
+          [
+            102.0,
+            1247.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          595,
+          853,
+          1090,
+          909
+        ],
+        "block_id": 14,
+        "block_order": 14,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            607.0,
+            855.0
+          ],
+          [
+            1079.0,
+            855.0
+          ],
+          [
+            1079.0,
+            908.0
+          ],
+          [
+            607.0,
+            908.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "美国肝病学会（American Association for the Study of Liver Diseases, AASLD）指引为PSC和CCA的诊断和管理提供了一种数据支持路径。它与AASLD指南不同，AASLD的指南有系统的文献综述、对证据质量和推荐强度的正式评级，以及在适当的情况下，使用推荐评估、开发和评估分级系统对结果进行荟萃分析。相比之下，该指引是由专家小组共识制定，针对相关主题文献的正式审查和分析提供指引声明，并由AASLD实践指南委员会（practice guidelines committee, PGC）在指导制定的所有阶段进行监督。委员会选择这一主题进行指引，是因为没有足够数量的随机对照试验来支持有意义的指引方针。除纳入CCA外，继2010年指南的更新还包括新术语胆道狭窄的描",
+        "block_bbox": [
+          591,
+          902,
+          1095,
+          1256
+        ],
+        "block_id": 15,
+        "block_order": 15,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            603.0,
+            911.0
+          ],
+          [
+            1083.0,
+            911.0
+          ],
+          [
+            1083.0,
+            1248.0
+          ],
+          [
+            603.0,
+            1248.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "表1 PSC 中的定义",
+        "block_bbox": [
+          509,
+          1257,
+          673,
+          1279
+        ],
+        "block_id": 16,
+        "block_order": null,
+        "group_id": 16,
+        "block_polygon_points": [
+          [
+            513.0,
+            1258.0
+          ],
+          [
+            669.0,
+            1258.0
+          ],
+          [
+            669.0,
+            1278.0
+          ],
+          [
+            513.0,
+            1278.0
+          ]
+        ]
+      },
+      {
+        "block_label": "table",
+        "block_content": "<table><tr><td>名称</td><td>定义</td></tr><tr><td>PSC</td><td>慢性胆汁淤积性肝病，可能源于自身免疫性疾病，以肝内和 / 或肝外胆管的炎症和纤维化为特征，导致胆管狭窄的形成，常与 IBD 相关</td></tr><tr><td>小胆管 PSC</td><td>不常见的 PSC 类型，以典型的 PSC 胆汁淤积和组织学特点为特征，但胆管造影显示胆管正常</td></tr><tr><td>PSC 合并 AIH</td><td>PSC 的诊断特征，合并 AIH 的临床、生物化学和组织学特征</td></tr><tr><td>继发性硬化性胆管炎</td><td>有明确原因的胆道狭窄，可导致继发性胆汁性肝硬化</td></tr><tr><td>IgG4 相关性硬化性胆管炎</td><td>组织中 IgG4 阳性浆细胞升高引起的胆道狭窄，血清 IgG4 升高常与胰腺受累相关</td></tr><tr><td>显性狭窄</td><td>ERCP 显示胆总管直径 ≤ 1.5 mm 或肝胆管 ≤ 1 mm 的胆道狭窄</td></tr><tr><td>高位狭窄</td><td>磁共振成像及胰胆管造影显示胆总管或肝管缩小 &gt; 75% 的胆道狭窄</td></tr><tr><td>相关狭窄</td><td>任何与梗阻性胆汁淤积和 / 或细菌性胆管炎的体征或症状相关的胆总管或肝管的胆道狭窄</td></tr></table>",
+        "block_bbox": [
+          79,
+          1273,
+          1101,
+          1531
+        ],
+        "block_id": 17,
+        "block_order": null,
+        "group_id": 17,
+        "block_polygon_points": [
+          [
+            104.0,
+            1280.0
+          ],
+          [
+            1077.0,
+            1280.0
+          ],
+          [
+            1077.0,
+            1525.0
+          ],
+          [
+            104.0,
+            1525.0
+          ]
+        ]
+      },
+      {
+        "block_label": "vision_footnote",
+        "block_content": "注：PSC：原发性硬化性胆管炎；IBD：炎症性肠病；AIH：自身免疫性肝炎；Ig：免疫球蛋白；ERCP：内镜逆行胰胆管造影",
+        "block_bbox": [
+          100,
+          1528,
+          985,
+          1552
+        ],
+        "block_id": 18,
+        "block_order": null,
+        "group_id": 18,
+        "block_polygon_points": [
+          [
+            122.0,
+            1529.0
+          ],
+          [
+            964.0,
+            1529.0
+          ],
+          [
+            964.0,
+            1552.0
+          ],
+          [
+            122.0,
+            1552.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 16,
+          "label": "number",
+          "score": 0.7259518504142761,
+          "coordinate": [
+            151,
+            128,
+            176,
+            146
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              152.0,
+              129.0
+            ],
+            [
+              175.0,
+              129.0
+            ],
+            [
+              175.0,
+              145.0
+            ],
+            [
+              152.0,
+              145.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 12,
+          "label": "header",
+          "score": 0.8648134469985962,
+          "coordinate": [
+            369,
+            127,
+            1068,
+            149
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              386.0,
+              128.0
+            ],
+            [
+              1052.0,
+              128.0
+            ],
+            [
+              1052.0,
+              149.0
+            ],
+            [
+              386.0,
+              149.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.7198808193206787,
+          "coordinate": [
+            93,
+            168,
+            502,
+            191
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              103.0,
+              169.0
+            ],
+            [
+              493.0,
+              169.0
+            ],
+            [
+              493.0,
+              191.0
+            ],
+            [
+              103.0,
+              191.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 0,
+          "label": "abstract",
+          "score": 0.34194591641426086,
+          "coordinate": [
+            84,
+            195,
+            908,
+            249
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              104.0,
+              197.0
+            ],
+            [
+              889.0,
+              197.0
+            ],
+            [
+              889.0,
+              248.0
+            ],
+            [
+              104.0,
+              248.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 0,
+          "label": "abstract",
+          "score": 0.5031302571296692,
+          "coordinate": [
+            83,
+            252,
+            907,
+            334
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              103.0,
+              254.0
+            ],
+            [
+              888.0,
+              254.0
+            ],
+            [
+              888.0,
+              333.0
+            ],
+            [
+              103.0,
+              333.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.49046069383621216,
+          "coordinate": [
+            83,
+            336,
+            907,
+            390
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              103.0,
+              338.0
+            ],
+            [
+              888.0,
+              338.0
+            ],
+            [
+              888.0,
+              389.0
+            ],
+            [
+              103.0,
+              389.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.6550512909889221,
+          "coordinate": [
+            119,
+            393,
+            732,
+            418
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              134.0,
+              394.0
+            ],
+            [
+              718.0,
+              394.0
+            ],
+            [
+              718.0,
+              418.0
+            ],
+            [
+              134.0,
+              418.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.6494495272636414,
+          "coordinate": [
+            84,
+            422,
+            907,
+            473
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              104.0,
+              424.0
+            ],
+            [
+              888.0,
+              424.0
+            ],
+            [
+              888.0,
+              472.0
+            ],
+            [
+              104.0,
+              472.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.49314138293266296,
+          "coordinate": [
+            83,
+            478,
+            908,
+            559
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              103.0,
+              480.0
+            ],
+            [
+              889.0,
+              480.0
+            ],
+            [
+              889.0,
+              558.0
+            ],
+            [
+              103.0,
+              558.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 0,
+          "label": "abstract",
+          "score": 0.5519779920578003,
+          "coordinate": [
+            83,
+            562,
+            908,
+            644
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              103.0,
+              564.0
+            ],
+            [
+              889.0,
+              564.0
+            ],
+            [
+              889.0,
+              643.0
+            ],
+            [
+              103.0,
+              643.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.49100807309150696,
+          "coordinate": [
+            84,
+            646,
+            908,
+            701
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              104.0,
+              648.0
+            ],
+            [
+              889.0,
+              648.0
+            ],
+            [
+              889.0,
+              700.0
+            ],
+            [
+              104.0,
+              700.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8603205680847168,
+          "coordinate": [
+            82,
+            704,
+            908,
+            756
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              102.0,
+              706.0
+            ],
+            [
+              889.0,
+              706.0
+            ],
+            [
+              889.0,
+              755.0
+            ],
+            [
+              102.0,
+              755.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8603280782699585,
+          "coordinate": [
+            84,
+            759,
+            907,
+            814
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              104.0,
+              761.0
+            ],
+            [
+              888.0,
+              761.0
+            ],
+            [
+              888.0,
+              813.0
+            ],
+            [
+              104.0,
+              813.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9634842872619629,
+          "coordinate": [
+            90,
+            844,
+            589,
+            1256
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              102.0,
+              854.0
+            ],
+            [
+              578.0,
+              854.0
+            ],
+            [
+              578.0,
+              1247.0
+            ],
+            [
+              102.0,
+              1247.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8677211999893188,
+          "coordinate": [
+            595,
+            853,
+            1090,
+            909
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              607.0,
+              855.0
+            ],
+            [
+              1079.0,
+              855.0
+            ],
+            [
+              1079.0,
+              908.0
+            ],
+            [
+              607.0,
+              908.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9460655450820923,
+          "coordinate": [
+            591,
+            902,
+            1095,
+            1256
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              603.0,
+              911.0
+            ],
+            [
+              1083.0,
+              911.0
+            ],
+            [
+              1083.0,
+              1248.0
+            ],
+            [
+              603.0,
+              1248.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.8290972709655762,
+          "coordinate": [
+            509,
+            1257,
+            673,
+            1279
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              513.0,
+              1258.0
+            ],
+            [
+              669.0,
+              1258.0
+            ],
+            [
+              669.0,
+              1278.0
+            ],
+            [
+              513.0,
+              1278.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 21,
+          "label": "table",
+          "score": 0.956409215927124,
+          "coordinate": [
+            79,
+            1273,
+            1101,
+            1531
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              104.0,
+              1280.0
+            ],
+            [
+              1077.0,
+              1280.0
+            ],
+            [
+              1077.0,
+              1525.0
+            ],
+            [
+              104.0,
+              1525.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 24,
+          "label": "vision_footnote",
+          "score": 0.6608654260635376,
+          "coordinate": [
+            100,
+            1528,
+            985,
+            1552
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              122.0,
+              1529.0
+            ],
+            [
+              964.0,
+              1529.0
+            ],
+            [
+              964.0,
+              1552.0
+            ],
+            [
+              122.0,
+              1552.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -304,7 +304,7 @@ public interface KnowledgeMapper {
           <if test="collection != null and collection != ''">
             AND d.collection = #{collection}
           </if>
-          <if test="scope != null">
+          <if test="scope != null and scope != ''">
             AND (d.workspace_scope = #{scope} OR d.workspace_scope = '')
           </if>
           <if test="keyword != null and keyword != ''">
@@ -330,7 +330,7 @@ public interface KnowledgeMapper {
           <if test="collection != null and collection != ''">
             AND d.collection = #{collection}
           </if>
-          <if test="scope != null">
+          <if test="scope != null and scope != ''">
             AND (d.workspace_scope = #{scope} OR d.workspace_scope = '')
           </if>
           <if test="keyword != null and keyword != ''">

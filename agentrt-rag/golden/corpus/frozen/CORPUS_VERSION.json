@@ -1,0 +1,12 @@
+{
+  "corpusVersion": "46a8dd23f7e80a6dab7c5d0c513470a5432334003aa414ed68302125c667b110",
+  "docCount": 81,
+  "activeChunkCount": 1686,
+  "pgSource": "localhost:5435/agentrt",
+  "generatedAt": "2026-07-10T05:05:40.260768+00:00",
+  "dupGroupCount": 8,
+  "recomputedHashCount": 0,
+  "excludedDocCount": 3,
+  "supersedes": "c36dd8093386379a1c5be8d6c74aeff60f9a4d4512c81855867af38d4103a21c",
+  "note": "immutable; benchmarks MUST reference corpusVersion; v2 supersedes v1 (exclusions + canonical tiebreak fix)"
+}

@@ -180,6 +180,18 @@ public class PaddleOcrVlEngine implements ParserEngine {
         meta.put("source", "paddleocr-vl");
         if (imageDir != null && !imageDir.isBlank()) meta.put("imageDir", imageDir);
         if (bbox != null) meta.put("bbox", Arrays.toString(bbox));
+        meta.put("rawLabel", label);
+        String hRole = headingRole(label);
+        if (hRole != null) {
+            meta.put("role", hRole);
+            meta.put("headingLevel", String.valueOf(headingLevelOf(label)));
+        } else if (type == DocumentBlock.BlockType.HEADER) {
+            meta.put("blockRole", "header");
+        } else if (type == DocumentBlock.BlockType.FOOTER) {
+            meta.put("blockRole", "footer");
+        } else if (type == DocumentBlock.BlockType.PAGE_NUMBER) {
+            meta.put("blockRole", "page_number");
+        }
 
         return new DocumentBlock(
                 blockId, type,
@@ -192,11 +204,34 @@ public class PaddleOcrVlEngine implements ParserEngine {
 
     private static DocumentBlock.BlockType labelToBlockType(String label) {
         return switch (label) {
-            case "title" -> DocumentBlock.BlockType.HEADING;
+            case "doc_title", "section_heading", "paragraph_heading", "title" -> DocumentBlock.BlockType.HEADING;
+            case "header" -> DocumentBlock.BlockType.HEADER;
+            case "footer" -> DocumentBlock.BlockType.FOOTER;
+            case "page_number" -> DocumentBlock.BlockType.PAGE_NUMBER;
             case "table" -> DocumentBlock.BlockType.TABLE;
             case "figure", "image" -> DocumentBlock.BlockType.IMAGE;
             case "formula" -> DocumentBlock.BlockType.EQUATION;
             default -> DocumentBlock.BlockType.TEXT;
+        };
+    }
+
+    /** canonical 标题角色。非标题返回 null。 */
+    private static String headingRole(String label) {
+        return switch (label) {
+            case "doc_title" -> "DOCUMENT_TITLE";
+            case "section_heading", "title" -> "SECTION_HEADING";
+            case "paragraph_heading" -> "PARAGRAPH_HEADING";
+            default -> null;
+        };
+    }
+
+    /** 标题层级 1=文档标题 2=章节 3=段落级。0=非标题。供 HierarchicalChunker 建树。 */
+    private static int headingLevelOf(String label) {
+        return switch (label) {
+            case "doc_title" -> 1;
+            case "section_heading", "title" -> 2;
+            case "paragraph_heading" -> 3;
+            default -> 0;
         };
     }
 

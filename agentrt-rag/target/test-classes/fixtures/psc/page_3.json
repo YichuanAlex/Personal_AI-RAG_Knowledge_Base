@@ -1,0 +1,2117 @@
+{
+  "res": {
+    "input_path": "/var/folders/qc/340wb9_132vcn1563k54y7g40000gn/T/tmpuuek96w6.pdf",
+    "page_index": 2,
+    "page_count": 7,
+    "width": 1225,
+    "height": 1650,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "header",
+        "block_content": "中华肝脏病杂志2023年1月第31卷第1期 Chin J Hepatol, January 2023, Vol.31, No.1",
+        "block_bbox": [
+          153,
+          127,
+          854,
+          149
+        ],
+        "block_id": 0,
+        "block_order": null,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            170.0,
+            128.0
+          ],
+          [
+            838.0,
+            128.0
+          ],
+          [
+            838.0,
+            149.0
+          ],
+          [
+            170.0,
+            149.0
+          ]
+        ]
+      },
+      {
+        "block_label": "number",
+        "block_content": "37",
+        "block_bbox": [
+          1049,
+          128,
+          1076,
+          147
+        ],
+        "block_id": 1,
+        "block_order": 1,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            1056.0,
+            129.0
+          ],
+          [
+            1075.0,
+            129.0
+          ],
+          [
+            1075.0,
+            146.0
+          ],
+          [
+            1056.0,
+            146.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "述、强调影像学诊断而非内镜逆行胰胆管造影（endoscopic retrograde cholangiopancreatography，ERCP）和肝活检，在临床实践中使用预后模型和无创分期以及PSC的综合管理。",
+        "block_bbox": [
+          129,
+          165,
+          627,
+          278
+        ],
+        "block_id": 2,
+        "block_order": 2,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            141.0,
+            168.0
+          ],
+          [
+            616.0,
+            168.0
+          ],
+          [
+            616.0,
+            276.0
+          ],
+          [
+            141.0,
+            276.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "指南陈述：",
+        "block_bbox": [
+          177,
+          281,
+          274,
+          303
+        ],
+        "block_id": 3,
+        "block_order": 3,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            180.0,
+            282.0
+          ],
+          [
+            271.0,
+            282.0
+          ],
+          [
+            271.0,
+            302.0
+          ],
+          [
+            180.0,
+            302.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "1. 对于疑似 PSC 的患者，应进行 3D 磁共振成像 (magnetic resonance imaging, MRI) 或胰胆管造影 (magnetic resonance cholangiopancreatography, MRCP) 检查，获取具有 T1 和 T2 加权增强的轴位图像，以评估 PSC 的胆管特征，包括肝内和 / 或肝外狭窄、正常或轻度扩张段交替部分。",
+        "block_bbox": [
+          130,
+          304,
+          626,
+          478
+        ],
+        "block_id": 4,
+        "block_order": 4,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            142.0,
+            309.0
+          ],
+          [
+            615.0,
+            309.0
+          ],
+          [
+            615.0,
+            474.0
+          ],
+          [
+            142.0,
+            474.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "2. 对于高质量 MRI/MRCP 正常但疑似 PSC 患者，应考虑肝活检以排除小胆管 PSC。MRI/MRCP 不明确的患者应转诊至经验丰富的中心，复查评估高质量的 MRI/MRCP 或肝活检。如诊断仍不清楚，则考虑在 1 年内复查 MRI/MRCP（图 1）。",
+        "block_bbox": [
+          131,
+          475,
+          627,
+          618
+        ],
+        "block_id": 5,
+        "block_order": 5,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            143.0,
+            479.0
+          ],
+          [
+            616.0,
+            479.0
+          ],
+          [
+            616.0,
+            615.0
+          ],
+          [
+            143.0,
+            615.0
+          ]
+        ]
+      },
+      {
+        "block_label": "image",
+        "block_content": "",
+        "block_bbox": [
+          137,
+          619,
+          624,
+          1017
+        ],
+        "block_id": 6,
+        "block_order": null,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            149.0,
+            629.0
+          ],
+          [
+            613.0,
+            629.0
+          ],
+          [
+            613.0,
+            1008.0
+          ],
+          [
+            149.0,
+            1008.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "注：PSC：原发性硬化性胆管炎；MRI：磁共振成像；MRCP：胰胆管造影；疑似PSC的患者应进行仔细的临床评估，包括病史、体格检查和血清肝生物化学检测，然后进行磁共振成像（magnetic resonance imaging，MRI）或胰胆管造影（magnetic resonance cholangiopancreatography，MRCP）。若无继发性硬化性胆管炎的诱因，可以诊断胆道狭窄。若MRI结果不明确，应及时前往有经验的中心评估，并考虑1年内重复MRI/MRCP或肝活检。如果最初的MRI/MRCP正常，应进行肝活检以诊断小胆管PCC和结体诊断",
+        "block_bbox": [
+          130,
+          1011,
+          627,
+          1194
+        ],
+        "block_id": 7,
+        "block_order": 6,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            142.0,
+            1016.0
+          ],
+          [
+            616.0,
+            1016.0
+          ],
+          [
+            616.0,
+            1190.0
+          ],
+          [
+            142.0,
+            1190.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "检以诊断小胆管PSC和其他诊断",
+        "block_bbox": [
+          260,
+          1181,
+          500,
+          1203
+        ],
+        "block_id": 8,
+        "block_order": null,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            266.0,
+            1182.0
+          ],
+          [
+            266.0,
+            1202.0
+          ],
+          [
+            494.0,
+            1202.0
+          ],
+          [
+            494.0,
+            1189.0
+          ],
+          [
+            488.0,
+            1182.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "图1 PSC 诊断方法",
+        "block_bbox": [
+          303,
+          1207,
+          454,
+          1227
+        ],
+        "block_id": 9,
+        "block_order": null,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            307.0,
+            1208.0
+          ],
+          [
+            450.0,
+            1208.0
+          ],
+          [
+            450.0,
+            1226.0
+          ],
+          [
+            307.0,
+            1226.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "3. 应避免为了诊断 PSC 进行 ERCP。",
+        "block_bbox": [
+          172,
+          1239,
+          480,
+          1262
+        ],
+        "block_id": 10,
+        "block_order": 7,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            180.0,
+            1240.0
+          ],
+          [
+            473.0,
+            1240.0
+          ],
+          [
+            473.0,
+            1262.0
+          ],
+          [
+            180.0,
+            1262.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "4. 对于所有可能患有 PSC 的患者，应测量血清 IgG4 水平以排除 IgG4 相关性硬化性胆管炎。",
+        "block_bbox": [
+          131,
+          1267,
+          626,
+          1320
+        ],
+        "block_id": 11,
+        "block_order": 8,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            143.0,
+            1269.0
+          ],
+          [
+            615.0,
+            1269.0
+          ],
+          [
+            615.0,
+            1319.0
+          ],
+          [
+            143.0,
+            1319.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "5. 对于 MRI/MRCP 上有典型胆管造影表现的患者不应进行肝活检，除非考虑合并 AIH。",
+        "block_bbox": [
+          132,
+          1323,
+          626,
+          1376
+        ],
+        "block_id": 12,
+        "block_order": 9,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            144.0,
+            1325.0
+          ],
+          [
+            615.0,
+            1325.0
+          ],
+          [
+            615.0,
+            1375.0
+          ],
+          [
+            144.0,
+            1375.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "6. 对于既往未诊断 IBD 的首诊 PSC 患者应进行回肠结肠镜检查和活检。对于没有 IBD 的患者，应每隔 5 年或出现 IBD 潜在症状时进行回肠结肠镜检查。",
+        "block_bbox": [
+          131,
+          1379,
+          625,
+          1461
+        ],
+        "block_id": 13,
+        "block_order": 10,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            143.0,
+            1381.0
+          ],
+          [
+            614.0,
+            1381.0
+          ],
+          [
+            614.0,
+            1460.0
+          ],
+          [
+            143.0,
+            1460.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "7. 小胆管 PSC 患者应每 3～5 年通过 MRI/MRCP 监测发展为大胆管疾病。",
+        "block_bbox": [
+          132,
+          1464,
+          624,
+          1517
+        ],
+        "block_id": 14,
+        "block_order": 11,
+        "group_id": 14,
+        "block_polygon_points": [
+          [
+            144.0,
+            1466.0
+          ],
+          [
+            613.0,
+            1466.0
+          ],
+          [
+            613.0,
+            1516.0
+          ],
+          [
+            144.0,
+            1516.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "8. 风险分层和纤维化分期应在 PSC 诊断时及随访期间定期进行。为此，可以考虑使用临床风险工具，但应谨慎解释个体发生率（图2，表2）。",
+        "block_bbox": [
+          167,
+          1521,
+          625,
+          1545
+        ],
+        "block_id": 15,
+        "block_order": 12,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            178.0,
+            1522.0
+          ],
+          [
+            615.0,
+            1522.0
+          ],
+          [
+            615.0,
+            1545.0
+          ],
+          [
+            178.0,
+            1545.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          634,
+          166,
+          1131,
+          221
+        ],
+        "block_id": 16,
+        "block_order": 13,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            646.0,
+            168.0
+          ],
+          [
+            1120.0,
+            168.0
+          ],
+          [
+            1120.0,
+            220.0
+          ],
+          [
+            646.0,
+            220.0
+          ]
+        ]
+      },
+      {
+        "block_label": "image",
+        "block_content": "",
+        "block_bbox": [
+          635,
+          239,
+          1125,
+          557
+        ],
+        "block_id": 17,
+        "block_order": null,
+        "group_id": 17,
+        "block_polygon_points": [
+          [
+            647.0,
+            247.0
+          ],
+          [
+            1114.0,
+            247.0
+          ],
+          [
+            1114.0,
+            550.0
+          ],
+          [
+            647.0,
+            550.0
+          ]
+        ]
+      },
+      {
+        "block_label": "vision_footnote",
+        "block_content": "注：PSC：原发性硬化性胆管炎；AIH：自身免疫性肝炎；MELD：终末期肝病模型",
+        "block_bbox": [
+          636,
+          552,
+          1130,
+          598
+        ],
+        "block_id": 18,
+        "block_order": null,
+        "group_id": 18,
+        "block_polygon_points": [
+          [
+            648.0,
+            554.0
+          ],
+          [
+            1119.0,
+            554.0
+          ],
+          [
+            1119.0,
+            597.0
+          ],
+          [
+            648.0,
+            597.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "图2 PSC 最新预后模型",
+        "block_bbox": [
+          792,
+          602,
+          975,
+          623
+        ],
+        "block_id": 19,
+        "block_order": null,
+        "group_id": 19,
+        "block_polygon_points": [
+          [
+            797.0,
+            603.0
+          ],
+          [
+            970.0,
+            603.0
+          ],
+          [
+            970.0,
+            622.0
+          ],
+          [
+            797.0,
+            622.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "9. 通过瞬时弹性成像或磁共振弹性成像测量肝硬度是目前评估 PSC 纤维化分明的首选方法。",
+        "block_bbox": [
+          638,
+          645,
+          1130,
+          700
+        ],
+        "block_id": 20,
+        "block_order": 14,
+        "group_id": 20,
+        "block_polygon_points": [
+          [
+            650.0,
+            647.0
+          ],
+          [
+            1119.0,
+            647.0
+          ],
+          [
+            1119.0,
+            699.0
+          ],
+          [
+            650.0,
+            699.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "10. 临床实践中不建议将肝活检用于纤维化分期。",
+        "block_bbox": [
+          675,
+          703,
+          1079,
+          727
+        ],
+        "block_id": 21,
+        "block_order": 15,
+        "group_id": 21,
+        "block_polygon_points": [
+          [
+            685.0,
+            704.0
+          ],
+          [
+            1070.0,
+            704.0
+          ],
+          [
+            1070.0,
+            727.0
+          ],
+          [
+            685.0,
+            727.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "11. 所有 PSC 患者都应考虑参加临床试验。",
+        "block_bbox": [
+          675,
+          731,
+          1032,
+          754
+        ],
+        "block_id": 22,
+        "block_order": 16,
+        "group_id": 22,
+        "block_polygon_points": [
+          [
+            684.0,
+            732.0
+          ],
+          [
+            1024.0,
+            732.0
+          ],
+          [
+            1024.0,
+            754.0
+          ],
+          [
+            684.0,
+            754.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "12. 对于临床试验条件不符合或不感兴趣但碱性磷酸酶（alkaline phosphatase, ALP）或  $ \\gamma $-谷氨酰转移酶（ $ \\gamma $-glutamyl transferase, GGT）持续升高的的患者，则可以考虑使用熊去氧胆酸  $ 13 \\sim 23 \\, \\text{mg} \\cdot \\text{kg}^{-1} \\cdot \\text{d}^{-1} $ 进行治疗，如果治疗 12 个月 ALP（儿童 GGT）显著降低或正常化和/或症状改善，则可以考虑继续使用。",
+        "block_bbox": [
+          634,
+          756,
+          1133,
+          929
+        ],
+        "block_id": 23,
+        "block_order": 17,
+        "group_id": 23,
+        "block_polygon_points": [
+          [
+            646.0,
+            761.0
+          ],
+          [
+            1122.0,
+            761.0
+          ],
+          [
+            1122.0,
+            925.0
+          ],
+          [
+            646.0,
+            925.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "13. 目前，还没有足够的证据推荐口服万古霉素治疗 PSC。",
+        "block_bbox": [
+          635,
+          928,
+          1131,
+          981
+        ],
+        "block_id": 24,
+        "block_order": 18,
+        "group_id": 24,
+        "block_polygon_points": [
+          [
+            647.0,
+            930.0
+          ],
+          [
+            1120.0,
+            930.0
+          ],
+          [
+            1120.0,
+            980.0
+          ],
+          [
+            647.0,
+            980.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "14. 诊断合并AIH的PSC患者，应根据AASLDAIH指南进行治疗。",
+        "block_bbox": [
+          636,
+          985,
+          1131,
+          1039
+        ],
+        "block_id": 25,
+        "block_order": 19,
+        "group_id": 25,
+        "block_polygon_points": [
+          [
+            648.0,
+            987.0
+          ],
+          [
+            1120.0,
+            987.0
+          ],
+          [
+            1120.0,
+            1038.0
+          ],
+          [
+            648.0,
+            1038.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "15. 细菌性胆管炎患者应使用抗生素，并考虑 MRCP 以排除相关狭窄。",
+        "block_bbox": [
+          637,
+          1040,
+          1131,
+          1096
+        ],
+        "block_id": 26,
+        "block_order": 20,
+        "group_id": 26,
+        "block_polygon_points": [
+          [
+            649.0,
+            1042.0
+          ],
+          [
+            1120.0,
+            1042.0
+          ],
+          [
+            1120.0,
+            1095.0
+          ],
+          [
+            649.0,
+            1095.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "16. 如果细菌性胆管炎患者对抗生素反应不佳，应进行 ERCP 治疗。",
+        "block_bbox": [
+          635,
+          1097,
+          1131,
+          1151
+        ],
+        "block_id": 27,
+        "block_order": 21,
+        "group_id": 27,
+        "block_polygon_points": [
+          [
+            647.0,
+            1099.0
+          ],
+          [
+            1120.0,
+            1099.0
+          ],
+          [
+            1120.0,
+            1150.0
+          ],
+          [
+            647.0,
+            1150.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "17. 如果瞬时弹性成像测得肝硬度 > 20 kPa 或血小板计数为 ≤ 150 000/mm³，则应进行上消化道内镜检查静脉曲张。",
+        "block_bbox": [
+          636,
+          1154,
+          1130,
+          1208
+        ],
+        "block_id": 28,
+        "block_order": 22,
+        "group_id": 28,
+        "block_polygon_points": [
+          [
+            648.0,
+            1156.0
+          ],
+          [
+            1119.0,
+            1156.0
+          ],
+          [
+            1119.0,
+            1207.0
+          ],
+          [
+            648.0,
+            1207.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "18. CCA 和胆囊癌监测应每年进行 1 次，包括腹部成像和含或不含血清糖类抗原 19-9，最好是通过 MRI/MRCP 进行。不建议对 18 岁以下的 PSC 患者或小胆管 PSC 患者进行监测。",
+        "block_bbox": [
+          635,
+          1209,
+          1131,
+          1322
+        ],
+        "block_id": 29,
+        "block_order": 23,
+        "group_id": 29,
+        "block_polygon_points": [
+          [
+            647.0,
+            1212.0
+          ],
+          [
+            1120.0,
+            1212.0
+          ],
+          [
+            1120.0,
+            1320.0
+          ],
+          [
+            647.0,
+            1320.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "19. 对于相关狭窄，ERCP 期间应常规进行导管内组织取样进行细胞学和荧光原位杂交（fluorescent in situ hybridization，FISH）检查（图3）。",
+        "block_bbox": [
+          634,
+          1323,
+          1132,
+          1405
+        ],
+        "block_id": 30,
+        "block_order": 24,
+        "group_id": 30,
+        "block_polygon_points": [
+          [
+            646.0,
+            1325.0
+          ],
+          [
+            1121.0,
+            1325.0
+          ],
+          [
+            1121.0,
+            1404.0
+          ],
+          [
+            646.0,
+            1404.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "20. 对于胆囊息肉 > 8 mm 的 PSC 患者，最好在经验丰富的晚期疾病患者研究中心考虑进行胆囊切除术。胆囊息肉  $ \\leq $ 8 mm，则每 6 个月通过超声监测。",
+        "block_bbox": [
+          634,
+          1408,
+          1132,
+          1490
+        ],
+        "block_id": 31,
+        "block_order": 25,
+        "group_id": 31,
+        "block_polygon_points": [
+          [
+            646.0,
+            1410.0
+          ],
+          [
+            1121.0,
+            1410.0
+          ],
+          [
+            1121.0,
+            1489.0
+          ],
+          [
+            646.0,
+            1489.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "21. 患有 PSC 的肝硬化患者应接受最新 AASLD 指南，监测肝细胞癌。",
+        "block_bbox": [
+          636,
+          1492,
+          1130,
+          1546
+        ],
+        "block_id": 32,
+        "block_order": 26,
+        "group_id": 32,
+        "block_polygon_points": [
+          [
+            648.0,
+            1494.0
+          ],
+          [
+            1119.0,
+            1494.0
+          ],
+          [
+            1119.0,
+            1545.0
+          ],
+          [
+            648.0,
+            1545.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 12,
+          "label": "header",
+          "score": 0.870424211025238,
+          "coordinate": [
+            153,
+            127,
+            854,
+            149
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              170.0,
+              128.0
+            ],
+            [
+              838.0,
+              128.0
+            ],
+            [
+              838.0,
+              149.0
+            ],
+            [
+              170.0,
+              149.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 16,
+          "label": "number",
+          "score": 0.7081709504127502,
+          "coordinate": [
+            1049,
+            128,
+            1076,
+            147
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              1056.0,
+              129.0
+            ],
+            [
+              1075.0,
+              129.0
+            ],
+            [
+              1075.0,
+              146.0
+            ],
+            [
+              1056.0,
+              146.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9449650645256042,
+          "coordinate": [
+            129,
+            165,
+            627,
+            278
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              141.0,
+              168.0
+            ],
+            [
+              616.0,
+              168.0
+            ],
+            [
+              616.0,
+              276.0
+            ],
+            [
+              141.0,
+              276.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.7887645363807678,
+          "coordinate": [
+            177,
+            281,
+            274,
+            303
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              180.0,
+              282.0
+            ],
+            [
+              271.0,
+              282.0
+            ],
+            [
+              271.0,
+              302.0
+            ],
+            [
+              180.0,
+              302.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.959122359752655,
+          "coordinate": [
+            130,
+            304,
+            626,
+            478
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              142.0,
+              309.0
+            ],
+            [
+              615.0,
+              309.0
+            ],
+            [
+              615.0,
+              474.0
+            ],
+            [
+              142.0,
+              474.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9539347290992737,
+          "coordinate": [
+            131,
+            475,
+            627,
+            618
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              143.0,
+              479.0
+            ],
+            [
+              616.0,
+              479.0
+            ],
+            [
+              616.0,
+              615.0
+            ],
+            [
+              143.0,
+              615.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 14,
+          "label": "image",
+          "score": 0.9682937860488892,
+          "coordinate": [
+            137,
+            619,
+            624,
+            1017
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              149.0,
+              629.0
+            ],
+            [
+              613.0,
+              629.0
+            ],
+            [
+              613.0,
+              1008.0
+            ],
+            [
+              149.0,
+              1008.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.38490334153175354,
+          "coordinate": [
+            130,
+            1011,
+            627,
+            1194
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              142.0,
+              1016.0
+            ],
+            [
+              616.0,
+              1016.0
+            ],
+            [
+              616.0,
+              1190.0
+            ],
+            [
+              142.0,
+              1190.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.38913774490356445,
+          "coordinate": [
+            260,
+            1181,
+            500,
+            1203
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              266.0,
+              1182.0
+            ],
+            [
+              266.0,
+              1202.0
+            ],
+            [
+              494.0,
+              1202.0
+            ],
+            [
+              494.0,
+              1189.0
+            ],
+            [
+              488.0,
+              1182.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.7930169105529785,
+          "coordinate": [
+            303,
+            1207,
+            454,
+            1227
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              307.0,
+              1208.0
+            ],
+            [
+              450.0,
+              1208.0
+            ],
+            [
+              450.0,
+              1226.0
+            ],
+            [
+              307.0,
+              1226.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8196895122528076,
+          "coordinate": [
+            172,
+            1239,
+            480,
+            1262
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              180.0,
+              1240.0
+            ],
+            [
+              473.0,
+              1240.0
+            ],
+            [
+              473.0,
+              1262.0
+            ],
+            [
+              180.0,
+              1262.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9151872396469116,
+          "coordinate": [
+            131,
+            1267,
+            626,
+            1320
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              143.0,
+              1269.0
+            ],
+            [
+              615.0,
+              1269.0
+            ],
+            [
+              615.0,
+              1319.0
+            ],
+            [
+              143.0,
+              1319.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9110966324806213,
+          "coordinate": [
+            132,
+            1323,
+            626,
+            1376
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              144.0,
+              1325.0
+            ],
+            [
+              615.0,
+              1325.0
+            ],
+            [
+              615.0,
+              1375.0
+            ],
+            [
+              144.0,
+              1375.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9286714792251587,
+          "coordinate": [
+            131,
+            1379,
+            625,
+            1461
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              143.0,
+              1381.0
+            ],
+            [
+              614.0,
+              1381.0
+            ],
+            [
+              614.0,
+              1460.0
+            ],
+            [
+              143.0,
+              1460.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9094161987304688,
+          "coordinate": [
+            132,
+            1464,
+            624,
+            1517
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              144.0,
+              1466.0
+            ],
+            [
+              613.0,
+              1466.0
+            ],
+            [
+              613.0,
+              1516.0
+            ],
+            [
+              144.0,
+              1516.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8422930836677551,
+          "coordinate": [
+            167,
+            1521,
+            625,
+            1545
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              178.0,
+              1522.0
+            ],
+            [
+              615.0,
+              1522.0
+            ],
+            [
+              615.0,
+              1545.0
+            ],
+            [
+              178.0,
+              1545.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 14,
+          "label": "image",
+          "score": 0.9411547183990479,
+          "coordinate": [
+            635,
+            239,
+            1125,
+            557
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              647.0,
+              247.0
+            ],
+            [
+              1114.0,
+              247.0
+            ],
+            [
+              1114.0,
+              550.0
+            ],
+            [
+              647.0,
+              550.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9058067202568054,
+          "coordinate": [
+            634,
+            166,
+            1131,
+            221
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              646.0,
+              168.0
+            ],
+            [
+              1120.0,
+              168.0
+            ],
+            [
+              1120.0,
+              220.0
+            ],
+            [
+              646.0,
+              220.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 24,
+          "label": "vision_footnote",
+          "score": 0.7375189065933228,
+          "coordinate": [
+            636,
+            552,
+            1130,
+            598
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              648.0,
+              554.0
+            ],
+            [
+              1119.0,
+              554.0
+            ],
+            [
+              1119.0,
+              597.0
+            ],
+            [
+              648.0,
+              597.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.822130024433136,
+          "coordinate": [
+            792,
+            602,
+            975,
+            623
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              797.0,
+              603.0
+            ],
+            [
+              970.0,
+              603.0
+            ],
+            [
+              970.0,
+              622.0
+            ],
+            [
+              797.0,
+              622.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9088507890701294,
+          "coordinate": [
+            638,
+            645,
+            1130,
+            700
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              650.0,
+              647.0
+            ],
+            [
+              1119.0,
+              647.0
+            ],
+            [
+              1119.0,
+              699.0
+            ],
+            [
+              650.0,
+              699.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8133707642555237,
+          "coordinate": [
+            675,
+            703,
+            1079,
+            727
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              685.0,
+              704.0
+            ],
+            [
+              1070.0,
+              704.0
+            ],
+            [
+              1070.0,
+              727.0
+            ],
+            [
+              685.0,
+              727.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8020879626274109,
+          "coordinate": [
+            675,
+            731,
+            1032,
+            754
+          ],
+          "order": 16,
+          "polygon_points": [
+            [
+              684.0,
+              732.0
+            ],
+            [
+              1024.0,
+              732.0
+            ],
+            [
+              1024.0,
+              754.0
+            ],
+            [
+              684.0,
+              754.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9551502466201782,
+          "coordinate": [
+            634,
+            756,
+            1133,
+            929
+          ],
+          "order": 17,
+          "polygon_points": [
+            [
+              646.0,
+              761.0
+            ],
+            [
+              1122.0,
+              761.0
+            ],
+            [
+              1122.0,
+              925.0
+            ],
+            [
+              646.0,
+              925.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.3185177743434906,
+          "coordinate": [
+            840,
+            843,
+            1033,
+            866
+          ],
+          "order": 18,
+          "polygon_points": [
+            [
+              845.0,
+              844.0
+            ],
+            [
+              845.0,
+              865.0
+            ],
+            [
+              1010.0,
+              865.0
+            ],
+            [
+              1010.0,
+              844.0
+            ],
+            [
+              1005.0,
+              844.0
+            ],
+            [
+              992.0,
+              844.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9028708934783936,
+          "coordinate": [
+            635,
+            928,
+            1131,
+            981
+          ],
+          "order": 19,
+          "polygon_points": [
+            [
+              647.0,
+              930.0
+            ],
+            [
+              1120.0,
+              930.0
+            ],
+            [
+              1120.0,
+              980.0
+            ],
+            [
+              647.0,
+              980.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8987392783164978,
+          "coordinate": [
+            636,
+            985,
+            1131,
+            1039
+          ],
+          "order": 20,
+          "polygon_points": [
+            [
+              648.0,
+              987.0
+            ],
+            [
+              1120.0,
+              987.0
+            ],
+            [
+              1120.0,
+              1038.0
+            ],
+            [
+              648.0,
+              1038.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.905139148235321,
+          "coordinate": [
+            637,
+            1040,
+            1131,
+            1096
+          ],
+          "order": 21,
+          "polygon_points": [
+            [
+              649.0,
+              1042.0
+            ],
+            [
+              1120.0,
+              1042.0
+            ],
+            [
+              1120.0,
+              1095.0
+            ],
+            [
+              649.0,
+              1095.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9076657891273499,
+          "coordinate": [
+            635,
+            1097,
+            1131,
+            1151
+          ],
+          "order": 22,
+          "polygon_points": [
+            [
+              647.0,
+              1099.0
+            ],
+            [
+              1120.0,
+              1099.0
+            ],
+            [
+              1120.0,
+              1150.0
+            ],
+            [
+              647.0,
+              1150.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9044526815414429,
+          "coordinate": [
+            636,
+            1154,
+            1130,
+            1208
+          ],
+          "order": 23,
+          "polygon_points": [
+            [
+              648.0,
+              1156.0
+            ],
+            [
+              1119.0,
+              1156.0
+            ],
+            [
+              1119.0,
+              1207.0
+            ],
+            [
+              648.0,
+              1207.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.2517424523830414,
+          "coordinate": [
+            683,
+            1183,
+            818,
+            1205
+          ],
+          "order": 24,
+          "polygon_points": [
+            [
+              687.0,
+              1184.0
+            ],
+            [
+              687.0,
+              1204.0
+            ],
+            [
+              814.0,
+              1204.0
+            ],
+            [
+              814.0,
+              1184.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9421326518058777,
+          "coordinate": [
+            635,
+            1209,
+            1131,
+            1322
+          ],
+          "order": 25,
+          "polygon_points": [
+            [
+              647.0,
+              1212.0
+            ],
+            [
+              1120.0,
+              1212.0
+            ],
+            [
+              1120.0,
+              1320.0
+            ],
+            [
+              647.0,
+              1320.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9394689202308655,
+          "coordinate": [
+            634,
+            1323,
+            1132,
+            1405
+          ],
+          "order": 26,
+          "polygon_points": [
+            [
+              646.0,
+              1325.0
+            ],
+            [
+              1121.0,
+              1325.0
+            ],
+            [
+              1121.0,
+              1404.0
+            ],
+            [
+              646.0,
+              1404.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9414654970169067,
+          "coordinate": [
+            634,
+            1408,
+            1132,
+            1490
+          ],
+          "order": 27,
+          "polygon_points": [
+            [
+              646.0,
+              1410.0
+            ],
+            [
+              1121.0,
+              1410.0
+            ],
+            [
+              1121.0,
+              1489.0
+            ],
+            [
+              646.0,
+              1489.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9161234498023987,
+          "coordinate": [
+            636,
+            1492,
+            1130,
+            1546
+          ],
+          "order": 28,
+          "polygon_points": [
+            [
+              648.0,
+              1494.0
+            ],
+            [
+              1119.0,
+              1494.0
+            ],
+            [
+              1119.0,
+              1545.0
+            ],
+            [
+              648.0,
+              1545.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

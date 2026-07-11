@@ -1,0 +1,1 @@
+For a mini-batch $B$, let $q_i = q(m_i, y_i)$ and $\bar{B}^+ = \{i \in B : q_i = 1\}$. Source-oriented losses are evaluated on $B^+$. Screening and metric-learning losses are evaluated on the full movement batch. This routing rule turns the support matrix into a gate over the learning objective and preserves

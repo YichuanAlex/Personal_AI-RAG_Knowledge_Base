@@ -1,0 +1,36 @@
+0.00.022.270 I log_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.022.278 I device_info:
+0.00.022.285 I   - CPU     : 12th Gen Intel(R) Core(TM) i5-12400F (65378 MiB, 36354 MiB free)
+0.00.022.333 I system_info: n_threads = 6 (n_threads_batch = 6) / 12 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.00.022.395 I srv          init: running without SSL
+0.00.022.446 I srv          init: using 11 threads for HTTP server
+0.00.022.690 I srv         start: binding port with default address family
+0.00.036.630 I srv  llama_server: loading model
+0.00.036.633 I srv    load_model: loading model 'C:\Users\User\Desktop\ihs_agtjava\.run\models\paddleocr-vl\PaddleOCR-VL-1.6.gguf'
+0.01.093.750 I srv    load_model: [mtmd] estimated worst-case memory usage of mmproj is 947.70 MiB
+0.01.093.797 I common_init_result: fitting params to device memory ...
+0.01.093.798 I common_init_result: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.01.293.940 I common_params_fit_impl: projected to use 1356 MiB of host memory vs. 65378 MiB of total host memory
+0.01.394.927 W load: empty token at index 96148
+0.01.510.210 W llama_context: n_ctx_seq (8192) < n_ctx_train (131072) -- the full capacity of the model will not be utilized
+0.01.626.342 I common_init_from_params: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+0.02.824.745 I srv    load_model: loaded multimodal model, 'C:\Users\User\Desktop\ihs_agtjava\.run\models\paddleocr-vl\PaddleOCR-VL-1.6-mmproj.gguf'
+0.02.824.761 I srv    load_model: initializing slots, n_slots = 3
+0.02.960.998 W common_speculative_init: no implementations specified for speculative decoding
+0.02.961.018 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 8192
+0.02.961.021 I slot   load_model: id  1 | task -1 | new slot, n_ctx = 8192
+0.02.961.022 I slot   load_model: id  2 | task -1 | new slot, n_ctx = 8192
+0.02.961.109 I srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+0.02.961.110 I srv    load_model: use `--cache-ram 0` to disable the prompt cache
+0.02.961.111 I srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+0.02.961.112 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 256
+0.02.961.152 I srv          init: idle slots will be saved to prompt cache upon starting a new task
+0.02.967.517 I init: chat template, example_format: '<|begin_of_sentence|>You are a helpful assistantUser: Hello
+Assistant:
+Hi there</s>User: How are you?
+Assistant:
+'
+0.02.970.544 I srv          init: init: chat template, thinking = 0
+0.02.970.590 I srv  llama_server: model loaded
+0.02.970.595 I srv  llama_server: server is listening on http://127.0.0.1:8127
+0.02.970.613 I srv  update_slots: all slots are idle

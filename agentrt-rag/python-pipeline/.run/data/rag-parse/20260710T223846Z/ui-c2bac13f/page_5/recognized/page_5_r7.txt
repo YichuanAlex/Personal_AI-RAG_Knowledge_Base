@@ -1,0 +1,1 @@
+ $$ \mathcal{L}_{\mathrm{s r c}}=\sum_{r\in\mathcal{R}^{+}}\frac{1}{|B_{r}|}\sum_{i\in B_{r}}\mathrm{C E}(D_{r}(z_{i}),s_{i}), $$ 

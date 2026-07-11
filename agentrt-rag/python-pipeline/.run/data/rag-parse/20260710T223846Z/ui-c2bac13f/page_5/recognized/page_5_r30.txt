@@ -1,0 +1,1 @@
+Triplets use anchors and positives with the same screening label and condition family when available, negatives with the opposite label, and cross-source positives only in support-admissible strata. The family-aware ablation replaces r = (m, y) with r = (m, y, c). The encoder is trained with

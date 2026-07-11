@@ -1,0 +1,46 @@
+{
+  "detected": 96,
+  "recognized": 93,
+  "dropped": [
+    {
+      "regionId": "page_1_r12",
+      "label": "title",
+      "bbox": [
+        141.0,
+        856.0,
+        292.0,
+        891.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_2_r11",
+      "label": "text",
+      "bbox": [
+        630.0,
+        167.0,
+        1080.0,
+        197.0
+      ],
+      "reason": "no recognition output from VL backend"
+    },
+    {
+      "regionId": "page_3_r9",
+      "label": "text",
+      "bbox": [
+        628.0,
+        167.0,
+        1098.0,
+        335.0
+      ],
+      "reason": "no recognition output from VL backend"
+    }
+  ],
+  "droppedCount": 3,
+  "ignored": [],
+  "ignoredCount": 0,
+  "status": "OK",
+  "coverageRatio": 1.0,
+  "coverageStatus": "OK",
+  "recovered": 0
+}

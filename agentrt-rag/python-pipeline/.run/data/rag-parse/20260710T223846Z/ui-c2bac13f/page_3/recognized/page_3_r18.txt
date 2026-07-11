@@ -1,0 +1,1 @@
+For a threshold  $ \tau $, the comparable source set for a modality-label stratum is

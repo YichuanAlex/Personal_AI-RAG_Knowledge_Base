@@ -1,0 +1,2333 @@
+{
+  "res": {
+    "input_path": "C:\\Users\\User\\AppData\\Local\\Temp\\tmpiudydui2.pdf",
+    "page_index": 2,
+    "page_count": 8,
+    "width": 1224,
+    "height": 1584,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "text",
+        "block_content": "that are support-admissible from observed cross-source evidence.",
+        "block_bbox": [
+          88,
+          108,
+          600,
+          157
+        ],
+        "block_id": 0,
+        "block_order": 1,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            101.0,
+            110.0
+          ],
+          [
+            588.0,
+            110.0
+          ],
+          [
+            588.0,
+            156.0
+          ],
+          [
+            101.0,
+            156.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Task Definition",
+        "block_bbox": [
+          99,
+          174,
+          258,
+          199
+        ],
+        "block_id": 1,
+        "block_order": 2,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            103.0,
+            175.0
+          ],
+          [
+            255.0,
+            175.0
+          ],
+          [
+            255.0,
+            199.0
+          ],
+          [
+            103.0,
+            199.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Each observed record is represented as",
+        "block_bbox": [
+          93,
+          206,
+          429,
+          230
+        ],
+        "block_id": 2,
+        "block_order": 3,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            101.0,
+            207.0
+          ],
+          [
+            421.0,
+            207.0
+          ],
+          [
+            421.0,
+            230.0
+          ],
+          [
+            101.0,
+            230.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ o_{i}=\\left(x_{i},y_{i},s_{i},m_{i},u_{i},a_{i},c_{i}\\right), $$ ",
+        "block_bbox": [
+          214,
+          244,
+          476,
+          268
+        ],
+        "block_id": 3,
+        "block_order": 4,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            221.0,
+            245.0
+          ],
+          [
+            470.0,
+            245.0
+          ],
+          [
+            470.0,
+            268.0
+          ],
+          [
+            221.0,
+            268.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "where  $ x_i \\in X_{m_i} $ is movement evidence in the observation space of modality  $ m_i $,  $ y_i \\in \\{0,1\\} $ is the binary screening label,  $ s_i \\in S $ is the source identifier,  $ u_i $ is the subject key used for splitting,  $ a_i $ records acquisition context when it is available, and  $ c_i $ is the retained condition-family tag used for stratified reporting rather than disease-subtype prediction. The notation  $ X_{m_i} $ matters because multi-view gait sequences and wearable time series have different raw geometries. They are also collected from unpaired subjects and trials.",
+        "block_bbox": [
+          87,
+          276,
+          600,
+          484
+        ],
+        "block_id": 4,
+        "block_order": 5,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            100.0,
+            281.0
+          ],
+          [
+            588.0,
+            281.0
+          ],
+          [
+            588.0,
+            480.0
+          ],
+          [
+            100.0,
+            480.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The model receives $x_{i}$ and $m_{i}$ as predictive input and outputs",
+        "block_bbox": [
+          88,
+          478,
+          600,
+          524
+        ],
+        "block_id": 5,
+        "block_order": 6,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            101.0,
+            480.0
+          ],
+          [
+            588.0,
+            480.0
+          ],
+          [
+            588.0,
+            523.0
+          ],
+          [
+            101.0,
+            523.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ \\hat{p}_{i}=f_{\\theta}(x_{i},m_{i})\\in[0,1], $$ ",
+        "block_bbox": [
+          234,
+          523,
+          451,
+          549
+        ],
+        "block_id": 6,
+        "block_order": 7,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            240.0,
+            524.0
+          ],
+          [
+            446.0,
+            524.0
+          ],
+          [
+            446.0,
+            549.0
+          ],
+          [
+            240.0,
+            549.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "the estimated probability that the sample belongs to the pathological screening class. Source, subject, and acquisition variables are reserved for split construction, support estimation, routing, and residual-source evaluation. The screening predictor receives movement evidence and modality only. The learning target is high screening utility on subject-disjoint held-out records, measured by pathological F1, recall, calibration, and worst-stratum behavior, while reducing recoverable source information only in strata where source suppression is support-admissible.",
+        "block_bbox": [
+          88,
+          551,
+          601,
+          783
+        ],
+        "block_id": 7,
+        "block_order": 8,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            101.0,
+            557.0
+          ],
+          [
+            589.0,
+            557.0
+          ],
+          [
+            589.0,
+            778.0
+          ],
+          [
+            101.0,
+            778.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "At the task level, the desired predictor solves a constrained representation problem: maximize screening utility from movement evidence and minimize residual source recoverability only where the observed support permits a valid cross-source comparison. The following subsections define the support condition that makes this second objective admissible from the observed manifest.",
+        "block_bbox": [
+          88,
+          773,
+          600,
+          934
+        ],
+        "block_id": 8,
+        "block_order": 9,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            101.0,
+            777.0
+          ],
+          [
+            588.0,
+            777.0
+          ],
+          [
+            588.0,
+            931.0
+          ],
+          [
+            101.0,
+            931.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The binary label is a screening abstraction over disease subtypes. The positive class includes pathological, abnormal, or risk-associated gait labels available in each source, while the negative class includes control or non-clinical reference gait. This abstraction defines the supervised target of the paper; it is not a disease taxonomy and is not used for disease-subtype diagnosis. The original condition family is retained for stratified reporting.",
+        "block_bbox": [
+          88,
+          926,
+          601,
+          1113
+        ],
+        "block_id": 9,
+        "block_order": 10,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            101.0,
+            931.0
+          ],
+          [
+            589.0,
+            931.0
+          ],
+          [
+            589.0,
+            1109.0
+          ],
+          [
+            101.0,
+            1109.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Source-Label Entanglement",
+        "block_bbox": [
+          95,
+          1126,
+          379,
+          1152
+        ],
+        "block_id": 10,
+        "block_order": 11,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            102.0,
+            1127.0
+          ],
+          [
+            373.0,
+            1127.0
+          ],
+          [
+            373.0,
+            1152.0
+          ],
+          [
+            102.0,
+            1152.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Let S, M, and Y denote the random variables for source, modality, and label. In an ordinary supervised benchmark, the target relation of interest is  $ Y \\leftarrow X $, where X contains task-relevant movement evidence. In this project, a second relation is unavoidable:",
+        "block_bbox": [
+          87,
+          1155,
+          601,
+          1272
+        ],
+        "block_id": 11,
+        "block_order": 12,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            100.0,
+            1158.0
+          ],
+          [
+            589.0,
+            1158.0
+          ],
+          [
+            589.0,
+            1270.0
+          ],
+          [
+            100.0,
+            1270.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ Y\\not\\perp\\left(S,M,A\\right). $$ ",
+        "block_bbox": [
+          272,
+          1281,
+          416,
+          1308
+        ],
+        "block_id": 12,
+        "block_order": 13,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            276.0,
+            1282.0
+          ],
+          [
+            413.0,
+            1282.0
+          ],
+          [
+            413.0,
+            1308.0
+          ],
+          [
+            276.0,
+            1308.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "This dependence is a structural property of the data. A source may contain only healthy controls, another source may contain a different disease population, and another may provide IMU recordings under a disease-specific protocol. In such a setting,  $ P(Y \\mid S, M, A) $ can be highly informative. The familiar failure mode is dataset confounding; the harder problem is that a source-suppression objective becomes ill-posed when a label-modality stratum lacks comparable sources.",
+        "block_bbox": [
+          87,
+          1317,
+          602,
+          1413
+        ],
+        "block_id": 13,
+        "block_order": 14,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            100.0,
+            1320.0
+          ],
+          [
+            590.0,
+            1320.0
+          ],
+          [
+            590.0,
+            1411.0
+          ],
+          [
+            100.0,
+            1411.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          619,
+          107,
+          1132,
+          203
+        ],
+        "block_id": 14,
+        "block_order": 15,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            632.0,
+            110.0
+          ],
+          [
+            1120.0,
+            110.0
+          ],
+          [
+            1120.0,
+            201.0
+          ],
+          [
+            632.0,
+            201.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Support-Admissibility of Source Suppression",
+        "block_bbox": [
+          622,
+          215,
+          1073,
+          241
+        ],
+        "block_id": 15,
+        "block_order": 16,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            633.0,
+            216.0
+          ],
+          [
+            1063.0,
+            216.0
+          ],
+          [
+            1063.0,
+            241.0
+          ],
+          [
+            633.0,
+            241.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The support-admissibility condition is expressed through support counts over source, modality, and label:",
+        "block_bbox": [
+          619,
+          242,
+          1131,
+          291
+        ],
+        "block_id": 16,
+        "block_order": 17,
+        "group_id": 16,
+        "block_polygon_points": [
+          [
+            632.0,
+            244.0
+          ],
+          [
+            1119.0,
+            244.0
+          ],
+          [
+            1119.0,
+            290.0
+          ],
+          [
+            632.0,
+            290.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ n(s,m,y)=\\sum_{i}\\mathbf{1}[s_{i}=s,m_{i}=m,y_{i}=y]. $$ ",
+        "block_bbox": [
+          680,
+          294,
+          1068,
+          344
+        ],
+        "block_id": 17,
+        "block_order": 18,
+        "group_id": 17,
+        "block_polygon_points": [
+          [
+            690.0,
+            296.0
+          ],
+          [
+            1059.0,
+            296.0
+          ],
+          [
+            1059.0,
+            343.0
+          ],
+          [
+            690.0,
+            343.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "For a threshold  $ \\tau $, the comparable source set for a modality-label stratum is",
+        "block_bbox": [
+          619,
+          350,
+          1130,
+          397
+        ],
+        "block_id": 18,
+        "block_order": 19,
+        "group_id": 18,
+        "block_polygon_points": [
+          [
+            632.0,
+            352.0
+          ],
+          [
+            1118.0,
+            352.0
+          ],
+          [
+            1118.0,
+            396.0
+          ],
+          [
+            632.0,
+            396.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ \\mathcal{S}_{m,y}(\\tau)=\\{s\\in\\mathcal{S}:n(s,m,y)\\geq\\tau\\}. $$ ",
+        "block_bbox": [
+          712,
+          402,
+          1038,
+          430
+        ],
+        "block_id": 19,
+        "block_order": 20,
+        "group_id": 19,
+        "block_polygon_points": [
+          [
+            720.0,
+            403.0
+          ],
+          [
+            1031.0,
+            403.0
+          ],
+          [
+            1031.0,
+            430.0
+          ],
+          [
+            720.0,
+            430.0
+          ]
+        ]
+      },
+      {
+        "block_label": "display_formula",
+        "block_content": " $$ q(m,y)=\\mathbf{1}\\left[\\left|\\mathcal{S}_{m,y}(\\tau)\\right|\\geq2\\right]. $$ ",
+        "block_bbox": [
+          747,
+          465,
+          1003,
+          492
+        ],
+        "block_id": 20,
+        "block_order": 21,
+        "group_id": 20,
+        "block_polygon_points": [
+          [
+            754.0,
+            466.0
+          ],
+          [
+            997.0,
+            466.0
+          ],
+          [
+            997.0,
+            492.0
+          ],
+          [
+            754.0,
+            492.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "When  $ q(m, y) = 1 $, source suppression has an empirical cross-source comparison basis for that modality-label stratum. When  $ q(m, y) = 0 $, the available data support screening evaluation and source-stratified reporting, while source-suppression claims remain outside the support-admissible part of the problem. The condition  $ q(m, y) = 1 $ is a minimal training criterion, not a clinical comparability guarantee. For reporting, we also keep the condition family  $ c_i $ and audit recall by c; this prevents the binary positive class from hiding differences among Parkinsonian, hemiplegic, abnormal-video, simulated-pathology, and risk-associated gait sources. A conservative family-aware gate  $ q(m, y, c) $ is included as an ablation because cross-family alignment is a screening-level regularizer and may suppress subtype-specific features.",
+        "block_bbox": [
+          619,
+          489,
+          1132,
+          814
+        ],
+        "block_id": 21,
+        "block_order": 22,
+        "group_id": 21,
+        "block_polygon_points": [
+          [
+            632.0,
+            497.0
+          ],
+          [
+            1120.0,
+            497.0
+          ],
+          [
+            1120.0,
+            807.0
+          ],
+          [
+            632.0,
+            807.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Proposition 1 (single-source non-identifiability). Consider a fixed modality-label stratum  $ (m, y) $ with  $ |\\mathcal{S}_{m,y}(\\tau)| = 1 $. Let V be any feature observed only in that stratum, let T be a representation-suppression operator that removes or attenuates V, and let  $ \\Delta_T $ denote the change in screening risk after applying T. There exist two latent data-generating explanations with the same observed distribution  $ P(X, Y, S, M) $: in one, V is acquisition nuisance tied to the only source; in the other, V is movement evidence for the screening label expressed in that source. The two explanations can have different  $ \\Delta_T $ while inducing identical observations. Therefore no estimator using only the observed data can decide whether suppressing V removes nuisance or erases screening evidence. Source suppression is not identifiable in a single-source stratum; the defensible operation is to keep the examples for screening, skip source-suppression losses for that stratum, and report the missing support.",
+        "block_bbox": [
+          618,
+          804,
+          1133,
+          1200
+        ],
+        "block_id": 22,
+        "block_order": 23,
+        "group_id": 22,
+        "block_polygon_points": [
+          [
+            631.0,
+            814.0
+          ],
+          [
+            1121.0,
+            814.0
+          ],
+          [
+            1121.0,
+            1191.0
+          ],
+          [
+            631.0,
+            1191.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Claim Boundary",
+        "block_bbox": [
+          630,
+          1204,
+          803,
+          1229
+        ],
+        "block_id": 23,
+        "block_order": 24,
+        "group_id": 23,
+        "block_polygon_points": [
+          [
+            635.0,
+            1205.0
+          ],
+          [
+            799.0,
+            1205.0
+          ],
+          [
+            799.0,
+            1229.0
+          ],
+          [
+            635.0,
+            1229.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "A useful representation in this paper preserves pathological gait discriminability while reducing recoverable source information under support-admissible strata. The claim is made at the level of screening from heterogeneous public gait sources with unpaired modalities. SourceGuard-Gait therefore reports screening utility, support validity, and residual source recoverability together, so that each robustness statement is tied to the evidence available for that stratum.",
+        "block_bbox": [
+          619,
+          1228,
+          1133,
+          1415
+        ],
+        "block_id": 24,
+        "block_order": 25,
+        "group_id": 24,
+        "block_polygon_points": [
+          [
+            632.0,
+            1233.0
+          ],
+          [
+            1121.0,
+            1233.0
+          ],
+          [
+            1121.0,
+            1411.0
+          ],
+          [
+            632.0,
+            1411.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8907729983329773,
+          "coordinate": [
+            88,
+            108,
+            600,
+            157
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              101.0,
+              110.0
+            ],
+            [
+              588.0,
+              110.0
+            ],
+            [
+              588.0,
+              156.0
+            ],
+            [
+              101.0,
+              156.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8325062990188599,
+          "coordinate": [
+            99,
+            174,
+            258,
+            199
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              103.0,
+              175.0
+            ],
+            [
+              255.0,
+              175.0
+            ],
+            [
+              255.0,
+              199.0
+            ],
+            [
+              103.0,
+              199.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8362008333206177,
+          "coordinate": [
+            93,
+            206,
+            429,
+            230
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              101.0,
+              207.0
+            ],
+            [
+              421.0,
+              207.0
+            ],
+            [
+              421.0,
+              230.0
+            ],
+            [
+              101.0,
+              230.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8556298017501831,
+          "coordinate": [
+            214,
+            244,
+            476,
+            268
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              221.0,
+              245.0
+            ],
+            [
+              470.0,
+              245.0
+            ],
+            [
+              470.0,
+              268.0
+            ],
+            [
+              221.0,
+              268.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9543327689170837,
+          "coordinate": [
+            87,
+            276,
+            600,
+            484
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              100.0,
+              281.0
+            ],
+            [
+              588.0,
+              281.0
+            ],
+            [
+              588.0,
+              480.0
+            ],
+            [
+              100.0,
+              480.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7640969157218933,
+          "coordinate": [
+            157,
+            283,
+            246,
+            304
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              160.0,
+              284.0
+            ],
+            [
+              160.0,
+              303.0
+            ],
+            [
+              243.0,
+              303.0
+            ],
+            [
+              243.0,
+              284.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7874337434768677,
+          "coordinate": [
+            254,
+            303,
+            393,
+            325
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              258.0,
+              304.0
+            ],
+            [
+              389.0,
+              304.0
+            ],
+            [
+              389.0,
+              324.0
+            ],
+            [
+              258.0,
+              324.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7494654059410095,
+          "coordinate": [
+            155,
+            326,
+            220,
+            346
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              156.99998474121094,
+              326.9999694824219
+            ],
+            [
+              217.99998474121094,
+              326.9999694824219
+            ],
+            [
+              217.99998474121094,
+              344.9999694824219
+            ],
+            [
+              156.99998474121094,
+              344.9999694824219
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6248248815536499,
+          "coordinate": [
+            414,
+            329,
+            436,
+            347
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              415.0,
+              330.0
+            ],
+            [
+              435.0,
+              330.0
+            ],
+            [
+              435.0,
+              346.0
+            ],
+            [
+              415.0,
+              346.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.5739859938621521,
+          "coordinate": [
+            253,
+            349,
+            274,
+            368
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              254.0,
+              350.0
+            ],
+            [
+              273.0,
+              350.0
+            ],
+            [
+              273.0,
+              367.0
+            ],
+            [
+              254.0,
+              367.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6705800890922546,
+          "coordinate": [
+            218,
+            372,
+            237,
+            391
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              219.0,
+              373.0
+            ],
+            [
+              236.0,
+              373.0
+            ],
+            [
+              236.0,
+              390.0
+            ],
+            [
+              219.0,
+              390.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7451930642127991,
+          "coordinate": [
+            211,
+            413,
+            243,
+            437
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              212.0,
+              414.0
+            ],
+            [
+              242.0,
+              414.0
+            ],
+            [
+              242.0,
+              436.0
+            ],
+            [
+              212.0,
+              436.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8991175889968872,
+          "coordinate": [
+            88,
+            478,
+            600,
+            524
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              101.0,
+              480.0
+            ],
+            [
+              588.0,
+              480.0
+            ],
+            [
+              588.0,
+              523.0
+            ],
+            [
+              101.0,
+              523.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.682303786277771,
+          "coordinate": [
+            294,
+            483,
+            318,
+            501
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              295.0,
+              484.0
+            ],
+            [
+              295.0,
+              500.0
+            ],
+            [
+              317.0,
+              500.0
+            ],
+            [
+              317.0,
+              484.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7014115452766418,
+          "coordinate": [
+            358,
+            482,
+            388,
+            502
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              359.0,
+              483.0
+            ],
+            [
+              387.0,
+              483.0
+            ],
+            [
+              387.0,
+              501.0
+            ],
+            [
+              359.0,
+              501.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8630356192588806,
+          "coordinate": [
+            234,
+            523,
+            451,
+            549
+          ],
+          "order": 16,
+          "polygon_points": [
+            [
+              240.0,
+              524.0
+            ],
+            [
+              446.0,
+              524.0
+            ],
+            [
+              446.0,
+              549.0
+            ],
+            [
+              240.0,
+              549.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9598258137702942,
+          "coordinate": [
+            88,
+            551,
+            601,
+            783
+          ],
+          "order": 17,
+          "polygon_points": [
+            [
+              101.0,
+              557.0
+            ],
+            [
+              589.0,
+              557.0
+            ],
+            [
+              589.0,
+              778.0
+            ],
+            [
+              101.0,
+              778.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9555202722549438,
+          "coordinate": [
+            88,
+            773,
+            600,
+            934
+          ],
+          "order": 18,
+          "polygon_points": [
+            [
+              101.0,
+              777.0
+            ],
+            [
+              588.0,
+              777.0
+            ],
+            [
+              588.0,
+              931.0
+            ],
+            [
+              101.0,
+              931.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9546923041343689,
+          "coordinate": [
+            88,
+            926,
+            601,
+            1113
+          ],
+          "order": 19,
+          "polygon_points": [
+            [
+              101.0,
+              931.0
+            ],
+            [
+              589.0,
+              931.0
+            ],
+            [
+              589.0,
+              1109.0
+            ],
+            [
+              101.0,
+              1109.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8457159399986267,
+          "coordinate": [
+            95,
+            1126,
+            379,
+            1152
+          ],
+          "order": 20,
+          "polygon_points": [
+            [
+              102.0,
+              1127.0
+            ],
+            [
+              373.0,
+              1127.0
+            ],
+            [
+              373.0,
+              1152.0
+            ],
+            [
+              102.0,
+              1152.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9397644400596619,
+          "coordinate": [
+            87,
+            1155,
+            601,
+            1272
+          ],
+          "order": 21,
+          "polygon_points": [
+            [
+              100.0,
+              1158.0
+            ],
+            [
+              589.0,
+              1158.0
+            ],
+            [
+              589.0,
+              1270.0
+            ],
+            [
+              100.0,
+              1270.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6305294036865234,
+          "coordinate": [
+            357,
+            1201,
+            430,
+            1224
+          ],
+          "order": 22,
+          "polygon_points": [
+            [
+              359.0,
+              1202.0
+            ],
+            [
+              359.0,
+              1223.0
+            ],
+            [
+              428.0,
+              1223.0
+            ],
+            [
+              428.0,
+              1202.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8707321882247925,
+          "coordinate": [
+            272,
+            1281,
+            416,
+            1308
+          ],
+          "order": 23,
+          "polygon_points": [
+            [
+              276.0,
+              1282.0
+            ],
+            [
+              413.0,
+              1282.0
+            ],
+            [
+              413.0,
+              1308.0
+            ],
+            [
+              276.0,
+              1308.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9337062239646912,
+          "coordinate": [
+            87,
+            1317,
+            602,
+            1413
+          ],
+          "order": 24,
+          "polygon_points": [
+            [
+              100.0,
+              1320.0
+            ],
+            [
+              590.0,
+              1320.0
+            ],
+            [
+              590.0,
+              1411.0
+            ],
+            [
+              100.0,
+              1411.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9210118055343628,
+          "coordinate": [
+            619,
+            107,
+            1132,
+            203
+          ],
+          "order": 25,
+          "polygon_points": [
+            [
+              632.0,
+              110.0
+            ],
+            [
+              1120.0,
+              110.0
+            ],
+            [
+              1120.0,
+              201.0
+            ],
+            [
+              632.0,
+              201.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7377806901931763,
+          "coordinate": [
+            698,
+            109,
+            836,
+            133
+          ],
+          "order": 26,
+          "polygon_points": [
+            [
+              702.0,
+              110.0
+            ],
+            [
+              702.0,
+              132.0
+            ],
+            [
+              832.0,
+              132.0
+            ],
+            [
+              832.0,
+              110.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.7837605476379395,
+          "coordinate": [
+            622,
+            215,
+            1073,
+            241
+          ],
+          "order": 27,
+          "polygon_points": [
+            [
+              633.0,
+              216.0
+            ],
+            [
+              1063.0,
+              216.0
+            ],
+            [
+              1063.0,
+              241.0
+            ],
+            [
+              633.0,
+              241.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.839915931224823,
+          "coordinate": [
+            619,
+            242,
+            1131,
+            291
+          ],
+          "order": 28,
+          "polygon_points": [
+            [
+              632.0,
+              244.0
+            ],
+            [
+              1119.0,
+              244.0
+            ],
+            [
+              1119.0,
+              290.0
+            ],
+            [
+              632.0,
+              290.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8836577534675598,
+          "coordinate": [
+            680,
+            294,
+            1068,
+            344
+          ],
+          "order": 29,
+          "polygon_points": [
+            [
+              690.0,
+              296.0
+            ],
+            [
+              1059.0,
+              296.0
+            ],
+            [
+              1059.0,
+              343.0
+            ],
+            [
+              690.0,
+              343.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8708944916725159,
+          "coordinate": [
+            619,
+            350,
+            1130,
+            397
+          ],
+          "order": 30,
+          "polygon_points": [
+            [
+              632.0,
+              352.0
+            ],
+            [
+              1118.0,
+              352.0
+            ],
+            [
+              1118.0,
+              396.0
+            ],
+            [
+              632.0,
+              396.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.4066380560398102,
+          "coordinate": [
+            761,
+            355,
+            780,
+            374
+          ],
+          "order": 31,
+          "polygon_points": [
+            [
+              762.0,
+              356.0
+            ],
+            [
+              762.0,
+              373.0
+            ],
+            [
+              779.0,
+              373.0
+            ],
+            [
+              779.0,
+              356.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8601202368736267,
+          "coordinate": [
+            712,
+            402,
+            1038,
+            430
+          ],
+          "order": 32,
+          "polygon_points": [
+            [
+              720.0,
+              403.0
+            ],
+            [
+              1031.0,
+              403.0
+            ],
+            [
+              1031.0,
+              430.0
+            ],
+            [
+              720.0,
+              430.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 5,
+          "label": "display_formula",
+          "score": 0.8395773768424988,
+          "coordinate": [
+            747,
+            465,
+            1003,
+            492
+          ],
+          "order": 33,
+          "polygon_points": [
+            [
+              754.0,
+              466.0
+            ],
+            [
+              997.0,
+              466.0
+            ],
+            [
+              997.0,
+              492.0
+            ],
+            [
+              754.0,
+              492.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9605767130851746,
+          "coordinate": [
+            619,
+            489,
+            1132,
+            814
+          ],
+          "order": 34,
+          "polygon_points": [
+            [
+              632.0,
+              497.0
+            ],
+            [
+              1120.0,
+              497.0
+            ],
+            [
+              1120.0,
+              807.0
+            ],
+            [
+              632.0,
+              807.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7186087369918823,
+          "coordinate": [
+            690,
+            496,
+            804,
+            520
+          ],
+          "order": 35,
+          "polygon_points": [
+            [
+              693.0,
+              497.0
+            ],
+            [
+              693.0,
+              519.0
+            ],
+            [
+              801.0,
+              519.0
+            ],
+            [
+              801.0,
+              497.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7103931903839111,
+          "coordinate": [
+            729,
+            540,
+            838,
+            563
+          ],
+          "order": 36,
+          "polygon_points": [
+            [
+              732.0,
+              541.0
+            ],
+            [
+              835.0,
+              541.0
+            ],
+            [
+              835.0,
+              562.0
+            ],
+            [
+              732.0,
+              562.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6541508436203003,
+          "coordinate": [
+            911,
+            608,
+            1015,
+            630
+          ],
+          "order": 37,
+          "polygon_points": [
+            [
+              914.0,
+              609.0
+            ],
+            [
+              1012.0,
+              609.0
+            ],
+            [
+              1012.0,
+              629.0
+            ],
+            [
+              914.0,
+              629.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6386353373527527,
+          "coordinate": [
+            1012,
+            655,
+            1034,
+            673
+          ],
+          "order": 38,
+          "polygon_points": [
+            [
+              1013.0,
+              656.0
+            ],
+            [
+              1033.0,
+              656.0
+            ],
+            [
+              1033.0,
+              672.0
+            ],
+            [
+              1013.0,
+              672.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.5458850860595703,
+          "coordinate": [
+            710,
+            676,
+            730,
+            696
+          ],
+          "order": 39,
+          "polygon_points": [
+            [
+              711.0,
+              677.0
+            ],
+            [
+              729.0,
+              677.0
+            ],
+            [
+              729.0,
+              695.0
+            ],
+            [
+              711.0,
+              695.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7239794731140137,
+          "coordinate": [
+            901,
+            738,
+            985,
+            761
+          ],
+          "order": 40,
+          "polygon_points": [
+            [
+              903.0,
+              739.0
+            ],
+            [
+              982.0,
+              739.0
+            ],
+            [
+              982.0,
+              760.0
+            ],
+            [
+              903.0,
+              760.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9596419334411621,
+          "coordinate": [
+            618,
+            804,
+            1133,
+            1200
+          ],
+          "order": 41,
+          "polygon_points": [
+            [
+              631.0,
+              814.0
+            ],
+            [
+              1121.0,
+              814.0
+            ],
+            [
+              1121.0,
+              1191.0
+            ],
+            [
+              631.0,
+              1191.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.22561223804950714,
+          "coordinate": [
+            685,
+            857,
+            705,
+            880
+          ],
+          "order": 42,
+          "polygon_points": [
+            [
+              686.0,
+              858.0
+            ],
+            [
+              686.0,
+              879.0
+            ],
+            [
+              704.0,
+              879.0
+            ],
+            [
+              704.0,
+              858.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.39848726987838745,
+          "coordinate": [
+            919,
+            837,
+            974,
+            860
+          ],
+          "order": 43,
+          "polygon_points": [
+            [
+              921.0,
+              838.0
+            ],
+            [
+              972.0,
+              838.0
+            ],
+            [
+              972.0,
+              859.0
+            ],
+            [
+              921.0,
+              859.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7582488059997559,
+          "coordinate": [
+            1015,
+            836,
+            1118,
+            860
+          ],
+          "order": 44,
+          "polygon_points": [
+            [
+              1018.0,
+              837.0
+            ],
+            [
+              1115.0,
+              837.0
+            ],
+            [
+              1115.0,
+              859.0
+            ],
+            [
+              1018.0,
+              859.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.23864933848381042,
+          "coordinate": [
+            1078,
+            859,
+            1093,
+            879
+          ],
+          "order": 45,
+          "polygon_points": [
+            [
+              1079.0,
+              860.0
+            ],
+            [
+              1092.0,
+              860.0
+            ],
+            [
+              1092.0,
+              878.0
+            ],
+            [
+              1079.0,
+              878.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6474556922912598,
+          "coordinate": [
+            764,
+            902,
+            795,
+            925
+          ],
+          "order": 46,
+          "polygon_points": [
+            [
+              765.0,
+              903.0
+            ],
+            [
+              794.0,
+              903.0
+            ],
+            [
+              794.0,
+              924.0
+            ],
+            [
+              765.0,
+              924.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.21828895807266235,
+          "coordinate": [
+            711,
+            924,
+            732,
+            947
+          ],
+          "order": 47,
+          "polygon_points": [
+            [
+              712.0,
+              925.0
+            ],
+            [
+              731.0,
+              925.0
+            ],
+            [
+              731.0,
+              946.0
+            ],
+            [
+              712.0,
+              946.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.2719571888446808,
+          "coordinate": [
+            984,
+            946,
+            1113,
+            969
+          ],
+          "order": 48,
+          "polygon_points": [
+            [
+              988.0,
+              947.0
+            ],
+            [
+              1109.0,
+              947.0
+            ],
+            [
+              1109.0,
+              968.0
+            ],
+            [
+              988.0,
+              968.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.7135396003723145,
+          "coordinate": [
+            710,
+            1034,
+            743,
+            1056
+          ],
+          "order": 49,
+          "polygon_points": [
+            [
+              711.0,
+              1035.0
+            ],
+            [
+              742.0,
+              1035.0
+            ],
+            [
+              742.0,
+              1055.0
+            ],
+            [
+              711.0,
+              1055.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8386865258216858,
+          "coordinate": [
+            630,
+            1204,
+            803,
+            1229
+          ],
+          "order": 50,
+          "polygon_points": [
+            [
+              635.0,
+              1205.0
+            ],
+            [
+              799.0,
+              1205.0
+            ],
+            [
+              799.0,
+              1229.0
+            ],
+            [
+              635.0,
+              1229.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9568715691566467,
+          "coordinate": [
+            619,
+            1228,
+            1133,
+            1415
+          ],
+          "order": 51,
+          "polygon_points": [
+            [
+              632.0,
+              1233.0
+            ],
+            [
+              1121.0,
+              1233.0
+            ],
+            [
+              1121.0,
+              1411.0
+            ],
+            [
+              632.0,
+              1411.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

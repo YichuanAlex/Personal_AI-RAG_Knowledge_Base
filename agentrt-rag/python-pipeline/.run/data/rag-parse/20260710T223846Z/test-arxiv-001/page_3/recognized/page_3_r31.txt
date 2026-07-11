@@ -1,0 +1,1 @@
+ $$ \mathcal{S}_{m,y}(\tau)=\{s\in\mathcal{S}:n(s,m,y)\geq\tau\}. $$ 

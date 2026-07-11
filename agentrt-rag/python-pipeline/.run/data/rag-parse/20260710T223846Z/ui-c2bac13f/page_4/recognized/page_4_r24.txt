@@ -1,0 +1,9 @@
+Stratum Sources with $n \geq \tau$ $q$ Src. loss Claim
+
+IMU-neg. WearGait-PD: 572 0 off support gap
+IMU-pos. WearGait-PD: 712 0 off support gap
+MV-neg. CASIA-B: 4520; 1 on comparable Health&Gait: 1068; Hemiplegic: 60; GAIT-IT/IST: 88; GAVD: 393; CARE-PD: 708; D-Gait: 12282
+
+MV-pos. Hemiplegic: 62; GAIT-IT/IST: 173; GAVD: 871; CARE-PD: 1705; D-Gait: 6640
+
+on comparable

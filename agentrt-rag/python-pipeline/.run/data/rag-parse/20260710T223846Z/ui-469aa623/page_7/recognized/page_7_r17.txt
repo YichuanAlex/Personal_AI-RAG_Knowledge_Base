@@ -1,0 +1,1 @@
+This work is for representation learning and screening support; clinical use would require prospective validation, calibration analysis, and institutional review. Public gait records may contain sensitive movement or clinical information and should be accessed under their original terms.

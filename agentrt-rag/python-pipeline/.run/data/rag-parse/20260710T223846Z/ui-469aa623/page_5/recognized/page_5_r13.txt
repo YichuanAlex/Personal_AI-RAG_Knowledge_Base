@@ -1,0 +1,1 @@
+ $$ \mathcal{L}_{\mathrm{c a l}}=|B|^{-1}\sum_{i\in B}(\hat{p}_{i}-y_{i})^{2}. $$ 

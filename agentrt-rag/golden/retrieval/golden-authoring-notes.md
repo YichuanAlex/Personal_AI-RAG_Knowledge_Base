@@ -74,3 +74,20 @@ psql -h localhost -p 5435 -U agserver -d agentrt \
 # 2) 加载自校验（加载 jsonl + 真实 id 守卫 + qrel 一致性）
 mvn -pl agentrt-rag -Dtest=RetrievalGoldenLoaderTest test
 ```
+
+## 7. 2026-07-09 人工审核追加 REVIEWED gold
+
+经 answer-verify-sheet.md 人工核实, 以下 8 条副本块确认含答案, 追加为 DIRECT_GOLD_EVIDENCE(grade=3), 状态 DRAFT→REVIEWED:
+
+| queryId | 追加 evidenceId | 说明 |
+|---------|----------------|------|
+| RG-008 | ui-95ea6697#6 | 原 gold(ui-0dfc8404#1)内容为GLP-1/手术, 非WHtR筛查, 标错; 真答案在副本块 |
+| RG-009 | ui-2c2fb0b5#6 | 副本块含风险等级管理内容 |
+| RG-011 | ui-f79573c3#1 | 副本块(期刊版)含三师组成定义 |
+| RG-015 | ui-f79573c3#4 | 副本块(期刊版)含三师组成定义 |
+| RG-016 | ui-1a3ffc66#2 | 副本块(期刊版)含人工肝定义与模式 |
+| RG-020 | ui-0dfc8404#28 | 同文档另一块含减重药物列表 |
+| RG-028 | ui-6748ad2c#21 | 副本块含减重药物证据来源 |
+| RG-033 | ui-21a61b9a#5 | 副本块(期刊版)含抗疟治疗方案 |
+
+注: RG-023/RG-025 人工核实为真缺口(副本块内容不充分), 保持 FAIL 不追加。

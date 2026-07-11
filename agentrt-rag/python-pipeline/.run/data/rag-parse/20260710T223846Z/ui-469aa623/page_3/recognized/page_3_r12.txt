@@ -1,0 +1,1 @@
+ $$ Y\not\perp\left(S,M,A\right). $$ 

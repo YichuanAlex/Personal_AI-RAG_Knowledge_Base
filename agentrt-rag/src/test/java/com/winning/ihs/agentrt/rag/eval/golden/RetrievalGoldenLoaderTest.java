@@ -54,10 +54,20 @@ class RetrievalGoldenLoaderTest {
     }
 
     @Test
-    void allDraft() throws IOException {
+    void reviewStatusAreAllValid() throws IOException {
         var cases = load();
-        assertTrue(cases.stream().allMatch(c -> "DRAFT".equals(c.reviewStatus())),
-                "all cases must be DRAFT");
+        for (var c : cases) {
+            assertDoesNotThrow(() -> RetrievalGoldenCase.ReviewStatus.valueOf(c.reviewStatus()),
+                    "reviewStatus must be a legal enum value, got " + c.reviewStatus()
+                            + " in " + c.queryId());
+        }
+    }
+
+    @Test
+    void legacyReviewedMigrated() throws IOException {
+        var cases = load();
+        assertTrue(cases.stream().noneMatch(c -> "REVIEWED".equals(c.reviewStatus())),
+                "loader must migrate legacy REVIEWED; none should remain");
     }
 
     @Test
@@ -73,6 +83,67 @@ class RetrievalGoldenLoaderTest {
                         "qrel evidenceId not a real chunkId: " + q.evidenceId() + " in " + c.queryId());
             }
         }
+    }
+
+    @Test
+    void tagsWhitelisted() throws IOException {
+        var cases = load();
+        for (var c : cases) {
+            for (var t : c.tags()) {
+                assertTrue(RetrievalGoldenCase.KNOWN_TAGS.contains(t),
+                        "tag '" + t + "' not in whitelist " + RetrievalGoldenCase.KNOWN_TAGS
+                                + " in " + c.queryId());
+            }
+        }
+    }
+
+    @Test
+    void sourceValid() throws IOException {
+        var cases = load();
+        for (var c : cases) {
+            var s = c.source();
+            if (s == null || s.isBlank()) continue;
+            assertTrue(RetrievalGoldenCase.KNOWN_SOURCES.contains(s),
+                    "source '" + s + "' not in " + RetrievalGoldenCase.KNOWN_SOURCES
+                            + " in " + c.queryId());
+        }
+    }
+
+    @Test
+    void poolGradeInRange() throws IOException {
+        var cases = load();
+        for (var c : cases) {
+            for (var p : c.pool()) {
+                int g = p.grade();
+                assertTrue(g >= 0 && g <= 3, "pool grade out of [0,3]: " + g + " in " + c.queryId());
+            }
+        }
+    }
+
+    @Test
+    void humanReviewedRequiresHumanPool() throws IOException {
+        var cases = load();
+        for (var c : cases) {
+            if (!RetrievalGoldenCase.ReviewStatus.HUMAN_REVIEWED.name().equals(c.reviewStatus())) {
+                continue;
+            }
+            assertFalse(c.pool().isEmpty(), c.queryId() + " HUMAN_REVIEWED must have non-empty pool");
+            assertTrue(c.pool().stream().anyMatch(p -> "human".equals(p.judgedBy())),
+                    c.queryId() + " HUMAN_REVIEWED must contain a pool candidate judged by human");
+        }
+    }
+
+    @Test
+    void agentMustNotSelfAssignHumanReviewed() throws IOException {
+        assertThrows(IllegalArgumentException.class, () -> new RetrievalGoldenCase(
+                "RG-AGENT-BAD", "agent fabricated query", FACT_LOOKUP,
+                RetrievalGoldenCase.Difficulty.SIMPLE, true, "x",
+                List.of("ui-00000000"), List.of(), List.of(), List.of(),
+                List.of(), List.of(),
+                RetrievalGoldenCase.ReviewStatus.HUMAN_REVIEWED.name(),
+                List.of(), "llm", "agent",
+                List.of(new RetrievalGoldenCase.PoolCandidate("ui-00000000#1", 3, "agent"))),
+                "agent output must not be able to set HUMAN_REVIEWED without a human-judged pool");
     }
 
     @Test
@@ -127,13 +198,18 @@ class RetrievalGoldenLoaderTest {
     @Test
     void roundtrip() throws IOException {
         var cases = load();
-        RetrievalGoldenLoader.writeGoldenCases(GOLDEN_JSONL, cases);
-        var reloaded = RetrievalGoldenLoader.readGoldenCases(GOLDEN_JSONL);
-        assertEquals(cases.size(), reloaded.size());
-        for (int i = 0; i < cases.size(); i++) {
-            assertEquals(cases.get(i).queryId(), reloaded.get(i).queryId());
-            assertEquals(cases.get(i).queryType(), reloaded.get(i).queryType());
-            assertEquals(cases.get(i).qrels().size(), reloaded.get(i).qrels().size());
+        var tmp = Files.createTempFile("retrieval-golden", ".jsonl");
+        try {
+            RetrievalGoldenLoader.writeGoldenCases(tmp, cases);
+            var reloaded = RetrievalGoldenLoader.readGoldenCases(tmp);
+            assertEquals(cases.size(), reloaded.size());
+            for (int i = 0; i < cases.size(); i++) {
+                assertEquals(cases.get(i).queryId(), reloaded.get(i).queryId());
+                assertEquals(cases.get(i).queryType(), reloaded.get(i).queryType());
+                assertEquals(cases.get(i).qrels().size(), reloaded.get(i).qrels().size());
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
         }
     }
 
@@ -163,9 +239,14 @@ class RetrievalGoldenLoaderTest {
                 .flatMap(c -> c.qrels().stream()
                         .map(q -> new RetrievalGoldenLoader.QrelEntry(c.queryId(), q.evidenceId(), q.grade().value())))
                 .toList();
-        RetrievalGoldenLoader.writeQrels(QRELS_JSONL, entries);
-        var loaded = RetrievalGoldenLoader.readQrels(QRELS_JSONL);
-        assertEquals(entries.size(), loaded.size());
+        var tmp = Files.createTempFile("retrieval-qrels", ".jsonl");
+        try {
+            RetrievalGoldenLoader.writeQrels(tmp, entries);
+            var loaded = RetrievalGoldenLoader.readQrels(tmp);
+            assertEquals(entries.size(), loaded.size());
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
     }
 
     @Test

@@ -99,15 +99,19 @@ public class RagProperties {
     }
 
     public static class Store {
-        /** vector store provider: pgvector | qdrant(远期)。 */
+        /** vector store provider: pgvector | sqlite。 */
         private String provider = "pgvector";
         /** 数据库 schema。 */
         private String schema = "agentrt";
+        /** sqlite provider 单文件库路径（默认 ${user.dir}/.run/data/rag.db）。 */
+        private String sqlitePath = "${user.dir}/.run/data/rag.db";
 
         public String getProvider() { return provider; }
         public void setProvider(String provider) { this.provider = provider; }
         public String getSchema() { return schema; }
         public void setSchema(String schema) { this.schema = schema; }
+        public String getSqlitePath() { return sqlitePath; }
+        public void setSqlitePath(String sqlitePath) { this.sqlitePath = sqlitePath; }
     }
 
     public static class Search {

@@ -15,6 +15,9 @@ import java.util.stream.Collectors;
  */
 public class ChunkLedger {
 
+    /** heading 层级合理上限; 超出疑似未按级 pop 的单调累积(历史 bug 特征)。 */
+    static final int MAX_REASONABLE_HEADING_DEPTH = 6;
+
     private ChunkLedger() {}
 
     /**
@@ -148,8 +151,33 @@ public class ChunkLedger {
             }
         }
 
-        // ---- 6. Status ----
-        String status = (uncoveredBlockIds.isEmpty() && lineageIntact) ? "OK" : "SILENT_LOSS";
+        // ---- 5.5 结构完整性检查 (P0-E, document-agnostic 结构不变量, 无医疗术语硬编码) ----
+        // (a) exact duplicate chunk emission
+        Map<String, Integer> normContentCount = new HashMap<>();
+        for (HierarchicalChunk c : chunks) {
+            String norm = normalize(c.content());
+            if (!norm.isEmpty()) normContentCount.merge(norm, 1, Integer::sum);
+        }
+        long exactDuplicatePairs = normContentCount.values().stream()
+                .filter(v -> v > 1).mapToLong(v -> v - 1).sum();
+        if (exactDuplicatePairs > 0) {
+            warnings.add("exact_duplicate_chunk_pairs=" + exactDuplicatePairs);
+        }
+        // (b) excessive / monotonically-growing heading-path depth
+        int maxHeadingDepth = 0;
+        for (HierarchicalChunk c : chunks) {
+            if (c.headingPath() != null) maxHeadingDepth = Math.max(maxHeadingDepth, c.headingPath().size());
+        }
+        if (maxHeadingDepth > MAX_REASONABLE_HEADING_DEPTH) {
+            warnings.add("excessive_heading_path_depth=" + maxHeadingDepth
+                    + " (>" + MAX_REASONABLE_HEADING_DEPTH + ", 疑似 heading 层级未按级 pop / 单调累积)");
+        }
+
+        // ---- 6. Status (真实语义, 不再"有问题却显示全部通过") ----
+        boolean silentLoss = !uncoveredBlockIds.isEmpty() || !lineageIntact;
+        String status = silentLoss
+                ? "SILENT_LOSS"
+                : (warnings.isEmpty() ? "OK" : "INGEST_ALLOWED_WITH_WARNINGS");
 
         return new ChunkLedgerReport(
             nonRejected.size(),

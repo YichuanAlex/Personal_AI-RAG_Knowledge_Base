@@ -1,0 +1,106 @@
+{
+  "date": "Thu Jul 09 17:23:43 CST 2026",
+  "corpus": "localhost:5435/agentrt collection=default (real, 1620 chunk/83 doc)",
+  "embedder": "REAL BGE BAAI/bge-m3",
+  "reranker": "REAL BGE BAAI/bge-reranker-v2-m3",
+  "golden": "retrieval-golden.jsonl (39 cases, 8 REVIEWED)",
+  "goldenUnresolvedIds": 0,
+  "results": [
+    {
+      "mode": "DENSE_ONLY",
+      "metrics": {
+        "recall@1": 0.303030,
+        "recall@3": 0.424242,
+        "recall@5": 0.515152,
+        "recall@10": 0.606061,
+        "MRR@10": 0.381181,
+        "nDCG@10": 0.414381,
+        "GoldEvidenceRecall": 0.603535,
+        "HardNegativeRejectionRate": 0.974359,
+        "UnanswerablePrecision": 0.000000
+      },
+      "byQueryType": {
+        "FACT_LOOKUP": {"recall@5": 0.583333, "MRR@10": 0.473016, "passRate": 0.666667, "count": 12.000000},
+        "PARAPHRASE": {"recall@5": 0.666667, "MRR@10": 0.666667, "passRate": 1.000000, "count": 3.000000},
+        "TERMINOLOGY": {"recall@5": 0.500000, "MRR@10": 0.125000, "passRate": 0.500000, "count": 2.000000},
+        "LIST": {"recall@5": 0.666667, "MRR@10": 0.361111, "passRate": 0.666667, "count": 6.000000},
+        "COMPARISON": {"recall@5": 0.250000, "MRR@10": 0.250000, "passRate": 0.250000, "count": 4.000000},
+        "MULTI_EVIDENCE": {"recall@5": 0.250000, "MRR@10": 0.121528, "passRate": 0.750000, "count": 4.000000},
+        "HARD_NEGATIVE": {"recall@5": 0.500000, "MRR@10": 0.500000, "passRate": 0.500000, "count": 2.000000},
+        "UNANSWERABLE": {"recall@5": 0.000000, "MRR@10": 0.000000, "passRate": 0.000000, "count": 6.000000}
+      }
+    },
+    {
+      "mode": "LEXICAL_ONLY",
+      "metrics": {
+        "recall@1": 0.090909,
+        "recall@3": 0.181818,
+        "recall@5": 0.212121,
+        "recall@10": 0.303030,
+        "MRR@10": 0.143050,
+        "nDCG@10": 0.163300,
+        "GoldEvidenceRecall": 0.277778,
+        "HardNegativeRejectionRate": 1.000000,
+        "UnanswerablePrecision": 0.000000
+      },
+      "byQueryType": {
+        "FACT_LOOKUP": {"recall@5": 0.333333, "MRR@10": 0.211111, "passRate": 0.416667, "count": 12.000000},
+        "PARAPHRASE": {"recall@5": 0.333333, "MRR@10": 0.333333, "passRate": 0.333333, "count": 3.000000},
+        "TERMINOLOGY": {"recall@5": 0.000000, "MRR@10": 0.050000, "passRate": 0.500000, "count": 2.000000},
+        "LIST": {"recall@5": 0.166667, "MRR@10": 0.083333, "passRate": 0.166667, "count": 6.000000},
+        "COMPARISON": {"recall@5": 0.000000, "MRR@10": 0.035714, "passRate": 0.250000, "count": 4.000000},
+        "MULTI_EVIDENCE": {"recall@5": 0.250000, "MRR@10": 0.083333, "passRate": 0.250000, "count": 4.000000},
+        "HARD_NEGATIVE": {"recall@5": 0.000000, "MRR@10": 0.055556, "passRate": 0.500000, "count": 2.000000},
+        "UNANSWERABLE": {"recall@5": 0.000000, "MRR@10": 0.000000, "passRate": 0.000000, "count": 6.000000}
+      }
+    },
+    {
+      "mode": "HYBRID_RRF",
+      "metrics": {
+        "recall@1": 0.151515,
+        "recall@3": 0.303030,
+        "recall@5": 0.515152,
+        "recall@10": 0.606061,
+        "MRR@10": 0.268519,
+        "nDCG@10": 0.332466,
+        "GoldEvidenceRecall": 0.580808,
+        "HardNegativeRejectionRate": 0.974359,
+        "UnanswerablePrecision": 0.000000
+      },
+      "byQueryType": {
+        "FACT_LOOKUP": {"recall@5": 0.500000, "MRR@10": 0.338889, "passRate": 0.666667, "count": 12.000000},
+        "PARAPHRASE": {"recall@5": 0.666667, "MRR@10": 0.500000, "passRate": 1.000000, "count": 3.000000},
+        "TERMINOLOGY": {"recall@5": 0.500000, "MRR@10": 0.166667, "passRate": 0.500000, "count": 2.000000},
+        "LIST": {"recall@5": 0.500000, "MRR@10": 0.241667, "passRate": 0.500000, "count": 6.000000},
+        "COMPARISON": {"recall@5": 0.500000, "MRR@10": 0.112500, "passRate": 0.500000, "count": 4.000000},
+        "MULTI_EVIDENCE": {"recall@5": 0.500000, "MRR@10": 0.140278, "passRate": 0.750000, "count": 4.000000},
+        "HARD_NEGATIVE": {"recall@5": 0.500000, "MRR@10": 0.250000, "passRate": 0.500000, "count": 2.000000},
+        "UNANSWERABLE": {"recall@5": 0.000000, "MRR@10": 0.000000, "passRate": 0.000000, "count": 6.000000}
+      }
+    },
+    {
+      "mode": "HYBRID_RRF_RERANK",
+      "metrics": {
+        "recall@1": 0.606061,
+        "recall@3": 0.727273,
+        "recall@5": 0.848485,
+        "recall@10": 0.878788,
+        "MRR@10": 0.676768,
+        "nDCG@10": 0.638804,
+        "GoldEvidenceRecall": 0.800505,
+        "HardNegativeRejectionRate": 1.000000,
+        "UnanswerablePrecision": 0.000000
+      },
+      "byQueryType": {
+        "FACT_LOOKUP": {"recall@5": 1.000000, "MRR@10": 0.870833, "passRate": 1.000000, "count": 12.000000},
+        "PARAPHRASE": {"recall@5": 1.000000, "MRR@10": 1.000000, "passRate": 1.000000, "count": 3.000000},
+        "TERMINOLOGY": {"recall@5": 1.000000, "MRR@10": 1.000000, "passRate": 1.000000, "count": 2.000000},
+        "LIST": {"recall@5": 0.833333, "MRR@10": 0.463889, "passRate": 0.833333, "count": 6.000000},
+        "COMPARISON": {"recall@5": 0.250000, "MRR@10": 0.108333, "passRate": 0.500000, "count": 4.000000},
+        "MULTI_EVIDENCE": {"recall@5": 1.000000, "MRR@10": 0.666667, "passRate": 1.000000, "count": 4.000000},
+        "HARD_NEGATIVE": {"recall@5": 0.500000, "MRR@10": 0.500000, "passRate": 0.500000, "count": 2.000000},
+        "UNANSWERABLE": {"recall@5": 0.000000, "MRR@10": 0.000000, "passRate": 0.000000, "count": 6.000000}
+      }
+    }
+  ]
+}

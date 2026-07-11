@@ -1,0 +1,1 @@
+SourceGuard-Gait makes source suppression conditional on support. It suppresses and measures source information in comparable strata, and reports unsupported strata as evidence gaps.

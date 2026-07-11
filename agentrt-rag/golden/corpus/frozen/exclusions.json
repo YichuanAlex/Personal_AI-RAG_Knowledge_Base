@@ -1,0 +1,10 @@
+{
+  "version": "v2",
+  "excludedDocIds": [
+    "ui-1e015f6d",
+    "ui-8466beb4",
+    "ui-8e4ac7a2"
+  ],
+  "reason": "test/noise docs excluded from frozen corpus",
+  "generatedAt": "2026-07-10T05:05:40.261016+00:00"
+}

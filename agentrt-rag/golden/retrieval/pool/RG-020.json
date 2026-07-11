@@ -1,0 +1,503 @@
+{
+  "queryId" : "RG-020",
+  "query" : "儿童代谢综合征可用于减重的药物有哪些",
+  "laneTopK" : 20,
+  "poolSize" : 34,
+  "laneCounts" : {
+    "bm25" : 20,
+    "dense" : 20,
+    "rrf" : 20,
+    "rerank" : 20
+  },
+  "candidates" : [ {
+    "chunkId" : "ui-0dfc8404#28",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n## The Subspecialty Group of Endocrinologic, Hereditary and Metabolic Diseases, the Society of Pediatrics, Chinese Medical Association; National Clinical Research Center for Child Health; China Clinical Practice Guideline Alliance\nsyndrome, a monogenic obesity disorder[J]. Obes Surg, 2010, 20(1):121-125. DOI: 10.1007/s11695-009-9915-6.\n\n收稿日期 2024-08-20 本文编辑 苗时雨\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[6] Chen Y, Yang K, Marusic A, et al. A reporting tool for practice guidelines in health care: the RIGHT statement [J]. Ann Intern Med, 2017, 166(2):128-132. DOI: 10.7326/M16-1565.\n\n[27] Chanoine JP, Richard M. Early weight loss and outcome at one year in obese adolescents treated with orlistat or placebo[J]. Int J Pediatr Obes, 2011, 6(2): 95-101. DOI: 10.3109/17477166.2010.519387.\n\n[54] Huber FA, Singhal V, Tuli S, et al. Biomechanical CT to assess bone after sleeve gastrectomy in adolescents with obesity: a prospective longitudinal study[J]. J Bone Miner Res, 2023, 38(7):933-942. DOI: 10.1002/jbmr.4784.\n\n·作者须知·\n\n引用本文：中华医学会儿科学分会内分泌遗传代谢学组，国家儿童健康与疾病临床医学研究中心，中国临床实践指南联盟. 儿童代谢综合征临床防治指南（2025）[J]. 中华儿科杂志，2025，63（1): 6-14. DOI:10.3760/cma.j.cn112140-20240820-00590.\n\n首先，共纳入6项奥利司他对比安慰剂的随机对照试验（randomized controlled trial, RCT） $ ^{[23-28]} $，样本量32~533例，研究对象均为肥胖或超重的儿童，平均BMI为31.20~41.70 kg/m $ ^{2} $。奥利司他使用剂量均为120 mg/次，频次为3次/d，对照组均为安慰剂，两组患儿均接受一定程度的生活方式干预。Meta分析结果显示，相比于安慰剂，奥利司他能够在应用3和6个月降低肥胖儿童的体重与BMI。在代谢改善方面，RCT研究结果显示奥利司他能够降低总胆固醇，甘油三酯与低密度脂蛋白胆固醇，并且可以改善短期的空腹血糖水平，但是对收缩压与舒张压没有明显改善。上述证据质量多为中等把握度。在药物安全性方面，奥利司他可能造成一定程度的消化道不良反应，如应用6个月及1年排油性粪以及粪失禁的发生风险增加，同时腹胀、腹痛的发生风险也有所增加。仅1项研究报道了1年内的严重不良事件，但事件发生数极低（11/352）。此外，2项\n\n[7] Higgins Jpt TJ, Chandler J, Cumpston M, et al. Cochrane handbook for systematic reviews of interventions[M/OL]. version 6.5. Cochrane, 2024[2024-08-05]. https://training.cochrane.org/handbook.\n\n[28] Yanovski J. Safety and efficacy of Xenical in children and adolescents with obesity-related diseases[DB/OL]. Bethesda(MD): National Library of Medicine(US), 2012(2012-12-18) [2024-08-05]. https://clinicaltrials.gov/study/NCT00001723?cond=NCT00001723&rank=1.\n\n[55] Hjelmesæth J, Hertel JK, Holt AH, et al. Laparoscopic gastric bypass versus lifestyle intervention for adolescents with morbid obesity[J]. Tidsskr Norægeforen, 2020, 140(16). DOI: 10.4045/tidsskr.20.0526.\n\n关于按照中华儿科杂志双盲审稿要求处理稿件的通知\n\n[8] 戴阳丽，傅君芬，梁黎，等. 中国6省市儿童青少年代谢综合征相关腰围身高比切点值的研究[J]. 中华流行病学杂志，2014，35(8):882-885. DOI:10.3760/cma.j.issn.0254-6450.2014.08.002.\n\n[29] 吴丙美. 利拉鲁肽在12-14周岁儿童肥胖症中的应用效果[J]. 中文科技期刊数据库(全文版)医药卫生，2022(2):4.\n\n[56] Guan W, Lin S, Fu Z, et al.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 6,
+      "score" : 0.7185442354898044
+    }, {
+      "lane" : "rrf",
+      "rank" : 11,
+      "score" : 0.010606060606060605
+    }, {
+      "lane" : "rerank",
+      "rank" : 1,
+      "score" : 0.997613787651062
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#23",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n11-15. DOI: 10.17476/jmbs.2023.12.1.11.\n\nDOI:10.3760/cma.j.cn112140-20240820-00590\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n[5] Brouwers MC, Kerkvliet K, Spithoff K. The AGREE reporting checklist: a tool to improve reporting of clinical practice guidelines[J]. BMJ, 2016, 352: i1152. DOI: 10.1136/bmj.i1152.\n\nweight loss in adolescents[J]. Endocr Pract, 2006, 12(1): 18-28. DOI: 10.4158/EP.12.1.18.\n\nseverely obese adolescents[J]. JAMA Pediatr, 2018, 172(5): 452-460. DOI: 10.1001/jamapediatrics.2017.5763.\n\n[81] Daskalakis M, Till H, Kiess W, et al. Roux-en-Y gastric bypass in an adolescent patient with Bardet-Biedl syndrome, a monogenic obesity disorder[J]. Obes Surg, 2010, 20(1):121-125. DOI: 10.1007/s11695-009-9915-6.\n\n收稿日期 2024-08-20 本文编辑 苗时雨\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[6] Chen Y, Yang K, Marusic A, et al. A reporting tool for practice guidelines in health care: the RIGHT statement [J]. Ann Intern Med, 2017, 166(2):128-132. DOI: 10.7326/M16-1565.\n\n[27] Chanoine JP, Richard M. Early weight loss and outcome at one year in obese adolescents treated with orlistat or placebo[J]. Int J Pediatr Obes, 2011, 6(2): 95-101. DOI: 10.3109/17477166.2010.519387.\n\n[54] Huber FA, Singhal V, Tuli S, et al. Biomechanical CT to assess bone after sleeve gastrectomy in adolescents with obesity: a prospective longitudinal study[J]. J Bone Miner Res, 2023, 38(7):933-942. DOI: 10.1002/jbmr.4784.\n\n·作者须知·\n\n引用本文：中华医学会儿科学分会内分泌遗传代谢学组，国家儿童健康与疾病临床医学研究中心，中国临床实践指南联盟. 儿童代谢综合征临床防治指南（2025）[J]. 中华儿科杂志，2025，63（1): 6-14. DOI:10.3760/cma.j.cn112140-20240820-00590.\n\n首先，共纳入6项奥利司他对比安慰剂的随机对照试验（randomized controlled trial, RCT） $ ^{[23-28]} $，样本量32~533例，研究对象均为肥胖或超重的儿童，平均BMI为31.20~41.70 kg/m $ ^{2} $。奥利司他使用剂量均为120 mg/次，频次为3次/d，对照组均为安慰剂，两组患儿均接受一定程度的生活方式干预。Meta分析结果显示，相比于安慰剂，奥利司他能够在应用3和6个月降低肥胖儿童的体重与BMI。在代谢改善方面，RCT研究结果显示奥利司他能够降低总胆固醇，甘油三酯与低密度脂蛋白胆固醇，并且可以改善短期的空腹血糖水平，但是对收缩压与舒张压没有明显改善。上述证据质量多为中等把握度。在药物安全性方面，奥利司他可能造成一定程度的消化道不良反应，如应用6个月及1年排油性粪以及粪失禁的发生风险增加，同时腹胀、腹痛的发生风险也有所增加。仅1项研究报道了1年内的严重不良事件，但事件发生数极低（11/352）。此外，2项\n\n[7] Higgins Jpt TJ, Chandler J, Cumpston M, et al. Cochrane handbook for systematic reviews of interventions[M/OL]. version 6.5.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 1,
+      "score" : 0.7369426708502456
+    }, {
+      "lane" : "rrf",
+      "rank" : 7,
+      "score" : 0.011475409836065573
+    }, {
+      "lane" : "rerank",
+      "rank" : 3,
+      "score" : 0.9968087077140808
+    } ]
+  }, {
+    "chunkId" : "ui-95ea6697#8",
+    "docId" : "ui-95ea6697",
+    "content" : "## · 6 ·\n## ·标准·方案·指南·\n## 儿童代谢综合征临床防治指南（2025）\n## Clinical practice guideline for the screening and treatment of pediatric metabolic syndrome\n## · 7 ·\n## · 8 ·\n的概率较低，推荐 WHtR 作为中心性肥胖的重要筛查指标。\n\n其他考量：临床专家组结合工作实践经验判\n\n表1 儿童中心性肥胖的常用筛查指标［10‑21］\n\n灵敏度（%） 84.9~98.0 66.7~78.8 78.7~97.2 84.8~98.2 61.7~78.0\n\n特异度（%） 74.8~94.6 70.6~95.5 24.2~100.0 20.2~100.0 76.0~90.4\n\n筛查指标 腰围身高比 腰臀比 体质指数 腰围 颈围\n\n曲线下面积 0.90~0.99\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile7.png)\n\n中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1 · 9 ·\n\n研究报道了奥利司他在6个月及1年时可能会带来 头痛。精神抑郁不良事件仅在个例患者中出现。\n\n一定程度的不良反应，且有停药后反弹的可能性， 但综合考量下临床专家组认为利大于弊。相比于 单纯接受生活方式干预，使用减重药物有利于提高 肥胖儿童和家长的依从性，同时短期可见的减重和 代谢改善效果也会促进其坚持生活方式干预，带来 长期获益。国内已上市的减重药物经济成本不高， 因此具备基本的可接受度和可行性，不会给卫生服 务公平性带来显著影响。\n\n其次，纳入 9项关于 GLP‑1类药物的 RCT［29‑37］，\n\n其中2项为中国人群，其余为国际多中心研究。样 本量 21~251例，均为肥胖或超重的儿童，平均 BMI 为 24.67~40.20 kg/m2。司美格鲁肽的使用剂量为 每周2.4 mg，利拉鲁肽的使用剂量为0.3或0.6 mg/d 逐步递增为1.2、1.8、2.4、3.0 mg/d，对照组均为安慰 剂，在GLP‑1药物与安慰剂以外两组患儿均接受了 饮食控制、体育锻炼以及生活习惯的调整。Meta分 析结果显示，相比于安慰剂，GLP‑1 药物持续用药\n\n补充说明：MetS患儿治疗的首要目标是减重，\n\n其次是针对各组分代谢异常的治疗。本指南重点 关注问题为减重药物的循证推荐，代谢组分异常的 诊治主要参考儿童2型糖尿病、血脂异常及高血压 相关指南共识进行治疗［3，41‑42］。MetS患儿的减重治 疗，包括饮食、运动、睡眠及心理行为在内的生活行 为方式干预仍是一线治疗手段［43］。在强化生活方 式干预3~6个月后体重仍未得到控制、代谢异常未 能改善的情况下，12 周岁以上患儿可考虑选择国 际上批准的减重药物。但用药前需排除药物禁忌 及过敏，慢性吸收不良综合征、胆汁淤积的患儿禁 用奥利司他，甲状腺髓样癌或多发性内分泌腺瘤病 2型患儿及有相应家族史的患儿禁用GLP‑1受体激 动剂，青光眼、甲状腺功能亢进、2周内服用过单胺 氧化酶抑制剂的患儿禁用芬特明及托吡酯。在减 重及代谢改善方面，GLP‑1受体激动剂类药物略优 于奥利司他、芬特明及托吡酯，尤其是针对肥胖合 并糖代谢异常者，但糖代谢正常者用药过程中需警 惕低血糖情况发生。减重药物常见不良反应为消 化道不良反应，芬特明及托吡酯可能带来抑郁等精 神类不良反应风险，用于减重时需谨慎。\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile8.png)\n\n此外，纳入 3项芬特明的研究［38‑40］，其中 1项为 英国研究，另外 2 项为美国研究，均为肥胖或超重 的儿童。早期英国研究报道的芬特明使用剂量为 15 mg/d，其余研究分为中等与高剂量组，中等剂量 组为芬特明 3.75 mg/d 及托吡酯 23 mg/d，递增至芬 特明 7.50 mg/d 及托吡酯 46 mg/d；高剂量组则递增 至芬特明 15 mg/d 及托吡酯 92 mg/d。当前证据显 示，芬特明单用与芬特明联合托吡酯相较于安慰剂 均可改善肥胖儿童体重，但证据把握度不高。在代 谢改善方面，RCT研究结果显示芬特明联合托吡酯 相较于安慰剂可以降低肥胖儿童的舒张压与收缩 压。芬特明联合托吡酯可能带来的相关不良反应 包括8~12周的腹痛、便秘、克罗恩病、腹泻，其严重 程度均较低。2项研究Meta分析结果显示，芬特明 联合托吡酯相比于安慰剂不会增加头痛不良事件 的发生。此外，个别肥胖儿童在 56 周随访期间出 现精神抑郁、失眠或感觉异常。\n\n对于确诊为遗传性肥胖的 MetS 患儿，国际上 已批准黑素皮质素 4 受体激动剂司美诺肽注射剂 用于6岁及以上的肥胖儿童和成人，由基因检测证 实为前阿片黑素细胞皮质激素、前蛋白转化酶枯草 溶菌素1型和瘦素受体变异患儿的慢性体重管理。 但考虑到国内尚无法购买此类药物，在强化生活行 为方式干预无效情况下，可使用国际上获批的儿童 减重药物或胰岛素增敏剂二甲双胍。\n\n临床问题3：是 否 推 荐 MetS 患 儿 进 行 代 谢 手术？\n\n推荐意见 3：建议首先进行强化生活行为方式 干预，在强化生活行为方式干预3~6个月且采用药 物减重治疗 1 年仍不能有效控制肥胖或改善合并 症的前提下，可考虑代谢手术减重（有条件推荐，中 等把握度证据）。\n\n其他考量：证据现状显示，减重药物在短期可 以改善患者的体重指标与代谢指标，虽然也会存在\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile9.png)",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 2,
+      "score" : 0.0818323865532875
+    }, {
+      "lane" : "dense",
+      "rank" : 3,
+      "score" : 0.7282615465961978
+    }, {
+      "lane" : "rrf",
+      "rank" : 1,
+      "score" : 0.015949820788530467
+    }, {
+      "lane" : "rerank",
+      "rank" : 7,
+      "score" : 0.994383692741394
+    } ]
+  }, {
+    "chunkId" : "ui-95ea6697#9",
+    "docId" : "ui-95ea6697",
+    "content" : "## · 6 ·\n## ·标准·方案·指南·\n## 儿童代谢综合征临床防治指南（2025）\n## Clinical practice guideline for the screening and treatment of pediatric metabolic syndrome\n## · 7 ·\n## · 8 ·\n## · 9 ·\n中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1 · 9 ·\n\n研究报道了奥利司他在6个月及1年时可能会带来 头痛。精神抑郁不良事件仅在个例患者中出现。\n\n一定程度的不良反应，且有停药后反弹的可能性， 但综合考量下临床专家组认为利大于弊。相比于 单纯接受生活方式干预，使用减重药物有利于提高 肥胖儿童和家长的依从性，同时短期可见的减重和 代谢改善效果也会促进其坚持生活方式干预，带来 长期获益。国内已上市的减重药物经济成本不高， 因此具备基本的可接受度和可行性，不会给卫生服 务公平性带来显著影响。\n\n其次，纳入 9项关于 GLP‑1类药物的 RCT［29‑37］，\n\n其中2项为中国人群，其余为国际多中心研究。样 本量 21~251例，均为肥胖或超重的儿童，平均 BMI 为 24.67~40.20 kg/m2。司美格鲁肽的使用剂量为 每周2.4 mg，利拉鲁肽的使用剂量为0.3或0.6 mg/d 逐步递增为1.2、1.8、2.4、3.0 mg/d，对照组均为安慰 剂，在GLP‑1药物与安慰剂以外两组患儿均接受了 饮食控制、体育锻炼以及生活习惯的调整。Meta分 析结果显示，相比于安慰剂，GLP‑1 药物持续用药\n\n补充说明：MetS患儿治疗的首要目标是减重，\n\n其次是针对各组分代谢异常的治疗。本指南重点 关注问题为减重药物的循证推荐，代谢组分异常的 诊治主要参考儿童2型糖尿病、血脂异常及高血压 相关指南共识进行治疗［3，41‑42］。MetS患儿的减重治 疗，包括饮食、运动、睡眠及心理行为在内的生活行 为方式干预仍是一线治疗手段［43］。在强化生活方 式干预3~6个月后体重仍未得到控制、代谢异常未 能改善的情况下，12 周岁以上患儿可考虑选择国 际上批准的减重药物。但用药前需排除药物禁忌 及过敏，慢性吸收不良综合征、胆汁淤积的患儿禁 用奥利司他，甲状腺髓样癌或多发性内分泌腺瘤病 2型患儿及有相应家族史的患儿禁用GLP‑1受体激 动剂，青光眼、甲状腺功能亢进、2周内服用过单胺 氧化酶抑制剂的患儿禁用芬特明及托吡酯。在减 重及代谢改善方面，GLP‑1受体激动剂类药物略优 于奥利司他、芬特明及托吡酯，尤其是针对肥胖合 并糖代谢异常者，但糖代谢正常者用药过程中需警 惕低血糖情况发生。减重药物常见不良反应为消 化道不良反应，芬特明及托吡酯可能带来抑郁等精 神类不良反应风险，用于减重时需谨慎。\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile8.png)\n\n此外，纳入 3项芬特明的研究［38‑40］，其中 1项为 英国研究，另外 2 项为美国研究，均为肥胖或超重 的儿童。早期英国研究报道的芬特明使用剂量为 15 mg/d，其余研究分为中等与高剂量组，中等剂量 组为芬特明 3.75 mg/d 及托吡酯 23 mg/d，递增至芬 特明 7.50 mg/d 及托吡酯 46 mg/d；高剂量组则递增 至芬特明 15 mg/d 及托吡酯 92 mg/d。当前证据显 示，芬特明单用与芬特明联合托吡酯相较于安慰剂 均可改善肥胖儿童体重，但证据把握度不高。在代 谢改善方面，RCT研究结果显示芬特明联合托吡酯 相较于安慰剂可以降低肥胖儿童的舒张压与收缩 压。芬特明联合托吡酯可能带来的相关不良反应 包括8~12周的腹痛、便秘、克罗恩病、腹泻，其严重 程度均较低。2项研究Meta分析结果显示，芬特明 联合托吡酯相比于安慰剂不会增加头痛不良事件 的发生。此外，个别肥胖儿童在 56 周随访期间出 现精神抑郁、失眠或感觉异常。\n\n对于确诊为遗传性肥胖的 MetS 患儿，国际上 已批准黑素皮质素 4 受体激动剂司美诺肽注射剂 用于6岁及以上的肥胖儿童和成人，由基因检测证 实为前阿片黑素细胞皮质激素、前蛋白转化酶枯草 溶菌素1型和瘦素受体变异患儿的慢性体重管理。 但考虑到国内尚无法购买此类药物，在强化生活行 为方式干预无效情况下，可使用国际上获批的儿童 减重药物或胰岛素增敏剂二甲双胍。\n\n临床问题3：是 否 推 荐 MetS 患 儿 进 行 代 谢 手术？\n\n推荐意见 3：建议首先进行强化生活行为方式 干预，在强化生活行为方式干预3~6个月且采用药 物减重治疗 1 年仍不能有效控制肥胖或改善合并 症的前提下，可考虑代谢手术减重（有条件推荐，中 等把握度证据）。\n\n其他考量：证据现状显示，减重药物在短期可 以改善患者的体重指标与代谢指标，虽然也会存在\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile9.png)\n\n· 10 · 中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1\n\n实施建议：（1）儿童MetS代谢手术主要包括袖 状胃切除术（sleeve gastrectomy，SG）与Roux‑en‑Y胃 旁 路 术（Roux‑en‑Y gastric bypass，RYGB）两 种 术 式。结合现有代谢手术专家共识及指南［22，44］，MetS 患 儿 进 行 代 谢 手 术 的 适 应 证 为 ：① BMI> 32.5 kg/m2且伴有至少 2 种肥胖相关的合并症（如\n\n预，可能降低患儿 2年收缩压与舒张压水平。RCT 报道结果显示，代谢手术可降低患儿 1年及 2年的 总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水 平。但是上述证据把握度较低，未来高质量研究数 据的发表有可能改变当前的效应值。另外，两项研 究的Meta分析结果显示，相比于非手术类干预，代 谢手术有可能对患儿长期的生长发育造成一定程 度影响。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 1,
+      "score" : 0.08237828314304352
+    }, {
+      "lane" : "dense",
+      "rank" : 11,
+      "score" : 0.7102471378372001
+    }, {
+      "lane" : "rrf",
+      "rank" : 2,
+      "score" : 0.01477718771646271
+    }, {
+      "lane" : "rerank",
+      "rank" : 9,
+      "score" : 0.9936671853065491
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#23",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n11-15. DOI: 10.17476/jmbs.2023.12.1.11.\n\nDOI:10.3760/cma.j.cn112140-20240820-00590\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n[5] Brouwers MC, Kerkvliet K, Spithoff K. The AGREE reporting checklist: a tool to improve reporting of clinical practice guidelines[J]. BMJ, 2016, 352: i1152. DOI: 10.1136/bmj.i1152.\n\nweight loss in adolescents[J]. Endocr Pract, 2006, 12(1): 18-28. DOI: 10.4158/EP.12.1.18.\n\nseverely obese adolescents[J]. JAMA Pediatr, 2018, 172(5): 452-460. DOI: 10.1001/jamapediatrics.2017.5763.\n\n[81] Daskalakis M, Till H, Kiess W, et al. Roux-en-Y gastric bypass in an adolescent patient with Bardet-Biedl syndrome, a monogenic obesity disorder[J]. Obes Surg, 2010, 20(1):121-125. DOI: 10.1007/s11695-009-9915-6.\n\n收稿日期 2024-08-20 本文编辑 苗时雨\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[6] Chen Y, Yang K, Marusic A, et al. A reporting tool for practice guidelines in health care: the RIGHT statement [J]. Ann Intern Med, 2017, 166(2):128-132. DOI: 10.7326/M16-1565.\n\n[27] Chanoine JP, Richard M. Early weight loss and outcome at one year in obese adolescents treated with orlistat or placebo[J]. Int J Pediatr Obes, 2011, 6(2): 95-101. DOI: 10.3109/17477166.2010.519387.\n\n[54] Huber FA, Singhal V, Tuli S, et al. Biomechanical CT to assess bone after sleeve gastrectomy in adolescents with obesity: a prospective longitudinal study[J]. J Bone Miner Res, 2023, 38(7):933-942. DOI: 10.1002/jbmr.4784.\n\n·作者须知·\n\n引用本文：中华医学会儿科学分会内分泌遗传代谢学组，国家儿童健康与疾病临床医学研究中心，中国临床实践指南联盟. 儿童代谢综合征临床防治指南（2025）[J]. 中华儿科杂志，2025，63（1): 6-14. DOI:10.3760/cma.j.cn112140-20240820-00590.\n\n首先，共纳入6项奥利司他对比安慰剂的随机对照试验（randomized controlled trial, RCT） $ ^{[23-28]} $，样本量32~533例，研究对象均为肥胖或超重的儿童，平均BMI为31.20~41.70 kg/m $ ^{2} $。奥利司他使用剂量均为120 mg/次，频次为3次/d，对照组均为安慰剂，两组患儿均接受一定程度的生活方式干预。Meta分析结果显示，相比于安慰剂，奥利司他能够在应用3和6个月降低肥胖儿童的体重与BMI。在代谢改善方面，RCT研究结果显示奥利司他能够降低总胆固醇，甘油三酯与低密度脂蛋白胆固醇，并且可以改善短期的空腹血糖水平，但是对收缩压与舒张压没有明显改善。上述证据质量多为中等把握度。在药物安全性方面，奥利司他可能造成一定程度的消化道不良反应，如应用6个月及1年排油性粪以及粪失禁的发生风险增加，同时腹胀、腹痛的发生风险也有所增加。仅1项研究报道了1年内的严重不良事件，但事件发生数极低（11/352）。此外，2项\n\n[7] Higgins Jpt TJ, Chandler J, Cumpston M, et al. Cochrane handbook for systematic reviews of interventions[M/OL]. version 6.5.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 2,
+      "score" : 0.7369426708502456
+    }, {
+      "lane" : "rrf",
+      "rank" : 8,
+      "score" : 0.01129032258064516
+    }, {
+      "lane" : "rerank",
+      "rank" : 4,
+      "score" : 0.9968087077140808
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#28",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n## The Subspecialty Group of Endocrinologic, Hereditary and Metabolic Diseases, the Society of Pediatrics, Chinese Medical Association; National Clinical Research Center for Child Health; China Clinical Practice Guideline Alliance\nsyndrome, a monogenic obesity disorder[J]. Obes Surg, 2010, 20(1):121-125. DOI: 10.1007/s11695-009-9915-6.\n\n收稿日期 2024-08-20 本文编辑 苗时雨\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[6] Chen Y, Yang K, Marusic A, et al. A reporting tool for practice guidelines in health care: the RIGHT statement [J]. Ann Intern Med, 2017, 166(2):128-132. DOI: 10.7326/M16-1565.\n\n[27] Chanoine JP, Richard M. Early weight loss and outcome at one year in obese adolescents treated with orlistat or placebo[J]. Int J Pediatr Obes, 2011, 6(2): 95-101. DOI: 10.3109/17477166.2010.519387.\n\n[54] Huber FA, Singhal V, Tuli S, et al. Biomechanical CT to assess bone after sleeve gastrectomy in adolescents with obesity: a prospective longitudinal study[J]. J Bone Miner Res, 2023, 38(7):933-942. DOI: 10.1002/jbmr.4784.\n\n·作者须知·\n\n引用本文：中华医学会儿科学分会内分泌遗传代谢学组，国家儿童健康与疾病临床医学研究中心，中国临床实践指南联盟. 儿童代谢综合征临床防治指南（2025）[J]. 中华儿科杂志，2025，63（1): 6-14. DOI:10.3760/cma.j.cn112140-20240820-00590.\n\n首先，共纳入6项奥利司他对比安慰剂的随机对照试验（randomized controlled trial, RCT） $ ^{[23-28]} $，样本量32~533例，研究对象均为肥胖或超重的儿童，平均BMI为31.20~41.70 kg/m $ ^{2} $。奥利司他使用剂量均为120 mg/次，频次为3次/d，对照组均为安慰剂，两组患儿均接受一定程度的生活方式干预。Meta分析结果显示，相比于安慰剂，奥利司他能够在应用3和6个月降低肥胖儿童的体重与BMI。在代谢改善方面，RCT研究结果显示奥利司他能够降低总胆固醇，甘油三酯与低密度脂蛋白胆固醇，并且可以改善短期的空腹血糖水平，但是对收缩压与舒张压没有明显改善。上述证据质量多为中等把握度。在药物安全性方面，奥利司他可能造成一定程度的消化道不良反应，如应用6个月及1年排油性粪以及粪失禁的发生风险增加，同时腹胀、腹痛的发生风险也有所增加。仅1项研究报道了1年内的严重不良事件，但事件发生数极低（11/352）。此外，2项\n\n[7] Higgins Jpt TJ, Chandler J, Cumpston M, et al. Cochrane handbook for systematic reviews of interventions[M/OL]. version 6.5. Cochrane, 2024[2024-08-05]. https://training.cochrane.org/handbook.\n\n[28] Yanovski J. Safety and efficacy of Xenical in children and adolescents with obesity-related diseases[DB/OL]. Bethesda(MD): National Library of Medicine(US), 2012(2012-12-18) [2024-08-05]. https://clinicaltrials.gov/study/NCT00001723?cond=NCT00001723&rank=1.\n\n[55] Hjelmesæth J, Hertel JK, Holt AH, et al. Laparoscopic gastric bypass versus lifestyle intervention for adolescents with morbid obesity[J]. Tidsskr Norægeforen, 2020, 140(16). DOI: 10.4045/tidsskr.20.0526.\n\n关于按照中华儿科杂志双盲审稿要求处理稿件的通知\n\n[8] 戴阳丽，傅君芬，梁黎，等. 中国6省市儿童青少年代谢综合征相关腰围身高比切点值的研究[J]. 中华流行病学杂志，2014，35(8):882-885. DOI:10.3760/cma.j.issn.0254-6450.2014.08.002.\n\n[29] 吴丙美. 利拉鲁肽在12-14周岁儿童肥胖症中的应用效果[J]. 中文科技期刊数据库(全文版)医药卫生，2022(2):4.\n\n[56] Guan W, Lin S, Fu Z, et al.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 7,
+      "score" : 0.717684915479736
+    }, {
+      "lane" : "rrf",
+      "rank" : 12,
+      "score" : 0.01044776119402985
+    }, {
+      "lane" : "rerank",
+      "rank" : 2,
+      "score" : 0.997613787651062
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#4",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n（巩纯秀）；浙江大学医学院附属儿童医院（傅君芬）\n\n[17] Dong B, Wang Z, Arnold LW, et al. Simplifying the screening of abdominal adiposity in Chinese children with waist-to-height ratio[J]. Am J Hum Biol, 2016, 28(6): 945-949. DOI: 10.1002/ajhb.22894.\n\n[44] 中国医师协会外科医师分会肥胖和糖尿病外科医师委员会. 中国儿童和青少年肥胖症外科治疗指南(2019版)[J]. 中华肥胖与代谢病电子杂志, 2019, 5(1): 3-9. DOI:10.3877/cma.j.issn.2095-9605.2019.01.001.\n\n[71] De La Cruz-Muñoz N, Lopez-Mitnik G, Arheart KL, et al. Effectiveness of bariatric surgery in reducing weight and body mass index among Hispanic adolescents[J]. Obes Surg, 2013, 23(2):150-156. DOI: 10.1007/s11695-012-0730-0.\n\n通信作者：傅君芬，浙江大学医学院附属儿童医院内分泌科国家儿童健康与疾病临床医学研究中心，杭州310052，Email：fjf68@zju.edu.cn\n\n5. 证据形成方法：针对每一个临床问题，参考国际 Cochrane 标准的系统评价制作流程形成证\n\n推荐依据：共纳入12项横断面研究 $ ^{[10-21]} $，研究纳入人群均为接受中心性肥胖筛查的儿童，平均BMI为15.7~22.3 kg/m $ ^{2} $，平均WHtR为0.42~0.65，中心性肥胖患病率为11.9%~32.8%。其中7项研究以腰围的 $ P_{90} $作为中心性肥胖判断值的金标准，结果显示WHtR的灵敏度范围为84.9%~98.0%，特异度范围为74.8%~96.7%，阳性预测值范围为54.7%~73.5%，阴性预测值范围为98.3%~100.0%，受试者工作特征曲线曲线下面积的范围为0.920~0.985。WHtR的筛查界值为0.45~0.50。因此，以腰围 $ \\geq P_{90} $作为金标准时，WHtR是一个筛查效度较高的指标。此外，研究报道了腰臀比、BMI、腰围、颈围等测量指标在筛查儿童中心性肥胖的筛查效度（表1）。通过间接比较可见，WHtR的灵敏度范围优于腰臀比、颈围、BMI，与腰围基本一致，同时特异度范围相对稳定，误诊的概率较低，推荐WHtR作为中心性肥胖的重要筛查指标。\n\n补充说明：MetS患儿治疗的首要目标是减重，其次是针对各组分代谢异常的治疗。本指南重点关注问题为减重药物的循证推荐，代谢组分异常的诊治主要参考儿童2型糖尿病、血脂异常及高血压相关指南共识进行治疗 $ ^{[3,41-42]} $。MetS患儿的减重治疗，包括饮食、运动、睡眠及心理行为在内的生活行为方式干预仍是一线治疗手段 $ ^{[43]} $。在强化生活方式干预3~6个月后体重仍未得到控制、代谢异常未能改善的情况下，12周岁以上患儿可考虑选择国际上批准的减重药物。但用药前需排除药物禁忌及过敏，慢性吸收不良综合征、胆汁淤积的患儿禁用奥利司他，甲状腺髓样癌或多发性内分泌腺瘤病2型患儿及有相应家族史的患儿禁用GLP-1受体激动剂，青光眼、甲状腺功能亢进、2周内服用过单胺氧化酶抑制剂的患儿禁用芬特明及托吡酯。在减重及代谢改善方面，GLP-1受体激动剂类药物略优于奥利司他、芬特明及托吡酯，尤其是针对肥胖合并糖代谢异常者，但糖代谢正常者用药过程中需警惕低血糖情况发生。减重药物常见不良反应为消化道不良反应，芬特明及托吡酯可能带来抑郁等精神类不良反应风险，用于减重时需谨慎。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 3,
+      "score" : 0.07776907831430435
+    }, {
+      "lane" : "rerank",
+      "rank" : 16,
+      "score" : 0.9637989401817322
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#25",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n## The Subspecialty Group of Endocrinologic, Hereditary and Metabolic Diseases, the Society of Pediatrics, Chinese Medical Association; National Clinical Research Center for Child Health; China Clinical Practice Guideline Alliance\n8. 指南的审阅：文稿经过中华医学会儿科学分会内分泌遗传代谢学组内部审阅及同行外审，并由指南项目组对推荐意见进行完善修改。\n\n断，在中心性肥胖的筛查指标选择上，患儿、家长与医护人员均不存在价值偏好。选择WHtR不会带来额外的医护人员工作量或其他卫生资源消耗，也不会增加医疗成本。国内医疗机构均能够进行WHtR的测量与统计，选择WHtR有利于卫生服务的公平性，并且具有较高的可接受度与可行性。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n推荐意见3：建议首先进行强化生活行为方式干预，在强化生活行为方式干预3~6个月且采用药物减重治疗1年仍不能有效控制肥胖或改善合并症的前提下，可考虑代谢手术减重（有条件推荐，中等把握度证据）。\n\nChinese Medical Association Publishing House 版权所有 版权所有\n\n[1] Noubiap JJ, Nansseu JR, Lontchi-Yimagou E, et al. Global, regional, and country estimates of metabolic syndrome burden in children and adolescents in 2020: a systematic review and modelling analysis[J]. Lancet Child Adolesc Health, 2022, 6(3):158-170. DOI: 10.1016/S2352-4642(21)00374-6.\n\n[23] Zhi J, Moore R, Kanitra L. The effect of short-term (21-day) orlistat treatment on the physiologic balance of six selected macrominerals and microminerals in obese adolescents[J]. J Am Coll Nutr, 2003, 22(5):357-362. DOI:10.1080/07315724.2003.10719318.\n\n[50] Misra M, Singhal V, Carmine B, et al. Bone outcomes following sleeve gastrectomy in adolescents and young adults with obesity versus non-surgical controls[J]. Bone, 2020, 134:115290. DOI: 10.1016/j.bone.2020.115290.\n\n[77] López López AP, Tuli S, Lauze M, et al. Changes in hepatic fat content by ct 1 year after sleeve gastrectomy in adolescents and young adults with obesity[J]. J Clin Endocrinol Metab, 2023, 108(12): e1489-e1495. DOI: 10.1210/clinem/dgad390.\n\nCorresponding author: Fu Junfen, Department of Endocriology, Children's Hospital of Zhejiang University School of Medicine, National Clinical Research Center for Child Health, Hangzhou 310052, China, Email: fjf68@zju.edu.cn\n\n9. 指南更新计划：计划在2027年对相关证据以及卫生体系的各项相关指标进行评估，在有新研究证据的情况下予以更新。\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[2] 中华医学会儿科学分会内分泌遗传代谢学组, 中华医学会儿科学分会心血管学组, 中华医学会儿科学分会儿童保健学组, 等. 中国儿童青少年代谢综合征定义和防治建议[J]. 中华儿科杂志, 2012, 50(6): 420-422. DOI: 10.3760/cma.j.issn.0578-1310.2012.06.005.\n\n[24] Yu CC, Li AM, Chan KO, et al. Orlistat improves endothelial function in obese adolescents: a randomised trial[J]. J Paediatr Child Health, 2013, 49(11): 969-975. DOI: 10.1111/jpc.12252.\n\n[51] Manco M, Mosca A, De Peppo F, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 10,
+      "score" : 0.072150319814682
+    }, {
+      "lane" : "dense",
+      "rank" : 8,
+      "score" : 0.7124298214912466
+    }, {
+      "lane" : "rrf",
+      "rank" : 3,
+      "score" : 0.01457983193277311
+    }, {
+      "lane" : "rerank",
+      "rank" : 14,
+      "score" : 0.9696671366691589
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#0",
+    "docId" : "ui-0dfc8404",
+    "content" : "儿童代谢综合征临床防治指南（2025）",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 4,
+      "score" : 0.7254054867577467
+    }, {
+      "lane" : "rrf",
+      "rank" : 9,
+      "score" : 0.0109375
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#25",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n## The Subspecialty Group of Endocrinologic, Hereditary and Metabolic Diseases, the Society of Pediatrics, Chinese Medical Association; National Clinical Research Center for Child Health; China Clinical Practice Guideline Alliance\n8. 指南的审阅：文稿经过中华医学会儿科学分会内分泌遗传代谢学组内部审阅及同行外审，并由指南项目组对推荐意见进行完善修改。\n\n断，在中心性肥胖的筛查指标选择上，患儿、家长与医护人员均不存在价值偏好。选择WHtR不会带来额外的医护人员工作量或其他卫生资源消耗，也不会增加医疗成本。国内医疗机构均能够进行WHtR的测量与统计，选择WHtR有利于卫生服务的公平性，并且具有较高的可接受度与可行性。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n推荐意见3：建议首先进行强化生活行为方式干预，在强化生活行为方式干预3~6个月且采用药物减重治疗1年仍不能有效控制肥胖或改善合并症的前提下，可考虑代谢手术减重（有条件推荐，中等把握度证据）。\n\nChinese Medical Association Publishing House 版权所有 版权所有\n\n[1] Noubiap JJ, Nansseu JR, Lontchi-Yimagou E, et al. Global, regional, and country estimates of metabolic syndrome burden in children and adolescents in 2020: a systematic review and modelling analysis[J]. Lancet Child Adolesc Health, 2022, 6(3):158-170. DOI: 10.1016/S2352-4642(21)00374-6.\n\n[23] Zhi J, Moore R, Kanitra L. The effect of short-term (21-day) orlistat treatment on the physiologic balance of six selected macrominerals and microminerals in obese adolescents[J]. J Am Coll Nutr, 2003, 22(5):357-362. DOI:10.1080/07315724.2003.10719318.\n\n[50] Misra M, Singhal V, Carmine B, et al. Bone outcomes following sleeve gastrectomy in adolescents and young adults with obesity versus non-surgical controls[J]. Bone, 2020, 134:115290. DOI: 10.1016/j.bone.2020.115290.\n\n[77] López López AP, Tuli S, Lauze M, et al. Changes in hepatic fat content by ct 1 year after sleeve gastrectomy in adolescents and young adults with obesity[J]. J Clin Endocrinol Metab, 2023, 108(12): e1489-e1495. DOI: 10.1210/clinem/dgad390.\n\nCorresponding author: Fu Junfen, Department of Endocriology, Children's Hospital of Zhejiang University School of Medicine, National Clinical Research Center for Child Health, Hangzhou 310052, China, Email: fjf68@zju.edu.cn\n\n9. 指南更新计划：计划在2027年对相关证据以及卫生体系的各项相关指标进行评估，在有新研究证据的情况下予以更新。\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[2] 中华医学会儿科学分会内分泌遗传代谢学组, 中华医学会儿科学分会心血管学组, 中华医学会儿科学分会儿童保健学组, 等. 中国儿童青少年代谢综合征定义和防治建议[J]. 中华儿科杂志, 2012, 50(6): 420-422. DOI: 10.3760/cma.j.issn.0578-1310.2012.06.005.\n\n[24] Yu CC, Li AM, Chan KO, et al. Orlistat improves endothelial function in obese adolescents: a randomised trial[J]. J Paediatr Child Health, 2013, 49(11): 969-975. DOI: 10.1111/jpc.12252.\n\n[51] Manco M, Mosca A, De Peppo F, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 11,
+      "score" : 0.072150319814682
+    }, {
+      "lane" : "dense",
+      "rank" : 9,
+      "score" : 0.7113684627821663
+    }, {
+      "lane" : "rrf",
+      "rank" : 4,
+      "score" : 0.01437027964890794
+    }, {
+      "lane" : "rerank",
+      "rank" : 15,
+      "score" : 0.9696671366691589
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#9",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n（巩纯秀）；浙江大学医学院附属儿童医院（傅君芬）\n\n[17] Dong B, Wang Z, Arnold LW, et al. Simplifying the screening of abdominal adiposity in Chinese children with waist-to-height ratio[J]. Am J Hum Biol, 2016, 28(6): 945-949. DOI: 10.1002/ajhb.22894.\n\n[44] 中国医师协会外科医师分会肥胖和糖尿病外科医师委员会. 中国儿童和青少年肥胖症外科治疗指南(2019版)[J]. 中华肥胖与代谢病电子杂志, 2019, 5(1): 3-9. DOI:10.3877/cma.j.issn.2095-9605.2019.01.001.\n\n[71] De La Cruz-Muñoz N, Lopez-Mitnik G, Arheart KL, et al. Effectiveness of bariatric surgery in reducing weight and body mass index among Hispanic adolescents[J]. Obes Surg, 2013, 23(2):150-156. DOI: 10.1007/s11695-012-0730-0.\n\n通信作者：傅君芬，浙江大学医学院附属儿童医院内分泌科国家儿童健康与疾病临床医学研究中心，杭州310052，Email：fjf68@zju.edu.cn\n\n5. 证据形成方法：针对每一个临床问题，参考国际 Cochrane 标准的系统评价制作流程形成证\n\n推荐依据：共纳入12项横断面研究 $ ^{[10-21]} $，研究纳入人群均为接受中心性肥胖筛查的儿童，平均BMI为15.7~22.3 kg/m $ ^{2} $，平均WHtR为0.42~0.65，中心性肥胖患病率为11.9%~32.8%。其中7项研究以腰围的 $ P_{90} $作为中心性肥胖判断值的金标准，结果显示WHtR的灵敏度范围为84.9%~98.0%，特异度范围为74.8%~96.7%，阳性预测值范围为54.7%~73.5%，阴性预测值范围为98.3%~100.0%，受试者工作特征曲线曲线下面积的范围为0.920~0.985。WHtR的筛查界值为0.45~0.50。因此，以腰围 $ \\geq P_{90} $作为金标准时，WHtR是一个筛查效度较高的指标。此外，研究报道了腰臀比、BMI、腰围、颈围等测量指标在筛查儿童中心性肥胖的筛查效度（表1）。通过间接比较可见，WHtR的灵敏度范围优于腰臀比、颈围、BMI，与腰围基本一致，同时特异度范围相对稳定，误诊的概率较低，推荐WHtR作为中心性肥胖的重要筛查指标。\n\n补充说明：MetS患儿治疗的首要目标是减重，其次是针对各组分代谢异常的治疗。本指南重点关注问题为减重药物的循证推荐，代谢组分异常的诊治主要参考儿童2型糖尿病、血脂异常及高血压相关指南共识进行治疗 $ ^{[3,41-42]} $。MetS患儿的减重治疗，包括饮食、运动、睡眠及心理行为在内的生活行为方式干预仍是一线治疗手段 $ ^{[43]} $。在强化生活方式干预3~6个月后体重仍未得到控制、代谢异常未能改善的情况下，12周岁以上患儿可考虑选择国际上批准的减重药物。但用药前需排除药物禁忌及过敏，慢性吸收不良综合征、胆汁淤积的患儿禁用奥利司他，甲状腺髓样癌或多发性内分泌腺瘤病2型患儿及有相应家族史的患儿禁用GLP-1受体激动剂，青光眼、甲状腺功能亢进、2周内服用过单胺氧化酶抑制剂的患儿禁用芬特明及托吡酯。在减重及代谢改善方面，GLP-1受体激动剂类药物略优于奥利司他、芬特明及托吡酯，尤其是针对肥胖合并糖代谢异常者，但糖代谢正常者用药过程中需警惕低血糖情况发生。减重药物常见不良反应为消化道不良反应，芬特明及托吡酯可能带来抑郁等精神类不良反应风险，用于减重时需谨慎。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 4,
+      "score" : 0.07776907831430435
+    }, {
+      "lane" : "rerank",
+      "rank" : 18,
+      "score" : 0.944383442401886
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#20",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n[22] Styne DM, Arslanian SA, Connor EL, et al. Pediatric obesity-assessment, treatment, and prevention: an endocrine society clinical practice guideline[J]. J Clin Endocrinol Metab, 2017, 102(3):709-757. DOI: 10.1210/jc.2016-2573.\n\n[49] Olbers T, Beamish AJ, Gronowitz E, et al. Laparoscopic Roux-en-Y gastric bypass in adolescents with severe obesity (AMOS): a prospective, 5-year, Swedish nationwide study[J]. Lancet Diabetes Endocrinol, 2017, 5(3):174-183. DOI: 10.1016/S2213-8587(16)30424-7.\n\n[76] Mitchell DM, Singhal V, Animashaun A, et al. Skeletal effects of sleeve gastrectomy in adolescents and young adults: a 2-year longitudinal study[J]. J Clin Endocrinol Metab, 2023, 108(4): 847-857. DOI: 10.1210/clinem/dgac634.\n\n8. 指南的审阅：文稿经过中华医学会儿科学分会内分泌遗传代谢学组内部审阅及同行外审，并由指南项目组对推荐意见进行完善修改。\n\n断，在中心性肥胖的筛查指标选择上，患儿、家长与医护人员均不存在价值偏好。选择WHtR不会带来额外的医护人员工作量或其他卫生资源消耗，也不会增加医疗成本。国内医疗机构均能够进行WHtR的测量与统计，选择WHtR有利于卫生服务的公平性，并且具有较高的可接受度与可行性。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n推荐意见3：建议首先进行强化生活行为方式干预，在强化生活行为方式干预3~6个月且采用药物减重治疗1年仍不能有效控制肥胖或改善合并症的前提下，可考虑代谢手术减重（有条件推荐，中等把握度证据）。\n\nChinese Medical Association Publishing House 版权所有 版权所有\n\n[1] Noubiap JJ, Nansseu JR, Lontchi-Yimagou E, et al. Global, regional, and country estimates of metabolic syndrome burden in children and adolescents in 2020: a systematic review and modelling analysis[J]. Lancet Child Adolesc Health, 2022, 6(3):158-170. DOI: 10.1016/S2352-4642(21)00374-6.\n\n[23] Zhi J, Moore R, Kanitra L. The effect of short-term (21-day) orlistat treatment on the physiologic balance of six selected macrominerals and microminerals in obese adolescents[J]. J Am Coll Nutr, 2003, 22(5):357-362. DOI:10.1080/07315724.2003.10719318.\n\n[50] Misra M, Singhal V, Carmine B, et al. Bone outcomes following sleeve gastrectomy in adolescents and young adults with obesity versus non-surgical controls[J]. Bone, 2020, 134:115290. DOI: 10.1016/j.bone.2020.115290.\n\n[77] López López AP, Tuli S, Lauze M, et al. Changes in hepatic fat content by ct 1 year after sleeve gastrectomy in adolescents and young adults with obesity[J]. J Clin Endocrinol Metab, 2023, 108(12): e1489-e1495. DOI: 10.1210/clinem/dgad390.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 18,
+      "score" : 0.06996230036020279
+    }, {
+      "lane" : "dense",
+      "rank" : 16,
+      "score" : 0.7061220407486012
+    }, {
+      "lane" : "rrf",
+      "rank" : 5,
+      "score" : 0.01305668016194332
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#21",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n115290. DOI: 10.1016/j.bone.2020.115290.\n\n[77] López López AP, Tuli S, Lauze M, et al. Changes in hepatic fat content by ct 1 year after sleeve gastrectomy in adolescents and young adults with obesity[J]. J Clin Endocrinol Metab, 2023, 108(12): e1489-e1495. DOI: 10.1210/clinem/dgad390.\n\nCorresponding author: Fu Junfen, Department of Endocriology, Children's Hospital of Zhejiang University School of Medicine, National Clinical Research Center for Child Health, Hangzhou 310052, China, Email: fjf68@zju.edu.cn\n\n9. 指南更新计划：计划在2027年对相关证据以及卫生体系的各项相关指标进行评估，在有新研究证据的情况下予以更新。\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[2] 中华医学会儿科学分会内分泌遗传代谢学组, 中华医学会儿科学分会心血管学组, 中华医学会儿科学分会儿童保健学组, 等. 中国儿童青少年代谢综合征定义和防治建议[J]. 中华儿科杂志, 2012, 50(6): 420-422. DOI: 10.3760/cma.j.issn.0578-1310.2012.06.005.\n\n[24] Yu CC, Li AM, Chan KO, et al. Orlistat improves endothelial function in obese adolescents: a randomised trial[J]. J Paediatr Child Health, 2013, 49(11): 969-975. DOI: 10.1111/jpc.12252.\n\n[51] Manco M, Mosca A, De Peppo F, et al. The benefit of sleeve gastrectomy in obese adolescents on nonalcoholic steatohepatitis and hepatic fibrosis[J]. J Pediatr, 2017, 180:31-37.e2. DOI: 10.1016/j.jpeds.2016.08.101.\n\n[78] Nimmala S, Kaur S, Singhal V, et al. Changes in sex steroids and enteric peptides after sleeve gastrectomy in youth in relation to changes in bone parameters[J]. J Clin Endocrinol Metab, 2022, 107(9): e3747-e3758. DOI: 10.1210/clinem/dgac361.\n\n随着儿童肥胖的全球流行，儿童代谢综合征（metabolic syndrome, MetS）的发病率也呈现全球上升及低龄化趋势，并且儿童MetS可持续至成人，增加心血管疾病、2型糖尿病及死亡发生风险 $ ^{[1]} $。儿童MetS是以中心性肥胖、高血糖、高血压及血脂异常等集结发病为特征的一种临床症候群，尚缺乏全球统一诊断标准。中华医学会儿科学分会内分泌遗传代谢学组专家在2012年参考2007版国际糖尿病联盟MetS定义的基础上制订了我国儿童MetS的诊断标准 $ ^{[2]} $：<10岁儿童的生理特征处于快速变化中，不宜轻易诊断MetS。≥10岁MetS患儿的必要诊断标准为中心性肥胖（腰围≥同年龄同性别 $ P_{90} $），且至少具备下列2项：（1）高血糖包括空腹血糖受损（5.6~6.9 mmol/L）、糖耐量受损（口服葡萄糖耐量试验或餐后2 h血糖≥7.8 mmol/L但<11.1 mmol/L）、2型糖尿病；（2）高血压（收缩压≥同年龄同性别 $ P_{95} $或舒张压≥同年龄同性别 $ P_{95} $)}^{[3]}；(3)高密度脂蛋白胆固醇<1.03 mmol/L或非高密度脂蛋白胆固醇≥3.76 mmol/L；（4）甘油三酯≥1.47 mmol/L。由于MetS涉及多组分代谢异常，严重影响国民健康、增加国家疾病负担。因此，早期识别及有效干预是儿童MetS防控的关键。针对MetS患儿的早期筛查指\n\n10. 指南实施与传播：(1) 在相关学术会议中介绍和传播；(2) 有计划地在全国范围内进行推广；\n\n首先，共纳入6项奥利司他对比安慰剂的随机对照试验（randomized controlled trial, RCT） $ ^{[23-28]} $，样本量32~533例，研究对象均为肥胖或超重的儿童，平均BMI为31.20~41.70 kg/m $ ^{2} $。奥利司他使用剂量均为120 mg/次，频次为3次/d，对照组均为安慰剂，两组患儿均接受一定程度的生活方式干预。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 15,
+      "score" : 0.7065949018839073
+    }, {
+      "lane" : "rrf",
+      "rank" : 17,
+      "score" : 0.009333333333333332
+    }, {
+      "lane" : "rerank",
+      "rank" : 5,
+      "score" : 0.9958255290985107
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#0",
+    "docId" : "ui-6748ad2c",
+    "content" : "儿童代谢综合征临床防治指南（2025）",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 5,
+      "score" : 0.7249481245906292
+    }, {
+      "lane" : "rrf",
+      "rank" : 10,
+      "score" : 0.010769230769230769
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#9",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n（巩纯秀）；浙江大学医学院附属儿童医院（傅君芬）\n\n[17] Dong B, Wang Z, Arnold LW, et al. Simplifying the screening of abdominal adiposity in Chinese children with waist-to-height ratio[J]. Am J Hum Biol, 2016, 28(6): 945-949. DOI: 10.1002/ajhb.22894.\n\n[44] 中国医师协会外科医师分会肥胖和糖尿病外科医师委员会. 中国儿童和青少年肥胖症外科治疗指南(2019版)[J]. 中华肥胖与代谢病电子杂志, 2019, 5(1): 3-9. DOI:10.3877/cma.j.issn.2095-9605.2019.01.001.\n\n[71] De La Cruz-Muñoz N, Lopez-Mitnik G, Arheart KL, et al. Effectiveness of bariatric surgery in reducing weight and body mass index among Hispanic adolescents[J]. Obes Surg, 2013, 23(2):150-156. DOI: 10.1007/s11695-012-0730-0.\n\n通信作者：傅君芬，浙江大学医学院附属儿童医院内分泌科国家儿童健康与疾病临床医学研究中心，杭州310052，Email：fjf68@zju.edu.cn\n\n5. 证据形成方法：针对每一个临床问题，参考国际 Cochrane 标准的系统评价制作流程形成证\n\n推荐依据：共纳入12项横断面研究 $ ^{[10-21]} $，研究纳入人群均为接受中心性肥胖筛查的儿童，平均BMI为15.7~22.3 kg/m $ ^{2} $，平均WHtR为0.42~0.65，中心性肥胖患病率为11.9%~32.8%。其中7项研究以腰围的 $ P_{90} $作为中心性肥胖判断值的金标准，结果显示WHtR的灵敏度范围为84.9%~98.0%，特异度范围为74.8%~96.7%，阳性预测值范围为54.7%~73.5%，阴性预测值范围为98.3%~100.0%，受试者工作特征曲线曲线下面积的范围为0.920~0.985。WHtR的筛查界值为0.45~0.50。因此，以腰围 $ \\geq P_{90} $作为金标准时，WHtR是一个筛查效度较高的指标。此外，研究报道了腰臀比、BMI、腰围、颈围等测量指标在筛查儿童中心性肥胖的筛查效度（表1）。通过间接比较可见，WHtR的灵敏度范围优于腰臀比、颈围、BMI，与腰围基本一致，同时特异度范围相对稳定，误诊的概率较低，推荐WHtR作为中心性肥胖的重要筛查指标。\n\n补充说明：MetS患儿治疗的首要目标是减重，其次是针对各组分代谢异常的治疗。本指南重点关注问题为减重药物的循证推荐，代谢组分异常的诊治主要参考儿童2型糖尿病、血脂异常及高血压相关指南共识进行治疗 $ ^{[3,41-42]} $。MetS患儿的减重治疗，包括饮食、运动、睡眠及心理行为在内的生活行为方式干预仍是一线治疗手段 $ ^{[43]} $。在强化生活方式干预3~6个月后体重仍未得到控制、代谢异常未能改善的情况下，12周岁以上患儿可考虑选择国际上批准的减重药物。但用药前需排除药物禁忌及过敏，慢性吸收不良综合征、胆汁淤积的患儿禁用奥利司他，甲状腺髓样癌或多发性内分泌腺瘤病2型患儿及有相应家族史的患儿禁用GLP-1受体激动剂，青光眼、甲状腺功能亢进、2周内服用过单胺氧化酶抑制剂的患儿禁用芬特明及托吡酯。在减重及代谢改善方面，GLP-1受体激动剂类药物略优于奥利司他、芬特明及托吡酯，尤其是针对肥胖合并糖代谢异常者，但糖代谢正常者用药过程中需警惕低血糖情况发生。减重药物常见不良反应为消化道不良反应，芬特明及托吡酯可能带来抑郁等精神类不良反应风险，用于减重时需谨慎。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 5,
+      "score" : 0.07776907831430435
+    }, {
+      "lane" : "rerank",
+      "rank" : 19,
+      "score" : 0.944383442401886
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#20",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n[22] Styne DM, Arslanian SA, Connor EL, et al. Pediatric obesity-assessment, treatment, and prevention: an endocrine society clinical practice guideline[J]. J Clin Endocrinol Metab, 2017, 102(3):709-757. DOI: 10.1210/jc.2016-2573.\n\n[49] Olbers T, Beamish AJ, Gronowitz E, et al. Laparoscopic Roux-en-Y gastric bypass in adolescents with severe obesity (AMOS): a prospective, 5-year, Swedish nationwide study[J]. Lancet Diabetes Endocrinol, 2017, 5(3):174-183. DOI: 10.1016/S2213-8587(16)30424-7.\n\n[76] Mitchell DM, Singhal V, Animashaun A, et al. Skeletal effects of sleeve gastrectomy in adolescents and young adults: a 2-year longitudinal study[J]. J Clin Endocrinol Metab, 2023, 108(4): 847-857. DOI: 10.1210/clinem/dgac634.\n\n8. 指南的审阅：文稿经过中华医学会儿科学分会内分泌遗传代谢学组内部审阅及同行外审，并由指南项目组对推荐意见进行完善修改。\n\n断，在中心性肥胖的筛查指标选择上，患儿、家长与医护人员均不存在价值偏好。选择WHtR不会带来额外的医护人员工作量或其他卫生资源消耗，也不会增加医疗成本。国内医疗机构均能够进行WHtR的测量与统计，选择WHtR有利于卫生服务的公平性，并且具有较高的可接受度与可行性。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n推荐意见3：建议首先进行强化生活行为方式干预，在强化生活行为方式干预3~6个月且采用药物减重治疗1年仍不能有效控制肥胖或改善合并症的前提下，可考虑代谢手术减重（有条件推荐，中等把握度证据）。\n\nChinese Medical Association Publishing House 版权所有 版权所有\n\n[1] Noubiap JJ, Nansseu JR, Lontchi-Yimagou E, et al. Global, regional, and country estimates of metabolic syndrome burden in children and adolescents in 2020: a systematic review and modelling analysis[J]. Lancet Child Adolesc Health, 2022, 6(3):158-170. DOI: 10.1016/S2352-4642(21)00374-6.\n\n[23] Zhi J, Moore R, Kanitra L. The effect of short-term (21-day) orlistat treatment on the physiologic balance of six selected macrominerals and microminerals in obese adolescents[J]. J Am Coll Nutr, 2003, 22(5):357-362. DOI:10.1080/07315724.2003.10719318.\n\n[50] Misra M, Singhal V, Carmine B, et al. Bone outcomes following sleeve gastrectomy in adolescents and young adults with obesity versus non-surgical controls[J]. Bone, 2020, 134:115290. DOI: 10.1016/j.bone.2020.115290.\n\n[77] López López AP, Tuli S, Lauze M, et al. Changes in hepatic fat content by ct 1 year after sleeve gastrectomy in adolescents and young adults with obesity[J]. J Clin Endocrinol Metab, 2023, 108(12): e1489-e1495. DOI: 10.1210/clinem/dgad390.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 19,
+      "score" : 0.06996230036020279
+    }, {
+      "lane" : "dense",
+      "rank" : 17,
+      "score" : 0.7060766991331173
+    }, {
+      "lane" : "rrf",
+      "rank" : 6,
+      "score" : 0.01288837744533947
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#21",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n115290. DOI: 10.1016/j.bone.2020.115290.\n\n[77] López López AP, Tuli S, Lauze M, et al. Changes in hepatic fat content by ct 1 year after sleeve gastrectomy in adolescents and young adults with obesity[J]. J Clin Endocrinol Metab, 2023, 108(12): e1489-e1495. DOI: 10.1210/clinem/dgad390.\n\nCorresponding author: Fu Junfen, Department of Endocriology, Children's Hospital of Zhejiang University School of Medicine, National Clinical Research Center for Child Health, Hangzhou 310052, China, Email: fjf68@zju.edu.cn\n\n9. 指南更新计划：计划在2027年对相关证据以及卫生体系的各项相关指标进行评估，在有新研究证据的情况下予以更新。\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[2] 中华医学会儿科学分会内分泌遗传代谢学组, 中华医学会儿科学分会心血管学组, 中华医学会儿科学分会儿童保健学组, 等. 中国儿童青少年代谢综合征定义和防治建议[J]. 中华儿科杂志, 2012, 50(6): 420-422. DOI: 10.3760/cma.j.issn.0578-1310.2012.06.005.\n\n[24] Yu CC, Li AM, Chan KO, et al. Orlistat improves endothelial function in obese adolescents: a randomised trial[J]. J Paediatr Child Health, 2013, 49(11): 969-975. DOI: 10.1111/jpc.12252.\n\n[51] Manco M, Mosca A, De Peppo F, et al. The benefit of sleeve gastrectomy in obese adolescents on nonalcoholic steatohepatitis and hepatic fibrosis[J]. J Pediatr, 2017, 180:31-37.e2. DOI: 10.1016/j.jpeds.2016.08.101.\n\n[78] Nimmala S, Kaur S, Singhal V, et al. Changes in sex steroids and enteric peptides after sleeve gastrectomy in youth in relation to changes in bone parameters[J]. J Clin Endocrinol Metab, 2022, 107(9): e3747-e3758. DOI: 10.1210/clinem/dgac361.\n\n随着儿童肥胖的全球流行，儿童代谢综合征（metabolic syndrome, MetS）的发病率也呈现全球上升及低龄化趋势，并且儿童MetS可持续至成人，增加心血管疾病、2型糖尿病及死亡发生风险 $ ^{[1]} $。儿童MetS是以中心性肥胖、高血糖、高血压及血脂异常等集结发病为特征的一种临床症候群，尚缺乏全球统一诊断标准。中华医学会儿科学分会内分泌遗传代谢学组专家在2012年参考2007版国际糖尿病联盟MetS定义的基础上制订了我国儿童MetS的诊断标准 $ ^{[2]} $：<10岁儿童的生理特征处于快速变化中，不宜轻易诊断MetS。≥10岁MetS患儿的必要诊断标准为中心性肥胖（腰围≥同年龄同性别 $ P_{90} $），且至少具备下列2项：（1）高血糖包括空腹血糖受损（5.6~6.9 mmol/L）、糖耐量受损（口服葡萄糖耐量试验或餐后2 h血糖≥7.8 mmol/L但<11.1 mmol/L）、2型糖尿病；（2）高血压（收缩压≥同年龄同性别 $ P_{95} $或舒张压≥同年龄同性别 $ P_{95} $)}^{[3]}；(3)高密度脂蛋白胆固醇<1.03 mmol/L或非高密度脂蛋白胆固醇≥3.76 mmol/L；（4）甘油三酯≥1.47 mmol/L。由于MetS涉及多组分代谢异常，严重影响国民健康、增加国家疾病负担。因此，早期识别及有效干预是儿童MetS防控的关键。针对MetS患儿的早期筛查指\n\n10. 指南实施与传播：(1) 在相关学术会议中介绍和传播；(2) 有计划地在全国范围内进行推广；\n\n首先，共纳入6项奥利司他对比安慰剂的随机对照试验（randomized controlled trial, RCT） $ ^{[23-28]} $，样本量32~533例，研究对象均为肥胖或超重的儿童，平均BMI为31.20~41.70 kg/m $ ^{2} $。奥利司他使用剂量均为120 mg/次，频次为3次/d，对照组均为安慰剂，两组患儿均接受一定程度的生活方式干预。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 18,
+      "score" : 0.7056014117240077
+    }, {
+      "lane" : "rrf",
+      "rank" : 18,
+      "score" : 0.008974358974358974
+    }, {
+      "lane" : "rerank",
+      "rank" : 6,
+      "score" : 0.9958255290985107
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#4",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n（巩纯秀）；浙江大学医学院附属儿童医院（傅君芬）\n\n[17] Dong B, Wang Z, Arnold LW, et al. Simplifying the screening of abdominal adiposity in Chinese children with waist-to-height ratio[J]. Am J Hum Biol, 2016, 28(6): 945-949. DOI: 10.1002/ajhb.22894.\n\n[44] 中国医师协会外科医师分会肥胖和糖尿病外科医师委员会. 中国儿童和青少年肥胖症外科治疗指南(2019版)[J]. 中华肥胖与代谢病电子杂志, 2019, 5(1): 3-9. DOI:10.3877/cma.j.issn.2095-9605.2019.01.001.\n\n[71] De La Cruz-Muñoz N, Lopez-Mitnik G, Arheart KL, et al. Effectiveness of bariatric surgery in reducing weight and body mass index among Hispanic adolescents[J]. Obes Surg, 2013, 23(2):150-156. DOI: 10.1007/s11695-012-0730-0.\n\n通信作者：傅君芬，浙江大学医学院附属儿童医院内分泌科国家儿童健康与疾病临床医学研究中心，杭州310052，Email：fjf68@zju.edu.cn\n\n5. 证据形成方法：针对每一个临床问题，参考国际 Cochrane 标准的系统评价制作流程形成证\n\n推荐依据：共纳入12项横断面研究 $ ^{[10-21]} $，研究纳入人群均为接受中心性肥胖筛查的儿童，平均BMI为15.7~22.3 kg/m $ ^{2} $，平均WHtR为0.42~0.65，中心性肥胖患病率为11.9%~32.8%。其中7项研究以腰围的 $ P_{90} $作为中心性肥胖判断值的金标准，结果显示WHtR的灵敏度范围为84.9%~98.0%，特异度范围为74.8%~96.7%，阳性预测值范围为54.7%~73.5%，阴性预测值范围为98.3%~100.0%，受试者工作特征曲线曲线下面积的范围为0.920~0.985。WHtR的筛查界值为0.45~0.50。因此，以腰围 $ \\geq P_{90} $作为金标准时，WHtR是一个筛查效度较高的指标。此外，研究报道了腰臀比、BMI、腰围、颈围等测量指标在筛查儿童中心性肥胖的筛查效度（表1）。通过间接比较可见，WHtR的灵敏度范围优于腰臀比、颈围、BMI，与腰围基本一致，同时特异度范围相对稳定，误诊的概率较低，推荐WHtR作为中心性肥胖的重要筛查指标。\n\n补充说明：MetS患儿治疗的首要目标是减重，其次是针对各组分代谢异常的治疗。本指南重点关注问题为减重药物的循证推荐，代谢组分异常的诊治主要参考儿童2型糖尿病、血脂异常及高血压相关指南共识进行治疗 $ ^{[3,41-42]} $。MetS患儿的减重治疗，包括饮食、运动、睡眠及心理行为在内的生活行为方式干预仍是一线治疗手段 $ ^{[43]} $。在强化生活方式干预3~6个月后体重仍未得到控制、代谢异常未能改善的情况下，12周岁以上患儿可考虑选择国际上批准的减重药物。但用药前需排除药物禁忌及过敏，慢性吸收不良综合征、胆汁淤积的患儿禁用奥利司他，甲状腺髓样癌或多发性内分泌腺瘤病2型患儿及有相应家族史的患儿禁用GLP-1受体激动剂，青光眼、甲状腺功能亢进、2周内服用过单胺氧化酶抑制剂的患儿禁用芬特明及托吡酯。在减重及代谢改善方面，GLP-1受体激动剂类药物略优于奥利司他、芬特明及托吡酯，尤其是针对肥胖合并糖代谢异常者，但糖代谢正常者用药过程中需警惕低血糖情况发生。减重药物常见不良反应为消化道不良反应，芬特明及托吡酯可能带来抑郁等精神类不良反应风险，用于减重时需谨慎。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 6,
+      "score" : 0.07776907831430435
+    }, {
+      "lane" : "rerank",
+      "rank" : 17,
+      "score" : 0.9637989401817322
+    } ]
+  }, {
+    "chunkId" : "ui-95ea6697#5",
+    "docId" : "ui-95ea6697",
+    "content" : "## · 6 ·\n## ·标准·方案·指南·\n## 儿童代谢综合征临床防治指南（2025）\n## Clinical practice guideline for the screening and treatment of pediatric metabolic syndrome\n## · 7 ·\n中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1 · 7 ·\n\n据［7］。信息检索专业人员针对每一个临床问题开 发系统性检索策略，检索的数据库包括 PubMed、 Embase、Web of Science、Cochrane Library、中国知 网、万方数据库、中国生物医学文献数据库、维普数 据库。检索时间为建库至 2023 年 12 月 25 日。由 临床专家组与方法学人员讨论并制订针对每个临 床问题的文献纳排标准和数据提取内容，由2名以 上系统评价员进行双人独立文献筛查与数据提取， 不一致处共同讨论解决，必要时由第3位方法学人 员协助解决。针对每一项纳入研究，采用国际公认 的偏倚风险评估工具进行质量评价。对于符合正 态分布的对照研究数据主要通过RevMan 5.3软件， 采用固定效应模型进行 Meta分析。二分类结局指 标的效应值采用RR及其95%CI。连续性结局指标 的效应值采用均值差及其 95%CI。Meta 分析前分 别由临床专家与方法学人员评估不同研究间的临 床异质性与方法学异质性。对于不能开展Meta分 析的研究结果，则以文字或表格的形式进行描述性 总结。\n\n标，药物及代谢手术减重的疗效及安全性等高度关 注的话题，中华医学会儿科学分会内分泌遗传代谢 学组联合中国临床实践指南联盟、国家儿童健康与 疾病临床医学研究中心制订“儿童代谢综合征临床 防治指南（2024）”（以下简称本指南）。\n\n一、指南制订方法\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile4.png)\n\n（www.gradepro.org）形成本指南的证据概要表和“证 据到决策”框架。临床专家组成员与方法学人员在 2024 年 6 月 9 日通过网络视频会议对本指南的证 据整合结果进行了充分讨论，并结合临床实践经 验，综合考量了干预和对照措施的利弊平衡、患者 价值偏好、医疗资源的消耗、成本效益以及卫生服 务的公平性、可接受度、可行性等方面，通过线上投 票形成本指南的初步推荐意见及反馈，经过学组专 家的审阅与讨论修改，最终达成共识。临床专家组 在做出强推荐时，使用“推荐”；做出弱推荐或者有 条件推荐时，则使用“建议”。\n\n家组讨论后最终确定本指南的3个临床问题，同时 确定临床问题 1 的关键结局指标为筛查指标的灵 敏度、特异度、阳性预测值与阴性预测值；临床问题\n\n2和3的关键疗效结局指标为减重效果［包括体重、 体质指数（body mass index，BMI）、体成分的改善］ 与代谢改善效果（包括血压、血脂、血糖方面的改 善），关键安全性指标包括药物不良反应、手术不良 反应等。\n\n5. 证据形成方法：针对每一个临床问题，参考 国际 Cochrane 标准的系统评价制作流程形成证\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile5.png)\n\n绍和传播；（2）有计划地在全国范围内进行推广；\n\n· 8 · 中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1\n\n（3）指南项目组成员将撰写与本指南相关的文章在 期刊上发表；（4）了解指南的应用与传播情况，评价 本指南实施后对实际临床决策的影响。\n\n断，在中心性肥胖的筛查指标选择上，患儿、家长与 医护人员均不存在价值偏好。选择 WHtR 不会带 来额外的医护人员工作量或其他卫生资源消耗，也 不会增加医疗成本。国内医疗机构均能够进行 WHtR 的测量与统计，选择 WHtR 有利于卫生服务 的公平性，并且具有较高的可接受度与可行性。\n\n二、临床问题与推荐意见 临床问题1：是 否 推 荐 使 用 腰 围 身 高 比\n\n（waist‑to‑height ratio，WHtR）作为儿童中心性肥胖 的关键筛查指标？\n\n临床问题 2：相比于生活方式干预，是否推荐 给予MetS患儿减重药物治疗方案？\n\n推荐意见 1：推荐将 WHtR 作为儿童中心性肥 胖的关键筛查指标（强推荐，低把握度证据）。\n\n推荐意见 2：在强化生活方式干预 3~6 个月后 仍不能有效控制 BMI上升或改善代谢合并症的情 况下，建议 12周岁以上 MetS 患儿可考虑进行药物 减重治疗。建议不要在超重儿童中使用减重药物\n\n实施建议：（1）中心性肥胖儿童心脑血管等代 谢风险更高，建议肥胖儿童常规筛查是否为中心性 肥胖。中心性肥胖诊断金标准是腰围≥同年龄同性 别儿童 P\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile6.png)\n\n（有条件推荐，中等把握度证据）。\n\n，为方便临床应用，建议可通过测量腰 围、身高，计算 WHtR 作为中心性肥胖的关键筛查 指标，并将女童 WHtR≥0.46；男童<10 岁者 WHtR≥ 0.46，≥10 岁者 WHtR≥0.48 作为儿童中心性肥胖的 切割值［8‑9］。（2）中心性肥胖是儿童MetS诊断的必要 条件，建议所有经WHtR筛查阳性的肥胖儿童进行 MetS相关组分筛查。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需 在强化生活方式干预的同时，并在具有减重药物使 用经验的临床医生进行评估后，可选择获得监管部 门批准且药品说明书中规定儿童可以应用的药物 治疗肥胖。（2）建议在使用减重药物前充分告知药 物不良反应及停药后反弹情况，减重药物从小剂量 开始，足量减重药物治疗 12 周后，BMI 或 BMI‑Z 评 分下降未超过 4%，临床医生应停止用药并重新评 估患者情况［22］。",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 7,
+      "score" : 0.07370464503765106
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#17",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\nsleeve gastrectomy in adolescents and young adults[J]. Osteoporos Int, 2024, 35(2): 285-291. DOI: 10.1007/s00198-023-06941-1.\n\nClinical practice guideline for the screening and treatment of pediatric metabolic syndrome (2025)\n\n7. 推荐意见形成：使用指南在线开发工具（www.gradepro.org）形成本指南的证据概要表和“证据到决策”框架。临床专家组成员与方法学人员在2024年6月9日通过网络视频会议对本指南的证据整合结果进行了充分讨论，并结合临床实践经验，综合考量了干预和对照措施的利弊平衡、患者价值偏好、医疗资源的消耗、成本效益以及卫生服务的公平性、可接受度、可行性等方面，通过线上投票形成本指南的初步推荐意见及反馈，经过学组专家的审阅与讨论修改，最终达成共识。临床专家组在做出强推荐时，使用“推荐”；做出弱推荐或者有条件推荐时，则使用“建议”。\n\n律军苗李金架志社\n\n## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n推荐意见2：在强化生活方式干预3~6个月后仍不能有效控制BMI上升或改善代谢合并症的情况下，建议12周岁以上MetS患儿可考虑进行药物减重治疗。建议不要在超重儿童中使用减重药物（有条件推荐，中等把握度证据）。\n\n## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n临床问题3:是否推荐MetS患儿进行代谢手术?\n\n[22] Styne DM, Arslanian SA, Connor EL, et al. Pediatric obesity-assessment, treatment, and prevention: an endocrine society clinical practice guideline[J]. J Clin Endocrinol Metab, 2017, 102(3):709-757. DOI: 10.1210/jc.2016-2573.\n\n[49] Olbers T, Beamish AJ, Gronowitz E, et al. Laparoscopic Roux-en-Y gastric bypass in adolescents with severe obesity (AMOS): a prospective, 5-year, Swedish nationwide study[J]. Lancet Diabetes Endocrinol, 2017, 5(3):174-183. DOI: 10.1016/S2213-8587(16)30424-7.\n\n[76] Mitchell DM, Singhal V, Animashaun A, et al. Skeletal effects of sleeve gastrectomy in adolescents and young adults: a 2-year longitudinal study[J]. J Clin Endocrinol Metab, 2023, 108(4): 847-857. DOI: 10.1210/clinem/dgac634.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 8,
+      "score" : 0.07218562811613083
+    } ]
+  }, {
+    "chunkId" : "ui-95ea6697#6",
+    "docId" : "ui-95ea6697",
+    "content" : "## · 6 ·\n## ·标准·方案·指南·\n## 儿童代谢综合征临床防治指南（2025）\n## Clinical practice guideline for the screening and treatment of pediatric metabolic syndrome\n## · 7 ·\n作为儿童中心性肥胖的 切割值［8‑9］。（2）中心性肥胖是儿童MetS诊断的必要 条件，建议所有经WHtR筛查阳性的肥胖儿童进行 MetS相关组分筛查。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需 在强化生活方式干预的同时，并在具有减重药物使 用经验的临床医生进行评估后，可选择获得监管部 门批准且药品说明书中规定儿童可以应用的药物 治疗肥胖。（2）建议在使用减重药物前充分告知药 物不良反应及停药后反弹情况，减重药物从小剂量 开始，足量减重药物治疗 12 周后，BMI 或 BMI‑Z 评 分下降未超过 4%，临床医生应停止用药并重新评 估患者情况［22］。\n\n推荐依据：共纳入 12 项横断面研究［10‑21］，研究 纳入人群均为接受中心性肥胖筛查的儿童，平均 BMI为15.7~22.3 kg/m2，平均WHtR为0.42~0.65，中 心性肥胖患病率为11.9%~32.8%。其中7项研究以 腰围的 P\n\n推荐依据：该临床问题主要关注 3 类减重药 物，包括脂肪酶抑制剂奥利司他、胰高血糖素样 肽 1（glucagon‑like peptide‑1，GLP‑1）受体激动剂类 药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲 抑制剂芬特明联合托吡酯。\n\n作为中心性肥胖判断值的金标准，结果 显示 WHtR 的灵敏度范围为 84.9%~98.0%，特异度 范围为 74.8%~96.7%，阳性预测值范围为 54.7%~ 73.5%，阴性预测值范围为 98.3%~100.0%，受试者 工作特征曲线曲线下面积的范围为 0.920~0.985。\n\n首先，共纳入6项奥利司他对比安慰剂的随机 对照试验（randomized controlled trial，RCT）［23‑28］，样 本量32~533例，研究对象均为肥胖或超重的儿童， 平均BMI为31.20~41.70 kg/m2。奥利司他使用剂量 均为120 mg/次，频次为3次/d，对照组均为安慰剂， 两组患儿均接受一定程度的生活方式干预。Meta 分析结果显示，相比于安慰剂，奥利司他能够在应 用3和6个月降低肥胖儿童的体重与BMI。在代谢 改善方面，RCT研究结果显示奥利司他能够降低总 胆固醇，甘油三酯与低密度脂蛋白胆固醇，并且可 以改善短期的空腹血糖水平，但是对收缩压与舒张 压没有明显改善。上述证据质量多为中等把握度。 在药物安全性方面，奥利司他可能造成一定程度的 消化道不良反应，如应用 6个月及 1年排油性粪以 及粪失禁的发生风险增加，同时腹胀、腹痛的发生 风险也有所增加。仅1项研究报道了1年内的严重 不良事件，但事件发生数极低（11/352）。此外，2项\n\nWHtR 的筛查界值为 0.45~0.50。因此，以腰围≥ P\n\n作为金标准时，WHtR是一个筛查效度较高的指 标。此外，研究报道了腰臀比、BMI、腰围、颈围等 测量指标在筛查儿童中心性肥胖的筛查效度\n\n（表 1）。通过间接比较可见，WHtR 的灵敏度范围 优于腰臀比、颈围、BMI，与腰围基本一致，同时特 异度范围相对稳定，误诊的概率较低，推荐 WHtR 作为中心性肥胖的重要筛查指标。\n\n其他考量：临床专家组结合工作实践经验判\n\n表1 儿童中心性肥胖的常用筛查指标［10‑21］\n\n灵敏度（%） 84.9~98.0 66.7~78.8 78.7~97.2 84.8~98.2 61.7~78.0\n\n特异度（%） 74.8~94.6 70.6~95.5 24.2~100.0 20.2~100.0 76.0~90.4\n\n筛查指标 腰围身高比 腰臀比 体质指数 腰围 颈围\n\n曲线下面积 0.90~0.99\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile7.png)",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 19,
+      "score" : 0.7041234550402502
+    }, {
+      "lane" : "rrf",
+      "rank" : 19,
+      "score" : 0.008860759493670885
+    }, {
+      "lane" : "rerank",
+      "rank" : 8,
+      "score" : 0.9938486218452454
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#17",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\nsleeve gastrectomy in adolescents and young adults[J]. Osteoporos Int, 2024, 35(2): 285-291. DOI: 10.1007/s00198-023-06941-1.\n\nClinical practice guideline for the screening and treatment of pediatric metabolic syndrome (2025)\n\n7. 推荐意见形成：使用指南在线开发工具（www.gradepro.org）形成本指南的证据概要表和“证据到决策”框架。临床专家组成员与方法学人员在2024年6月9日通过网络视频会议对本指南的证据整合结果进行了充分讨论，并结合临床实践经验，综合考量了干预和对照措施的利弊平衡、患者价值偏好、医疗资源的消耗、成本效益以及卫生服务的公平性、可接受度、可行性等方面，通过线上投票形成本指南的初步推荐意见及反馈，经过学组专家的审阅与讨论修改，最终达成共识。临床专家组在做出强推荐时，使用“推荐”；做出弱推荐或者有条件推荐时，则使用“建议”。\n\n律军苗李金架志社\n\n## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n推荐意见2：在强化生活方式干预3~6个月后仍不能有效控制BMI上升或改善代谢合并症的情况下，建议12周岁以上MetS患儿可考虑进行药物减重治疗。建议不要在超重儿童中使用减重药物（有条件推荐，中等把握度证据）。\n\n## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n临床问题3:是否推荐MetS患儿进行代谢手术?\n\n[22] Styne DM, Arslanian SA, Connor EL, et al. Pediatric obesity-assessment, treatment, and prevention: an endocrine society clinical practice guideline[J]. J Clin Endocrinol Metab, 2017, 102(3):709-757. DOI: 10.1210/jc.2016-2573.\n\n[49] Olbers T, Beamish AJ, Gronowitz E, et al. Laparoscopic Roux-en-Y gastric bypass in adolescents with severe obesity (AMOS): a prospective, 5-year, Swedish nationwide study[J]. Lancet Diabetes Endocrinol, 2017, 5(3):174-183. DOI: 10.1016/S2213-8587(16)30424-7.\n\n[76] Mitchell DM, Singhal V, Animashaun A, et al. Skeletal effects of sleeve gastrectomy in adolescents and young adults: a 2-year longitudinal study[J]. J Clin Endocrinol Metab, 2023, 108(4): 847-857. DOI: 10.1210/clinem/dgac634.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 9,
+      "score" : 0.07218562811613083
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#6",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n其次，纳入9项关于GLP-1类药物的RCT $ ^{[29-37]} $，其中2项为中国人群，其余为国际多中心研究。样本量21~251例，均为肥胖或超重的儿童，平均BMI为24.67~40.20 kg/m $ ^{2} $。司美格鲁肽的使用剂量为每周2.4 mg，利拉鲁肽的使用剂量为0.3或0.6 mg/d逐步递增为1.2、1.8、2.4、3.0 mg/d，对照组均为安慰剂，在GLP-1药物与安慰剂以外两组患儿均接受了饮食控制、体育锻炼以及生活习惯的调整。Meta分析结果显示，相比于安慰剂，GLP-1药物持续用药1年平均可降低肥胖儿童体重3.28 kg、BMI 1.22 kg/m $ ^{2} $。在代谢改善方面，GLP-1药物可以降低舒张压、收缩压、低总胆固醇、低密度脂蛋白胆固醇与甘油三酯水平。Meta分析结果显示，GLP-1药物相比于安慰剂可改善肥胖儿童的空腹血糖水平以及糖化血红蛋白。在长期随访（56~68周）的结果中，GLP-1类药物可能会造成消化道不良反应，包括便秘、恶心、呕吐、腹痛等，个例出现了严重的腹痛、呕吐、胃炎。3项研究报道GLP-1类药物可能会增加短期和长期的低血糖事件的发生风险。Meta分析结果显示，GLP-1药物相比于安慰剂，对神经系统不良事件或头痛无影响，但可能增加头晕的发生风险。此外仅1例患儿在68周随访期内出现了严重的精神抑郁不良事件。\n\n推荐依据：该临床问题下主要关注SG与RYGB两种术式的疗效与安全性，共纳入1项RCT与30项队列研究。18项研究对比了接受SG或RYGB相较于接受非手术干预的疗效与安全性 $ ^{[45-61]} $，纳入文献的样本量30~390例，纳入人群均为符合手术指征的儿童，接受SG或RYGB的患儿平均BMI范围为41.7~56.5 kg/m $ ^{2} $。Meta分析结果显示，在减重效果方面，相比于非手术类干预，代谢手术在1、2、5年均可显著降低患儿体重与BMI，并且可以降低1和2年的体脂质量。在代谢改善方面，1项研究报道显示，代谢手术相比于非手术干\n\n其他考量：代谢手术可以在短期带来最明显的减重效果，但大多数术式属于有创干预，存在手术不良反应的风险，同时医疗花费较高，因此临床专家组综合考量后认为对于生活方式干预以及减重药物干预失败的患儿，或者是遗传性肥胖的患儿，接受代谢手术利大于弊。国内规模较小的医疗机构可能不具备实施代谢手术的多学科团队，因此代谢手术相比于非手术类干预，可接受度和可行性稍差，对卫生服务公平性略有影响。暂无证据表明代谢手术对于减重和代谢效果的长期保持效果，以及是否会节省患儿家庭的医疗花费或医疗机构的卫生资源投入。\n\n[14] Carvalho MSN, Salvador EP, Navarro RG, et al. Accuracy of anthropometric indices in predicting excess abdominal adiposity among ten to eighteen-year-old adolescents[J]. J Exerc Physiol Online, 2018, 21(4): 112-122.\n\n[41] 中华医学会儿科学分会内分泌遗传代谢学组. 儿童青少年2型糖尿病诊治中国专家共识[J]. 中华儿科杂志, 2017, 55(6): 404-410. DOI: 10.3760/cma.j.issn.0578-1310.2017.06.002.\n\n[68] Lennerz BS, Wabitsch M, Lippert H, et al. Bariatric surgery in adolescents and young adults--safety and effectiveness in a cohort of 345 patients[J]. Int J Obes (Lond), 2014, 38(3):334-340. DOI: 10.1038/ijo.2013.182.\n\n中华医学会儿科学分会内分泌遗传代谢学组\n\n1. 概述：本指南制订时间为2023年12月至2024年7月，由中国临床实践指南联盟提供方法学引导以及证据整合工作的支持。本指南遵循国际循证临床实践指南制订标准 $ ^{[4]} $，使用证据推荐分级的评估、制订与评价（grading of recommendations, assessment, development, and evaluations, GRADE）方法进行证据质量评估，并根据证据现状及其他考虑因素形成每个临床问题的推荐意见与实施建议。制订本指南的临床专家组成员的遴选、组成以及利益冲突管理，均按照中国研究型医院学会的政策和程序执行。本指南的制订过程主要参考指南研究和评估工具评价标准 $ ^{[5]} $，遵循国际实践指南报告规范清单 $ ^{[6]} $。本指南在国际指南协作网注册，可登录网站（https://guidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 13,
+      "score" : 0.7079765585667949
+    }, {
+      "lane" : "rrf",
+      "rank" : 15,
+      "score" : 0.00958904109589041
+    }, {
+      "lane" : "rerank",
+      "rank" : 10,
+      "score" : 0.9807400703430176
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#27",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n## The Subspecialty Group of Endocrinologic, Hereditary and Metabolic Diseases, the Society of Pediatrics, Chinese Medical Association; National Clinical Research Center for Child Health; China Clinical Practice Guideline Alliance\nPediatr, 2004, 163(12):738-741. DOI: 10.1007/s00431-004-1534-6.\n\n[52] Lawson ML, Kirk S, Mitchell T, et al. One-year outcomes of Roux-en-Y gastric bypass for morbidly obese adolescents: a multicenter study from the Pediatric Bariatric Study Group[J]. J Pediatr Surg, 2006, 41(1): 137-143. DOI: 10.1016/j.jpedsurg.2005.10.017.\n\n[79] Wolfe G, Salehi V, Browne A, et al. Metabolic and bariatric surgery for obesity in Prader Willi syndrome: systematic review and meta-analysis[J]. Surg Obes Relat Dis, 2023, 19(8):907-915. DOI: 10.1016/j.soard.2023.01.017.\n\nChinese Medical Association Publishing House 版权归作者所有 版权归作者所有 版权归作者所有\n\n[4] Schünemann F, Meerpohl JJ, Schwingshackl L, et al. Guidelines 2.0: systematic development of a comprehensive checklist for a successful guideline enterprise[J]. Z Evid Fortbild Qual Gesundhwes, 2021, 163:76-84. DOI: 10.1016/j.zefq.2021.01.009.\n\n[26] Maahs D, de Serna DG, Kolotkin RL, et al. Randomized, double-blind, placebo-controlled trial of orlistat for\n\n[53] Inge TH, Laffel LM, Jenkins TM, et al. Comparison of surgical and medical therapy for type 2 diabetes in\n\n[80] Lee JH, Ha TK. Laparoscopic Sleeve gastrectomy in a morbidly obese pediatric patient with bardet-bied syndrome[J]. J Metab Bariatr Surg, 2023, 12(1): 11-15. DOI: 10.17476/jmbs.2023.12.1.11.\n\nDOI:10.3760/cma.j.cn112140-20240820-00590\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n[5] Brouwers MC, Kerkvliet K, Spithoff K. The AGREE reporting checklist: a tool to improve reporting of clinical practice guidelines[J]. BMJ, 2016, 352: i1152. DOI: 10.1136/bmj.i1152.\n\nweight loss in adolescents[J]. Endocr Pract, 2006, 12(1): 18-28. DOI: 10.4158/EP.12.1.18.\n\nseverely obese adolescents[J]. JAMA Pediatr, 2018, 172(5): 452-460. DOI: 10.1001/jamapediatrics.2017.5763.\n\n[81] Daskalakis M, Till H, Kiess W, et al. Roux-en-Y gastric bypass in an adolescent patient with Bardet-Biedl syndrome, a monogenic obesity disorder[J]. Obes Surg, 2010, 20(1):121-125. DOI: 10.1007/s11695-009-9915-6.\n\n收稿日期 2024-08-20 本文编辑 苗时雨\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[6] Chen Y, Yang K, Marusic A, et al.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 10,
+      "score" : 0.710744300164455
+    }, {
+      "lane" : "rrf",
+      "rank" : 13,
+      "score" : 0.01
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#6",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n其次，纳入9项关于GLP-1类药物的RCT $ ^{[29-37]} $，其中2项为中国人群，其余为国际多中心研究。样本量21~251例，均为肥胖或超重的儿童，平均BMI为24.67~40.20 kg/m $ ^{2} $。司美格鲁肽的使用剂量为每周2.4 mg，利拉鲁肽的使用剂量为0.3或0.6 mg/d逐步递增为1.2、1.8、2.4、3.0 mg/d，对照组均为安慰剂，在GLP-1药物与安慰剂以外两组患儿均接受了饮食控制、体育锻炼以及生活习惯的调整。Meta分析结果显示，相比于安慰剂，GLP-1药物持续用药1年平均可降低肥胖儿童体重3.28 kg、BMI 1.22 kg/m $ ^{2} $。在代谢改善方面，GLP-1药物可以降低舒张压、收缩压、低总胆固醇、低密度脂蛋白胆固醇与甘油三酯水平。Meta分析结果显示，GLP-1药物相比于安慰剂可改善肥胖儿童的空腹血糖水平以及糖化血红蛋白。在长期随访（56~68周）的结果中，GLP-1类药物可能会造成消化道不良反应，包括便秘、恶心、呕吐、腹痛等，个例出现了严重的腹痛、呕吐、胃炎。3项研究报道GLP-1类药物可能会增加短期和长期的低血糖事件的发生风险。Meta分析结果显示，GLP-1药物相比于安慰剂，对神经系统不良事件或头痛无影响，但可能增加头晕的发生风险。此外仅1例患儿在68周随访期内出现了严重的精神抑郁不良事件。\n\n推荐依据：该临床问题下主要关注SG与RYGB两种术式的疗效与安全性，共纳入1项RCT与30项队列研究。18项研究对比了接受SG或RYGB相较于接受非手术干预的疗效与安全性 $ ^{[45-61]} $，纳入文献的样本量30~390例，纳入人群均为符合手术指征的儿童，接受SG或RYGB的患儿平均BMI范围为41.7~56.5 kg/m $ ^{2} $。Meta分析结果显示，在减重效果方面，相比于非手术类干预，代谢手术在1、2、5年均可显著降低患儿体重与BMI，并且可以降低1和2年的体脂质量。在代谢改善方面，1项研究报道显示，代谢手术相比于非手术干\n\n其他考量：代谢手术可以在短期带来最明显的减重效果，但大多数术式属于有创干预，存在手术不良反应的风险，同时医疗花费较高，因此临床专家组综合考量后认为对于生活方式干预以及减重药物干预失败的患儿，或者是遗传性肥胖的患儿，接受代谢手术利大于弊。国内规模较小的医疗机构可能不具备实施代谢手术的多学科团队，因此代谢手术相比于非手术类干预，可接受度和可行性稍差，对卫生服务公平性略有影响。暂无证据表明代谢手术对于减重和代谢效果的长期保持效果，以及是否会节省患儿家庭的医疗花费或医疗机构的卫生资源投入。\n\n[14] Carvalho MSN, Salvador EP, Navarro RG, et al. Accuracy of anthropometric indices in predicting excess abdominal adiposity among ten to eighteen-year-old adolescents[J]. J Exerc Physiol Online, 2018, 21(4): 112-122.\n\n[41] 中华医学会儿科学分会内分泌遗传代谢学组. 儿童青少年2型糖尿病诊治中国专家共识[J]. 中华儿科杂志, 2017, 55(6): 404-410. DOI: 10.3760/cma.j.issn.0578-1310.2017.06.002.\n\n[68] Lennerz BS, Wabitsch M, Lippert H, et al. Bariatric surgery in adolescents and young adults--safety and effectiveness in a cohort of 345 patients[J]. Int J Obes (Lond), 2014, 38(3):334-340. DOI: 10.1038/ijo.2013.182.\n\n中华医学会儿科学分会内分泌遗传代谢学组\n\n1. 概述：本指南制订时间为2023年12月至2024年7月，由中国临床实践指南联盟提供方法学引导以及证据整合工作的支持。本指南遵循国际循证临床实践指南制订标准 $ ^{[4]} $，使用证据推荐分级的评估、制订与评价（grading of recommendations, assessment, development, and evaluations, GRADE）方法进行证据质量评估，并根据证据现状及其他考虑因素形成每个临床问题的推荐意见与实施建议。制订本指南的临床专家组成员的遴选、组成以及利益冲突管理，均按照中国研究型医院学会的政策和程序执行。本指南的制订过程主要参考指南研究和评估工具评价标准 $ ^{[5]} $，遵循国际实践指南报告规范清单 $ ^{[6]} $。本指南在国际指南协作网注册，可登录网站（https://guidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 14,
+      "score" : 0.7079765585667949
+    }, {
+      "lane" : "rrf",
+      "rank" : 16,
+      "score" : 0.009459459459459458
+    }, {
+      "lane" : "rerank",
+      "rank" : 11,
+      "score" : 0.9807400703430176
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#27",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n## 【摘要】儿童代谢综合征的早期筛查指标、药物及代谢手术减重的疗效和安全性是值得高度关注的问题。为规范儿科医师对儿童代谢综合征的筛查和临床治疗，中华医学会儿科学分会内分泌遗传代谢学组联合中国临床实践指南联盟制订儿童代谢综合征临床防治指南的制订，应用“推荐分级的评估、制订与评价”方法对当前最佳证据进行系统性梳理与评价，在儿童代谢综合征的早期筛查、药物与代谢手术治疗等关键问题上生成推荐意见，为广大儿科临床医生提供实践指导。\n## （宋文惠）；中南大学湘雅二医院（张星星）利益冲突 所有作者声明无利益冲突\n## The Subspecialty Group of Endocrinologic, Hereditary and Metabolic Diseases, the Society of Pediatrics, Chinese Medical Association; National Clinical Research Center for Child Health; China Clinical Practice Guideline Alliance\nPediatr, 2004, 163(12):738-741. DOI: 10.1007/s00431-004-1534-6.\n\n[52] Lawson ML, Kirk S, Mitchell T, et al. One-year outcomes of Roux-en-Y gastric bypass for morbidly obese adolescents: a multicenter study from the Pediatric Bariatric Study Group[J]. J Pediatr Surg, 2006, 41(1): 137-143. DOI: 10.1016/j.jpedsurg.2005.10.017.\n\n[79] Wolfe G, Salehi V, Browne A, et al. Metabolic and bariatric surgery for obesity in Prader Willi syndrome: systematic review and meta-analysis[J]. Surg Obes Relat Dis, 2023, 19(8):907-915. DOI: 10.1016/j.soard.2023.01.017.\n\nChinese Medical Association Publishing House 版权归作者所有 版权归作者所有 版权归作者所有\n\n[4] Schünemann F, Meerpohl JJ, Schwingshackl L, et al. Guidelines 2.0: systematic development of a comprehensive checklist for a successful guideline enterprise[J]. Z Evid Fortbild Qual Gesundhwes, 2021, 163:76-84. DOI: 10.1016/j.zefq.2021.01.009.\n\n[26] Maahs D, de Serna DG, Kolotkin RL, et al. Randomized, double-blind, placebo-controlled trial of orlistat for\n\n[53] Inge TH, Laffel LM, Jenkins TM, et al. Comparison of surgical and medical therapy for type 2 diabetes in\n\n[80] Lee JH, Ha TK. Laparoscopic Sleeve gastrectomy in a morbidly obese pediatric patient with bardet-bied syndrome[J]. J Metab Bariatr Surg, 2023, 12(1): 11-15. DOI: 10.17476/jmbs.2023.12.1.11.\n\nDOI:10.3760/cma.j.cn112140-20240820-00590\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需在强化生活方式干预的同时，并在具有减重药物使用经验的临床医生进行评估后，可选择获得监管部门批准且药品说明书中规定儿童可以应用的药物治疗肥胖。（2）建议在使用减重药物前充分告知药物不良反应及停药后反弹情况，减重药物从小剂量开始，足量减重药物治疗12周后，BMI或BMI-Z评分下降未超过4%，临床医生应停止用药并重新评估患者情况 $ ^{[22]} $。\n\n[5] Brouwers MC, Kerkvliet K, Spithoff K. The AGREE reporting checklist: a tool to improve reporting of clinical practice guidelines[J]. BMJ, 2016, 352: i1152. DOI: 10.1136/bmj.i1152.\n\nweight loss in adolescents[J]. Endocr Pract, 2006, 12(1): 18-28. DOI: 10.4158/EP.12.1.18.\n\nseverely obese adolescents[J]. JAMA Pediatr, 2018, 172(5): 452-460. DOI: 10.1001/jamapediatrics.2017.5763.\n\n[81] Daskalakis M, Till H, Kiess W, et al. Roux-en-Y gastric bypass in an adolescent patient with Bardet-Biedl syndrome, a monogenic obesity disorder[J]. Obes Surg, 2010, 20(1):121-125. DOI: 10.1007/s11695-009-9915-6.\n\n收稿日期 2024-08-20 本文编辑 苗时雨\n\n推荐依据：该临床问题主要关注3类减重药物，包括脂肪酶抑制剂奥利司他、胰高血糖素样肽1（glucagon-like peptide-1，GLP-1）受体激动剂类药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲抑制剂芬特明联合托吡酯。\n\n[6] Chen Y, Yang K, Marusic A, et al.",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 12,
+      "score" : 0.7099015289603765
+    }, {
+      "lane" : "rrf",
+      "rank" : 14,
+      "score" : 0.009722222222222222
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#2",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\nidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。当前证据显示，芬特明单用与芬特明联合托吡酯相较于安慰剂均可改善肥胖儿童体重，但证据把握度不高。在代谢改善方面，RCT研究结果显示芬特明联合托吡酯相较于安慰剂可以降低肥胖儿童的舒张压与收缩压。芬特明联合托吡酯可能带来的相关不良反应包括8~12周的腹痛、便秘、克罗恩病、腹泻，其严重程度均较低。2项研究Meta分析结果显示，芬特明联合托吡酯相比于安慰剂不会增加头痛不良事件的发生。此外，个别肥胖儿童在56周随访期间出现精神抑郁、失眠或感觉异常。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。但考虑到儿童处在快速生长发育阶段，微创及无创的减重技术，尤其是可吞咽的胃内吸收材料是目前研究的热点，尚缺乏大样本循证依据。除单纯性肥胖儿童以外，尽管Prader-Willi综合征、Bardet-Biedl综合征及Alstrom综合征等遗传性肥胖的发病率相对低，但患儿肥胖程度更重、食欲异常旺盛，缺少有效干预措施，因此在家属充分知情并配合情况下，排除手术禁忌后可考虑代谢手术。最新1篇Meta分析共纳入22篇文章的67例Prader-Willi综合征患儿，分为SG、胃旁路术和胆胰分流术3组，术后1年内3组均无死亡病例，术后随访发现这些接受SG、胃旁路术和胆胰分流术的患儿BMI降低分别持续了3、2和7年 $ ^{[79]} $。而关于Bardet-Biedl综合征的代谢手术多为个案报道，1例7岁患儿接受SG手术、1例16岁患儿接受RYGB手术，术后分别随访至3年及3.5年时BMI下\n\n在肥胖全球流行的背景下，儿童MetS发病率逐年增高并呈现低龄化趋势，显著增加成年期心脑血管疾病风险，因此儿童MetS的早期识别与规范诊治十分重要。WHtR是中心性肥胖便捷有效的筛查方式，肥胖儿童应常规检查，超出临界值需进行MetS各组分评估。MetS患儿的治疗首选生活行为方式干预，但经强化生活方式干预无效的患儿，经专业医生评估后确有必要可选择减重药物及代谢手术，但需充分权衡利弊与风险，保证儿童正常生长发育不受影响。国内MetS患儿减重药物及代谢手术治疗尚处于起步阶段，未来需要多中心大样本临床研究探讨其在MetS患儿中的疗效及安全性。\n\n[15] Asif M, Aslam M, Altaf S. Evaluation of anthropometric parameters of central obesity in Pakistani children aged 5-12 years, using receiver operating characteristic (ROC) analysis[J]. J Pediatr Endocrinol Metab, 2018, 31(9): 971-977. DOI: 10.1515/jpem-2018-0193.\n\n[42] 中华医学会儿科学分会罕见病学组，中华医学会儿科学分会心血管学组，中华医学会儿科学分会儿童保健学组，等. 儿童脂质异常血症诊治专家共识(2022)[J]. 中华儿科杂志，2022，60(7): 633-639. DOI: 10.3760/cma.j.cn112140-20211108-00936.\n\n[69] Lee DY, Guend H, Park K, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 12,
+      "score" : 0.07128618657588959
+    } ]
+  }, {
+    "chunkId" : "ui-95ea6697#7",
+    "docId" : "ui-95ea6697",
+    "content" : "## · 6 ·\n## ·标准·方案·指南·\n## 儿童代谢综合征临床防治指南（2025）\n## Clinical practice guideline for the screening and treatment of pediatric metabolic syndrome\n## · 7 ·\n## · 8 ·\n· 8 · 中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1\n\n（3）指南项目组成员将撰写与本指南相关的文章在 期刊上发表；（4）了解指南的应用与传播情况，评价 本指南实施后对实际临床决策的影响。\n\n断，在中心性肥胖的筛查指标选择上，患儿、家长与 医护人员均不存在价值偏好。选择 WHtR 不会带 来额外的医护人员工作量或其他卫生资源消耗，也 不会增加医疗成本。国内医疗机构均能够进行 WHtR 的测量与统计，选择 WHtR 有利于卫生服务 的公平性，并且具有较高的可接受度与可行性。\n\n二、临床问题与推荐意见 临床问题1：是 否 推 荐 使 用 腰 围 身 高 比\n\n（waist‑to‑height ratio，WHtR）作为儿童中心性肥胖 的关键筛查指标？\n\n临床问题 2：相比于生活方式干预，是否推荐 给予MetS患儿减重药物治疗方案？\n\n推荐意见 1：推荐将 WHtR 作为儿童中心性肥 胖的关键筛查指标（强推荐，低把握度证据）。\n\n推荐意见 2：在强化生活方式干预 3~6 个月后 仍不能有效控制 BMI上升或改善代谢合并症的情 况下，建议 12周岁以上 MetS 患儿可考虑进行药物 减重治疗。建议不要在超重儿童中使用减重药物\n\n实施建议：（1）中心性肥胖儿童心脑血管等代 谢风险更高，建议肥胖儿童常规筛查是否为中心性 肥胖。中心性肥胖诊断金标准是腰围≥同年龄同性 别儿童 P\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile6.png)\n\n（有条件推荐，中等把握度证据）。\n\n，为方便临床应用，建议可通过测量腰 围、身高，计算 WHtR 作为中心性肥胖的关键筛查 指标，并将女童 WHtR≥0.46；男童<10 岁者 WHtR≥ 0.46，≥10 岁者 WHtR≥0.48 作为儿童中心性肥胖的 切割值［8‑9］。（2）中心性肥胖是儿童MetS诊断的必要 条件，建议所有经WHtR筛查阳性的肥胖儿童进行 MetS相关组分筛查。\n\n实施建议：（1）对年龄≥12周岁的MetS患儿，需 在强化生活方式干预的同时，并在具有减重药物使 用经验的临床医生进行评估后，可选择获得监管部 门批准且药品说明书中规定儿童可以应用的药物 治疗肥胖。（2）建议在使用减重药物前充分告知药 物不良反应及停药后反弹情况，减重药物从小剂量 开始，足量减重药物治疗 12 周后，BMI 或 BMI‑Z 评 分下降未超过 4%，临床医生应停止用药并重新评 估患者情况［22］。\n\n推荐依据：共纳入 12 项横断面研究［10‑21］，研究 纳入人群均为接受中心性肥胖筛查的儿童，平均 BMI为15.7~22.3 kg/m2，平均WHtR为0.42~0.65，中 心性肥胖患病率为11.9%~32.8%。其中7项研究以 腰围的 P\n\n推荐依据：该临床问题主要关注 3 类减重药 物，包括脂肪酶抑制剂奥利司他、胰高血糖素样 肽 1（glucagon‑like peptide‑1，GLP‑1）受体激动剂类 药物（包括司美格鲁肽、利拉鲁肽），以及中枢食欲 抑制剂芬特明联合托吡酯。\n\n作为中心性肥胖判断值的金标准，结果 显示 WHtR 的灵敏度范围为 84.9%~98.0%，特异度 范围为 74.8%~96.7%，阳性预测值范围为 54.7%~ 73.5%，阴性预测值范围为 98.3%~100.0%，受试者 工作特征曲线曲线下面积的范围为 0.920~0.985。\n\n首先，共纳入6项奥利司他对比安慰剂的随机 对照试验（randomized controlled trial，RCT）［23‑28］，样 本量32~533例，研究对象均为肥胖或超重的儿童， 平均BMI为31.20~41.70 kg/m2。奥利司他使用剂量 均为120 mg/次，频次为3次/d，对照组均为安慰剂， 两组患儿均接受一定程度的生活方式干预。Meta 分析结果显示，相比于安慰剂，奥利司他能够在应 用3和6个月降低肥胖儿童的体重与BMI。在代谢 改善方面，RCT研究结果显示奥利司他能够降低总 胆固醇，甘油三酯与低密度脂蛋白胆固醇，并且可 以改善短期的空腹血糖水平，但是对收缩压与舒张 压没有明显改善。上述证据质量多为中等把握度。 在药物安全性方面，奥利司他可能造成一定程度的 消化道不良反应，如应用 6个月及 1年排油性粪以 及粪失禁的发生风险增加，同时腹胀、腹痛的发生 风险也有所增加。仅1项研究报道了1年内的严重 不良事件，但事件发生数极低（11/352）。此外，2项\n\nWHtR 的筛查界值为 0.45~0.50。因此，以腰围≥ P\n\n作为金标准时，WHtR是一个筛查效度较高的指 标。此外，研究报道了腰臀比、BMI、腰围、颈围等 测量指标在筛查儿童中心性肥胖的筛查效度\n\n（表 1）。通过间接比较可见，WHtR 的灵敏度范围 优于腰臀比、颈围、BMI，与腰围基本一致，同时特 异度范围相对稳定，误诊的概率较低，推荐 WHtR 作为中心性肥胖的重要筛查指标。\n\n其他考量：临床专家组结合工作实践经验判\n\n表1 儿童中心性肥胖的常用筛查指标［10‑21］\n\n灵敏度（%） 84.9~98.0 66.7~78.8 78.7~97.2 84.8~98.2 61.7~78.0\n\n特异度（%） 74.8~94.6 70.6~95.5 24.2~100.0 20.2~100.0 76.0~90.4\n\n筛查指标 腰围身高比 腰臀比 体质指数 腰围 颈围\n\n曲线下面积 0.90~0.99\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile7.png)",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 17,
+      "score" : 0.0703776478767395
+    }, {
+      "lane" : "rerank",
+      "rank" : 12,
+      "score" : 0.9778779745101929
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#1",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n其次，纳入9项关于GLP-1类药物的RCT $ ^{[29-37]} $，其中2项为中国人群，其余为国际多中心研究。样本量21~251例，均为肥胖或超重的儿童，平均BMI为24.67~40.20 kg/m $ ^{2} $。司美格鲁肽的使用剂量为每周2.4 mg，利拉鲁肽的使用剂量为0.3或0.6 mg/d逐步递增为1.2、1.8、2.4、3.0 mg/d，对照组均为安慰剂，在GLP-1药物与安慰剂以外两组患儿均接受了饮食控制、体育锻炼以及生活习惯的调整。Meta分析结果显示，相比于安慰剂，GLP-1药物持续用药1年平均可降低肥胖儿童体重3.28 kg、BMI 1.22 kg/m $ ^{2} $。在代谢改善方面，GLP-1药物可以降低舒张压、收缩压、低总胆固醇、低密度脂蛋白胆固醇与甘油三酯水平。Meta分析结果显示，GLP-1药物相比于安慰剂可改善肥胖儿童的空腹血糖水平以及糖化血红蛋白。在长期随访（56~68周）的结果中，GLP-1类药物可能会造成消化道不良反应，包括便秘、恶心、呕吐、腹痛等，个例出现了严重的腹痛、呕吐、胃炎。3项研究报道GLP-1类药物可能会增加短期和长期的低血糖事件的发生风险。Meta分析结果显示，GLP-1药物相比于安慰剂，对神经系统不良事件或头痛无影响，但可能增加头晕的发生风险。此外仅1例患儿在68周随访期内出现了严重的精神抑郁不良事件。\n\n推荐依据：该临床问题下主要关注SG与RYGB两种术式的疗效与安全性，共纳入1项RCT与30项队列研究。18项研究对比了接受SG或RYGB相较于接受非手术干预的疗效与安全性 $ ^{[45-61]} $，纳入文献的样本量30~390例，纳入人群均为符合手术指征的儿童，接受SG或RYGB的患儿平均BMI范围为41.7~56.5 kg/m $ ^{2} $。Meta分析结果显示，在减重效果方面，相比于非手术类干预，代谢手术在1、2、5年均可显著降低患儿体重与BMI，并且可以降低1和2年的体脂质量。在代谢改善方面，1项研究报道显示，代谢手术相比于非手术干\n\n其他考量：代谢手术可以在短期带来最明显的减重效果，但大多数术式属于有创干预，存在手术不良反应的风险，同时医疗花费较高，因此临床专家组综合考量后认为对于生活方式干预以及减重药物干预失败的患儿，或者是遗传性肥胖的患儿，接受代谢手术利大于弊。国内规模较小的医疗机构可能不具备实施代谢手术的多学科团队，因此代谢手术相比于非手术类干预，可接受度和可行性稍差，对卫生服务公平性略有影响。暂无证据表明代谢手术对于减重和代谢效果的长期保持效果，以及是否会节省患儿家庭的医疗花费或医疗机构的卫生资源投入。\n\n[14] Carvalho MSN, Salvador EP, Navarro RG, et al. Accuracy of anthropometric indices in predicting excess abdominal adiposity among ten to eighteen-year-old adolescents[J]. J Exerc Physiol Online, 2018, 21(4): 112-122.\n\n[41] 中华医学会儿科学分会内分泌遗传代谢学组. 儿童青少年2型糖尿病诊治中国专家共识[J]. 中华儿科杂志, 2017, 55(6): 404-410. DOI: 10.3760/cma.j.issn.0578-1310.2017.06.002.\n\n[68] Lennerz BS, Wabitsch M, Lippert H, et al. Bariatric surgery in adolescents and young adults--safety and effectiveness in a cohort of 345 patients[J]. Int J Obes (Lond), 2014, 38(3):334-340. DOI: 10.1038/ijo.2013.182.\n\n中华医学会儿科学分会内分泌遗传代谢学组\n\n1. 概述：本指南制订时间为2023年12月至2024年7月，由中国临床实践指南联盟提供方法学引导以及证据整合工作的支持。本指南遵循国际循证临床实践指南制订标准 $ ^{[4]} $，使用证据推荐分级的评估、制订与评价（grading of recommendations, assessment, development, and evaluations, GRADE）方法进行证据质量评估，并根据证据现状及其他考虑因素形成每个临床问题的推荐意见与实施建议。制订本指南的临床专家组成员的遴选、组成以及利益冲突管理，均按照中国研究型医院学会的政策和程序执行。本指南的制订过程主要参考指南研究和评估工具评价标准 $ ^{[5]} $，遵循国际实践指南报告规范清单 $ ^{[6]} $。本指南在国际指南协作网注册，可登录网站（https://guidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。",
+    "lanes" : [ {
+      "lane" : "dense",
+      "rank" : 20,
+      "score" : 0.7033188133442784
+    }, {
+      "lane" : "rrf",
+      "rank" : 20,
+      "score" : 0.008749999999999999
+    }, {
+      "lane" : "rerank",
+      "rank" : 13,
+      "score" : 0.9762893319129944
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#7",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\nidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。当前证据显示，芬特明单用与芬特明联合托吡酯相较于安慰剂均可改善肥胖儿童体重，但证据把握度不高。在代谢改善方面，RCT研究结果显示芬特明联合托吡酯相较于安慰剂可以降低肥胖儿童的舒张压与收缩压。芬特明联合托吡酯可能带来的相关不良反应包括8~12周的腹痛、便秘、克罗恩病、腹泻，其严重程度均较低。2项研究Meta分析结果显示，芬特明联合托吡酯相比于安慰剂不会增加头痛不良事件的发生。此外，个别肥胖儿童在56周随访期间出现精神抑郁、失眠或感觉异常。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。但考虑到儿童处在快速生长发育阶段，微创及无创的减重技术，尤其是可吞咽的胃内吸收材料是目前研究的热点，尚缺乏大样本循证依据。除单纯性肥胖儿童以外，尽管Prader-Willi综合征、Bardet-Biedl综合征及Alstrom综合征等遗传性肥胖的发病率相对低，但患儿肥胖程度更重、食欲异常旺盛，缺少有效干预措施，因此在家属充分知情并配合情况下，排除手术禁忌后可考虑代谢手术。最新1篇Meta分析共纳入22篇文章的67例Prader-Willi综合征患儿，分为SG、胃旁路术和胆胰分流术3组，术后1年内3组均无死亡病例，术后随访发现这些接受SG、胃旁路术和胆胰分流术的患儿BMI降低分别持续了3、2和7年 $ ^{[79]} $。而关于Bardet-Biedl综合征的代谢手术多为个案报道，1例7岁患儿接受SG手术、1例16岁患儿接受RYGB手术，术后分别随访至3年及3.5年时BMI下\n\n在肥胖全球流行的背景下，儿童MetS发病率逐年增高并呈现低龄化趋势，显著增加成年期心脑血管疾病风险，因此儿童MetS的早期识别与规范诊治十分重要。WHtR是中心性肥胖便捷有效的筛查方式，肥胖儿童应常规检查，超出临界值需进行MetS各组分评估。MetS患儿的治疗首选生活行为方式干预，但经强化生活方式干预无效的患儿，经专业医生评估后确有必要可选择减重药物及代谢手术，但需充分权衡利弊与风险，保证儿童正常生长发育不受影响。国内MetS患儿减重药物及代谢手术治疗尚处于起步阶段，未来需要多中心大样本临床研究探讨其在MetS患儿中的疗效及安全性。\n\n[15] Asif M, Aslam M, Altaf S. Evaluation of anthropometric parameters of central obesity in Pakistani children aged 5-12 years, using receiver operating characteristic (ROC) analysis[J]. J Pediatr Endocrinol Metab, 2018, 31(9): 971-977. DOI: 10.1515/jpem-2018-0193.\n\n[42] 中华医学会儿科学分会罕见病学组，中华医学会儿科学分会心血管学组，中华医学会儿科学分会儿童保健学组，等. 儿童脂质异常血症诊治专家共识(2022)[J]. 中华儿科杂志，2022，60(7): 633-639. DOI: 10.3760/cma.j.cn112140-20211108-00936.\n\n[69] Lee DY, Guend H, Park K, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 13,
+      "score" : 0.07128618657588959
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#2",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\nidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。当前证据显示，芬特明单用与芬特明联合托吡酯相较于安慰剂均可改善肥胖儿童体重，但证据把握度不高。在代谢改善方面，RCT研究结果显示芬特明联合托吡酯相较于安慰剂可以降低肥胖儿童的舒张压与收缩压。芬特明联合托吡酯可能带来的相关不良反应包括8~12周的腹痛、便秘、克罗恩病、腹泻，其严重程度均较低。2项研究Meta分析结果显示，芬特明联合托吡酯相比于安慰剂不会增加头痛不良事件的发生。此外，个别肥胖儿童在56周随访期间出现精神抑郁、失眠或感觉异常。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。但考虑到儿童处在快速生长发育阶段，微创及无创的减重技术，尤其是可吞咽的胃内吸收材料是目前研究的热点，尚缺乏大样本循证依据。除单纯性肥胖儿童以外，尽管Prader-Willi综合征、Bardet-Biedl综合征及Alstrom综合征等遗传性肥胖的发病率相对低，但患儿肥胖程度更重、食欲异常旺盛，缺少有效干预措施，因此在家属充分知情并配合情况下，排除手术禁忌后可考虑代谢手术。最新1篇Meta分析共纳入22篇文章的67例Prader-Willi综合征患儿，分为SG、胃旁路术和胆胰分流术3组，术后1年内3组均无死亡病例，术后随访发现这些接受SG、胃旁路术和胆胰分流术的患儿BMI降低分别持续了3、2和7年 $ ^{[79]} $。而关于Bardet-Biedl综合征的代谢手术多为个案报道，1例7岁患儿接受SG手术、1例16岁患儿接受RYGB手术，术后分别随访至3年及3.5年时BMI下\n\n在肥胖全球流行的背景下，儿童MetS发病率逐年增高并呈现低龄化趋势，显著增加成年期心脑血管疾病风险，因此儿童MetS的早期识别与规范诊治十分重要。WHtR是中心性肥胖便捷有效的筛查方式，肥胖儿童应常规检查，超出临界值需进行MetS各组分评估。MetS患儿的治疗首选生活行为方式干预，但经强化生活方式干预无效的患儿，经专业医生评估后确有必要可选择减重药物及代谢手术，但需充分权衡利弊与风险，保证儿童正常生长发育不受影响。国内MetS患儿减重药物及代谢手术治疗尚处于起步阶段，未来需要多中心大样本临床研究探讨其在MetS患儿中的疗效及安全性。\n\n[15] Asif M, Aslam M, Altaf S. Evaluation of anthropometric parameters of central obesity in Pakistani children aged 5-12 years, using receiver operating characteristic (ROC) analysis[J]. J Pediatr Endocrinol Metab, 2018, 31(9): 971-977. DOI: 10.1515/jpem-2018-0193.\n\n[42] 中华医学会儿科学分会罕见病学组，中华医学会儿科学分会心血管学组，中华医学会儿科学分会儿童保健学组，等. 儿童脂质异常血症诊治专家共识(2022)[J]. 中华儿科杂志，2022，60(7): 633-639. DOI: 10.3760/cma.j.cn112140-20211108-00936.\n\n[69] Lee DY, Guend H, Park K, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 14,
+      "score" : 0.07128618657588959
+    } ]
+  }, {
+    "chunkId" : "ui-0dfc8404#7",
+    "docId" : "ui-0dfc8404",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\nidelines.ebmportal.com）查询获取注册详细信息。\n\n临床问题1: 是否推荐使用腰围身高比（waist-to-height ratio, WHtR）作为儿童中心性肥胖的关键筛查指标？\n\n此外，纳入3项芬特明的研究 $ ^{[38-40]} $，其中1项为英国研究，另外2项为美国研究，均为肥胖或超重的儿童。早期英国研究报道的芬特明使用剂量为15 mg/d，其余研究分为中等与高剂量组，中等剂量组为芬特明3.75 mg/d及托吡酯23 mg/d，递增至芬特明7.50 mg/d及托吡酯46 mg/d；高剂量组则递增至芬特明15 mg/d及托吡酯92 mg/d。当前证据显示，芬特明单用与芬特明联合托吡酯相较于安慰剂均可改善肥胖儿童体重，但证据把握度不高。在代谢改善方面，RCT研究结果显示芬特明联合托吡酯相较于安慰剂可以降低肥胖儿童的舒张压与收缩压。芬特明联合托吡酯可能带来的相关不良反应包括8~12周的腹痛、便秘、克罗恩病、腹泻，其严重程度均较低。2项研究Meta分析结果显示，芬特明联合托吡酯相比于安慰剂不会增加头痛不良事件的发生。此外，个别肥胖儿童在56周随访期间出现精神抑郁、失眠或感觉异常。\n\n预，可能降低患儿2年收缩压与舒张压水平。RCT报道结果显示，代谢手术可降低患儿1年及2年的总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水平。但是上述证据把握度较低，未来高质量研究数据的发表有可能改变当前的效应值。另外，两项研究的Meta分析结果显示，相比于非手术类干预，代谢手术有可能对患儿长期的生长发育造成一定程度影响。3项研究报道了术后营养素（维生素D、维生素 $ B_{12} $、铁或铁蛋白、叶酸等）的缺乏，3项研究报道了术后贫血的发生，2项研究报道了术后肠瘘的发生。此外，研究结果显示，SG与RYGB还可能造成包括伤口感染、胃食管反流、出血、恶心呕吐在内的手术不良反应，但发生风险较低。13项研究对比了SG或RYGB与胃束带手术的效果 $ ^{[62-74]} $，均为欧美国家开展的队列研究，纳入人群均为符合手术指征的儿童，纳入文献的样本量18~544例，接受手术的患儿平均BMI为至44.00~51.70 kg/m $ ^{2} $。Meta分析结果显示，相比于胃束带术，SG与RYGB在1年平均可降低患儿体重15.05 kg，并且在6个月、1年和3年时可显著降低患儿的BMI。相比于胃束带等其他术式，SG与RYGB也可能会增加肠瘘、铁缺乏的发生风险，以及伤口感染、胃食管反流、出血、脱水等手术不良反应。综上，SG与RYGB是代谢手术的主要术式，大量临床证据证实，在减重和代谢改善方面，SG与RYGB两种术式较传统生活方式干预、可调节胃束带术、内镜球囊和胃内可吸收装置效果显著 $ ^{[45-47,54,56,58,75-78]} $。因此中重度肥胖儿童代谢手术推荐SG与RYGB两种术式，不建议可调节胃束带术和胆胰旁路术。但考虑到儿童处在快速生长发育阶段，微创及无创的减重技术，尤其是可吞咽的胃内吸收材料是目前研究的热点，尚缺乏大样本循证依据。除单纯性肥胖儿童以外，尽管Prader-Willi综合征、Bardet-Biedl综合征及Alstrom综合征等遗传性肥胖的发病率相对低，但患儿肥胖程度更重、食欲异常旺盛，缺少有效干预措施，因此在家属充分知情并配合情况下，排除手术禁忌后可考虑代谢手术。最新1篇Meta分析共纳入22篇文章的67例Prader-Willi综合征患儿，分为SG、胃旁路术和胆胰分流术3组，术后1年内3组均无死亡病例，术后随访发现这些接受SG、胃旁路术和胆胰分流术的患儿BMI降低分别持续了3、2和7年 $ ^{[79]} $。而关于Bardet-Biedl综合征的代谢手术多为个案报道，1例7岁患儿接受SG手术、1例16岁患儿接受RYGB手术，术后分别随访至3年及3.5年时BMI下\n\n在肥胖全球流行的背景下，儿童MetS发病率逐年增高并呈现低龄化趋势，显著增加成年期心脑血管疾病风险，因此儿童MetS的早期识别与规范诊治十分重要。WHtR是中心性肥胖便捷有效的筛查方式，肥胖儿童应常规检查，超出临界值需进行MetS各组分评估。MetS患儿的治疗首选生活行为方式干预，但经强化生活方式干预无效的患儿，经专业医生评估后确有必要可选择减重药物及代谢手术，但需充分权衡利弊与风险，保证儿童正常生长发育不受影响。国内MetS患儿减重药物及代谢手术治疗尚处于起步阶段，未来需要多中心大样本临床研究探讨其在MetS患儿中的疗效及安全性。\n\n[15] Asif M, Aslam M, Altaf S. Evaluation of anthropometric parameters of central obesity in Pakistani children aged 5-12 years, using receiver operating characteristic (ROC) analysis[J]. J Pediatr Endocrinol Metab, 2018, 31(9): 971-977. DOI: 10.1515/jpem-2018-0193.\n\n[42] 中华医学会儿科学分会罕见病学组，中华医学会儿科学分会心血管学组，中华医学会儿科学分会儿童保健学组，等. 儿童脂质异常血症诊治专家共识(2022)[J]. 中华儿科杂志，2022，60(7): 633-639. DOI: 10.3760/cma.j.cn112140-20211108-00936.\n\n[69] Lee DY, Guend H, Park K, et al.",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 15,
+      "score" : 0.07128618657588959
+    } ]
+  }, {
+    "chunkId" : "ui-95ea6697#11",
+    "docId" : "ui-95ea6697",
+    "content" : "## · 6 ·\n## ·标准·方案·指南·\n## 儿童代谢综合征临床防治指南（2025）\n## Clinical practice guideline for the screening and treatment of pediatric metabolic syndrome\n## · 7 ·\n## · 8 ·\n## · 9 ·\n## · 10 ·\n· 10 · 中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1\n\n实施建议：（1）儿童MetS代谢手术主要包括袖 状胃切除术（sleeve gastrectomy，SG）与Roux‑en‑Y胃 旁 路 术（Roux‑en‑Y gastric bypass，RYGB）两 种 术 式。结合现有代谢手术专家共识及指南［22，44］，MetS 患 儿 进 行 代 谢 手 术 的 适 应 证 为 ：① BMI> 32.5 kg/m2且伴有至少 2 种肥胖相关的合并症（如\n\n预，可能降低患儿 2年收缩压与舒张压水平。RCT 报道结果显示，代谢手术可降低患儿 1年及 2年的 总胆固醇、低密度脂蛋白、甘油三酯、空腹血糖水 平。但是上述证据把握度较低，未来高质量研究数 据的发表有可能改变当前的效应值。另外，两项研 究的Meta分析结果显示，相比于非手术类干预，代 谢手术有可能对患儿长期的生长发育造成一定程 度影响。3项研究报道了术后营养素（维生素D、维 生素 B\n\n、铁或铁蛋白、叶酸等）的缺乏，3 项研究报 道了术后贫血的发生，2项研究报道了术后肠瘘的 发生。此外，研究结果显示，SG与 RYGB还可能造 成包括伤口感染、胃食管反流、出血、恶心呕吐在内 的手术不良反应，但发生风险较低。13 项研究对 比了SG或RYGB与胃束带手术的效果［62‑74］，均为欧 美国家开展的队列研究，纳入人群均为符合手术指 征的儿童，纳入文献的样本量18~544例，接受手术 的患儿平均 BMI 为至 44.00~51.70 kg/m2。Meta 分 析结果显示，相比于胃束带术，SG 与 RYGB 在 1 年 平均可降低患儿体重 15.05 kg，并且在 6 个月、1 年 和3年时可显著降低患儿的BMI。相比于胃束带等 其他术式，SG与 RYGB也可能会增加肠瘘、铁缺乏 的发生风险，以及伤口感染、胃食管反流、出血、脱 水等手术不良反应。综上，SG 与 RYGB 是代谢手 术的主要术式，大量临床证据证实，在减重和代谢 改善方面，SG 与 RYGB 两种术式较传统生活方式 干预、可调节胃束带术、内镜球囊和胃内可吸收装 置效果显著［45‑47，54，56，58，75‑78］。因此中重度肥胖儿童 代谢手术推荐 SG 与 RYGB 两种术式，不建议可调 节胃束带术和胆胰旁路术。但考虑到儿童处在快 速生长发育阶段，微创及无创的减重技术，尤其是 可吞咽的胃内吸收材料是目前研究的热点，尚缺乏 大样本循证依据。除单纯性肥胖儿童以外，尽管 Prader‑Willi 综合征、Bardet‑Biedl 综合征及 Alstrom 综合征等遗传性肥胖的发病率相对低，但患儿肥胖 程度更重、食欲异常旺盛，缺少有效干预措施，因此 在家属充分知情并配合情况下，排除手术禁忌后可 考虑代谢手术。最新1篇Meta分析共纳入22篇文 章的 67 例 Prader‑Willi 综合征患儿，分为 SG、胃旁 路术和胆胰分流术 3 组，术后 1 年内 3 组均无死亡 病例，术后随访发现这些接受SG、胃旁路术和胆胰 分流术的患儿 BMI降低分别持续了 3、2 和 7 年［79］。 而关于Bardet‑Biedl 综合征的代谢手术多为个案报 道，1 例 7 岁患儿接受 SG 手术、1 例 16 岁患儿接受 RYGB手术，术后分别随访至3年及3.5年时BMI下\n\n12\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile10.png)\n\n推 荐 依 据 ：该 临 床 问 题 下 主 要 关 注 SG 与 RYGB 两种术式的疗效与安全性，共纳入 1 项 RCT 与 30 项队列研究。18 项研究对比了接受 SG 或 RYGB 相 较 于 接 受 非 手 术 干 预 的 疗 效 与 安 全 性［45‑61］，纳入文献的样本量 30~390 例，纳入人群均 为符合手术指征的儿童，接受 SG 或 RYGB 的患儿 平均 BMI 范围为 41.7~56.5 kg/m2。Meta 分析结果 显示，在减重效果方面，相比于非手术类干预，代谢 手术在 1、2、5年均可显著降低患儿体重与 BMI，并 且可以降低 1 和 2 年的体脂质量。在代谢改善方 面，1 项研究报道显示，代谢手术相比于非手术干\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile11.png)\n\n中华儿科杂志 2025 年1 月第 63 卷第 1 期 Chin J Pediatr, January 2025, Vol. 63, No. 1 · 11 ·\n\n降显著、代谢指标显著改善［80‑81］。尚未见到对 Alstrom综合征代谢手术相关报道。\n\n（宋文惠）；中南大学湘雅二医院（张星星） 利益冲突 所有作者声明无利益冲突\n\n其他考量：代谢手术可以在短期带来最明显的 减重效果，但大多数术式属于有创干预，存在手术 不良反应的风险，同时医疗花费较高，因此临床专 家组综合考量后认为对于生活方式干预以及减重 药物干预失败的患儿，或者是遗传性肥胖的患儿， 接受代谢手术利大于弊。国内规模较小的医疗机 构可能不具备实施代谢手术的多学科团队，因此代 谢手术相比于非手术类干预，可接受度和可行性稍 差，对卫生服务公平性略有影响。暂无证据表明代 谢手术对于减重和代谢效果的长期保持效果，以及 是否会节省患儿家庭的医疗花费或医疗机构的卫 生资源投入。\n\n参 考 文 献\n\n![](儿童代谢综合征临床防治指南（2025）_images/imageFile12.png)",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 16,
+      "score" : 0.07051930576562881
+    } ]
+  }, {
+    "chunkId" : "ui-6748ad2c#12",
+    "docId" : "ui-6748ad2c",
+    "content" : "## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\nal. Evolution and outcomes of a Canadian pediatric bariatric surgery program[J]. J Pediatr Surg, 2019, 54(5): 1049-1053. DOI: 10.1016/j.jpedsurg.2019.01.038.\n\n实践指南注册：国际指南协作网\n\n6. 证据质量评价：使用 GRADE 方法对每一个结局指标的合并效应值进行综合质量评价，评价的维度包括纳入研究整体的偏倚风险、不一致性、间接性、不精确性和发表偏倚，根据评价结果将证据的把握度划分为高、中、低和极低4个等级。\n\n<table><tr><td>筛查指标</td><td>灵敏度（%）</td><td>特异度（%）</td><td>曲线下面积</td></tr><tr><td>腰围身高比</td><td>84.9~98.0</td><td>74.8~94.6</td><td>0.90~0.99</td></tr><tr><td>腰臀比</td><td>66.7~78.8</td><td>70.6~95.5</td><td>0.74~0.92</td></tr><tr><td>体质指数</td><td>78.7~97.2</td><td>24.2~100.0</td><td>0.82~0.99</td></tr><tr><td>腰围</td><td>84.8~98.2</td><td>20.2~100.0</td><td>0.94~0.98</td></tr><tr><td>颈围</td><td>61.7~78.0</td><td>76.0~90.4</td><td>0.75~0.88</td></tr></table>\n\n临床问题2：相比于生活方式干预，是否推荐给予MetS患儿减重药物治疗方案？\n\n推荐意见3：建议首先进行强化生活行为方式干预，在强化生活行为方式干预3~6个月且采用药物减重治疗1年仍不能有效控制肥胖或改善合并症的前提下，可考虑代谢手术减重（有条件推荐，中等把握度证据）。\n\n参 考 文 献\n\n[21] Sousa NPS, Salvador EP, Barros AK, et al. Anthropometric predictors of abdominal adiposity in adolescents[J]. J Exerc Physiol Online, 2016, 19(4): 66-76.\n\n[48] Ryder JR, Kaizer AM, Jenkins TM, et al. Heterogeneity in response to treatment of adolescents with severe obesity: the need for precision obesity medicine[J]. Obesity (Silver Spring), 2019, 27(2):288-294. DOI: 10.1002/oby.22369.\n\n[75] Mitchell DM, Singhal V, Nimmala S, et al. Risk of wrist fracture, estimated by the load-to-strength ratio, declines following sleeve gastrectomy in adolescents and young adults[J]. Osteoporos Int, 2024, 35(2): 285-291. DOI: 10.1007/s00198-023-06941-1.\n\nClinical practice guideline for the screening and treatment of pediatric metabolic syndrome (2025)\n\n7. 推荐意见形成：使用指南在线开发工具（www.gradepro.org）形成本指南的证据概要表和“证据到决策”框架。临床专家组成员与方法学人员在2024年6月9日通过网络视频会议对本指南的证据整合结果进行了充分讨论，并结合临床实践经验，综合考量了干预和对照措施的利弊平衡、患者价值偏好、医疗资源的消耗、成本效益以及卫生服务的公平性、可接受度、可行性等方面，通过线上投票形成本指南的初步推荐意见及反馈，经过学组专家的审阅与讨论修改，最终达成共识。临床专家组在做出强推荐时，使用“推荐”；做出弱推荐或者有条件推荐时，则使用“建议”。\n\n律军苗李金架志社\n\n## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n推荐意见2：在强化生活方式干预3~6个月后仍不能有效控制BMI上升或改善代谢合并症的情况下，建议12周岁以上MetS患儿可考虑进行药物减重治疗。建议不要在超重儿童中使用减重药物（有条件推荐，中等把握度证据）。\n\n## 儿童代谢综合征临床防治指南（2025）\n## 一、指南制订方法\n## 二、临床问题与推荐意见\n临床问题3:是否推荐MetS患儿进行代谢手术?",
+    "lanes" : [ {
+      "lane" : "bm25",
+      "rank" : 20,
+      "score" : 0.06964685767889023
+    }, {
+      "lane" : "rerank",
+      "rank" : 20,
+      "score" : 0.9406741261482239
+    } ]
+  } ]
+}

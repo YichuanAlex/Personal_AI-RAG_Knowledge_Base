@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
-    <uri id="Layer0_Meta" name="http://www.mdtai.org/ontology/bfo-simple" uri="../../layer0-meta/BFO_Simple.owl"/>
-    <uri id="Layer1_Healthcare" name="http://www.mdtai.org/ontology/healthcare-core" uri="../../layer1-healthcare/Healthcare_Core.owl"/>
-    <uri id="Layer2_MDT_Domain" name="http://www.mdtai.org/ontology/core" uri="../../layer2-mdt-domain/MDT_Core.owl"/>
-    <uri id="Layer3_Admission" name="http://www.mdtai.org/ontology/admission" uri="MDT_Admission.owl"/>
-</catalog>

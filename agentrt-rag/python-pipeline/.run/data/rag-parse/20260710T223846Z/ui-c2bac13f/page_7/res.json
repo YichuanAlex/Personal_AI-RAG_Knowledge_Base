@@ -1,0 +1,1368 @@
+{
+  "res": {
+    "input_path": "C:\\Users\\User\\AppData\\Local\\Temp\\tmp3e1bys6j.pdf",
+    "page_index": 6,
+    "page_count": 8,
+    "width": 1224,
+    "height": 1584,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "table",
+        "block_content": "<table><tr><td>Source</td><td>Input</td><td>Subj. tr/val/te</td><td>Samples tr/val/te</td><td>Test neg.</td><td>Test pos.</td><td>Family</td><td>Rec./FPR</td><td>F1</td></tr><tr><td>WearGait-PD</td><td>IMU</td><td>51/1/5</td><td>1,284/184/392</td><td>166</td><td>226</td><td>Parkinsonian</td><td>89.4</td><td>89.6</td></tr><tr><td>CASIA-B</td><td>MV seq.</td><td>88/12/24</td><td>4,520/680/1,598</td><td>1,598</td><td>0</td><td>reference</td><td>4.0 FPR</td><td>-</td></tr><tr><td>Health&amp;Gait</td><td>MV seq.</td><td>106/12/31</td><td>1,068/156/340</td><td>340</td><td>0</td><td>reference</td><td>5.3 FPR</td><td>-</td></tr><tr><td>Hemiplegic</td><td>MV seq.</td><td>27/5/9</td><td>122/21/41</td><td>21</td><td>20</td><td>hemiplegic</td><td>80.0</td><td>80.0</td></tr><tr><td>GAIT-IT/GAIT-IST</td><td>MV seq.</td><td>30/4/10</td><td>261/40/95</td><td>31</td><td>64</td><td>simulated</td><td>87.5</td><td>89.6</td></tr><tr><td>GAVD</td><td>MV seq.</td><td>100/12/31</td><td>1,264/187/423</td><td>130</td><td>293</td><td>abnormal video</td><td>82.6</td><td>85.3</td></tr><tr><td>CARE-PD</td><td>MV seq.</td><td>142/18/39</td><td>2,413/348/719</td><td>210</td><td>509</td><td>Parkinsonian</td><td>84.5</td><td>88.1</td></tr><tr><td>D-Gait</td><td>MV seq.</td><td>281/31/82</td><td>18,922/2,712/5,486</td><td>4,398</td><td>1,088</td><td>depression risk</td><td>87.2</td><td>77.5</td></tr><tr><td>Predictive total</td><td>IMU + MV seq.</td><td>825/101/241</td><td>29,854/4,328/9,094</td><td>6,894</td><td>2,200</td><td>public-source manifest</td><td>-</td><td>-</td></tr></table>",
+        "block_bbox": [
+          83,
+          102,
+          1139,
+          280
+        ],
+        "block_id": 0,
+        "block_order": null,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            109.0,
+            107.0
+          ],
+          [
+            1114.0,
+            107.0
+          ],
+          [
+            1114.0,
+            276.0
+          ],
+          [
+            109.0,
+            276.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "Table 3: Public-source manifest, subject-disjoint split audit, and source-stratified held-out behavior. Validation is drawn inside the development split; derived views, clips, templates, and renders inherit the parent subject key. Rec./FPR reports recall for sources with positives and false-positive rate for reference-negative sources.",
+        "block_bbox": [
+          76,
+          284,
+          1145,
+          348
+        ],
+        "block_id": 1,
+        "block_order": null,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            102.0,
+            286.0
+          ],
+          [
+            1120.0,
+            286.0
+          ],
+          [
+            1120.0,
+            347.0
+          ],
+          [
+            102.0,
+            347.0
+          ]
+        ]
+      },
+      {
+        "block_label": "table",
+        "block_content": "<table><tr><td>Method</td><td>F1</td><td>Rec.</td><td>Worst</td><td>ECE</td><td>Probe</td></tr><tr><td>Source-prior</td><td>53.1</td><td>67.5</td><td>28.4</td><td>31.6</td><td>-</td></tr><tr><td>Pooled</td><td>67.9</td><td>78.5</td><td>45.7</td><td>23.8</td><td>71.6</td></tr><tr><td>DANN</td><td>73.4</td><td>82.1</td><td>56.8</td><td>19.6</td><td>55.1</td></tr><tr><td>CDAN</td><td>75.1</td><td>83.0</td><td>58.7</td><td>18.1</td><td>54.9</td></tr><tr><td>MMD</td><td>73.7</td><td>78.2</td><td>55.9</td><td>18.2</td><td>53.6</td></tr><tr><td>GroupDRO</td><td>76.4</td><td>84.0</td><td>64.7</td><td>17.5</td><td>65.0</td></tr><tr><td>IRM</td><td>70.6</td><td>76.2</td><td>47.5</td><td>22.4</td><td>69.2</td></tr><tr><td>REx</td><td>72.1</td><td>80.7</td><td>52.3</td><td>20.7</td><td>67.5</td></tr><tr><td>+ sampler</td><td>72.2</td><td>82.8</td><td>56.4</td><td>20.5</td><td>64.8</td></tr><tr><td>+ gated GRL</td><td>77.4</td><td>85.2</td><td>66.1</td><td>15.6</td><td>56.5</td></tr><tr><td>+ gated MMD</td><td>79.2</td><td>85.7</td><td>69.8</td><td>14.2</td><td>53.6</td></tr><tr><td>soft gate</td><td>80.5</td><td>85.8</td><td>71.6</td><td>12.9</td><td>53.0</td></tr><tr><td>SourceGuard</td><td>80.8</td><td>86.1</td><td>72.4</td><td>12.7</td><td>52.8</td></tr><tr><td>Over-align</td><td>71.3</td><td>74.6</td><td>49.5</td><td>20.4</td><td>49.1</td></tr><tr><td>family gate</td><td>78.9</td><td>83.4</td><td>70.2</td><td>14.0</td><td>50.7</td></tr><tr><td>temp. scaled</td><td>80.6</td><td>85.7</td><td>72.0</td><td>10.9</td><td>52.8</td></tr><tr><td>render pert.</td><td>79.6</td><td>85.1</td><td>70.8</td><td>13.5</td><td>51.8</td></tr><tr><td>5-seed mean</td><td>80.5  $ \\pm $ .7</td><td>85.8  $ \\pm $ .9</td><td>71.9  $ \\pm $ 1.1</td><td>12.9  $ \\pm $ .6</td><td>53.1  $ \\pm $ 1.0</td></tr></table>",
+        "block_bbox": [
+          135,
+          353,
+          557,
+          644
+        ],
+        "block_id": 2,
+        "block_order": null,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            146.0,
+            360.0
+          ],
+          [
+            547.0,
+            360.0
+          ],
+          [
+            547.0,
+            638.0
+          ],
+          [
+            146.0,
+            638.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "Table 4: Held-out screening trade-off and representative robustness checks. Probe is macro conditional source-probe balanced accuracy over supported multi-view strata; lower is better for ECE and probe.",
+        "block_bbox": [
+          89,
+          651,
+          601,
+          717
+        ],
+        "block_id": 3,
+        "block_order": null,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            102.0,
+            653.0
+          ],
+          [
+            589.0,
+            653.0
+          ],
+          [
+            589.0,
+            716.0
+          ],
+          [
+            102.0,
+            716.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The largest gains appear in worst-stratum F1 and calibration. CDAN, IRM, REx, and unconditional alignment do not match the final screening/probe trade-off; soft gating and rendering perturbation preserve the conclusion, while temperature scaling mainly improves calibration. Over-aligning removes slightly more source signal but loses screening utility.",
+        "block_bbox": [
+          88,
+          733,
+          602,
+          895
+        ],
+        "block_id": 4,
+        "block_order": 1,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            101.0,
+            737.0
+          ],
+          [
+            590.0,
+            737.0
+          ],
+          [
+            590.0,
+            892.0
+          ],
+          [
+            101.0,
+            892.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Stratified Screening Results",
+        "block_bbox": [
+          95,
+          914,
+          376,
+          940
+        ],
+        "block_id": 5,
+        "block_order": 2,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            102.0,
+            915.0
+          ],
+          [
+            370.0,
+            915.0
+          ],
+          [
+            370.0,
+            940.0
+          ],
+          [
+            102.0,
+            940.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Table 3 reports held-out predictions by source. Reference sources are read through false-positive rate, while clinical or risk sources are read through pathological recall. Public abnormal videos and small hemiplegic strata remain harder than rendered or wearable Parkinsonian sources, so the claim is support-aware screening with condition-family reporting, not disease diagnosis.",
+        "block_bbox": [
+          88,
+          947,
+          602,
+          1111
+        ],
+        "block_id": 6,
+        "block_order": 3,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            101.0,
+            951.0
+          ],
+          [
+            590.0,
+            951.0
+          ],
+          [
+            590.0,
+            1108.0
+          ],
+          [
+            101.0,
+            1108.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Source-Probe Evaluation",
+        "block_bbox": [
+          96,
+          1130,
+          351,
+          1155
+        ],
+        "block_id": 7,
+        "block_order": 4,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            103.0,
+            1131.0
+          ],
+          [
+            345.0,
+            1131.0
+          ],
+          [
+            345.0,
+            1155.0
+          ],
+          [
+            103.0,
+            1155.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Frozen probes measure source recoverability from learned embeddings. SourceGuard-Gait lowers probe accuracy relative to pooled training while preserving screening utility; because scores remain above chance, the claim is reduced recoverability rather than a source-free representation. The macro conditional probe drops from 71.6 for pooled training to 52.8 for SourceGuard-Gait, while the over-aligned variant reaches 49.1 but loses screening utility. The supplement reports all-source, multi-view-only, and modality-label-conditioned probe scopes, with chance baselines for each scope.",
+        "block_bbox": [
+          87,
+          1161,
+          602,
+          1417
+        ],
+        "block_id": 8,
+        "block_order": 5,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            100.0,
+            1168.0
+          ],
+          [
+            590.0,
+            1168.0
+          ],
+          [
+            590.0,
+            1411.0
+          ],
+          [
+            100.0,
+            1411.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Ablation Study",
+        "block_bbox": [
+          631,
+          361,
+          786,
+          386
+        ],
+        "block_id": 9,
+        "block_order": 6,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            635.0,
+            362.0
+          ],
+          [
+            783.0,
+            362.0
+          ],
+          [
+            783.0,
+            386.0
+          ],
+          [
+            635.0,
+            386.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The ablations act as failure-mode tests. The family-aware gate replaces  $ q(m, y) $ with  $ q(m, y, c) $, activating alignment only inside supported condition families. It is more conservative and lowers probe recovery slightly, but it also removes useful cross-family screening evidence. Overall, pooling preserves source information, support-gated regularization improves the screening/probe trade-off, and stronger unconditional alignment can lower probe scores while hurting recall.",
+        "block_bbox": [
+          619,
+          388,
+          1132,
+          572
+        ],
+        "block_id": 10,
+        "block_order": 7,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            632.0,
+            393.0
+          ],
+          [
+            1120.0,
+            393.0
+          ],
+          [
+            1120.0,
+            568.0
+          ],
+          [
+            632.0,
+            568.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Controls address reference/clinical source confounding: source-only, modality-only, MV-only, IMU-only, and no modality-token baselines bound shortcut strength; label permutation checks leakage; matched subsets reduce source-label imbalance. IMU-only performance is single-source wearable evidence rather than a source-suppression claim, and LOSO remains a transfer test.",
+        "block_bbox": [
+          620,
+          565,
+          1132,
+          726
+        ],
+        "block_id": 11,
+        "block_order": 8,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            633.0,
+            569.0
+          ],
+          [
+            1120.0,
+            569.0
+          ],
+          [
+            1120.0,
+            723.0
+          ],
+          [
+            633.0,
+            723.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Discussion",
+        "block_bbox": [
+          816,
+          742,
+          937,
+          766
+        ],
+        "block_id": 12,
+        "block_order": 9,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            819.0,
+            742.9999389648438
+          ],
+          [
+            934.0,
+            742.9999389648438
+          ],
+          [
+            934.0,
+            764.9999389648438
+          ],
+          [
+            819.0,
+            764.9999389648438
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "SourceGuard-Gait makes source suppression conditional on support. It suppresses and measures source information in comparable strata, and reports unsupported strata as evidence gaps.",
+        "block_bbox": [
+          618,
+          769,
+          1132,
+          865
+        ],
+        "block_id": 13,
+        "block_order": 10,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            631.0,
+            772.0
+          ],
+          [
+            1120.0,
+            772.0
+          ],
+          [
+            1120.0,
+            863.0
+          ],
+          [
+            631.0,
+            863.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Limitations",
+        "block_bbox": [
+          810,
+          881,
+          944,
+          905
+        ],
+        "block_id": 14,
+        "block_order": 11,
+        "group_id": 14,
+        "block_polygon_points": [
+          [
+            814.0,
+            882.0
+          ],
+          [
+            940.0,
+            882.0
+          ],
+          [
+            940.0,
+            904.0
+          ],
+          [
+            814.0,
+            904.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "The main limitations follow from the data: screen-negative-only sources, small positive clinical strata, a binary screening label over distinct disease processes, and a count-based support gate that cannot certify clinical comparability. Source probes remain above chance, so the claim is reduced source recoverability, not source-free representation. Stratum-level feature attribution or saliency analysis is left for future work; such analysis would be needed to directly test whether supported and unsupported strata rely on comparable movement evidence rather than static extraction artifacts.",
+        "block_bbox": [
+          619,
+          906,
+          1133,
+          1138
+        ],
+        "block_id": 15,
+        "block_order": 12,
+        "group_id": 15,
+        "block_polygon_points": [
+          [
+            632.0,
+            912.0
+          ],
+          [
+            1121.0,
+            912.0
+          ],
+          [
+            1121.0,
+            1133.0
+          ],
+          [
+            632.0,
+            1133.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Ethical Statement",
+        "block_bbox": [
+          777,
+          1152,
+          977,
+          1176
+        ],
+        "block_id": 16,
+        "block_order": 13,
+        "group_id": 16,
+        "block_polygon_points": [
+          [
+            782.0,
+            1153.0
+          ],
+          [
+            973.0,
+            1153.0
+          ],
+          [
+            973.0,
+            1176.0
+          ],
+          [
+            782.0,
+            1176.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "This work is for representation learning and screening support; clinical use would require prospective validation, calibration analysis, and institutional review. Public gait records may contain sensitive movement or clinical information and should be accessed under their original terms.",
+        "block_bbox": [
+          619,
+          1179,
+          1132,
+          1297
+        ],
+        "block_id": 17,
+        "block_order": 14,
+        "group_id": 17,
+        "block_polygon_points": [
+          [
+            632.0,
+            1182.0
+          ],
+          [
+            1120.0,
+            1182.0
+          ],
+          [
+            1120.0,
+            1295.0
+          ],
+          [
+            632.0,
+            1295.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Reproducibility Statement",
+        "block_bbox": [
+          732,
+          1313,
+          1022,
+          1339
+        ],
+        "block_id": 18,
+        "block_order": 15,
+        "group_id": 18,
+        "block_polygon_points": [
+          [
+            739.0,
+            1314.0
+          ],
+          [
+            1016.0,
+            1314.0
+          ],
+          [
+            1016.0,
+            1339.0
+          ],
+          [
+            739.0,
+            1339.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Reproducibility materials specify manifests, splits, support matrices, filters, seeds, configurations, probes, and logs.",
+        "block_bbox": [
+          619,
+          1342,
+          1132,
+          1392
+        ],
+        "block_id": 19,
+        "block_order": 16,
+        "group_id": 19,
+        "block_polygon_points": [
+          [
+            632.0,
+            1344.0
+          ],
+          [
+            1120.0,
+            1344.0
+          ],
+          [
+            1120.0,
+            1391.0
+          ],
+          [
+            632.0,
+            1391.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 21,
+          "label": "table",
+          "score": 0.9602523446083069,
+          "coordinate": [
+            83,
+            102,
+            1139,
+            280
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              109.0,
+              107.0
+            ],
+            [
+              1114.0,
+              107.0
+            ],
+            [
+              1114.0,
+              276.0
+            ],
+            [
+              109.0,
+              276.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.41021105647087097,
+          "coordinate": [
+            253,
+            257,
+            335,
+            275
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              255.0,
+              258.0
+            ],
+            [
+              255.0,
+              274.0
+            ],
+            [
+              333.0,
+              274.0
+            ],
+            [
+              333.0,
+              258.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.9253943562507629,
+          "coordinate": [
+            76,
+            284,
+            1145,
+            348
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              102.0,
+              286.0
+            ],
+            [
+              1120.0,
+              286.0
+            ],
+            [
+              1120.0,
+              347.0
+            ],
+            [
+              102.0,
+              347.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 21,
+          "label": "table",
+          "score": 0.952293872833252,
+          "coordinate": [
+            135,
+            353,
+            557,
+            644
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              146.0,
+              360.0
+            ],
+            [
+              547.0,
+              360.0
+            ],
+            [
+              547.0,
+              638.0
+            ],
+            [
+              146.0,
+              638.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.25387758016586304,
+          "coordinate": [
+            317,
+            366,
+            345,
+            381
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              318.0,
+              367.0
+            ],
+            [
+              318.0,
+              380.0
+            ],
+            [
+              344.0,
+              380.0
+            ],
+            [
+              344.0,
+              367.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.9147515296936035,
+          "coordinate": [
+            89,
+            651,
+            601,
+            717
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              102.0,
+              653.0
+            ],
+            [
+              589.0,
+              653.0
+            ],
+            [
+              589.0,
+              716.0
+            ],
+            [
+              102.0,
+              716.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9538093209266663,
+          "coordinate": [
+            88,
+            733,
+            602,
+            895
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              101.0,
+              737.0
+            ],
+            [
+              590.0,
+              737.0
+            ],
+            [
+              590.0,
+              892.0
+            ],
+            [
+              101.0,
+              892.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8414796590805054,
+          "coordinate": [
+            95,
+            914,
+            376,
+            940
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              102.0,
+              915.0
+            ],
+            [
+              370.0,
+              915.0
+            ],
+            [
+              370.0,
+              940.0
+            ],
+            [
+              102.0,
+              940.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9557240605354309,
+          "coordinate": [
+            88,
+            947,
+            602,
+            1111
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              101.0,
+              951.0
+            ],
+            [
+              590.0,
+              951.0
+            ],
+            [
+              590.0,
+              1108.0
+            ],
+            [
+              101.0,
+              1108.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8427072763442993,
+          "coordinate": [
+            96,
+            1130,
+            351,
+            1155
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              103.0,
+              1131.0
+            ],
+            [
+              345.0,
+              1131.0
+            ],
+            [
+              345.0,
+              1155.0
+            ],
+            [
+              103.0,
+              1155.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9579700231552124,
+          "coordinate": [
+            87,
+            1161,
+            602,
+            1417
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              100.0,
+              1168.0
+            ],
+            [
+              590.0,
+              1168.0
+            ],
+            [
+              590.0,
+              1411.0
+            ],
+            [
+              100.0,
+              1411.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.837175726890564,
+          "coordinate": [
+            631,
+            361,
+            786,
+            386
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              635.0,
+              362.0
+            ],
+            [
+              783.0,
+              362.0
+            ],
+            [
+              783.0,
+              386.0
+            ],
+            [
+              635.0,
+              386.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9565073847770691,
+          "coordinate": [
+            619,
+            388,
+            1132,
+            572
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              632.0,
+              393.0
+            ],
+            [
+              1120.0,
+              393.0
+            ],
+            [
+              1120.0,
+              568.0
+            ],
+            [
+              632.0,
+              568.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.566558301448822,
+          "coordinate": [
+            746,
+            414,
+            811,
+            437
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              748.0,
+              415.0
+            ],
+            [
+              748.0,
+              436.0
+            ],
+            [
+              809.0,
+              436.0
+            ],
+            [
+              809.0,
+              415.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.6101813316345215,
+          "coordinate": [
+            855,
+            414,
+            941,
+            437
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              858.0,
+              415.0
+            ],
+            [
+              938.0,
+              415.0
+            ],
+            [
+              938.0,
+              436.0
+            ],
+            [
+              858.0,
+              436.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9534724950790405,
+          "coordinate": [
+            620,
+            565,
+            1132,
+            726
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              633.0,
+              569.0
+            ],
+            [
+              1120.0,
+              569.0
+            ],
+            [
+              1120.0,
+              723.0
+            ],
+            [
+              633.0,
+              723.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8232353925704956,
+          "coordinate": [
+            816,
+            742,
+            937,
+            766
+          ],
+          "order": 13,
+          "polygon_points": [
+            [
+              819.0,
+              742.9999389648438
+            ],
+            [
+              934.0,
+              742.9999389648438
+            ],
+            [
+              934.0,
+              764.9999389648438
+            ],
+            [
+              819.0,
+              764.9999389648438
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9372668862342834,
+          "coordinate": [
+            618,
+            769,
+            1132,
+            865
+          ],
+          "order": 14,
+          "polygon_points": [
+            [
+              631.0,
+              772.0
+            ],
+            [
+              1120.0,
+              772.0
+            ],
+            [
+              1120.0,
+              863.0
+            ],
+            [
+              631.0,
+              863.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8268382549285889,
+          "coordinate": [
+            810,
+            881,
+            944,
+            905
+          ],
+          "order": 15,
+          "polygon_points": [
+            [
+              814.0,
+              882.0
+            ],
+            [
+              940.0,
+              882.0
+            ],
+            [
+              940.0,
+              904.0
+            ],
+            [
+              814.0,
+              904.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9571740031242371,
+          "coordinate": [
+            619,
+            906,
+            1133,
+            1138
+          ],
+          "order": 16,
+          "polygon_points": [
+            [
+              632.0,
+              912.0
+            ],
+            [
+              1121.0,
+              912.0
+            ],
+            [
+              1121.0,
+              1133.0
+            ],
+            [
+              632.0,
+              1133.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8186488747596741,
+          "coordinate": [
+            777,
+            1152,
+            977,
+            1176
+          ],
+          "order": 17,
+          "polygon_points": [
+            [
+              782.0,
+              1153.0
+            ],
+            [
+              973.0,
+              1153.0
+            ],
+            [
+              973.0,
+              1176.0
+            ],
+            [
+              782.0,
+              1176.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.940769374370575,
+          "coordinate": [
+            619,
+            1179,
+            1132,
+            1297
+          ],
+          "order": 18,
+          "polygon_points": [
+            [
+              632.0,
+              1182.0
+            ],
+            [
+              1120.0,
+              1182.0
+            ],
+            [
+              1120.0,
+              1295.0
+            ],
+            [
+              632.0,
+              1295.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8574154376983643,
+          "coordinate": [
+            732,
+            1313,
+            1022,
+            1339
+          ],
+          "order": 19,
+          "polygon_points": [
+            [
+              739.0,
+              1314.0
+            ],
+            [
+              1016.0,
+              1314.0
+            ],
+            [
+              1016.0,
+              1339.0
+            ],
+            [
+              739.0,
+              1339.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9032472372055054,
+          "coordinate": [
+            619,
+            1342,
+            1132,
+            1392
+          ],
+          "order": 20,
+          "polygon_points": [
+            [
+              632.0,
+              1344.0
+            ],
+            [
+              1120.0,
+              1344.0
+            ],
+            [
+              1120.0,
+              1391.0
+            ],
+            [
+              632.0,
+              1391.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

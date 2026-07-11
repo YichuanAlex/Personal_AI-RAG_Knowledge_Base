@@ -1,0 +1,1 @@
+where  $ e_{i} $ is the modality-specific embedding and  $ R_{\theta} $ is a two-layer MLP with LayerNorm, ReLU, and dropout. A linear head maps  $ z_{i} $ to the screen-positive probability.

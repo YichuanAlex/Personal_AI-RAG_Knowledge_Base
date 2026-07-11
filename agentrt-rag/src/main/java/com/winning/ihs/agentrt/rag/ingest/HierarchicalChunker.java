@@ -80,86 +80,111 @@ public class HierarchicalChunker implements RagChunker {
     List<SectionNode> buildSectionTree(List<DocumentBlock> blocks, ChunkOptions options) {
         List<DocumentBlock> ordered = blocks.stream()
                 .filter(b -> b.quality() != DocumentBlock.BlockQuality.REJECTED)
-                .sorted(Comparator.comparingInt(DocumentBlock::order))
+                .sorted(Comparator.comparingInt(DocumentBlock::pageNumber)
+                        .thenComparingInt(DocumentBlock::order))
                 .toList();
 
         // derive headingPath for each block if not already populated
         List<List<String>> derivedPaths = deriveHeadingPaths(ordered);
 
         SectionNode root = new SectionNode(null, List.of(), 0);
-        SectionNode currentSection = root;
+        // 章节栈: occurrence-based —— 每个 HEADING 新建 SectionNode, 绝不按标题文本复用历史节点。
+        // 修复历史 bug: findChildByHeading 按 text equality 跨非连续位置合并 section,
+        // 导致跨页/跨章节内容被聚合进同一父子树。
+        List<SectionNode> secStack = new ArrayList<>();
+        secStack.add(root);
+        // 页眉/页脚/页码: 每块独立成节, 不再拼成整篇一个 virtual chunk(样板污染)。
+        List<SectionNode> boilerplate = new ArrayList<>();
 
         for (int i = 0; i < ordered.size(); i++) {
             DocumentBlock block = ordered.get(i);
             List<String> path = derivedPaths.get(i);
 
             if (block.type() == DocumentBlock.BlockType.HEADING) {
-                currentSection = findOrCreateSection(root, path, block);
+                int level = headingLevelOf(block);
+                while (secStack.size() > 1
+                        && secStack.get(secStack.size() - 1).level >= level) {
+                    secStack.remove(secStack.size() - 1);
+                }
+                SectionNode node = new SectionNode(block, path, level);
+                secStack.get(secStack.size() - 1).children.add(node);
+                secStack.add(node);
             } else if (block.type() == DocumentBlock.BlockType.HEADER
                     || block.type() == DocumentBlock.BlockType.FOOTER
                     || block.type() == DocumentBlock.BlockType.PAGE_NUMBER) {
                 if (options.keepHeaderFooterBlocks()) {
-                    root.contentBlocks.add(block);
+                    SectionNode b = new SectionNode(null, List.of(), 0);
+                    b.contentBlocks.add(block);
+                    boilerplate.add(b);
                 }
             } else {
-                currentSection.contentBlocks.add(block);
+                secStack.get(secStack.size() - 1).contentBlocks.add(block);
             }
         }
 
         List<SectionNode> flat = new ArrayList<>();
         flattenTree(root, flat);
-        // Add root's orphan content (header/footer/page_number) as virtual sections at level 0
+        // root 直挂内容(第一个标题之前的正文)独立成节
         if (!root.contentBlocks.isEmpty()) {
-            SectionNode virtual = new SectionNode(null, List.of(), 0);
-            virtual.contentBlocks.addAll(root.contentBlocks);
-            flat.add(virtual);
+            SectionNode pre = new SectionNode(null, List.of(), 0);
+            pre.contentBlocks.addAll(root.contentBlocks);
+            flat.add(0, pre);
         }
+        // 样板块追加在末尾, 各自独立, 便于下游按 blockRole 过滤
+        flat.addAll(boilerplate);
         return flat;
     }
 
     List<List<String>> deriveHeadingPaths(List<DocumentBlock> ordered) {
         List<List<String>> paths = new ArrayList<>(ordered.size());
-        List<String> headingStack = new ArrayList<>();
+        // 按 heading level 维护的栈: 遇 level=N 标题先弹出所有 level>=N 的祖先, 再压栈。
+        // 修复历史 bug: 原实现只 append 从不 pop, 导致 headingPath 跨页单调累积、
+        // 正文/页脚型标题永久污染后续所有 chunk。
+        List<Integer> levelStack = new ArrayList<>();
+        List<String> textStack = new ArrayList<>();
 
         for (DocumentBlock block : ordered) {
+            // 上游 parser 已提供 headingPath 时优先采用(如 Docling/DOCX)。
             if (block.headingPath() != null && !block.headingPath().isEmpty()) {
                 paths.add(block.headingPath());
                 if (block.type() == DocumentBlock.BlockType.HEADING) {
-                    headingStack = new ArrayList<>(block.headingPath());
+                    levelStack.clear();
+                    textStack.clear();
+                    int lvl = 1;
+                    for (String h : block.headingPath()) {
+                        levelStack.add(lvl++);
+                        textStack.add(h);
+                    }
                 }
             } else if (block.type() == DocumentBlock.BlockType.HEADING) {
+                int level = headingLevelOf(block);
                 String headingText = block.text() != null ? block.text() : "";
-                headingStack.add(headingText);
-                paths.add(new ArrayList<>(headingStack));
+                while (!levelStack.isEmpty() && levelStack.get(levelStack.size() - 1) >= level) {
+                    levelStack.remove(levelStack.size() - 1);
+                    textStack.remove(textStack.size() - 1);
+                }
+                levelStack.add(level);
+                textStack.add(headingText);
+                paths.add(new ArrayList<>(textStack));
             } else {
-                paths.add(new ArrayList<>(headingStack));
+                paths.add(new ArrayList<>(textStack));
             }
         }
         return paths;
     }
 
-    private SectionNode findOrCreateSection(SectionNode root, List<String> path, DocumentBlock headingBlock) {
-        SectionNode current = root;
-        int depth = 0;
-        for (String heading : path) {
-            depth++;
-            SectionNode child = findChildByHeading(current, heading);
-            if (child == null) {
-                child = new SectionNode(headingBlock, path.subList(0, depth), depth);
-                current.children.add(child);
-            }
-            current = child;
-        }
-        return current;
-    }
-
-    private SectionNode findChildByHeading(SectionNode parent, String heading) {
-        for (SectionNode child : parent.children) {
-            if (child.headingBlock != null && heading.equals(child.headingBlock.text())) {
-                return child;
+    /** 读取 block 的标题层级(metadata.headingLevel)。缺省视为 2(章节级),保证单调不累积。 */
+    static int headingLevelOf(DocumentBlock block) {
+        if (block.metadata() != null) {
+            String lvl = block.metadata().get("headingLevel");
+            if (lvl != null && !lvl.isBlank()) {
+                try {
+                    int v = Integer.parseInt(lvl.trim());
+                    if (v > 0) return v;
+                } catch (NumberFormatException ignore) { }
             }
         }
-        return null;
+        return 2;
     }
 
     private void flattenTree(SectionNode node, List<SectionNode> result) {
@@ -176,11 +201,11 @@ public class HierarchicalChunker implements RagChunker {
                                 ChunkOptions options, String parentChunkId) {
         String headingPrefix = buildHeadingPrefix(section.headingPath);
 
-        // Collect all content blocks: this section's + children's
+        // 只发射本 section 自身的内容块。
+        // 修复历史 bug: 原实现把 child.contentBlocks 并入父 section 一起发射,
+        // 而子 section 又在 flat 列表中独立发射, 造成同一正文重复入库(near-duplicate)。
+        // 父子上下文由 assignParentChild + 检索期 small-to-big 负责, 不靠发射期复制。
         List<DocumentBlock> allContent = new ArrayList<>(section.contentBlocks);
-        for (SectionNode child : section.children) {
-            allContent.addAll(child.contentBlocks);
-        }
 
         // Empty section with heading: emit placeholder
         if (allContent.isEmpty() && section.headingBlock != null && options.hierarchicalEnabled()) {
@@ -236,8 +261,26 @@ public class HierarchicalChunker implements RagChunker {
         double[] bbox = null;
         for (DocumentBlock b : blocks) {
             if (b.id() != null) regionIds.add(b.id());
-            if (b.pageNumber() > 0) pageNo = b.pageNumber();
-            if (b.bbox() != null) bbox = b.bbox();
+            // 取首个有效页码作为 chunk 主位置(修复 last-block-wins 导致 provenance 页码错乱)
+            if (pageNo == 0 && b.pageNumber() > 0) pageNo = b.pageNumber();
+            if (bbox == null && b.bbox() != null) bbox = b.bbox();
+        }
+        // 传播 blockRole(header/footer/page_number), 供检索期按角色隔离样板 chunk
+        Map<String, String> chunkMeta = Map.of();
+        String role = blocks.get(0).metadata() != null ? blocks.get(0).metadata().get("blockRole") : null;
+        if (role != null && !role.isBlank()) {
+            chunkMeta = Map.of("blockRole", role);
+        }
+
+        // Statement-aware 细粒度切分: 若本 text group 具有稳定 numbered/ordered-list 结构,
+        // 拆成 Parent(章节上下文) + 每个 numbered item 独立 Evidence Child。
+        // 通用规则, 不含任何医疗/指南专属硬编码。样板(header/footer)块不参与。
+        if (options.hierarchicalEnabled() && (role == null || role.isBlank())) {
+            List<OrderedItem> items = detectOrderedItems(text);
+            if (items != null && !items.isEmpty()) {
+                return flushOrderedList(items, text, chunks, seq, section, headingPrefix,
+                        regionIds, bbox, pageNo);
+            }
         }
 
         int textLen = text.length();
@@ -245,7 +288,7 @@ public class HierarchicalChunker implements RagChunker {
             String content = headingPrefix + text;
             chunks.add(new HierarchicalChunk(
                     seq++, content, null,
-                    estimateTokens(content), Map.of(),
+                    estimateTokens(content), chunkMeta,
                     null, List.of(), section.level,
                     section.headingPath, regionIds, bbox, pageNo, null
             ));
@@ -258,7 +301,7 @@ public class HierarchicalChunker implements RagChunker {
                 if (!chunkText.isEmpty()) {
                     chunks.add(new HierarchicalChunk(
                             seq++, headingPrefix + chunkText, null,
-                            estimateTokens(headingPrefix + chunkText), Map.of(),
+                            estimateTokens(headingPrefix + chunkText), chunkMeta,
                             null, List.of(), section.level,
                             section.headingPath, regionIds, bbox, pageNo, null
                     ));
@@ -336,6 +379,182 @@ public class HierarchicalChunker implements RagChunker {
         return seq;
     }
 
+    // ========== statement-aware ordered-list splitting ==========
+
+    /** 通用有序列表项。 */
+    record OrderedItem(String ordinal, int start, int end) {}
+
+    /**
+     * 通用有序列表检测。识别 line-start 的 numbered/lettered/paren marker,
+     * 无任何领域专属规则。仅当满足最小项数 + 序列质量 + 平均长度时返回, 否则 null。
+     */
+    static List<OrderedItem> detectOrderedItems(String text) {
+        if (text == null || text.length() < 24) return null;
+
+        // 逐族探测: numeric / paren-numeric / alpha, 取项数最多且质量达标的一族。
+        List<OrderedItem> best = null;
+        int bestFamily = -1;
+        for (int family = 0; family < 3; family++) {
+            List<int[]> hits = new ArrayList<>();   // [lineStartOffset, markerEndOffset, ordinalValue]
+            List<String> ordinals = new ArrayList<>();
+            int pos = 0;
+            int len = text.length();
+            while (pos < len) {
+                int lineStart = pos;
+                int lineEnd = text.indexOf('\n', pos);
+                if (lineEnd < 0) lineEnd = len;
+                // 跳过行首空白
+                int s = lineStart;
+                while (s < lineEnd && (text.charAt(s) == ' ' || text.charAt(s) == '\t'
+                        || text.charAt(s) == '　')) s++;
+                String[] parsed = matchMarker(text, s, lineEnd, family);
+                if (parsed != null) {
+                    hits.add(new int[]{lineStart, Integer.parseInt(parsed[1])});
+                    ordinals.add(parsed[0]);
+                }
+                pos = lineEnd + 1;
+            }
+            if (hits.size() < 3) continue;
+            if (!sequenceLooksOrdered(ordinals, family)) continue;
+            // 平均项长度守卫: 避免把表格数字列 / 目录页码误判为列表
+            List<OrderedItem> items = new ArrayList<>();
+            double totalLen = 0;
+            for (int i = 0; i < hits.size(); i++) {
+                int itemStart = hits.get(i)[0];
+                int itemEnd = (i + 1 < hits.size()) ? hits.get(i + 1)[0] : text.length();
+                items.add(new OrderedItem(ordinals.get(i), itemStart, itemEnd));
+                totalLen += (itemEnd - itemStart);
+            }
+            double avg = totalLen / items.size();
+            if (avg < 12) continue;
+            // 列表须覆盖本 group 主体(首项之前的前言不宜过长)
+            int preamble = items.get(0).start();
+            if (preamble > text.length() * 0.6) continue;
+            if (best == null || items.size() > best.size()) {
+                best = items;
+                bestFamily = family;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * 尝试匹配单个行首 marker。family: 0=numeric(1. / 1、/ 1．/ 1)) 1=paren((1)/（1）) 2=alpha(A. / a.)。
+     * 返回 [ordinalText, markerEndOffsetString] 或 null。禁止把小数/年份/版本号当 marker。
+     */
+    private static String[] matchMarker(String text, int s, int lineEnd, int family) {
+        if (s >= lineEnd) return null;
+        char c0 = text.charAt(s);
+        if (family == 0) {
+            int i = s;
+            while (i < lineEnd && Character.isDigit(text.charAt(i))) i++;
+            int digits = i - s;
+            if (digits < 1 || digits > 3) return null;            // 4+ 位 → 年份/编号, 排除
+            if (i >= lineEnd) return null;
+            char delim = text.charAt(i);
+            if (delim != '.' && delim != '、' && delim != '．' && delim != ')' && delim != '）') return null;
+            int after = i + 1;
+            // marker 后必须是空白 + 正文(排除 "13.5" 这类小数: '.' 后直接数字无空格)
+            if (after >= lineEnd) return null;
+            char an = text.charAt(after);
+            if (an != ' ' && an != '\t' && an != '　') return null;
+            int b = after;
+            while (b < lineEnd && (text.charAt(b) == ' ' || text.charAt(b) == '\t' || text.charAt(b) == '　')) b++;
+            if (b >= lineEnd) return null;
+            return new String[]{text.substring(s, i), String.valueOf(i + 1)};
+        } else if (family == 1) {
+            if (c0 != '(' && c0 != '（') return null;
+            int i = s + 1;
+            int ds = i;
+            while (i < lineEnd && Character.isDigit(text.charAt(i))) i++;
+            if (i == ds || i - ds > 3) return null;
+            if (i >= lineEnd) return null;
+            char close = text.charAt(i);
+            if (close != ')' && close != '）') return null;
+            String ord = text.substring(ds, i);
+            int after = i + 1;
+            if (after >= lineEnd) return null;
+            return new String[]{ord, String.valueOf(after)};
+        } else {
+            // 单个 ASCII 字母 + . / 、
+            if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z'))) return null;
+            int i = s + 1;
+            if (i >= lineEnd) return null;
+            char delim = text.charAt(i);
+            if (delim != '.' && delim != '、' && delim != '．' && delim != ')' && delim != '）') return null;
+            int after = i + 1;
+            if (after >= lineEnd) return null;
+            char an = text.charAt(after);
+            if (an != ' ' && an != '\t' && an != '　') return null;
+            return new String[]{text.substring(s, s + 1), String.valueOf(i + 1)};
+        }
+    }
+
+    /** 序列质量: numeric/paren 要求多数递增; alpha 要求多数按字母序递增。 */
+    private static boolean sequenceLooksOrdered(List<String> ordinals, int family) {
+        if (ordinals.size() < 3) return false;
+        int ok = 0, cmp = 0;
+        for (int i = 1; i < ordinals.size(); i++) {
+            int prev, cur;
+            if (family == 2) {
+                prev = Character.toLowerCase(ordinals.get(i - 1).charAt(0));
+                cur = Character.toLowerCase(ordinals.get(i).charAt(0));
+            } else {
+                try {
+                    prev = Integer.parseInt(ordinals.get(i - 1));
+                    cur = Integer.parseInt(ordinals.get(i));
+                } catch (NumberFormatException e) { continue; }
+            }
+            cmp++;
+            if (cur > prev) ok++;
+        }
+        return cmp > 0 && (double) ok / cmp >= 0.6;
+    }
+
+    /**
+     * 发射 Parent(章节上下文) + 每个 item 的 Evidence Child。
+     * Parent chunkLevel = section.level, Child = section.level + 1, 由 assignParentChild 自动挂接。
+     * Child 保留 statement marker + 正文; heading context 放入 contextPrefix(供 embedding, 不复制进正文)。
+     */
+    private int flushOrderedList(List<OrderedItem> items, String text,
+                                  List<HierarchicalChunk> chunks, int seq,
+                                  SectionNode section, String headingPrefix,
+                                  List<String> regionIds, double[] bbox, int pageNo) {
+        int parentLevel = section.level;
+        int childLevel = section.level + 1;
+
+        // Parent: heading + 前言(首项之前的正文)
+        String preamble = text.substring(0, items.get(0).start()).trim();
+        String parentContent = headingPrefix + preamble;
+        if (parentContent.isBlank()) parentContent = headingPrefix.isBlank() ? preamble : headingPrefix;
+        Map<String, String> parentMeta = new LinkedHashMap<>();
+        parentMeta.put("chunkRole", "parent");
+        parentMeta.put("atomicChildren", String.valueOf(items.size()));
+        chunks.add(new HierarchicalChunk(
+                seq++, parentContent.strip().isEmpty() ? headingPrefix.strip() : parentContent, null,
+                estimateTokens(parentContent), parentMeta,
+                null, List.of(), parentLevel,
+                section.headingPath, regionIds, bbox, pageNo, null
+        ));
+
+        // Children: 每个 numbered item 独立 primary retrieval unit
+        String ctxPrefix = headingPrefix.isBlank() ? null : headingPrefix;
+        for (OrderedItem it : items) {
+            String body = text.substring(it.start(), it.end()).trim();
+            if (body.isEmpty()) continue;
+            Map<String, String> childMeta = new LinkedHashMap<>();
+            childMeta.put("chunkRole", "evidence");
+            childMeta.put("statementOrdinal", it.ordinal());
+            chunks.add(new HierarchicalChunk(
+                    seq++, body, ctxPrefix,
+                    estimateTokens((ctxPrefix != null ? ctxPrefix : "") + body), childMeta,
+                    null, List.of(), childLevel,
+                    section.headingPath, regionIds, bbox, pageNo, null
+            ));
+        }
+        return seq;
+    }
+
     // ========== merge peers ==========
 
     List<HierarchicalChunk> mergePeerChunks(List<HierarchicalChunk> chunks, int maxChars, ChunkOptions options) {
@@ -370,9 +589,17 @@ public class HierarchicalChunker implements RagChunker {
     }
 
     private boolean canMerge(HierarchicalChunk a, HierarchicalChunk b, int maxTokens) {
+        // Evidence Child / Parent 是 statement-aware 细粒度单元, 绝不 peer-merge 回大块。
+        if (isAtomicRole(a) || isAtomicRole(b)) return false;
         if (!listEquals(a.headingPath(), b.headingPath())) return false;
         int mergedTokens = estimateTokens(a.content() + " " + b.content());
         return mergedTokens <= maxTokens;
+    }
+
+    private static boolean isAtomicRole(HierarchicalChunk c) {
+        if (c == null || c.metadata() == null) return false;
+        String role = c.metadata().get("chunkRole");
+        return "evidence".equals(role) || "parent".equals(role);
     }
 
     private boolean listEquals(List<String> a, List<String> b) {

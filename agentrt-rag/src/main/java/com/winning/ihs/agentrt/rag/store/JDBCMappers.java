@@ -29,7 +29,7 @@ public class JDBCMappers {
             FROM agentrt_knowledge_doc d WHERE 1=1 """);
         List<Object> params = new ArrayList<>();
         if (collection != null && !collection.isEmpty()) { sql.append(" AND d.collection = ?"); params.add(collection); }
-        if (scope != null) { sql.append(" AND (d.workspace_scope = ? OR d.workspace_scope = '')"); params.add(scope); }
+        if (scope != null && !scope.isEmpty()) { sql.append(" AND (d.workspace_scope = ? OR d.workspace_scope = '')"); params.add(scope); }
         if (keyword != null && !keyword.isEmpty()) {
             sql.append(" AND (d.title ILIKE ? OR EXISTS (SELECT 1 FROM agentrt_knowledge_chunk c WHERE c.doc_id = d.doc_id AND c.content ILIKE ?))");
             params.add("%" + keyword + "%"); params.add("%" + keyword + "%");
@@ -99,17 +99,9 @@ public record KnowledgeChunkRow(String id, String docId, int seq,
                 var rows = new ArrayList<ChunkTreeNodeRow>();
                 while (rs.next()) {
                     String metaJson = rs.getString("metadata");
-                    String blockRole = "";
-                    try {
-                        if (metaJson != null && metaJson.contains("\"blockRole\"")) {
-                            int idx = metaJson.indexOf("\"blockRole\"");
-                            int valStart = metaJson.indexOf('"', idx + 12) + 1;
-                            int valEnd = metaJson.indexOf('"', valStart);
-                            if (valStart > 0 && valEnd > valStart) {
-                                blockRole = metaJson.substring(valStart, valEnd);
-                            }
-                        }
-                    } catch (Exception ignored) {}
+                    String blockRole = extractJsonString(metaJson, "blockRole");
+                    String chunkRole = extractJsonString(metaJson, "chunkRole");
+                    String statementOrdinal = extractJsonString(metaJson, "statementOrdinal");
                     rows.add(new ChunkTreeNodeRow(
                             rs.getString("id"), rs.getInt("seq"),
                             rs.getObject("chunk_level") != null ? rs.getInt("chunk_level") : null,
@@ -119,7 +111,9 @@ public record KnowledgeChunkRow(String id, String docId, int seq,
                             rs.getString("bbox"),
                             rs.getString("heading_path"),
                             rs.getString("parent_id"),
-                            rs.getObject("page_no") != null ? rs.getInt("page_no") : null
+                            rs.getObject("page_no") != null ? rs.getInt("page_no") : null,
+                            chunkRole,
+                            statementOrdinal
                     ));
                 }
                 return rows;
@@ -127,10 +121,26 @@ public record KnowledgeChunkRow(String id, String docId, int seq,
         } catch (Exception e) { log.error("JDBC listChunksFull failed", e); return List.of(); }
     }
 
+    /** 从 metadata JSON 中裸取一个字符串值(避免引入 JSON 解析依赖, 与 blockRole 旧逻辑一致)。 */
+    private static String extractJsonString(String metaJson, String key) {
+        if (metaJson == null) return "";
+        String needle = "\"" + key + "\"";
+        try {
+            int idx = metaJson.indexOf(needle);
+            if (idx < 0) return "";
+            int valStart = metaJson.indexOf('"', idx + needle.length() + 1) + 1;
+            int valEnd = metaJson.indexOf('"', valStart);
+            if (valStart > 0 && valEnd > valStart) {
+                return metaJson.substring(valStart, valEnd);
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+
     public record ChunkTreeNodeRow(String id, int seq, Integer chunkLevel,
                                     String content, int tokenCount, String blockRole,
                                     String bbox, String headingPath, String parentChunkId,
-                                    Integer pageNo) {}
+                                    Integer pageNo, String chunkRole, String statementOrdinal) {}
 
     public List<KnowledgeChunkEntity> searchByVector(String queryVector, int limit, String scope, String collection) {
         String sql = """

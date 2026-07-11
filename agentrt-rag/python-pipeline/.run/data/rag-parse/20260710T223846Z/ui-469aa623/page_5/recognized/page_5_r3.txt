@@ -1,0 +1,1 @@
+Figure 3: Support-gated mini-batch routing. The support indicator  $ q(m, y) $ sends comparable examples to source-oriented losses, while the full movement batch remains available for screening and metric learning.

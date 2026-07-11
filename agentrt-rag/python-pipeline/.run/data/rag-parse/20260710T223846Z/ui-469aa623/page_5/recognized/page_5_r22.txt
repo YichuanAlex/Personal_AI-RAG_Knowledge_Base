@@ -1,0 +1,1 @@
+where routes with  $ B_{r} = \varnothing $ or  $ P_{r} = \varnothing $ are skipped. The source critic minimizes cross-entropy, while the encoder receives the reversed gradient through the GRL. For group dispersion,  $ G_{B} $ contains nonempty source-label-condition groups in the batch,  $ \ell_{g} $ is the mean screening loss in group g, and

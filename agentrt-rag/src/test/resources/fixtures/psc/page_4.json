@@ -1,0 +1,881 @@
+{
+  "res": {
+    "input_path": "/var/folders/qc/340wb9_132vcn1563k54y7g40000gn/T/tmpuuek96w6.pdf",
+    "page_index": 3,
+    "page_count": 7,
+    "width": 1225,
+    "height": 1650,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "number",
+        "block_content": "38",
+        "block_bbox": [
+          151,
+          128,
+          176,
+          147
+        ],
+        "block_id": 0,
+        "block_order": 1,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            152.0,
+            129.0
+          ],
+          [
+            175.0,
+            129.0
+          ],
+          [
+            175.0,
+            146.0
+          ],
+          [
+            152.0,
+            146.0
+          ]
+        ]
+      },
+      {
+        "block_label": "header",
+        "block_content": "中华肝脏病杂志2023年1月第31卷第1期 Chin J Hepatol, January 2023, Vol.31, No.1",
+        "block_bbox": [
+          369,
+          127,
+          1068,
+          148
+        ],
+        "block_id": 1,
+        "block_order": null,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            386.0,
+            128.0
+          ],
+          [
+            1051.0,
+            128.0
+          ],
+          [
+            1051.0,
+            147.0
+          ],
+          [
+            386.0,
+            147.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "表2 经验证的PSC临床预后模型",
+        "block_bbox": [
+          452,
+          166,
+          730,
+          190
+        ],
+        "block_id": 2,
+        "block_order": null,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            459.0,
+            167.0
+          ],
+          [
+            724.0,
+            167.0
+          ],
+          [
+            724.0,
+            190.0
+          ],
+          [
+            459.0,
+            190.0
+          ]
+        ]
+      },
+      {
+        "block_label": "table",
+        "block_content": "<table><tr><td></td><td colspan=\"4\">模型</td></tr><tr><td></td><td>2017</td><td>2019</td><td>2020</td><td>2020</td></tr><tr><td></td><td>阿姆斯特丹 - 牛津</td><td>UK-PSC</td><td>PREs TO</td><td>SCOPE</td></tr><tr><td rowspan=\"7\">变量</td><td>年龄</td><td>年龄</td><td>年龄</td><td>胆红素</td></tr><tr><td>胆红素</td><td>胆红素</td><td>胆红素</td><td>白蛋白</td></tr><tr><td>白蛋白</td><td>白蛋白</td><td>白蛋白</td><td>血小板</td></tr><tr><td>谷草转氨酶</td><td>碱性磷酸酶</td><td>谷草转氨酶</td><td>$ \\gamma $-谷氨酰氨基转移酶</td></tr><tr><td>碱性磷酸酶</td><td>血小板</td><td>碱性磷酸酶</td><td>胆道造影</td></tr><tr><td>血小板</td><td>肝外胆道疾病</td><td>血小板</td><td>（大胆管或小胆管受累）</td></tr><tr><td>PSC 亚型\\n（大胆管 / 小胆管）</td><td>静脉曲张出血史</td><td>血红蛋白\\n钠\\nPSC 诊断年限</td><td>门静脉高压症、胆道并发症、\\nCCA、肝移植候选或 5 年内肝脏疾病死亡</td></tr><tr><td>终点</td><td>15 年内肝移植或肝病相关死亡</td><td>短期：2 年内死亡或肝移植\\n长期：10 年内死亡或肝移植</td><td>5 年内肝脏失代偿\\n（腹水、静脉曲张出血、脑病）</td><td>低风险：&lt;1.58\\n高风险：≥ 1.58\\nhttp://sorted.co/psc-calculator/</td></tr><tr><td>风险阈值 $ ^{{a}} $</td><td>低风险：&lt;1.58</td><td>低风险：&lt;1.46</td><td>低风险：&lt;20%\\n高风险：≥ 20%\\nrtool.mayo.edu/PRESTO_calculator/</td><td>低风险：0-5\\n高风险：6-11\\nScopeindex.net</td></tr><tr><td>网站</td><td>http://sorted.co/psc-calculator/</td><td>http://www.uk-psc.com/resources/the-uk-psc-risk-scores/</td><td>PRESTO_calculator/</td><td>Scopeindex.net</td></tr></table>",
+        "block_bbox": [
+          80,
+          183,
+          1106,
+          681
+        ],
+        "block_id": 3,
+        "block_order": null,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            105.0,
+            195.0
+          ],
+          [
+            1082.0,
+            195.0
+          ],
+          [
+            1082.0,
+            670.0
+          ],
+          [
+            105.0,
+            670.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "注： $ ^{a} $ 选择低风险组的界值以确定5年内移植或死亡风险约为10%或更低的患者；PRESTO模型未报告截止时间；然而，在随访中出现失代偿的患者大约是移植患者的两倍，因此20%的失代偿风险相当于10%的移植或死亡风险；PSC：原发性硬化性胆管炎；CCA：胆管癌",
+        "block_bbox": [
+          79,
+          675,
+          1103,
+          724
+        ],
+        "block_id": 4,
+        "block_order": 2,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            104.0,
+            677.0
+          ],
+          [
+            1079.0,
+            677.0
+          ],
+          [
+            1079.0,
+            723.0
+          ],
+          [
+            104.0,
+            723.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "22. 对于诊断为 IBD 的 PSC 患者，应在 15 岁时开始进行高清结肠镜检查和活检，并每 1～2 年复查 1 次，以评估结肠异常增生。",
+        "block_bbox": [
+          91,
+          732,
+          588,
+          814
+        ],
+        "block_id": 5,
+        "block_order": 3,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            103.0,
+            734.0
+          ],
+          [
+            577.0,
+            734.0
+          ],
+          [
+            577.0,
+            813.0
+          ],
+          [
+            103.0,
+            813.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "23. ERCP 可用于评估相关狭窄、新发或恶化的瘙痒、不明原因的体重减轻、血清肝功检查异常恶化、血清糖类抗原 19-9 升高、复发性细菌性胆管炎或进行性胆管扩张。ERCP 前应考虑 MRI/MRCP 检查，以明确胆道介入的必要性并指导技术方法。",
+        "block_bbox": [
+          91,
+          817,
+          588,
+          871
+        ],
+        "block_id": 6,
+        "block_order": 4,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            103.0,
+            819.0
+          ],
+          [
+            577.0,
+            819.0
+          ],
+          [
+            577.0,
+            870.0
+          ],
+          [
+            103.0,
+            870.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          594,
+          732,
+          1091,
+          816
+        ],
+        "block_id": 7,
+        "block_order": 5,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            606.0,
+            734.0
+          ],
+          [
+            1080.0,
+            734.0
+          ],
+          [
+            1080.0,
+            814.0
+          ],
+          [
+            606.0,
+            814.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "24. 接受 ERCP 的 PSC 患者应在围手术期进行抗菌药物预防。",
+        "block_bbox": [
+          596,
+          817,
+          1091,
+          872
+        ],
+        "block_id": 8,
+        "block_order": 6,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            608.0,
+            819.0
+          ],
+          [
+            1080.0,
+            819.0
+          ],
+          [
+            1080.0,
+            871.0
+          ],
+          [
+            608.0,
+            871.0
+          ]
+        ]
+      },
+      {
+        "block_label": "image",
+        "block_content": "",
+        "block_bbox": [
+          215,
+          880,
+          980,
+          1514
+        ],
+        "block_id": 9,
+        "block_order": null,
+        "group_id": 9,
+        "block_polygon_points": [
+          [
+            234.0,
+            896.0
+          ],
+          [
+            962.0,
+            896.0
+          ],
+          [
+            962.0,
+            1499.0
+          ],
+          [
+            234.0,
+            1499.0
+          ]
+        ]
+      },
+      {
+        "block_label": "vision_footnote",
+        "block_content": "注：MRI：磁共振成像；MRCP：胰胆管造影；PSC：原发性硬化性胆管炎；CCA：胆管癌",
+        "block_bbox": [
+          268,
+          1505,
+          917,
+          1526
+        ],
+        "block_id": 10,
+        "block_order": null,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            284.0,
+            1506.0
+          ],
+          [
+            901.0,
+            1506.0
+          ],
+          [
+            901.0,
+            1525.0
+          ],
+          [
+            284.0,
+            1525.0
+          ]
+        ]
+      },
+      {
+        "block_label": "footer",
+        "block_content": "中梁晋李金杂志社",
+        "block_bbox": [
+          132,
+          1526,
+          328,
+          1555
+        ],
+        "block_id": 11,
+        "block_order": null,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            144.0,
+            1527.0
+          ],
+          [
+            323.0,
+            1527.0
+          ],
+          [
+            323.0,
+            1554.0
+          ],
+          [
+            144.0,
+            1554.0
+          ]
+        ]
+      },
+      {
+        "block_label": "footer",
+        "block_content": "图 3 PSC 相关狭窄的诊断方法",
+        "block_bbox": [
+          478,
+          1529,
+          708,
+          1550
+        ],
+        "block_id": 12,
+        "block_order": null,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            484.0,
+            1529.9998779296875
+          ],
+          [
+            702.0,
+            1529.9998779296875
+          ],
+          [
+            702.0,
+            1548.9998779296875
+          ],
+          [
+            484.0,
+            1548.9998779296875
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 16,
+          "label": "number",
+          "score": 0.6777940392494202,
+          "coordinate": [
+            151,
+            128,
+            176,
+            147
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              152.0,
+              129.0
+            ],
+            [
+              175.0,
+              129.0
+            ],
+            [
+              175.0,
+              146.0
+            ],
+            [
+              152.0,
+              146.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 12,
+          "label": "header",
+          "score": 0.8481019139289856,
+          "coordinate": [
+            369,
+            127,
+            1068,
+            148
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              386.0,
+              128.0
+            ],
+            [
+              1051.0,
+              128.0
+            ],
+            [
+              1051.0,
+              147.0
+            ],
+            [
+              386.0,
+              147.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.8499420881271362,
+          "coordinate": [
+            452,
+            166,
+            730,
+            190
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              459.0,
+              167.0
+            ],
+            [
+              724.0,
+              167.0
+            ],
+            [
+              724.0,
+              190.0
+            ],
+            [
+              459.0,
+              190.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 21,
+          "label": "table",
+          "score": 0.973924458026886,
+          "coordinate": [
+            80,
+            183,
+            1106,
+            681
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              105.0,
+              195.0
+            ],
+            [
+              1082.0,
+              195.0
+            ],
+            [
+              1082.0,
+              670.0
+            ],
+            [
+              105.0,
+              670.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8625771999359131,
+          "coordinate": [
+            79,
+            675,
+            1103,
+            724
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              104.0,
+              677.0
+            ],
+            [
+              1079.0,
+              677.0
+            ],
+            [
+              1079.0,
+              723.0
+            ],
+            [
+              104.0,
+              723.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.2982173562049866,
+          "coordinate": [
+            144,
+            677,
+            166,
+            697
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              145.0,
+              678.0
+            ],
+            [
+              145.0,
+              696.0
+            ],
+            [
+              165.0,
+              696.0
+            ],
+            [
+              165.0,
+              678.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 15,
+          "label": "inline_formula",
+          "score": 0.30695608258247375,
+          "coordinate": [
+            684,
+            700,
+            731,
+            721
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              686.0,
+              701.0
+            ],
+            [
+              729.0,
+              701.0
+            ],
+            [
+              729.0,
+              720.0
+            ],
+            [
+              686.0,
+              720.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9364652037620544,
+          "coordinate": [
+            91,
+            732,
+            588,
+            814
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              103.0,
+              734.0
+            ],
+            [
+              577.0,
+              734.0
+            ],
+            [
+              577.0,
+              813.0
+            ],
+            [
+              103.0,
+              813.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9162203073501587,
+          "coordinate": [
+            91,
+            817,
+            588,
+            871
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              103.0,
+              819.0
+            ],
+            [
+              577.0,
+              819.0
+            ],
+            [
+              577.0,
+              870.0
+            ],
+            [
+              103.0,
+              870.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9325595498085022,
+          "coordinate": [
+            594,
+            732,
+            1091,
+            816
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              606.0,
+              734.0
+            ],
+            [
+              1080.0,
+              734.0
+            ],
+            [
+              1080.0,
+              814.0
+            ],
+            [
+              606.0,
+              814.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.8940117359161377,
+          "coordinate": [
+            596,
+            817,
+            1091,
+            872
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              608.0,
+              819.0
+            ],
+            [
+              1080.0,
+              819.0
+            ],
+            [
+              1080.0,
+              871.0
+            ],
+            [
+              608.0,
+              871.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 14,
+          "label": "image",
+          "score": 0.9547320604324341,
+          "coordinate": [
+            215,
+            880,
+            980,
+            1514
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              234.0,
+              896.0
+            ],
+            [
+              962.0,
+              896.0
+            ],
+            [
+              962.0,
+              1499.0
+            ],
+            [
+              234.0,
+              1499.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 24,
+          "label": "vision_footnote",
+          "score": 0.7951966524124146,
+          "coordinate": [
+            268,
+            1505,
+            917,
+            1526
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              284.0,
+              1506.0
+            ],
+            [
+              901.0,
+              1506.0
+            ],
+            [
+              901.0,
+              1525.0
+            ],
+            [
+              284.0,
+              1525.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 8,
+          "label": "footer",
+          "score": 0.2984188497066498,
+          "coordinate": [
+            132,
+            1526,
+            328,
+            1555
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              144.0,
+              1527.0
+            ],
+            [
+              323.0,
+              1527.0
+            ],
+            [
+              323.0,
+              1554.0
+            ],
+            [
+              144.0,
+              1554.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 8,
+          "label": "footer",
+          "score": 0.537370502948761,
+          "coordinate": [
+            478,
+            1529,
+            708,
+            1550
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              484.0,
+              1529.9998779296875
+            ],
+            [
+              702.0,
+              1529.9998779296875
+            ],
+            [
+              702.0,
+              1548.9998779296875
+            ],
+            [
+              484.0,
+              1548.9998779296875
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

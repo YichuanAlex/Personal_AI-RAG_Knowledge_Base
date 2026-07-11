@@ -1,0 +1,1 @@
+Zhou, K.; Yang, Y.; Qiao, Y.; and Xiang, T. 2021. Domain Generalization with MixStyle. arXiv preprint arXiv:2104.02008.

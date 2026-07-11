@@ -1,0 +1,1 @@
+At the task level, the desired predictor solves a constrained representation problem: maximize screening utility from movement evidence and minimize residual source recoverability only where the observed support permits a valid cross-source comparison. The following subsections define the support condition that makes this second objective admissible from the observed manifest.

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Reingest artifacts
+public/originals/
+public/original-pdf-map.json

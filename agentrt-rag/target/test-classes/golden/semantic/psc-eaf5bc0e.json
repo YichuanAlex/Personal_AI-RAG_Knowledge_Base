@@ -1,0 +1,89 @@
+{
+  "docId": "ui-eaf5bc0e",
+  "theme": "PSC",
+  "title": "2022 AASLD PSC和胆管癌管理 摘译",
+  "boundaries": "ALIGNED_WITH_PARSER; NOT_RETRIEVAL; NOT_E2E",
+  "fixtures": [
+    "/fixtures/psc/page_1.json",
+    "/fixtures/psc/page_2.json",
+    "/fixtures/psc/page_3.json",
+    "/fixtures/psc/page_4.json",
+    "/fixtures/psc/page_6.json"
+  ],
+  "assertions": [
+    {
+      "id": "psc-text-present-gold-3dmri",
+      "type": "TEXT_PRESENT",
+      "description": "关键推荐：疑似 PSC 患者应行 3D 磁共振成像，必须出现在正文",
+      "severity": "MUST",
+      "page": 3,
+      "params": { "text": "对于疑似 PSC 的患者，应进行 3D 磁共振成像" }
+    },
+    {
+      "id": "psc-text-absent-pagenum-in-body",
+      "type": "TEXT_ABSENT",
+      "description": "页码 '35' 仅应出现在 PAGE_NUMBER 块，不得泄露进 page1 正文",
+      "severity": "MUST",
+      "page": 1,
+      "params": { "text": "35", "scope": "body" }
+    },
+    {
+      "id": "psc-reading-order-p2",
+      "type": "READING_ORDER",
+      "description": "page2 正文→图题→表格 的阅读顺序应保持",
+      "severity": "MUST",
+      "page": 2,
+      "params": { "sequence": ["TEXT", "TABLE"], "orderMode": "subsequence" }
+    },
+    {
+      "id": "psc-table-cell-psc-def",
+      "type": "TABLE_CELL_RELATION",
+      "description": "page2 表1：PSC 与 慢性胆汁淤积 定义同处一行",
+      "severity": "MUST",
+      "page": 2,
+      "params": {
+        "tableIndex": 0, "row": 1, "col": 0, "value": "PSC",
+        "row2": 1, "col2": 1, "value2": "慢性胆汁淤积", "relation": "SAME_ROW"
+      }
+    },
+    {
+      "id": "psc-heading-hierarchy-p1",
+      "type": "HEADING_HIERARCHY",
+      "description": "page1 标题层级 doc_title(1)→paragraph_title(3)，且文档标题文本存在",
+      "severity": "MUST",
+      "page": 1,
+      "params": {
+        "orderedLevels": [1, 3],
+        "present": [
+          "1:2022年美国肝病学会临床实践指南",
+          "3:【更新要点】"
+        ]
+      }
+    },
+    {
+      "id": "psc-boilerplate-absent-journal",
+      "type": "BOILERPLATE_ABSENT",
+      "description": "刊头 '中华肝脏病杂志' 不得混进正文 TEXT/HEADING 块",
+      "severity": "MUST",
+      "params": { "boilerplate": ["中华肝脏病杂志"], "scope": "body" }
+    },
+    {
+      "id": "psc-formula-presence",
+      "type": "FORMULA_PRESENCE",
+      "description": "文档含公式类标注（page6 formula_number），应被识别",
+      "severity": "MUST",
+      "params": { "countAtLeast": 1 }
+    },
+    {
+      "id": "psc-source-grounding",
+      "type": "SOURCE_GROUNDING",
+      "description": "全部内容块须带页码溯源；gold 文本须定位到 page3",
+      "severity": "MUST",
+      "params": {
+        "minPageCoverage": 1.0,
+        "groundedText": "对于疑似 PSC 的患者，应进行 3D 磁共振成像",
+        "groundedPage": 3
+      }
+    }
+  ]
+}

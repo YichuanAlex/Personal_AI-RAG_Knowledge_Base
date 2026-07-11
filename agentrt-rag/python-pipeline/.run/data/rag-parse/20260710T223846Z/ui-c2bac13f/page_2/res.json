@@ -1,0 +1,882 @@
+{
+  "res": {
+    "input_path": "C:\\Users\\User\\AppData\\Local\\Temp\\tmp3e1bys6j.pdf",
+    "page_index": 1,
+    "page_count": 8,
+    "width": 1224,
+    "height": 1584,
+    "model_settings": {
+      "use_doc_preprocessor": false,
+      "use_layout_detection": true,
+      "use_chart_recognition": false,
+      "use_seal_recognition": false,
+      "use_ocr_for_image_block": false,
+      "format_block_content": false,
+      "merge_layout_blocks": true,
+      "markdown_ignore_labels": [],
+      "return_layout_polygon_points": true
+    },
+    "parsing_res_list": [
+      {
+        "block_label": "image",
+        "block_content": "",
+        "block_bbox": [
+          93,
+          103,
+          1125,
+          446
+        ],
+        "block_id": 0,
+        "block_order": null,
+        "group_id": 0,
+        "block_polygon_points": [
+          [
+            118.0,
+            112.0
+          ],
+          [
+            1101.0,
+            112.0
+          ],
+          [
+            1101.0,
+            438.0
+          ],
+          [
+            118.0,
+            438.0
+          ]
+        ]
+      },
+      {
+        "block_label": "figure_title",
+        "block_content": "Figure 1: Overview of SourceGuard-Gait. Heterogeneous public gait sources are first passed through a metadata-filtered movement interface, summarized into a source-modality-label support matrix, encoded by modality-specific branches, and evaluated through screening, calibration, worst-stratum, and frozen source-probe readouts. Conditional source suppression is interpreted only where comparable support exists.",
+        "block_bbox": [
+          77,
+          451,
+          1145,
+          516
+        ],
+        "block_id": 1,
+        "block_order": null,
+        "group_id": 1,
+        "block_polygon_points": [
+          [
+            103.0,
+            453.0
+          ],
+          [
+            1120.0,
+            453.0
+          ],
+          [
+            1120.0,
+            515.0
+          ],
+          [
+            103.0,
+            515.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "bounded invariance protocol centered on the support matrix. The matrix gates adversarial source suppression and distribution alignment, keeps unsupported strata in screening learning, and converts missing cross-source evidence into explicit support-gap reports.",
+        "block_bbox": [
+          89,
+          529,
+          601,
+          643
+        ],
+        "block_id": 2,
+        "block_order": 1,
+        "group_id": 2,
+        "block_polygon_points": [
+          [
+            102.0,
+            532.0
+          ],
+          [
+            589.0,
+            532.0
+          ],
+          [
+            589.0,
+            641.0
+          ],
+          [
+            102.0,
+            641.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Third, it evaluates the method with checks matched to the claim. We report held-out screening performance, modality-and source-stratified behavior, calibration, worst-stratum performance, frozen source-probe accuracy, multi-seed stability, leave-one-source-out transfer, and negative controls including source-only, modality-only, label-permutation, within-source, and matched-source checks.",
+        "block_bbox": [
+          89,
+          638,
+          600,
+          800
+        ],
+        "block_id": 3,
+        "block_order": 2,
+        "group_id": 3,
+        "block_polygon_points": [
+          [
+            102.0,
+            642.0
+          ],
+          [
+            588.0,
+            642.0
+          ],
+          [
+            588.0,
+            797.0
+          ],
+          [
+            102.0,
+            797.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Related Work",
+        "block_bbox": [
+          268,
+          815,
+          423,
+          841
+        ],
+        "block_id": 4,
+        "block_order": 3,
+        "group_id": 4,
+        "block_polygon_points": [
+          [
+            272.0,
+            816.0
+          ],
+          [
+            420.0,
+            816.0
+          ],
+          [
+            420.0,
+            841.0
+          ],
+          [
+            272.0,
+            841.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Gait Representation Learning",
+        "block_bbox": [
+          96,
+          847,
+          399,
+          872
+        ],
+        "block_id": 5,
+        "block_order": 4,
+        "group_id": 5,
+        "block_polygon_points": [
+          [
+            104.0,
+            848.0
+          ],
+          [
+            392.0,
+            848.0
+          ],
+          [
+            392.0,
+            872.0
+          ],
+          [
+            104.0,
+            872.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Template-based methods such as Gait Energy Images compress a sequence into a compact representation for identity recognition (Han and Bhanu 2006). GaitSet treats gait as an unordered set of silhouettes and improves cross-view recognition by aggregating frame-level features (Chao et al. 2019). GaitPart further models body parts for fine-grained gait representation (Fan et al. 2020). These methods show that silhouette structure can support robust gait features. Clinical screening under cross-source label entanglement adds a different requirement: the representation must be evaluated under source, modality, and label support constraints.",
+        "block_bbox": [
+          88,
+          871,
+          601,
+          1128
+        ],
+        "block_id": 6,
+        "block_order": 5,
+        "group_id": 6,
+        "block_polygon_points": [
+          [
+            101.0,
+            878.0
+          ],
+          [
+            589.0,
+            878.0
+          ],
+          [
+            589.0,
+            1122.0
+          ],
+          [
+            101.0,
+            1122.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Clinical Gait Benchmarks",
+        "block_bbox": [
+          97,
+          1137,
+          359,
+          1161
+        ],
+        "block_id": 7,
+        "block_order": 6,
+        "group_id": 7,
+        "block_polygon_points": [
+          [
+            104.0,
+            1138.0
+          ],
+          [
+            353.0,
+            1138.0
+          ],
+          [
+            353.0,
+            1161.0
+          ],
+          [
+            104.0,
+            1161.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Recent clinical gait resources increasingly emphasize cross-source evaluation. CARE-PD frames Parkinsonian gait assessment around multi-site data, while WearGait-PD provides wearable recordings for Parkinson's disease and controls (Adeli et al. 2025; U.S. Food and Drug Administration 2024). Video-based pathological gait resources such as GAVD and skeleton gait-energy work show that public videos contain clinically relevant movement patterns (Ranjan et al. 2025; Loureiro and Correia 2020). Health&Gait and D-Gait add controlled visual gait sequences with functional or risk-related labels (Zafra-Palma et al. 2025; Liu et al. 2024).\nBroader gait repositories indexed by IAPR add scale, views, clothing, occlusion, age, and sensor diversity, but most of them provide identity or covariate labels rather than clinical labels. We therefore use clinically labeled sources for screening and reserve recognition-only sources for representation pretraining or acquisition-robustness analysis.",
+        "block_bbox": [
+          88,
+          1161,
+          602,
+          1418
+        ],
+        "block_id": 8,
+        "block_order": 7,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            101.0,
+            1168.0
+          ],
+          [
+            590.0,
+            1168.0
+          ],
+          [
+            590.0,
+            1412.0
+          ],
+          [
+            101.0,
+            1412.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "",
+        "block_bbox": [
+          619,
+          527,
+          1133,
+          670
+        ],
+        "block_id": 9,
+        "block_order": 8,
+        "group_id": 8,
+        "block_polygon_points": [
+          [
+            632.0,
+            531.0
+          ],
+          [
+            1121.0,
+            531.0
+          ],
+          [
+            1121.0,
+            667.0
+          ],
+          [
+            632.0,
+            667.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Domain Generalization and Support-Admissible Invariance",
+        "block_bbox": [
+          621,
+          688,
+          1102,
+          739
+        ],
+        "block_id": 10,
+        "block_order": 9,
+        "group_id": 10,
+        "block_polygon_points": [
+          [
+            633.0,
+            690.0
+          ],
+          [
+            1091.0,
+            690.0
+          ],
+          [
+            1091.0,
+            738.0
+          ],
+          [
+            633.0,
+            738.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Domain-adversarial learning encourages domain-invariant features through a gradient reversal layer (Ganin et al. 2016), and CDAN conditions adversarial alignment on classifier information (Long et al. 2018). GroupDRO improves worst-group performance under group shifts (Sagawa et al. 2020), while IRM and REx motivate invariance across environments (Arjovsky et al. 2019; Krueger et al. 2021). Benchmark studies show that out-of-distribution gains are fragile in practice (Gulrajani and Lopez-Paz 2021; Koh et al. 2021), and style-shift regularization provides another route to domain generalization (Zhou et al. 2021). Distribution alignment methods such as CORAL and MMD reduce feature-level discrepancies (Sun and Saenko 2016; Gretton et al. 2012). SourceGuard-Gait adapts these ideas through a support-admissibility test: each source-suppression term is interpreted according to observed source-modality-label support. The supplement further positions this contract relative to medical generalization surveys, causal healthcare shift frameworks, and factorized pretraining.",
+        "block_bbox": [
+          619,
+          738,
+          1133,
+          1180
+        ],
+        "block_id": 11,
+        "block_order": 10,
+        "group_id": 11,
+        "block_polygon_points": [
+          [
+            632.0,
+            749.0
+          ],
+          [
+            1121.0,
+            749.0
+          ],
+          [
+            1121.0,
+            1170.0
+          ],
+          [
+            632.0,
+            1170.0
+          ]
+        ]
+      },
+      {
+        "block_label": "paragraph_title",
+        "block_content": "Problem Formulation",
+        "block_bbox": [
+          757,
+          1194,
+          996,
+          1220
+        ],
+        "block_id": 12,
+        "block_order": 11,
+        "group_id": 12,
+        "block_polygon_points": [
+          [
+            763.0,
+            1195.0
+          ],
+          [
+            991.0,
+            1195.0
+          ],
+          [
+            991.0,
+            1220.0
+          ],
+          [
+            763.0,
+            1220.0
+          ]
+        ]
+      },
+      {
+        "block_label": "text",
+        "block_content": "Public-source gait learning is often described as a data-scarcity problem, but the more consequential difficulty is structural. The sources used in this project differ in sample count, sensing modality, label convention, acquisition protocol, subject population, and preprocessing pipeline. The complete task is to learn a movement-based screen-negative/screen-positive predictor from these heterogeneous records while making only those source-suppression claims.",
+        "block_bbox": [
+          619,
+          1228,
+          1133,
+          1416
+        ],
+        "block_id": 13,
+        "block_order": 12,
+        "group_id": 13,
+        "block_polygon_points": [
+          [
+            632.0,
+            1233.0
+          ],
+          [
+            1121.0,
+            1233.0
+          ],
+          [
+            1121.0,
+            1412.0
+          ],
+          [
+            632.0,
+            1412.0
+          ]
+        ]
+      }
+    ],
+    "layout_det_res": {
+      "input_path": null,
+      "page_index": null,
+      "boxes": [
+        {
+          "cls_id": 14,
+          "label": "image",
+          "score": 0.9658541083335876,
+          "coordinate": [
+            93,
+            103,
+            1125,
+            446
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              118.0,
+              112.0
+            ],
+            [
+              1101.0,
+              112.0
+            ],
+            [
+              1101.0,
+              438.0
+            ],
+            [
+              118.0,
+              438.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 7,
+          "label": "figure_title",
+          "score": 0.9309688806533813,
+          "coordinate": [
+            77,
+            451,
+            1145,
+            516
+          ],
+          "order": null,
+          "polygon_points": [
+            [
+              103.0,
+              453.0
+            ],
+            [
+              1120.0,
+              453.0
+            ],
+            [
+              1120.0,
+              515.0
+            ],
+            [
+              103.0,
+              515.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9519372582435608,
+          "coordinate": [
+            89,
+            529,
+            601,
+            643
+          ],
+          "order": 1,
+          "polygon_points": [
+            [
+              102.0,
+              532.0
+            ],
+            [
+              589.0,
+              532.0
+            ],
+            [
+              589.0,
+              641.0
+            ],
+            [
+              102.0,
+              641.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.955418050289154,
+          "coordinate": [
+            89,
+            638,
+            600,
+            800
+          ],
+          "order": 2,
+          "polygon_points": [
+            [
+              102.0,
+              642.0
+            ],
+            [
+              588.0,
+              642.0
+            ],
+            [
+              588.0,
+              797.0
+            ],
+            [
+              102.0,
+              797.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.849297821521759,
+          "coordinate": [
+            268,
+            815,
+            423,
+            841
+          ],
+          "order": 3,
+          "polygon_points": [
+            [
+              272.0,
+              816.0
+            ],
+            [
+              420.0,
+              816.0
+            ],
+            [
+              420.0,
+              841.0
+            ],
+            [
+              272.0,
+              841.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8455649614334106,
+          "coordinate": [
+            96,
+            847,
+            399,
+            872
+          ],
+          "order": 4,
+          "polygon_points": [
+            [
+              104.0,
+              848.0
+            ],
+            [
+              392.0,
+              848.0
+            ],
+            [
+              392.0,
+              872.0
+            ],
+            [
+              104.0,
+              872.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9646400213241577,
+          "coordinate": [
+            88,
+            871,
+            601,
+            1128
+          ],
+          "order": 5,
+          "polygon_points": [
+            [
+              101.0,
+              878.0
+            ],
+            [
+              589.0,
+              878.0
+            ],
+            [
+              589.0,
+              1122.0
+            ],
+            [
+              101.0,
+              1122.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8525564074516296,
+          "coordinate": [
+            97,
+            1137,
+            359,
+            1161
+          ],
+          "order": 6,
+          "polygon_points": [
+            [
+              104.0,
+              1138.0
+            ],
+            [
+              353.0,
+              1138.0
+            ],
+            [
+              353.0,
+              1161.0
+            ],
+            [
+              104.0,
+              1161.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9638344645500183,
+          "coordinate": [
+            88,
+            1161,
+            602,
+            1418
+          ],
+          "order": 7,
+          "polygon_points": [
+            [
+              101.0,
+              1168.0
+            ],
+            [
+              590.0,
+              1168.0
+            ],
+            [
+              590.0,
+              1412.0
+            ],
+            [
+              101.0,
+              1412.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9575228691101074,
+          "coordinate": [
+            619,
+            527,
+            1133,
+            670
+          ],
+          "order": 8,
+          "polygon_points": [
+            [
+              632.0,
+              531.0
+            ],
+            [
+              1121.0,
+              531.0
+            ],
+            [
+              1121.0,
+              667.0
+            ],
+            [
+              632.0,
+              667.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.9060673713684082,
+          "coordinate": [
+            621,
+            688,
+            1102,
+            739
+          ],
+          "order": 9,
+          "polygon_points": [
+            [
+              633.0,
+              690.0
+            ],
+            [
+              1091.0,
+              690.0
+            ],
+            [
+              1091.0,
+              738.0
+            ],
+            [
+              633.0,
+              738.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9688811898231506,
+          "coordinate": [
+            619,
+            738,
+            1133,
+            1180
+          ],
+          "order": 10,
+          "polygon_points": [
+            [
+              632.0,
+              749.0
+            ],
+            [
+              1121.0,
+              749.0
+            ],
+            [
+              1121.0,
+              1170.0
+            ],
+            [
+              632.0,
+              1170.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 17,
+          "label": "paragraph_title",
+          "score": 0.8442707061767578,
+          "coordinate": [
+            757,
+            1194,
+            996,
+            1220
+          ],
+          "order": 11,
+          "polygon_points": [
+            [
+              763.0,
+              1195.0
+            ],
+            [
+              991.0,
+              1195.0
+            ],
+            [
+              991.0,
+              1220.0
+            ],
+            [
+              763.0,
+              1220.0
+            ]
+          ]
+        },
+        {
+          "cls_id": 22,
+          "label": "text",
+          "score": 0.9594510197639465,
+          "coordinate": [
+            619,
+            1228,
+            1133,
+            1416
+          ],
+          "order": 12,
+          "polygon_points": [
+            [
+              632.0,
+              1233.0
+            ],
+            [
+              1121.0,
+              1233.0
+            ],
+            [
+              1121.0,
+              1412.0
+            ],
+            [
+              632.0,
+              1412.0
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

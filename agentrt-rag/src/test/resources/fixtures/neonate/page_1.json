@@ -1,0 +1,20 @@
+{
+  "res": {
+    "input_path": "synthetic://ui-795e46ca/rep-page.json",
+    "page_index": 0,
+    "page_count": 7,
+    "parsing_res_list": [
+      { "block_label": "header", "block_content": "临床小儿外科杂志 2024年 第23卷 第1期 Clin J Pediatr Surg, 2024, Vol.23, No.1" },
+      { "block_label": "number", "block_content": "12" },
+      { "block_label": "doc_title", "block_content": "《加速康复外科协会新生儿围手术期管理指南》解读" },
+      { "block_label": "section_heading", "block_content": "一、术前管理" },
+      { "block_label": "paragraph_heading", "block_content": "血糖管理" },
+      { "block_label": "text", "block_content": "新生儿围手术期糖代谢紊乱常见，低血糖与脑损伤密切相关，需个体化监测。" },
+      { "block_label": "text", "block_content": "新生儿围手术期血糖应维持在 4.0–8.0 mmol/L，避免低血糖与严重高血糖。" },
+      { "block_label": "figure_title", "block_content": "图1 新生儿围手术期血糖监测流程" },
+      { "block_label": "table", "block_content": "<table><tr><td>时机</td><td>目标血糖(mmol/L)</td></tr><tr><td>术前</td><td>4.0–8.0</td></tr><tr><td>术中</td><td>5.0–10.0</td></tr><tr><td>术后</td><td>4.0–8.0</td></tr></table>" },
+      { "block_label": "formula", "block_content": "BG_{adj} = BG \\times 0.0555 \\;(mmol/L)" },
+      { "block_label": "footer", "block_content": "引用本文：某某等.《加速康复外科协会新生儿围手术期管理指南》解读[J].临床小儿外科杂志,2024,23(1):12-18." }
+    ]
+  }
+}

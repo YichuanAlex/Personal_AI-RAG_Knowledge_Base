@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -26,11 +27,17 @@ public class OpenDataLoaderParserEngine implements ParserEngine {
     private static final Pattern CJK_PATTERN = Pattern.compile("[\\u4e00-\\u9fff\\u3400-\\u4dbf\\uf900-\\ufaff]");
 
     private final String jarPath;
+    private final String artifactBaseDir;
     private final boolean available;
     private final ObjectMapper mapper = new ObjectMapper();
 
     public OpenDataLoaderParserEngine(String jarPath) {
+        this(jarPath, null);
+    }
+
+    public OpenDataLoaderParserEngine(String jarPath, String artifactBaseDir) {
         this.jarPath = jarPath;
+        this.artifactBaseDir = artifactBaseDir;
         this.available = checkAvailable();
     }
 
@@ -135,6 +142,19 @@ public class OpenDataLoaderParserEngine implements ParserEngine {
                     b.text() != null && !b.text().isBlank() && b.quality() != DocumentBlock.BlockQuality.REJECTED);
 
             String assetDir = Files.exists(imagesDir) ? imagesDir.toAbsolutePath().toString() : null;
+
+            // 图片持久化：ODL 把裁切图写在临时目录，finally 会删除。
+            // 必须在删除前拷进可服务的 <artifactBaseDir>/<docId>/，否则前端 parse-image 全部 404。
+            if (assetDir != null && artifactBaseDir != null && !artifactBaseDir.isBlank()) {
+                try {
+                    Path destImages = Path.of(artifactBaseDir, docId).resolve(baseName + "_images");
+                    int copied = copyDir(imagesDir, destImages);
+                    assetDir = destImages.toAbsolutePath().toString();
+                    log.info("OpenDataLoader: 持久化 {} 张图片 -> {}", copied, destImages);
+                } catch (Exception e) {
+                    log.warn("OpenDataLoader: 图片持久化失败 docId={}: {}", docId, e.getMessage());
+                }
+            }
 
             log.info("OpenDataLoader: '{}' parsed {} pages, {} raw -> {} clean blocks",
                     fileName, pageCount, rawBlocks.size(), cleaned.size());
@@ -332,5 +352,24 @@ public class OpenDataLoaderParserEngine implements ParserEngine {
             }
         }
         dir.delete();
+    }
+
+    /** 递归拷贝目录，返回拷贝的文件数。 */
+    static int copyDir(Path src, Path dest) throws IOException {
+        Files.createDirectories(dest);
+        int[] count = {0};
+        try (var stream = Files.walk(src)) {
+            for (Path p : (Iterable<Path>) stream::iterator) {
+                Path target = dest.resolve(src.relativize(p).toString());
+                if (Files.isDirectory(p)) {
+                    Files.createDirectories(target);
+                } else {
+                    Files.createDirectories(target.getParent());
+                    Files.copy(p, target, StandardCopyOption.REPLACE_EXISTING);
+                    count[0]++;
+                }
+            }
+        }
+        return count[0];
     }
 }
